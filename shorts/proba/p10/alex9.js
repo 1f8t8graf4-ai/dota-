@@ -4,15 +4,15 @@
    Координаты: центр лица (0,0), подбородок ≈ +96. Цвет света сцены ложится на всю кожу (o.light, o.la). */
 
 const AX={
-  max:{skin:'#e0aa8a',w:58,jw:55,jy:52,cw:25,cy:95,top:-108,hair:'office',hairC:'#16100d',iris:'#3a2a1e',brow:'#1d1410',browK:'flat',stub:.13,ex:24,ey:-6,eye:1,eyeH:.82,deep:1,browY:-15,mouth:'max',cleft:1,nose:1.1,cheek:1,sq:1,browIn:3,lips:1},
+  max:{skin:'#e2ad8c',w:58,jw:54,jy:50,cw:24,cy:94,top:-108,hair:'office',hairC:'#231915',iris:'#3a2a1e',brow:'#1d1410',browK:'flat',stub:.13,ex:24,ey:-6,eye:1,eyeH:.82,deep:1,browY:-15,mouth:'max',cleft:1,nose:1.1,cheek:1,sq:1,browIn:3,lips:1},
   maxMessy:null,
   lyosha:{skin:'#eccabb',w:60,jw:48,jy:50,cw:24,cy:88,top:-118,hair:'bald',iris:'#4f6a86',brow:'#c9a58d',browK:'thin',ex:24,ey:4,eye:1.08,mouth:'kid',kid:1,mask:1,nose:.75,pale:1},
-  boss:{skin:'#d9a084',w:65,jw:64,jy:62,cw:34,cy:100,top:-104,hair:'side',hairC:'#c7c2ba',iris:'#2e2620',brow:'#9c958c',browK:'bushy',ex:26,ey:-4,eye:.88,eyeH:.85,mouth:'flat',glasses:0,nose:1.3,jowl:1,stub:.1},
+  boss:{skin:'#dba68c',w:62,jw:60,jy:60,cw:30,cy:98,top:-106,hair:'grey',hairC:'#c9c4bd',iris:'#2e2620',brow:'#a39b92',browK:'bushy',ex:26,ey:-4,eye:.92,mouth:'flat',glasses:1,nose:1.25,jowl:1},
   yulia:{skin:'#ecbfa3',w:54,jw:44,jy:52,cw:20,cy:90,top:-110,hair:'long',hairC:'#2c1b13',iris:'#3a271c',brow:'#2c1b13',browK:'arch',ex:23,ey:-4,eye:1.12,mouth:'soft',lashes:1,nose:.8},
 };
 AX.maxMessy={...AX.max,hair:'messy'};
-AX.misha={skin:'#e0a888',w:64,jw:58,jy:56,cw:30,cy:94,top:-116,hair:'bald',iris:'#3a2a1e',brow:'#9a7458',browK:'flat',stub:.16,ex:25,ey:-4,eye:.9,eyeH:.8,mouth:'max',nose:1.15,sq:1,lips:1,cheek:1};  // по кадру фильма: лысый, круглая голова, светлые брови, ухмылка
-AX.vadim={skin:'#e8b79a',w:65,jw:62,jy:60,cw:32,cy:98,top:-106,hair:'side',hairC:'#b48a58',iris:'#4a6a8a',brow:'#9a7656',browK:'arch',stub:.08,ex:25,ey:-3,eye:1,mouth:'soft',nose:.95,glasses:0,cheek:1};  // по кадру: круглое лицо, светлые волосы на пробор
+AX.misha={skin:'#dea585',w:62,jw:60,jy:56,cw:30,cy:96,top:-104,hair:'buzz',hairC:'#2a1d17',iris:'#3a2a1e',brow:'#2a1d17',browK:'bushy',stub:.42,ex:25,ey:-4,eye:.95,mouth:'max',nose:1.2,sq:1,lips:1};
+AX.vadim={skin:'#e6b598',w:60,jw:54,jy:56,cw:26,cy:96,top:-108,hair:'wavy',hairC:'#5a3a24',iris:'#4a5a3a',brow:'#4a2e1e',browK:'arch',stub:.26,ex:24,ey:-4,eye:1.02,mouth:'soft',nose:1,glasses:0};
 AX.woman={skin:'#e9bba0',w:54,jw:44,jy:52,cw:20,cy:90,top:-110,hair:'bun',hairC:'#6b4128',iris:'#3a271c',brow:'#4b2a1b',browK:'arch',ex:23,ey:-4,eye:1.08,mouth:'soft',lashes:1,nose:.8};
 AX.clerk={skin:'#d9a184',w:58,jw:54,jy:56,cw:26,cy:96,top:-106,hair:'side',hairC:'#3a2b22',iris:'#2e2620',brow:'#2e2018',browK:'flat',ex:24,ey:-4,eye:.95,mouth:'flat',nose:1.05,glasses:1};
 AX.guard={skin:'#cf9a7c',w:63,jw:62,jy:58,cw:32,cy:98,top:-100,hair:'buzz',hairC:'#1d1714',iris:'#2a2018',brow:'#1d1714',browK:'bushy',ex:26,ey:-2,eye:.85,mouth:'flat',nose:1.2,sq:1,stub:.2};
@@ -20,9 +20,7 @@ AX.nurse={skin:'#efc5ac',w:56,jw:48,jy:54,cw:22,cy:92,top:-110,hair:'bun',hairC:
 AX.st1={skin:'#d79a80',w:58,jw:50,jy:54,cw:24,cy:94,top:-108,hair:'long',hairC:'#d8b060',iris:'#2a4a6a',brow:'#9a7040',browK:'arch',ex:23,ey:-4,eye:1.15,mouth:'soft',lashes:1,nose:.8};
 AX.st2={skin:'#c98e70',w:60,jw:56,jy:56,cw:28,cy:96,top:-106,hair:'side',hairC:'#141010',iris:'#1a1410',brow:'#141010',browK:'flat',ex:25,ey:-4,eye:.9,mouth:'flat',nose:1.15,stub:.3};
 AX.clown={...AX.max,hair:'messy',paint:1,stub:0};
-AX.clownW={...AX.max,hair:'messy',paint:.5,stub:.1};  // грим наполовину смыт
 
-function mixA(a,b,k){const h=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),A=h(a),B=h(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('');}
 function aFace(F){const p=new Path2D(),w=F.w,jw=F.jw,jy=F.jy,cw=F.cw,cy=F.cy,t=F.top;
   p.moveTo(0,t);p.bezierCurveTo(w*.78,t,w,t*.62,w,-28);
   if(F.sq){p.bezierCurveTo(w,6,jw+1,jy-24,jw,jy);p.bezierCurveTo(jw-4,jy+16,cw+10,cy-4,cw,cy-1);p.quadraticCurveTo(0,cy+3,-cw,cy-1);p.bezierCurveTo(-cw-10,cy-4,-jw+4,jy+16,-jw,jy);p.bezierCurveTo(-jw-1,jy-24,-w,6,-w,-28);}
@@ -54,7 +52,7 @@ function aHair(F){const p=new Path2D(),w=F.w+5,t=F.top;
 /* e: neutral | smirk | tired | shout | sad | scared | smile */
 function headA(c,o){const F=typeof o.f==='string'?AX[o.f]:o.f,e=o.e||'neutral',L=o.L??-1,S=-L,lc=o.light||'#ffb070',la=o.la??.18;
   c.save();c.translate(o.x,o.y);c.scale(o.s,o.s);
-  const skin=F.paint?(F.paint<1?mixA(F.skin,'#f3efe9',F.paint):'#f3efe9'):F.skin,fp=aFace(F),w=F.w;
+  const skin=F.paint?'#f3efe9':F.skin,fp=aFace(F),w=F.w;
   // уши
   for(const sd of [-1,1]){const g=c.createRadialGradient(sd*(w+2),0,1,sd*(w+2),0,16);g.addColorStop(0,tk(F.skin,sd===L?.05:-.12));g.addColorStop(1,tk(F.skin,sd===L?-.1:-.3));c.fillStyle=g;c.beginPath();c.ellipse(sd*(w+1),2,9,15,0,0,TAU);c.fill();}
   // кожа: мягкий свет с одной стороны, тень с другой
@@ -82,7 +80,7 @@ function headA(c,o){const F=typeof o.f==='string'?AX[o.f]:o.f,e=o.e||'neutral',L
   c.fillStyle='rgba(255,235,220,.35)';c.beginPath();c.ellipse(L*3,F.ey+18*nk,2.5,13*nk,0,0,TAU);c.fill();c.restore();
   if(F.cleft){c.strokeStyle='rgba(90,45,35,.35)';c.lineWidth=2.4;c.lineCap='round';c.beginPath();c.moveTo(0,F.cy-14);c.lineTo(0,F.cy-6);c.stroke();}
   // клоун: чёрные полосы через глаза
-  if(F.paint){c.strokeStyle=`rgba(25,18,20,${.9*F.paint})`;c.lineWidth=3;c.lineCap='round';for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*F.ex,F.ey-34);c.lineTo(sd*F.ex,F.ey-12);c.moveTo(sd*F.ex,F.ey+10);c.lineTo(sd*(F.ex+1),F.ey+34);c.stroke();}}
+  if(F.paint){c.strokeStyle='rgba(25,18,20,.9)';c.lineWidth=3;c.lineCap='round';for(const sd of [-1,1]){c.beginPath();c.moveTo(sd*F.ex,F.ey-34);c.lineTo(sd*F.ex,F.ey-12);c.moveTo(sd*F.ex,F.ey+10);c.lineTo(sd*(F.ex+1),F.ey+34);c.stroke();}}
   c.restore();
   // глаза
   const lk=o.look||[0,0],K=F.eye||1;
@@ -107,7 +105,7 @@ function headA(c,o){const F=typeof o.f==='string'?AX[o.f]:o.f,e=o.e||'neutral',L
     c.closePath();c.fill();}
   // рот
   const my=F.ey+(F.kid?52:62);c.lineCap='round';
-  if(F.paint){c.save();c.filter='blur(1px)';c.strokeStyle=`rgba(190,35,40,${.85*Math.min(1,F.paint*1.3)})`;c.lineWidth=9;c.beginPath();c.moveTo(-24,my-4);c.quadraticCurveTo(0,my+14,26,my-9);c.stroke();c.restore();}
+  if(F.paint){c.save();c.filter='blur(1px)';c.strokeStyle='rgba(190,35,40,.85)';c.lineWidth=9;c.beginPath();c.moveTo(-24,my-4);c.quadraticCurveTo(0,my+14,26,my-9);c.stroke();c.restore();}
   const mo=o.mo||0;if(e==='shout'||e==='scared'||mo>.08){const h=e==='shout'?22:e==='scared'?10:3+13*mo,w2=e==='shout'?14:e==='scared'?8:8+4*mo;c.fillStyle='#4a141a';c.beginPath();c.moveTo(-w2,my-3);c.quadraticCurveTo(0,my-8,w2,my-3);c.quadraticCurveTo(w2+1,my+h,0,my+h+2);c.quadraticCurveTo(-w2-1,my+h,-w2,my-3);c.fill();
     c.fillStyle='#f7f3ef';c.beginPath();c.moveTo(-w2+2,my-3);c.quadraticCurveTo(0,my-7,w2-2,my-3);c.lineTo(w2-3,my+1);c.quadraticCurveTo(0,my-1,-w2+3,my+1);c.fill();}
   else{c.strokeStyle='#5a2a26';c.lineWidth=3.2;c.beginPath();
@@ -116,7 +114,7 @@ function headA(c,o){const F=typeof o.f==='string'?AX[o.f]:o.f,e=o.e||'neutral',L
     c.stroke();if(F.lips&&e!=='smile'){c.fillStyle=rgba(tk(F.skin,-.16),.9);c.beginPath();c.moveTo(-11,my+2);c.quadraticCurveTo(0,my+12,11,my+2);c.quadraticCurveTo(0,my+5,-11,my+2);c.fill();
       c.fillStyle=rgba(tk(F.skin,-.24),.8);c.beginPath();c.moveTo(-12,my);c.quadraticCurveTo(-5,my-5,0,my-3);c.quadraticCurveTo(5,my-5,12,my);c.quadraticCurveTo(0,my+1,-12,my);c.fill();}
     c.save();c.filter='blur(2px)';c.fillStyle=rgba(tk(F.skin,-.3),.55);c.beginPath();c.ellipse(0,my+(F.lips?14:9),9,3.5,0,0,TAU);c.fill();c.restore();}
-  if(F.paint>=.9){c.fillStyle='#e3242c';c.beginPath();c.arc(0,F.ey+34,10,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.65)';c.beginPath();c.arc(-3,F.ey+30,3,0,TAU);c.fill();}
+  if(F.paint){c.fillStyle='#e3242c';c.beginPath();c.arc(0,F.ey+34,10,0,TAU);c.fill();c.fillStyle='rgba(255,255,255,.65)';c.beginPath();c.arc(-3,F.ey+30,3,0,TAU);c.fill();}
   // волосы: градиент + мягкие пряди
   if(hp){c.save();c.clip(hp);c.fillStyle=LG(c,L*w,-100,S*w,0,[[0,tk(F.hairC,.22)],[.5,F.hairC],[1,tk(F.hairC,-.45)]]);c.fillRect(-w-30,F.top-60,2*w+60,260);
     c.strokeStyle=rgba(tk(F.hairC,.45),.35);c.lineWidth=2.4;c.lineCap='round';
