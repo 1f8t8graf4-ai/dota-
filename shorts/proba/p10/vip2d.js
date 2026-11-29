@@ -508,3 +508,29 @@ V2.vipd=(c,t)=>{const cam=cam3({...lookAt([v2q('ex',0),v2q('ey',-122),v2q('ez',v
   v2air(c,tm,LP);
   v2hud(c,'23:40 · КЛУБ, ВИП');
   if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,3],[3,5]]}],v2q('sy',1800));};
+
+/* ---------- вариант 5 (29.11) — поза Gemini по точкам, руки заготовкой seat2d.js ----------
+   камера как на картинке Gemini (= вариант 1); руки Миши — SEAT2D 'fold': левая поперёк, кисть поверх правой,
+   правая кисть подвигает айфон (кончики пальцев на верхней рамке, экран открыт); лица мягкие, рот закрыт;
+   у Вадима лицо круглее (пухлый) и второй подбородок — не клон Миши; пальцы на стакане короче. */
+const VADIM_ROUND=['M',-3.6,.6,'L',3.6,.6,'C',5.9,.5,7.9,-1.4,8.9,-3.6,'C',9.8,-5.8,10.1,-8.2,10.1,-10.6,'C',10.1,-13.4,9.8,-15.8,9.4,-17.8,'C',8.6,-22.2,4.9,-24.4,0,-24.4,'C',-4.9,-24.4,-8.6,-22.2,-9.4,-17.8,'C',-9.8,-15.8,-10.1,-13.4,-10.1,-10.6,'C',-10.1,-8.2,-9.8,-5.8,-8.9,-3.6,'C',-7.9,-1.4,-5.9,.5,-3.6,.6,'Z'];
+// точка на столе под точкой экрана T
+function v2solve(cam,T,y=V2TY){let x=0,z=95;for(let i=0;i<30;i++){const a=cam.P(x,y,z),bx=cam.P(x+.5,y,z),bz=cam.P(x,y,z+.5),j11=(bx[0]-a[0])/.5,j12=(bz[0]-a[0])/.5,j21=(bx[1]-a[1])/.5,j22=(bz[1]-a[1])/.5,d=j11*j22-j12*j21,ex=T[0]-a[0],ey=T[1]-a[1];
+  x+=(j22*ex-j12*ey)/d;z+=(-j21*ex+j11*ey)/d;}return [x,z];}
+V2.vipe=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],v2q('f',1520),0),cy:HH/2+v2q('cy',-150)});
+  const tm=v2q('tm',t),CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
+  const R=v2room(c,tm,cam,{PM:{soft:1,dx:.6,look:.1,talk:0,browsUp:-.15},PV:{soft:1,look:-.45,head:VADIM_ROUND,chin2:1}}),{S,LP}=R;
+  // Вадим держит стакан, пальцы короче
+  v2armGlass(c,cam,S,tm,{g:[v2q('gvx',22.5),v2q('gvz',93)],R,who:{p:R.VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0,shade:'L',fk:v2q('fk',.72)});
+  // руки Миши; под правой кистью — айфон: верхняя рамка под кончиками пальцев, экран открыт
+  SEAT2D.arms(c,S,{p:R.MIp,cloth:CM,F:D3FM,pose:'fold',before:sd=>{if(sd!=='R')return;
+    const T=SEAT2D.at(R.MIp,[v2q('tfx',2.2),v2q('tfy',54.6)]),Q=v2solve(cam,T),pa=v2q('pa',.32),k=5.76-v2q('ov',.3);
+    const P0=[Q[0]+k*Math.sin(pa),Q[1]-k*Math.cos(pa)];v2phone(c,cam,P0,pa,{screen:v2bankScreen(),toViewer:1});}});
+  // стакан Миши — перед локтями, ближе к камере
+  {const G=v2at(cam,v2q('gmx',5),v2q('gmz',92));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:4.3});}
+  // твой стакан — внизу слева
+  {const G=v2at(cam,v2q('yx',-26),v2q('yz',63));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:3.6});
+    c.save();c.globalCompositeOperation='multiply';c.fillStyle=RG(c,G.x,G.y-4*G.s,0,10*G.s,[[0,'rgba(30,40,56,.75)'],[.7,'rgba(30,40,56,.55)'],[1,'rgba(30,40,56,0)']]);c.fillRect(G.x-10*G.s,G.y-14*G.s,20*G.s,20*G.s);c.restore();}
+  v2air(c,tm,LP);
+  v2hud(c,'23:40 · КЛУБ, ВИП');
+  if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,3],[3,5]]}],v2q('sy',1800));};
