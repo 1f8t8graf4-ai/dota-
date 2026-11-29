@@ -39,7 +39,7 @@ function v2glass(c,G,o){if(o.dry){const r=o.r??4,e=G.e,kv=G.kv,sd=o.side,R=r+.85
   const sil=()=>{c.beginPath();c.moveTo(-r,-h*kv);c.lineTo(-r,0);c.ellipse(0,0,r,r*e,0,Math.PI,0,true);c.lineTo(r,-h*kv);c.ellipse(0,-h*kv,r,r*e,0,0,Math.PI,true);c.closePath();};
   sil();c.fillStyle='rgba(150,180,210,.10)';c.fill();
   c.strokeStyle='rgba(180,205,228,.42)';c.lineWidth=lw*.7;c.beginPath();c.ellipse(0,-h*kv,r,r*e,0,Math.PI,TAU);c.stroke();
-  const R=r+.85,a0=-.36,FG=[[7.0,1.74,1.42],[5.28,1.8,1.66],[3.56,1.7,1.5],[1.98,1.46,1.1]];
+  const R=r+.85,a0=-.36,fk=o.fk||1,FG=[[7.0,1.74,1.42],[5.28,1.8,1.66],[3.56,1.7,1.5],[1.98,1.46,1.1]].map(g=>[g[0],g[1],a0+(g[2]-a0)*fk]);
   // большой палец — сзади, сквозь стекло: от верха кисти по задней стенке
   if(sd){const Ht=6.15,tw=1.9,Rt=r+.7,b0=a0+.1,b1=-1.05,N=12,top=[],bot=[];
     for(let i=0;i<=N;i++){const ph=b0+(b1-b0)*i/N,k=1-.15*i/N;top.push(FP(Rt,Ht+tw/2*k,ph));bot.push(FP(Rt,Ht-tw/2*k,ph));}
@@ -194,7 +194,7 @@ function v2hud(c,loc){c.save();c.fillStyle=LG(c,0,0,0,190,[[0,'rgba(4,6,10,.55)'
   txt(c,loc,62,92,{font:'700 30px Man',fill:'rgba(255,255,255,.9)',align:'left',ls:2,shadow:'rgba(0,0,0,.6)',sb:10});c.restore();}
 
 /* ---------- общее: капсула, люди, стол ---------- */
-function v2room(c,t,cam,o={}){const S={ol:'#0c0f17',lw:2.3,flat:true},TY=V2TY;
+function v2room(c,t,cam,o={}){const S={ol:'#0c0f17',lw:2.3,flat:true},TY=V2TY,V2TR=o.TR||44,V2TC=o.TC||[0,-66,70];
   const MIp=cam.P(...(o.MI||[-24.5,-101,124])),VAp=cam.P(...(o.VA||[26.5,-103,136])),LPp=cam.P(2,-130,252),LP=[LPp[0],LPp[1]];
   capsuleN(c,cam,LP);
   [MIp,VAp].forEach(p=>{c.save();c.globalCompositeOperation='multiply';c.fillStyle=RG(c,p[0],p[1]+26*p[3],0,38*p[3],[[0,'rgba(10,14,24,.75)'],[1,'rgba(10,14,24,0)']]);c.fillRect(0,0,W,H);c.restore();});
@@ -293,7 +293,10 @@ function v2fore(c,S,o){const E=o.elbow,Hm=o.hem,d=Math.hypot(Hm[0]-E[0],Hm[1]-E[
   c.save();path(c);c.lineWidth=2*S.lw;c.strokeStyle=S.ol;c.lineJoin='round';c.stroke();c.fillStyle=o.base||cl.c;c.fill();
   path(c);c.clip();const sdA=o.shade==='L'?Lp:Rp,ltA=o.shade==='L'?Rp:Lp;
   const band=(A,k0,k1,fill)=>{c.beginPath();A.forEach((q,i)=>{const r=[d3lp(K[i][0],q[0],k0),d3lp(K[i][1],q[1],k0)];i?c.lineTo(r[0],r[1]):c.moveTo(r[0],r[1]);});for(let i=n-1;i>=0;i--)c.lineTo(d3lp(K[i][0],A[i][0],k1),d3lp(K[i][1],A[i][1],k1));c.closePath();c.fillStyle=fill;c.fill();};
-  band(sdA,1.4,.12,cl.s);band(sdA,1.4,.72,rgba(cl.d,.55));band(ltA,1.4,.8,rgba(o.rim||'#dcecff',.22));
+  if(o.soft){const ax=Hm[0]-E[0],ay=Hm[1]-E[1],al=Math.hypot(ax,ay)||1,nx=-ay/al,ny=ax/al,m=K[Math.floor(n/2)],w=o.we*.6,sdv=(sdA[Math.floor(n/2)][0]-m[0])*nx+(sdA[Math.floor(n/2)][1]-m[1])*ny>0?1:-1;
+    const g=c.createLinearGradient(m[0]-sdv*nx*w,m[1]-sdv*ny*w,m[0]+sdv*nx*w,m[1]+sdv*ny*w);
+    g.addColorStop(0,rgba(o.rim||'#dcecff',.2));g.addColorStop(.3,rgba(cl.c,0));g.addColorStop(.62,rgba(cl.s,.45));g.addColorStop(1,rgba(cl.d,.75));c.fillStyle=g;c.fillRect(0,0,W,H);}
+  else{band(sdA,1.4,.12,cl.s);band(sdA,1.4,.72,rgba(cl.d,.55));band(ltA,1.4,.8,rgba(o.rim||'#dcecff',.22));}
   {const e=K[0],g=c.createRadialGradient(e[0],e[1],0,e[0],e[1],e[2]*.9);g.addColorStop(0,rgba(cl.d,.45));g.addColorStop(1,rgba(cl.d,0));c.fillStyle=g;c.fillRect(e[0]-e[2],e[1]-e[2],e[2]*2,e[2]*2);}
   // складки ткани: у сгиба локтя и у манжеты — короткие дуги поперёк
   c.strokeStyle=rgba(cl.d,.85);c.lineWidth=2;c.lineCap='round';[[.22,.55],[.62,.4],[.8,.5]].forEach(([k,len])=>{const i=Math.floor(k*(n-1)),q=K[i],A=sdA[i],B=ltA[i];c.beginPath();c.moveTo(A[0],A[1]);c.quadraticCurveTo(d3lp(A[0],B[0],len*.5)+(K[Math.min(n-1,i+2)][0]-q[0])*.6,d3lp(A[1],B[1],len*.5)+(K[Math.min(n-1,i+2)][1]-q[1])*.6,d3lp(A[0],B[0],len),d3lp(A[1],B[1],len));c.stroke();});
@@ -307,7 +310,7 @@ function v2armGlass(c,cam,S,t,o){const G=v2at(cam,o.g[0],o.g[1]),sd=o.sd,el=v2el
   const FA={elbow:el,hem,we:8.6*o.who.p[3],hw:o.hw*G.s,cloth:o.who.cloth,shade:o.shade||'R',base:o.base,rim:'#dcecff'};
   v2up(c,S,{p:o.who.p,side:o.who.side,cloth:o.who.cloth,elbow:el});
   v2fore(c,S,{...FA,cast:true,castOnly:true});v2fore(c,S,FA);
-  v2glass(c,G,{side:sd,F:o.F,S,fd,cuff:o.cuff,t,lv:o.lv});return G;}
+  v2glass(c,G,{side:sd,F:o.F,S,fd,cuff:o.cuff,t,lv:o.lv,fk:o.fk});return G;}
 /* ---------- айфон в руке экраном к зрителю: ладонь за телефоном, кончики пальцев на левом ребре, большой палец — на правом ---------- */
 function v2phoneHand(c,S,o){const F=o.F,sc=o.s;c.save();c.translate(o.x,o.y);c.rotate(o.ang||0);c.scale(sc,sc);const lw=S.lw/sc,hw=2.95,hh=5.78;
   const rr=(x0,y0,x1,y1,r)=>{c.beginPath();c.moveTo(x0+r,y0);c.arcTo(x1,y0,x1,y1,r);c.arcTo(x1,y1,x0,y1,r);c.arcTo(x0,y1,x0,y0,r);c.arcTo(x0,y0,x1,y0,r);c.closePath();};
@@ -429,3 +432,79 @@ V2.vipi=(c,t)=>{const cam=cam3({...lookAt([v2q('ex',1),v2q('ey',-92),v2q('ez',70
   fin10(c,t,{warm:'#9fb8d8',cool:'#14203a',ga:.12,vig:.7,bloom:.2});
   v2hud(c,'23:40 · КЛУБ, ВИП');
   if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[1,0,1],g:[[0,1],[1,3]]}],v2q('sy',1720));};
+
+/* ---------- вариант 4 (29.11) — поза с картинки Gemini, которую принёс Андрей ----------
+   Миша: предплечья лежат на столе почти горизонтально; правая кисть ладонью вниз подвигает айфон к тебе,
+   левая лежит поперёк стола; Вадим держит стакан; посередине — стакан Миши, внизу слева — твой. */
+// кисть ладонью вниз на столе (вид сверху-спереди): рисуется в плоскости стола, затем проецируется камерой.
+// W — запястье (x,z), a — куда смотрят пальцы (угол в плане), th — +1 правая рука, −1 левая; onP(x,z) — подъём (телефон)
+function v2handTop(c,cam,S,o){const F=o.F,a=o.a,f=[Math.cos(a),Math.sin(a)],L=[-f[1],f[0]],th=o.th||1,onP=o.onP||(()=>0),hb=o.h||2.0;
+  const W=(u,w)=>[o.W[0]+u*f[0]+w*th*L[0],o.W[1]+u*f[1]+w*th*L[1]];
+  const P=(u,w,h)=>{const q=W(u,w),r=cam.P(q[0],V2TY-h-onP(q[0],q[1]),q[1]);return [r[0],r[1]];};
+  const cap=(b,an,len,wd,k0)=>{const du=Math.cos(an),dw=Math.sin(an),nu=-dw,nw=du,N=8,A=[],B=[];
+    for(let i=0;i<=N;i++){const k=i/N,u=b[0]+du*len*k,w=b[1]+dw*len*k,hw=wd/2*(1-.12*k);A.push([u+nu*hw,w+nw*hw,k]);B.push([u-nu*hw,w-nw*hw,k]);}
+    const T=[];for(let j=1;j<8;j++){const t2=Math.PI*j/8,cu=b[0]+du*len,cw=b[1]+dw*len,hw=wd/2*.88;T.push([cu+du*hw*.95*Math.sin(t2)+nu*hw*Math.cos(t2),cw+dw*hw*.95*Math.sin(t2)+nw*hw*Math.cos(t2),1]);}
+    return [...A,...T,...B.reverse()];};
+  const curl=o.curl||0,FG=[[8.5,2.15,.07,6.4*(1-curl*.35),1.82],[8.85,.25,.01,7.2*(1-curl*.35),1.9],[8.6,-1.65,-.05,6.7*(1-curl*.35),1.8],[8.0,-3.3,-.12,5.2*(1-curl*.35),1.55]];
+  const palm=[[0,-2.75],[3.2,-3.45],[6.6,-3.8],[8.3,-3.6],[8.95,-1.7],[9.25,.25],[9.0,2.1],[8.4,3.2],[6.2,3.6],[3.4,3.55],[.6,3.0],[0,2.75]].map(q=>[q[0],q[1],0]);
+  const thumb=cap([3.0,3.0],.4,5.9,2.2);
+  const fingers=FG.map(g=>cap([g[0],g[1]],g[2],g[3],g[4]));
+  const hgt=(q,base)=>base?0:(q[2]===undefined?hb:d3lp(hb-.3,1.15,q[2]));
+  const proj=(A,base,hm=1)=>A.map(q=>P(q[0],q[1],hgt(q,base)*hm));
+  // тень кисти на столе
+  {const q=P(6,0,0),s=cam.P(o.W[0],V2TY,o.W[1])[3];c.save();c.globalCompositeOperation='multiply';c.translate(q[0],q[1]+s*.8);c.rotate(Math.atan2(P(10,0,0)[1]-P(0,0,0)[1],P(10,0,0)[0]-P(0,0,0)[0]));c.scale(1,.42);
+    c.fillStyle=RG(c,0,0,0,s*10,[[0,'rgba(3,6,12,.7)'],[.6,'rgba(3,6,12,.35)'],[1,'rgba(3,6,12,0)']]);c.fillRect(-s*12,-s*12,s*24,s*24);c.restore();}
+  const sh=[],dark=()=>{c.fillStyle=rgba(F.sd,.35);c.fillRect(0,0,W_,H_);};
+  const W_=c.canvas.width,H_=c.canvas.height;
+  // бок кисти (толщина) — темнее, сверху — тыльная сторона
+  [thumb,palm,...fingers].forEach(A=>sh.push({p:proj(A,true),sm:true,fill:F.ss,shade:dark}));
+  const lightTop=pa=>()=>{const ys=pa.map(p=>p[1]),y0=Math.min(...ys),y1=Math.max(...ys);c.fillStyle=LG(c,0,y0,0,y1,[[0,'rgba(255,236,226,.18)'],[.55,'rgba(255,236,226,0)'],[1,rgba(F.sd,.22)]]);c.fillRect(0,y0-4,W_,y1-y0+8);};
+  const pT=proj(thumb,false,.75);sh.push({p:pT,sm:true,fill:F.sk,shade:lightTop(pT)});
+  const pP=proj(palm,false);sh.push({p:pP,sm:true,fill:F.sk,shade:lightTop(pP)});
+  fingers.slice().reverse().forEach(A=>{const pa=proj(A,false);sh.push({p:pa,sm:true,fill:F.sk,shade:lightTop(pa)});});
+  v2union(c,sh,S.lw,S.ol);
+  // пальцы разделены у кончиков; ногти; костяшки; сухожилия
+  FG.forEach((g,k)=>{const [u0,w0,an,len,wd]=g,du=Math.cos(an),dw=Math.sin(an),nu=-dw,nw=du;
+    if(k>0){const A=[];for(let i=0;i<=6;i++){const kk=.42+.56*i/6,u=u0+du*len*kk+nu*wd/2*.98,w=w0+dw*len*kk+nw*wd/2*.98;A.push(P(u,w,d3lp(hb-.3,1.15,kk)+.02));}v2line(c,A,S.lw*.8,S.ol);}
+    const nb=P(u0+du*(len-1.55),w0+dw*(len-1.55),1.4),ne=P(u0+du*(len-.25),w0+dw*(len-.25),1.2),nl=Math.hypot(ne[0]-nb[0],ne[1]-nb[1]),nwp=Math.hypot(P(u0+du*(len-.9)+nu*wd*.28,w0+dw*(len-.9)+nw*wd*.28,1.3)[0]-P(u0+du*(len-.9)-nu*wd*.28,w0+dw*(len-.9)-nw*wd*.28,1.3)[0],P(u0+du*(len-.9)+nu*wd*.28,w0+dw*(len-.9)+nw*wd*.28,1.3)[1]-P(u0+du*(len-.9)-nu*wd*.28,w0+dw*(len-.9)-nw*wd*.28,1.3)[1]);
+    c.save();c.translate((nb[0]+ne[0])/2,(nb[1]+ne[1])/2);c.rotate(Math.atan2(ne[1]-nb[1],ne[0]-nb[0]));c.fillStyle='rgba(236,210,204,.85)';c.beginPath();c.ellipse(0,0,nl/2,Math.max(1.5,nwp/2),0,0,TAU);c.fill();c.strokeStyle=rgba(F.sd,.55);c.lineWidth=1;c.stroke();c.restore();
+    const kp=P(u0-.15,w0,hb+.05),kq=P(u0-.15+nu*wd*.4,w0+nw*wd*.4,hb+.05),kr=Math.hypot(kq[0]-kp[0],kq[1]-kp[1]);c.fillStyle=rgba('#fff2ea',.18);c.beginPath();c.ellipse(kp[0],kp[1],kr,kr*.55,Math.atan2(kq[1]-kp[1],kq[0]-kp[0])+Math.PI/2,0,TAU);c.fill();});
+  [[2.15,2.15],[.25,.25],[-1.65,-1.65]].forEach(([w0,w1])=>v2line(c,[P(3.2,w0*.55,hb+.02),P(8.2,w1,hb+.02)],1.1,rgba(F.sd,.4)));
+  return {wrist:P(0,0,hb),hem:P(o.hem??.9,0,hb+.2),half:Math.hypot(P(0,2.75,hb)[0]-P(0,-2.75,hb)[0],P(0,2.75,hb)[1]-P(0,-2.75,hb)[1])/2};}
+// подъём над столом там, где лежит телефон
+function v2onPhone(P0,ang){const ca=Math.cos(ang),sa=Math.sin(ang);return (x,z)=>{const dx=x-P0[0],dz=z-P0[1],u=dx*ca+dz*sa,v=-dx*sa+dz*ca;return Math.abs(u)<2.93&&Math.abs(v)<5.76?.93:0;};}
+// рука: плечо → локоть на столе (E — точка на столе) → предплечье → кисть ладонью вниз
+function v2armFlat(c,cam,S,o){const who=o.who,E3=o.el?null:cam.P(o.E[0],V2TY-3.2,o.E[1]),el=o.el||[E3[0],E3[1]];
+  v2up(c,S,{p:who.p,side:who.side,cloth:who.cloth,elbow:el});
+  const Hd=v2handTop(c,cam,S,{...o.hand,F:o.F,dry:1});
+  const FA={elbow:el,hem:Hd.hem,we:8.4*who.p[3],hw:6.4*cam.P(o.hand.W[0],V2TY,o.hand.W[1])[3],cloth:who.cloth,shade:o.shade||'L',rim:'#dcecff',cuffSeam:o.cuffSeam,bow:o.bow,soft:1};
+  v2fore(c,S,{...FA,cast:true,castOnly:true});
+  if(!o.hideHand)v2handTop(c,cam,S,{...o.hand,F:o.F});
+  v2fore(c,S,FA);}
+V2.vipd=(c,t)=>{const cam=cam3({...lookAt([v2q('ex',0),v2q('ey',-122),v2q('ez',v2q('ez0',-50))],[0,v2q('ty',-95),200],v2q('f',2600),0),cy:HH/2+v2q('cy',-330)});
+  const MI=[v2q('mx',-22),-101,124],VA=[v2q('vx',24),-103,136],TR=v2q('tr',120),TC=[0,-66,v2q('tcz',-12)];
+  const tm=v2q('tm',t);
+  const R=v2room(c,tm,cam,{MI,VA,TR,TC,PM:{soft:1,dx:.6,look:.05,talk:v2q('talk',.5),browsUp:-.35},PV:{soft:1,look:-.5}}),{S,LP}=R,MIp=R.MIp,ms=MIp[3];
+  const rimZ=x=>TC[2]+Math.sqrt(Math.max(0,TR*TR-x*x));
+  const CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
+  const pol=(P,a,L)=>[P[0]+Math.cos(a)*L,P[1]+Math.sin(a)*L],FL=25,HL=15.6;
+  // Вадим держит стакан, пальцы короче
+  {const x=v2q('gvx',19);v2armGlass(c,cam,S,tm,{g:[x,rimZ(x)-v2q('gvd',8)],R,who:{p:R.VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0,shade:'L',fk:v2q('fk',.72)});}
+  // стакан Миши посередине — перед локтем Вадима, без руки
+  {const x=v2q('gmx',1),G=v2at(cam,x,rimZ(x)-v2q('gmd',11));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:4.3});}
+  // Миша, левая рука: локоть у правого (по экрану) бока, предплечье поперёк, кисть у другого локтя
+  const leftArm=()=>{const ex=MI[0]+v2q('lek',14),E=[ex,rimZ(ex)-v2q('led',-1)],W=pol(E,v2q('lfa',Math.PI+.1),v2q('lfl',FL));
+    v2armFlat(c,cam,S,{who:{p:MIp,side:1,cloth:CM},E,F:D3FM,shade:'L',cuffSeam:'#7d889c',hand:{W,a:v2q('la',Math.PI+.25),th:-1,curl:.3}});};
+  if(!v2q('lafter',0))leftArm();
+  // Миша, правая рука: локоть у левого бока, предплечье к середине, кисть ладонью вниз подвигает айфон к тебе
+  const ex=MI[0]-v2q('rek',15),E=[ex,rimZ(ex)-v2q('red',-1)],Wr=pol(E,v2q('rfa',-.3),FL),ra=v2q('ra',-.8),tip=pol(Wr,ra,HL),pa=v2q('pa',.35);
+  const P0=[tip[0]+Math.cos(ra)*v2q('pin',2.4)+Math.sin(pa)*3.4,tip[1]+Math.sin(ra)*v2q('pin',2.4)-Math.cos(pa)*3.4],ph={screen:v2bankScreen(),toViewer:1};
+  v2phone(c,cam,P0,pa,ph);
+  v2armFlat(c,cam,S,{who:{p:MIp,side:-1,cloth:CM},E,F:D3FM,shade:'R',cuffSeam:'#7d889c',hand:{W:Wr,a:ra,th:1,onP:v2onPhone(P0,pa)}});
+  if(v2q('lafter',0))leftArm();
+  // твой стакан — внизу слева, ближе всех
+  {const G=v2at(cam,v2q('yx',-22),v2q('yz',58));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:3.6});
+    c.save();c.globalCompositeOperation='multiply';c.fillStyle=RG(c,G.x,G.y-4*G.s,0,10*G.s,[[0,'rgba(30,40,56,.75)'],[.7,'rgba(30,40,56,.55)'],[1,'rgba(30,40,56,0)']]);c.fillRect(G.x-10*G.s,G.y-14*G.s,20*G.s,20*G.s);c.restore();}
+  v2air(c,tm,LP);
+  v2hud(c,'23:40 · КЛУБ, ВИП');
+  if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,3],[3,5]]}],v2q('sy',1800));};
