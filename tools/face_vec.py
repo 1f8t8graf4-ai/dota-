@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Лицо с листа Gemini в вектор для face2d.js (рисуется нашей «ночью»).
+"""Лицо или герой целиком с листа Gemini в вектор для face2d.js (рисуется нашей «ночью»).
+  --nocut — герой целиком, --thin N — линии тоньше (как наша обводка).
 
   face_vec.py <лист> <x0,y0,x1,y1> <имя> <chinX,chinY> <eyeY> [--mir] [--cut см] [--k 14] --out файл.js [--prev p.png]
 
@@ -12,6 +13,8 @@ import numpy as np, cv2
 ap = argparse.ArgumentParser()
 ap.add_argument('sheet'); ap.add_argument('box'); ap.add_argument('name'); ap.add_argument('chin'); ap.add_argument('eye', type=float)
 ap.add_argument('--mir', action='store_true'); ap.add_argument('--cut', type=float, default=3.0)
+ap.add_argument('--nocut', action='store_true', help='герой целиком: ничего не обрезать')
+ap.add_argument('--thin', type=int, default=0, help='сделать линии тоньше на N px листа (под нашу обводку)')
 ap.add_argument('--minarea', type=float, default=12)
 ap.add_argument('--k', type=int, default=14); ap.add_argument('--eps', type=float, default=0.6)
 ap.add_argument('--out'); ap.add_argument('--prev')
@@ -30,13 +33,14 @@ for p in ((0, 0), (W - 1, 0), (0, H - 1), (W - 1, H - 1)):
     if ff[p[1], p[0]] == 255: cv2.floodFill(ff, m, p, 128)
 fg = ff != 128
 YY = np.arange(H)[:, None] + y0u
-fg &= (YY <= cyu + a.cut * ku)
+if not a.nocut: fg &= (YY <= cyu + a.cut * ku)
 # линии: тёмное и почти без цвета — отдельным слоем, без чистки
 gl = cv2.cvtColor(c, cv2.COLOR_BGR2GRAY).astype(np.int32)
 ink = fg & (gl < 62)
 ink = cv2.morphologyEx(ink.astype(np.uint8), cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)) > 0
 # серая кайма за линией (сглаживание о фон) — прочь: снаружи контура остаются только линии
 fg = (cv2.erode(fg.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0) | ink
+if a.thin: ink = cv2.erode(ink.astype(np.uint8), np.ones((3, 3), np.uint8), iterations=a.thin * U // 2) > 0  # тоньше; под линией — заливка соседа
 lab = cv2.cvtColor(c, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
 idx = np.flatnonzero((fg & ~ink).reshape(-1))
 crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 40, .5)
