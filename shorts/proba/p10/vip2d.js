@@ -534,3 +534,22 @@ V2.vipe=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],v2q('f',1520),0
   v2air(c,tm,LP);
   v2hud(c,'23:40 · КЛУБ, ВИП');
   if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,3],[3,5]]}],v2q('sy',1800));};
+
+/* ---------- вариант 6 (29.11) — руки Миши с листа рук Gemini («начинай братик»), рисунок 3 «руки скрещены» ----------
+   рисунок снят в контуры (tools/hand_vec.py → seat2d_art.js, отражён), нарисован нашими цветами и обводкой;
+   рукава на тон темнее рубашки, сверху растворяются в плечах; под нижней кистью — айфон, кончики пальцев на рамке. */
+V2.vipf=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],v2q('f',1520),0),cy:HH/2+v2q('cy',-150)});
+  const tm=v2q('tm',t),CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
+  const R=v2room(c,tm,cam,{PM:{soft:1,dx:.6,look:.1,talk:0,browsUp:-.15},PV:{soft:1,look:-.45,head:VADIM_ROUND,chin2:1}}),{S,LP}=R;
+  v2armGlass(c,cam,S,tm,{g:[v2q('gvx',22.5),v2q('gvz',93)],R,who:{p:R.VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0,shade:'L',fk:v2q('fk',.72)});
+  // айфон под нижней кистью: верхняя рамка под кончиками пальцев
+  {const T=SEAT2D.at(R.MIp,[v2q('tfx',15.2),v2q('tfy',38.6)+v2q('ady',6.5)]),Q=v2solve(cam,T),pa=v2q('pa',-.25),k=5.76-v2q('ov',.4);
+    const P0=[Q[0]+k*Math.sin(pa),Q[1]-k*Math.cos(pa)];v2phone(c,cam,P0,pa,{screen:v2bankScreen(),toViewer:1});}
+  SEAT2D.art(c,S,{p:R.MIp,name:'cross',cloth:{L:v2s('slvL','#a6b1c1'),D:v2s('slvD','#6f7b8f')},F:D3FM,dy:v2q('ady',6.5),fade:[v2q('fa0',21),v2q('fa1',28)],shadeX:[v2q('sx0',9),v2q('sx1',24),v2q('sxa',.42)],lit0:30,lit1:50});
+  {const G=v2at(cam,v2q('gmx',3),v2q('gmz',91));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:4.3});}
+  {const G=v2at(cam,v2q('yx',-26),v2q('yz',63));v2glass(c,G,{side:0,F:D3FM,S,t:tm,lv:3.6});
+    c.save();c.globalCompositeOperation='multiply';c.fillStyle=RG(c,G.x,G.y-4*G.s,0,10*G.s,[[0,'rgba(30,40,56,.75)'],[.7,'rgba(30,40,56,.55)'],[1,'rgba(30,40,56,0)']]);c.fillRect(G.x-10*G.s,G.y-14*G.s,20*G.s,20*G.s);c.restore();}
+  v2air(c,tm,LP);
+  v2hud(c,'23:40 · КЛУБ, ВИП');
+  if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,3],[3,5]]}],v2q('sy',1800));};
+const v2s=(k,d)=>{const v=Q.get(k);return v==null?d:'#'+v;};

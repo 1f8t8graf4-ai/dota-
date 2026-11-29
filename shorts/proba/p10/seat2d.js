@@ -85,4 +85,23 @@ const SEAT2D=(()=>{
     order.forEach(sd=>{if(o.before)o.before(sd);c.save();c.translate(p[0],p[1]);c.scale(p[3],p[3]);arm(c,S,o,sd);c.restore();});}
   // точка позы на экране
   const at=(p,q)=>[p[0]+q[0]*p[3],p[1]+q[1]*p[3]];
-  return {POSE,HAND,arms,arm,at,path};})();
+  // руки целиком с листа-эскиза (SEAT2D_ART[name], см фигуры): рукав светлый/тень, кожа светлая/тень, линии.
+  // o: {p, name, cloth:{L,D}, F, fade:[y0,y1] — сверху рукав растворяется в плечах, shadow — тень на столе и на животе}
+  let AC=null;
+  function art(c,S0,o){const A=SEAT2D_ART[o.name];if(!A)return;const p=o.p,W=c.canvas.width,H=c.canvas.height;
+    if(!AC)AC=document.createElement('canvas');AC.width=W;AC.height=H;const x=AC.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
+    const tr=cc=>{cc.translate(p[0],p[1]);cc.scale(p[3],p[3]);cc.translate(o.dx||0,o.dy||0);cc.scale(o.sx||1,o.sy||1);};
+    const ring=(cc,rings)=>{cc.beginPath();rings.forEach(r=>{cc.moveTo(r[0][0],r[0][1]);for(let i=1;i<r.length;i++)cc.lineTo(r[i][0],r[i][1]);cc.closePath();});};
+    const col={slvL:o.cloth.L,slvD:o.cloth.D,skinL:o.F.sk,skinD:o.F.ss,ink:S0.ol};
+    if(o.shadow!==false){x.save();tr(x);x.translate(0,1.2);x.filter=`blur(${Math.max(1,p[3]*1.1)}px)`;A.sil.forEach(r=>{ring(x,r);x.fillStyle='rgba(3,6,12,.5)';x.fill('evenodd');});x.restore();
+      x.save();tr(x);x.translate(0,-1.2);x.filter=`blur(${Math.max(1,p[3]*1.2)}px)`;A.sil.forEach(r=>{ring(x,r);x.fillStyle='rgba(20,26,40,.22)';x.fill('evenodd');});x.restore();x.filter='none';}
+    x.save();tr(x);A.parts.forEach(pt=>{ring(x,pt.d);x.fillStyle=col[pt.c];x.fill('evenodd');});x.restore();
+    // ночной свет: книзу и к краям темнее, сверху лёгкий холодный блик
+    x.save();x.globalCompositeOperation='source-atop';const y0=p[1]+(o.lit0??26)*p[3],y1=p[1]+(o.lit1??44)*p[3],g=x.createLinearGradient(0,y0,0,y1);
+    g.addColorStop(0,'rgba(220,236,255,.08)');g.addColorStop(.5,'rgba(6,8,14,0)');g.addColorStop(1,'rgba(6,8,14,.28)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    // бок в тени — как у торса (свет слева)
+    if(o.shadeX){const a0=p[0]+o.shadeX[0]*p[3],a1=p[0]+o.shadeX[1]*p[3],g3=x.createLinearGradient(a0,0,a1,0);g3.addColorStop(0,'rgba(6,8,14,0)');g3.addColorStop(1,`rgba(6,8,14,${o.shadeX[2]??.4})`);x.fillStyle=g3;x.fillRect(0,0,W,H);}
+    x.restore();
+    if(o.fade){const f0=p[1]+o.fade[0]*p[3],f1=p[1]+o.fade[1]*p[3];x.save();x.globalCompositeOperation='destination-in';const g2=x.createLinearGradient(0,f0,0,f1);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=g2;x.fillRect(0,0,W,H);x.restore();}
+    c.drawImage(AC,0,0);}
+  return {POSE,HAND,arms,arm,at,path,art};})();
