@@ -262,6 +262,7 @@ function d3mouth(c,S,o,sm){if(o<=.04)return;const h=.22+1.3*o,w=2.25+.2*o,y=-3.4
 // голова nightB, тень — по форме: на лбу граница правее (лоб круглый), заходит в глазницу, идёт по боку носа, под скулой шире, по челюсти к подбородку;
 // под глазом на теневой стороне — светлый треугольник; самая тёмная полоса — только мягко у края
 function d3Head(c,S,P){const F=P.F,sk=F.sk,ss=F.ss,sd=F.sd,rim=F.rim,d=P.dx||0;
+  if(P.art&&typeof FACE2D!=='undefined'&&FACE2D.draw(c,S,P.art,P))return; // лицо-рисунок (face2d.js)
   const ear=['M',8.5,-15,'C',10.9,-16.2,11.4,-11.6,10.6,-9.4,'C',10,-7.8,9.2,-7.5,8.5,-8,'Z'],earIn=['M',9.3,-13.4,'C',10.2,-13.3,10.3,-10.8,9.6,-10.1];
   gP(c,ear);gInk(c,S,ss,.8);gLine(c,S,earIn,.45,rgba(sd,.9));gP(c,gMir(ear));gInk(c,S,sk,.8);gLine(c,S,gMir(earIn),.45,rgba(ss,.9));
   const head=P.head;gP(c,head);c.fillStyle=sk;c.fill();
@@ -329,7 +330,7 @@ function d3Misha(c,S,P){const F=P.F,ty=P.ty,sh={c:'#b5bfcd',s:'#6b778b',d:'#454d
   const flap=['M',-7.4,3.1,'C',-8.4,6,-10.4,9.6,-12.6,12.6,'L',-6.6,11.4,'C',-4.8,12.6,-2.6,14,-.9,15.6,'C',-2.7,10.9,-5,6.8,-7.4,3.1,'Z'];
   gP(c,flap);gInk(c,S,'#c3ccd8',.8);gP(c,gMir(flap));gInk(c,S,sh.s,.8);
   c.save();c.translate(0,2);c.rotate(P.tilt||0);c.translate(0,-2);
-  d3Head(c,S,{F,soft:P.soft,head:P.head||D3MISHA_HEAD,dx:P.dx,open:P.open,low:.4,look:P.look,ey:-11.3,by:-14.7,bw:.95,brow:'#3a2c28',browsUp:P.browsUp,furrow:1,mouth:'smirk',stub:1,bald:1,lines:1,rimDx:-1.1,
+  d3Head(c,S,{F,soft:P.soft,head:P.head||D3MISHA_HEAD,dx:P.dx,art:P.art,artScale:P.artScale,open:P.open,low:.4,look:P.look,ey:-11.3,by:-14.7,bw:.95,brow:'#3a2c28',browsUp:P.browsUp,furrow:1,mouth:'smirk',stub:1,bald:1,lines:1,rimDx:-1.1,
     iris:'#4f86bd',iris2:'#7db0dc',irisR:.84,noseW:1.18,age:.85,talk:P.talk});
   c.restore();}
 // Вадим: пиджак, голубая рубашка, галстук; светлый зачёс; лицо круглое, моложе, нос маленький, глаза карие
@@ -352,7 +353,7 @@ function d3Vadim(c,S,P){const F=P.F,ty=P.ty,jk={c:'#1e2434',s:'#121722',d:'#0b0e
       cc.strokeStyle='rgba(40,32,24,.55)';cc.lineWidth=.3;gP(cc,['M',-6.4,-20,'C',-4.8,-23.8,-1,-25.8,2.6,-26]);cc.stroke();gP(cc,['M',0,-20.4,'C',2,-22.4,4.8,-23,7.4,-21.8]);cc.stroke();});
     gRim(cc,SS,hp,F.rim,.35,.45,0,.6);gP(cc,hp);gInk(cc,SS,null,1);};
   const hair0=hair;if(P.chin2)hair=(cc,SS)=>{hair0(cc,SS);gLine(cc,SS,['M',-4.4,1.3,'C',-2.2,2.5,2.2,2.5,4.4,1.3],.5,rgba(F.sd,.55));};
-  d3Head(c,S,{F,soft:P.soft,head:P.head||VADIM_HEAD,dx:P.dx,open:P.open,low:.42,look:P.look,ey:-11.6,by:-15.1,bw:.55,brow:'#6a5640',browUp:1,mouth:'flat',hair,rimDx:1.1,rim2:F.rim,rim2dx:-.9,
+  d3Head(c,S,{F,soft:P.soft,head:P.head||VADIM_HEAD,dx:P.dx,art:P.art,artScale:P.artScale,neckX:[-5.6,5.4],open:P.open,low:.42,look:P.look,ey:-11.6,by:-15.1,bw:.55,brow:'#6a5640',browUp:1,mouth:'flat',hair,rimDx:1.1,rim2:F.rim,rim2dx:-.9,
     iris:'#4a3624',iris2:'#6d5236',irisR:.7,noseW:.82,age:.25,talk:P.talk});
   c.restore();}
 // рука по точкам в мире J (плечо, локоть, запястье), полутолщины R (см): рукав одним куском с плечом —
