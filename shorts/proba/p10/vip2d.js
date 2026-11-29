@@ -143,10 +143,10 @@ function v2phone(c,cam,P0,ang,o={}){const ca=Math.cos(ang),sa=Math.sin(ang),hw=2
   for(let i=0;i<lo.length;i++){const j=(i+1)%lo.length;c.beginPath();c.moveTo(lo[i][0],lo[i][1]);c.lineTo(lo[j][0],lo[j][1]);c.lineTo(hi[j][0],hi[j][1]);c.lineTo(hi[i][0],hi[i][1]);c.closePath();c.fillStyle='#69737e';c.fill();}
   poly(hi);c.fillStyle='#07090d';c.fill();
   const sc=[pt(-2.55,-3.75,y1),pt(2.55,-3.75,y1),pt(2.55,3.75,y1),pt(-2.55,3.75,y1)];poly(sc);c.fillStyle='#0c1118';c.fill();
-  if(o.screen){const cv=o.screen,p00=pt(2.55,-3.75,y1),p10=pt(-2.55,-3.75,y1),p01=pt(2.55,3.75,y1);c.save();poly(sc);c.clip();
+  if(o.screen){const cv=o.screen,tv=o.toViewer,p00=tv?pt(-2.55,3.75,y1):pt(2.55,-3.75,y1),p10=tv?pt(2.55,3.75,y1):pt(-2.55,-3.75,y1),p01=tv?pt(-2.55,-3.75,y1):pt(2.55,3.75,y1);c.save();poly(sc);c.clip();
     c.transform((p10[0]-p00[0])/cv.width,(p10[1]-p00[1])/cv.width,(p01[0]-p00[0])/cv.height,(p01[1]-p00[1])/cv.height,p00[0],p00[1]);c.drawImage(cv,0,0);c.restore();}
   c.save();poly(hi);c.clip();const g0=pt(-hw,hl,y1),g1=pt(hw,-hl,y1);c.fillStyle=LG(c,g0[0],g0[1],g1[0],g1[1],[[0,'rgba(170,200,235,0)'],[.4,'rgba(170,200,235,0)'],[.5,'rgba(190,215,245,.2)'],[.6,'rgba(170,200,235,0)']]);c.fillRect(0,0,W,H);c.restore();
-  const fl=o.screen?-1:1,hb=pt(0,-4.95*fl,y1),ep=pt(0,5.0*fl,y1);c.strokeStyle='#3b4450';c.lineWidth=Math.max(1,hs*.12);c.beginPath();c.ellipse(hb[0],hb[1],hs*.45,hs*.45*.5,0,0,TAU);c.stroke();
+  const fl=o.screen&&!o.toViewer?-1:1,hb=pt(0,-4.95*fl,y1),ep=pt(0,5.0*fl,y1);c.strokeStyle='#3b4450';c.lineWidth=Math.max(1,hs*.12);c.beginPath();c.ellipse(hb[0],hb[1],hs*.45,hs*.45*.5,0,0,TAU);c.stroke();
   c.fillStyle='#2a313a';c.beginPath();c.ellipse(ep[0],ep[1],hs*.55,hs*.1,0,0,TAU);c.fill();
   poly(hi);c.strokeStyle='#b9c4cf';c.lineWidth=Math.max(1,hs*.13);c.stroke();
   if(o.screen){const q=cam.P(P0[0],y1,P0[1]);o.glowAt=[q[0],q[1],q[3]];}
@@ -208,7 +208,7 @@ function v2room(c,t,cam,o={}){const S={ol:'#0c0f17',lw:2.3,flat:true},TY=V2TY;
   const PM={F:D3FM,dx:1.0+.25*Math.sin(t*1.1),tilt:.05,ty:tyM,open:bl?.05:.44,look:.14,talk:0,browsUp:0,...(o.PM||{})};
   const PV={F:D3FV,dx:-1.3,tilt:-.07,ty:tyV,open:bv?.05:.5,look:-.42,talk:0,...(o.PV||{})};
   draw(lc,VAp,d3Vadim,PV);draw(lc,MIp,d3Misha,PM);
-  lc.save();lc.globalCompositeOperation='source-atop';for(let x=0;x<W;x+=8){const y=rimY(wx(x+4));lc.fillStyle=LG(lc,0,y-160,0,y,[[0,'rgba(6,8,14,0)'],[1,'rgba(6,8,14,.66)']]);lc.fillRect(x,y-160,8,160);}lc.restore();
+  lc.save();lc.globalCompositeOperation='source-atop';for(let x=0;x<W;x+=3){const y=rimY(wx(x+1.5));lc.fillStyle=LG(lc,0,y-160,0,y,[[0,"rgba(6,8,14,0)"],[1,"rgba(6,8,14,.66)"]]);lc.fillRect(x,y-160,3,160);}lc.restore();
   c.drawImage(L,0,0);
   // стол: матовое стекло в стальном кольце
   const rim=[];for(let i=0;i<=120;i++){const a=i/120*TAU;rim.push(cam.P(V2TC[0]+Math.cos(a)*V2TR,TY,V2TC[2]+Math.sin(a)*V2TR));}
@@ -395,3 +395,37 @@ V2.vipc=(c,t)=>{const cam=cam3({...lookAt([0,-114,0],[0,-100,200],1640,0),cy:HH/
   v2air(c,t,LP);
   v2hud(c,'23:40 · КЛУБ, ВИП');
   if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,2],[2,3],[3,5]]}],1590);};
+
+/* ---------- вариант 3 (29.11) — по отзыву Андрея и Gemini: без айфона и без сложных рук ----------
+   база — композиция варианта 1; камера выше и ближе — по грудь; руки уходят под край кадра;
+   на столе только стаканы; тени лиц мягкие (граница по боку носа, без треугольника на щеке);
+   −600 000 $ — отдельной перебивкой V2.vipi (айфон на столе крупно). */
+const v2q=(k,d)=>{const v=Q.get(k);return v==null?d:+v;};
+V2.vipb=(c,t)=>{const cam=cam3({...lookAt([v2q('ex',0),v2q('ey',-112),v2q('ez',-40)],[v2q('tx',0),v2q('ty',-106),v2q('tz',200)],v2q('f',2950),0),cy:HH/2+v2q('cy',-250)});
+  const MI=[v2q('mx',-15.5),-101,124],VA=[v2q('vx',17.5),-103,134];
+  const R=v2room(c,t,cam,{MI,VA,PM:{soft:1,dx:1.0,look:.1},PV:{soft:1,look:-.45}}),{S,LP}=R;
+  // стаканы на столе — без рук
+  [[v2q('g1x',-13),v2q('g1z',101),4.2],[v2q('g2x',16),v2q('g2z',105),3.8]].forEach(([x,z,lv])=>{const G=v2at(cam,x,z);v2glass(c,G,{side:0,F:D3FM,S,t,lv});});
+  v2air(c,t,LP);
+  v2hud(c,'23:40 · КЛУБ, ВИП');
+  if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,2],[2,3],[3,5]]}],v2q('sy',1780));};
+
+/* ---------- перебивка: айфон крупно на столе экраном к тебе — «Счёт клуба · −600 000 $» (без рук) ---------- */
+V2.vipi=(c,t)=>{const cam=cam3({...lookAt([v2q('ex',1),v2q('ey',-92),v2q('ez',70)],[v2q('tx',2),v2q('ty',-66),v2q('tz',92)],v2q('f',2300),0),cy:HH/2+v2q('cy',40)}),TY=V2TY;
+  c.fillStyle='#0b1018';c.fillRect(0,0,W,H);
+  // стекло стола: свет иллюминатора отражается полосой, к краям темнее
+  const rim=[];for(let i=0;i<=120;i++){const a=i/120*TAU;rim.push(cam.P(V2TC[0]+Math.cos(a)*V2TR,TY,V2TC[2]+Math.sin(a)*V2TR));}
+  PP(c,rim);c.fillStyle='#1d2c38';c.fill();c.save();PP(c,rim);c.clip();
+  c.fillStyle=LG(c,0,0,0,H,[[0,'#2d4253'],[.45,'#1f3141'],[1,'#0e1720']]);c.fillRect(0,0,W,H);
+  {const q=cam.P(-14,TY,118);c.save();c.translate(q[0],q[1]);c.rotate(-.5);c.scale(2.2,.42);c.fillStyle=RG(c,0,0,0,260,[[0,'rgba(220,238,255,.32)'],[.5,'rgba(220,238,255,.08)'],[1,'rgba(220,238,255,0)']]);c.fillRect(-300,-300,600,600);c.restore();}
+  c.restore();c.strokeStyle='#8fa3b4';c.lineWidth=9;PP(c,rim);c.stroke();c.strokeStyle='#0c0f17';c.lineWidth=2;PP(c,rim);c.stroke();
+  const S={ol:'#0c0f17',lw:2.3,flat:true};
+  // стакан — сзади справа
+  {const G=v2at(cam,v2q('gx',10.5),v2q('gz',108));v2glass(c,G,{side:0,F:D3FM,S,t,lv:4.2});}
+  // айфон: лёг на стол, чуть повёрнут к тебе; экран светит на стекло
+  const P0=[v2q('px',2),v2q('pz',90)],ang=v2q('pa',.16);
+  const o={screen:v2bankScreen(),toViewer:1};v2phone(c,cam,P0,ang,o);
+  if(o.glowAt){const [gx,gy,gs]=o.glowAt;c.save();c.globalCompositeOperation='screen';c.translate(gx,gy);c.scale(1,.55);c.fillStyle=RG(c,0,0,0,gs*11,[[0,'rgba(255,90,90,.13)'],[.4,'rgba(140,170,230,.08)'],[1,'rgba(140,170,230,0)']]);c.fillRect(-gs*12,-gs*12,gs*24,gs*24);c.restore();}
+  fin10(c,t,{warm:'#9fb8d8',cool:'#14203a',ga:.12,vig:.7,bloom:.2});
+  v2hud(c,'23:40 · КЛУБ, ВИП');
+  if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[1,0,1],g:[[0,1],[1,3]]}],v2q('sy',1720));};
