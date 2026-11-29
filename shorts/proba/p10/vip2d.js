@@ -219,34 +219,74 @@ function v2room(c,t,cam,o={}){const S={ol:'#0c0f17',lw:2.3,flat:true},TY=V2TY;
   [MIp,VAp].forEach(p=>{const q=[p[0],rimY(wx(p[0]))+10];c.save();c.globalCompositeOperation='multiply';c.translate(q[0],q[1]);c.scale(1,.28);c.fillStyle=RG(c,0,0,0,300,[[0,'rgba(4,7,12,.7)'],[1,'rgba(4,7,12,0)']]);c.fillRect(-320,-320,640,640);c.restore();});
   c.restore();
   c.strokeStyle='#8fa3b4';c.lineWidth=7;PP(c,rim);c.stroke();c.strokeStyle='rgba(226,238,248,.85)';c.lineWidth=2;c.beginPath();rim.slice(66,112).forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();c.strokeStyle='#0c0f17';c.lineWidth=2;PP(c,rim);c.stroke();
-  return {S,LP,MIp,VAp};}
-// предплечье к стакану: тень → кисть со стаканом → рукав до манжеты
-function v2armGlass(c,cam,S,t,o){const TY=V2TY,G=v2at(cam,o.g[0],o.g[1]),el=cam.P(o.el[0],TY-4.6,o.el[1]),sd=o.sd;
+  const rimS=X=>rimY(wx(X));
+  return {S,LP,MIp,VAp,rimS};}
+/* ---------- рука целиком: плечо → вдоль бока вниз → локоть на краю стола → предплечье → край манжеты ----------
+   одна трубка; у плеча растворяется в торсе (контура вокруг плеча нет), со стороны груди — только короткая складка у подмышки;
+   контур целиком — у предплечья, которое лежит на столе перед телом. who: {p — человек на экране, side −1/+1 — бок, cloth}. */
+let V2AC=null;
+function v2arm(c,S,o){const p=o.p,s=p[3],sd=o.side,cl=o.cloth,Hm=o.hem,E=o.elbow;
+  const P0=[p[0]+sd*19.2*s,p[1]+11*s],P1=[p[0]+sd*20.3*s,d3lp(P0[1],E[1],.55)],dH=Math.hypot(Hm[0]-E[0],Hm[1]-E[1]),F1=[d3lp(E[0],Hm[0],.5),d3lp(E[1],Hm[1],.5)-.04*dH];
+  const P=[P0,P1,E,F1,Hm],WS=[10.4*s,10.2*s,9.2*s,d3lp(8.6*s,o.hw*1.15,.5),o.hw];
+  const K=[],N=10;for(let i=0;i<P.length-1;i++){const a=P[Math.max(0,i-1)],b=P[i],q=P[i+1],e=P[Math.min(P.length-1,i+2)];
+    for(let k=0;k<N;k++){const u=k/N,u2=u*u,u3=u2*u,f=j=>.5*(2*b[j]+(-a[j]+q[j])*u+(2*a[j]-5*b[j]+4*q[j]-e[j])*u2+(-a[j]+3*b[j]-3*q[j]+e[j])*u3);K.push([f(0),f(1),d3lp(WS[i],WS[i+1],u*u*(3-2*u))]);}}
+  K.push([Hm[0],Hm[1],WS[4]]);const n=K.length,iE=2*N;
+  const Lp=[],Rp=[];for(let i=0;i<n;i++){const a=K[Math.max(0,i-1)],b=K[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],dd=Math.hypot(dx,dy)||1,nx=-dy/dd,ny=dx/dd,w=K[i][2]/2;
+    Lp.push([K[i][0]+nx*w,K[i][1]+ny*w]);Rp.push([K[i][0]-nx*w,K[i][1]-ny*w]);}
+  // на сгибе внутренний край не должен идти назад (иначе петля и зигзаг): такие точки прижимаем к последней верной
+  [Lp,Rp].forEach(A=>{let j=0;for(let i=1;i<n;i++){const a=K[Math.max(0,i-1)],b=K[Math.min(n-1,i+1)],tx=b[0]-a[0],ty=b[1]-a[1];
+    if((A[i][0]-A[j][0])*tx+(A[i][1]-A[j][1])*ty<=0)A[i]=[A[j][0],A[j][1]];else j=i;}});
+  const out=sd>0?Rp:Lp,inn=sd>0?Lp:Rp;
+  const path=(cc,from=0)=>{cc.beginPath();cc.moveTo(Lp[from][0],Lp[from][1]);for(let i=from+1;i<n;i++)cc.lineTo(Lp[i][0],Lp[i][1]);for(let i=n-1;i>=from;i--)cc.lineTo(Rp[i][0],Rp[i][1]);cc.closePath();};
+  const line=(cc,A,i0,i1,w,col)=>{cc.beginPath();for(let i=i0;i<=i1;i++){i>i0?cc.lineTo(A[i][0],A[i][1]):cc.moveTo(A[i][0],A[i][1]);}cc.lineWidth=w;cc.strokeStyle=col;cc.lineCap='round';cc.lineJoin='round';cc.stroke();};
+  if(o.castOnly){c.save();c.globalCompositeOperation='multiply';c.shadowColor='rgba(3,6,12,.8)';c.shadowBlur=30;c.shadowOffsetY=20;path(c,iE-2);c.fillStyle='rgba(20,28,40,.55)';c.fill();c.restore();return;}
+  if(!V2AC)V2AC=mk(W,H);const ac=V2AC.getContext('2d');ac.setTransform(1,0,0,1,0,0);ac.clearRect(0,0,W,H);ac.globalCompositeOperation='source-over';
+  // контур: снаружи — весь, со стороны груди — от локтя; поперёк — край рукава
+  ac.lineJoin='round';ac.lineCap='round';line(ac,out,0,n-1,2*S.lw,S.ol);line(ac,inn,iE-3,n-1,2*S.lw,S.ol);ac.beginPath();ac.moveTo(Lp[n-1][0],Lp[n-1][1]);ac.lineTo(Rp[n-1][0],Rp[n-1][1]);ac.lineWidth=2*S.lw;ac.strokeStyle=S.ol;ac.stroke();
+  path(ac);ac.fillStyle=sd>0?cl.s:cl.c;ac.fill();
+  ac.save();path(ac);ac.clip();
+    const band=(A,k0,k1,fill)=>{ac.beginPath();A.forEach((q,i)=>{const r=[d3lp(K[i][0],A[i][0],k0),d3lp(K[i][1],A[i][1],k0)];i?ac.lineTo(r[0],r[1]):ac.moveTo(r[0],r[1]);});for(let i=n-1;i>=0;i--)ac.lineTo(d3lp(K[i][0],A[i][0],k1),d3lp(K[i][1],A[i][1],k1));ac.closePath();ac.fillStyle=fill;ac.fill();};
+    band(inn,1.3,.5,sd>0?cl.d:cl.s);band(inn,1.3,.82,rgba(cl.d,.5));
+    if(sd>0)band(out,1.3,.8,rgba(o.rim||'#dcecff',.3));else band(out,1.3,.55,'rgba(255,255,255,.06)');
+    // сгиб локтя — одна короткая дуга со стороны груди
+    {const q=K[iE+2],w=q[2],m=inn[iE+2];ac.beginPath();ac.moveTo(m[0],m[1]);ac.quadraticCurveTo(d3lp(m[0],q[0],.55),d3lp(m[1],q[1],.55)-w*.12,d3lp(m[0],q[0],.9),d3lp(m[1],q[1],.9));ac.strokeStyle=rgba(cl.d,.9);ac.lineWidth=2.2;ac.lineCap='round';ac.stroke();}
+    // ниже, у стола, рука в тени тела
+    {const g=ac.createLinearGradient(0,P0[1],0,E[1]+.05*dH);g.addColorStop(0,'rgba(6,8,14,0)');g.addColorStop(.75,'rgba(6,8,14,.12)');g.addColorStop(1,'rgba(6,8,14,.35)');ac.fillStyle=g;ac.fillRect(0,0,W,H);}
+  ac.restore();
+  // складка у подмышки — коротко, со стороны груди
+  line(ac,inn,1,6,S.lw*.75,rgba(S.ol,.8));
+  if(o.cuffSeam){const i=Math.floor(n-1-(n-iE)*.16);ac.beginPath();ac.moveTo(Lp[i][0],Lp[i][1]);ac.lineTo(Rp[i][0],Rp[i][1]);ac.lineWidth=S.lw*.8;ac.strokeStyle=o.cuffSeam;ac.stroke();}
+  // у плеча рука растворяется в торсе
+  ac.globalCompositeOperation='destination-in';{const q=[d3lp(P0[0],E[0],.17),d3lp(P0[1],E[1],.17)],g=ac.createLinearGradient(P0[0],P0[1],q[0],q[1]);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');ac.fillStyle=g;ac.fillRect(0,0,W,H);}
+  ac.globalCompositeOperation='source-over';c.drawImage(V2AC,0,0);}
+function v2elbow(R,who){const p=who.p,s=p[3],x=p[0]+who.side*18.6*s;return [x,R.rimS(x)-1.2*s];}
+// рука со стаканом: тень предплечья → кисть со стаканом → рука от плеча до манжеты
+function v2armGlass(c,cam,S,t,o){const G=v2at(cam,o.g[0],o.g[1]),sd=o.sd,el=v2elbow(o.R,o.who);
   const k0=[G.x+sd*4.6*G.s,G.y-(4.6*G.kv+1.6*G.e)*G.s],dx=el[0]-k0[0],dy=el[1]-k0[1],dd=Math.hypot(dx,dy),fd=[dx/dd,dy/dd];
-  const sl=(hem,cast)=>{const m=[d3lp(el[0],hem[0],.5),d3lp(el[1],hem[1],.5)-.04*dd];v2sleeve(c,S,[[el[0],el[1]],m,hem],[o.w[0]*el[3],o.w[1]*(el[3]+G.s)/2,o.w[2]*G.s],o.col[0],o.col[1],{lit:o.lit,cast,castOnly:cast,rim:'#dcecff',deep:o.deep,fold:o.fold});};
   const r=v2glass(c,G,{side:sd,F:o.F,S,fd,cuff:o.cuff,t,lv:o.lv,dry:true}),hem=[G.x+r.hem[0]*G.s,G.y+r.hem[1]*G.s];
-  sl(hem,true);v2glass(c,G,{side:sd,F:o.F,S,fd,cuff:o.cuff,t,lv:o.lv});sl(hem,false);return G;}
-// ладонь на телефоне: телефон → тень рукава → кисть → рукав
+  const A={p:o.who.p,side:o.who.side,cloth:o.who.cloth,elbow:el,hem,hw:o.hw*G.s,rim:'#dcecff'};
+  v2arm(c,S,{...A,castOnly:true});v2glass(c,G,{side:sd,F:o.F,S,fd,cuff:o.cuff,t,lv:o.lv});v2arm(c,S,A);return G;}
+// ладонь на телефоне: телефон → тень предплечья → кисть → рука от плеча до запястья
 function v2armPhone(c,cam,S,o){const TY=V2TY,f=V3.n([o.fd[0],0,o.fd[1]]),W0=o.W,PHc=[W0[0]+f[0]*(9.9+7.4+3.9),W0[1]+f[2]*(9.9+7.4+3.9)],ang=Math.atan2(-f[0],f[2]);
   const po={screen:o.screen};v2phone(c,cam,PHc,ang,po);
   const ca=Math.cos(ang),sa=Math.sin(ang),onPhone=(x,z)=>{const dx=x-PHc[0],dz=z-PHc[1],u=dx*ca+dz*sa,v=-dx*sa+dz*ca;return Math.abs(u)<3.1&&Math.abs(v)<6.1?.93:0;};
-  const el=cam.P(o.el[0],TY-4.6,o.el[1]),hw=[W0[0]-f[0]*1.2,W0[1]-f[2]*1.2],hm=cam.P(hw[0],TY-4.4,hw[1]),dd=Math.hypot(hm[0]-el[0],hm[1]-el[1]);
-  const pts=[[el[0],el[1]],[d3lp(el[0],hm[0],.5),d3lp(el[1],hm[1],.5)-.04*dd],[hm[0],hm[1]]],ws=[o.w[0]*el[3],o.w[1]*(el[3]+hm[3])/2,o.w[2]*hm[3]];
-  v2sleeve(c,S,pts,ws,o.col[0],o.col[1],{lit:o.lit,cast:true,castOnly:true});
+  const el=v2elbow(o.R,o.who),hw=[W0[0]-f[0]*1.2,W0[1]-f[2]*1.2],hm=cam.P(hw[0],TY-4.4,hw[1]);
+  const A={p:o.who.p,side:o.who.side,cloth:o.who.cloth,elbow:el,hem:[hm[0],hm[1]],hw:o.hw*hm[3],cuffSeam:o.cuffSeam,rim:'#dcecff'};
+  v2arm(c,S,{...A,castOnly:true});
   v2flatHand(c,cam,{F:o.F,S,W:W0,fd:o.fd,hand:o.hand,onPhone});
-  v2sleeve(c,S,pts,ws,o.col[0],o.col[1],{lit:o.lit,rim:'#dcecff',deep:o.deep,cuffSeam:o.cuffSeam,fold:o.fold});
+  v2arm(c,S,A);
   if(po.glowAt){const [gx,gy,gs]=po.glowAt;c.save();c.globalCompositeOperation='screen';c.translate(gx,gy-gs*1.5);c.scale(1,.75);c.fillStyle=RG(c,0,0,0,gs*11,[[0,'rgba(150,190,255,.34)'],[.4,'rgba(130,170,245,.12)'],[1,'rgba(130,170,245,0)']]);c.fillRect(-gs*12,-gs*12,gs*24,gs*24);c.restore();}}
 function v2air(c,t,LP){c.save();c.globalCompositeOperation='screen';c.fillStyle=RG(c,LP[0],LP[1],0,900,[[0,'rgba(120,160,220,.12)'],[1,'rgba(120,160,220,0)']]);c.fillRect(0,0,W,H);c.restore();
   fin10(c,t,{warm:'#9fb8d8',cool:'#14203a',ga:.12,vig:.66,bloom:.2});}
 
 /* ---------- вариант 1 — строго по списку Gemini ---------- */
 V2.vip=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],1520,0),cy:HH/2-150});
-  const {S,LP}=v2room(c,t,cam);
+  const R=v2room(c,t,cam),{S,LP}=R,CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
   // Вадим: правая рука держит стакан (рука слева от стакана)
-  v2armGlass(c,cam,S,t,{g:[22.5,92],el:[12.5,117],sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],col:['#1e2434','#0f131d'],w:[9.4,8.2,6.6],lit:1,deep:'#020306',lv:4.0});
+  v2armGlass(c,cam,S,t,{g:[22.5,92],R,who:{p:R.VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0});
   // Миша: левая рука — стакан, правая лежит на телефоне (кончики пальцев на стекле)
-  v2armGlass(c,cam,S,t,{g:[3.5,93.5],el:[-5.5,114.5],sd:-1,F:D3FM,cuff:['#c3ccd8','#7d889c'],col:['#b5bfcd','#6b778b'],w:[8.8,7.6,6.2],lit:1,lv:4.5});
-  v2armPhone(c,cam,S,{W:[-26,99.5],fd:[.68,-.73],hand:'R',el:[-44,115],F:D3FM,col:['#b5bfcd','#6b778b'],w:[8.8,7.6,6.0],lit:1,cuffSeam:'#7d889c',fold:'#7d889c'});
+  v2armGlass(c,cam,S,t,{g:[3.5,93.5],R,who:{p:R.MIp,side:1,cloth:CM},sd:-1,F:D3FM,cuff:['#c3ccd8','#7d889c'],hw:6.3,lv:4.5});
+  v2armPhone(c,cam,S,{W:[-26,99.5],fd:[.68,-.73],hand:'R',R,who:{p:R.MIp,side:-1,cloth:CM},F:D3FM,hw:6.2,cuffSeam:'#7d889c'});
   v2air(c,t,LP);
   v2hud(c,'23:40 · КЛУБ, ВИП');
   if(Q.get('subs')!=='0')d3subs(c,t,[{a:.3,b:3,w:['ДРУГ','МИША','ХОЧЕТ','ТВОИ','ДЕНЬГИ'],k:[0,0,1,0,1],g:[[0,2],[2,3],[3,5]]}],1130);};
@@ -271,16 +311,16 @@ function v2folds(c,S,P,who){c.save();c.translate(P.p[0],P.p[1]);c.scale(P.p[3],P
   c.restore();}
 V2.vipc=(c,t)=>{const cam=cam3({...lookAt([0,-114,0],[0,-100,200],1640,0),cy:HH/2-200});
   const MI=[-19,-99,115],VA=[30,-104,140];
-  const {S,LP,MIp,VAp}=v2room(c,t,cam,{MI,VA,PM:{dx:.4,tilt:.035,look:.05,browsUp:.25},PV:{dx:-1.6,look:-.5,tilt:-.05}});
+  const R=v2room(c,t,cam,{MI,VA,PM:{dx:.4,tilt:.035,look:.05,browsUp:.25},PV:{dx:-1.6,look:-.5,tilt:-.05}}),{S,LP,MIp,VAp}=R,CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
   v2folds(c,S,{p:VAp},'v');v2folds(c,S,{p:MIp},'m');
   // розовый свет клуба из-за двери слева — по стене, плечу и затылку Миши
   {const pu=.85+.15*Math.sin(t*5.5);c.save();c.globalCompositeOperation='screen';const pg=mk(W,H),px=pg.getContext('2d');px.fillStyle=LG(px,0,0,520,0,[[0,`rgba(255,62,168,${.3*pu})`],[.45,`rgba(255,62,168,${.08*pu})`],[1,'rgba(255,62,168,0)']]);px.fillRect(0,0,W,H);px.globalCompositeOperation='destination-in';px.fillStyle=LG(px,0,0,0,1700,[[0,'rgba(0,0,0,1)'],[.7,'rgba(0,0,0,.8)'],[1,'rgba(0,0,0,0)']]);px.fillRect(0,0,W,H);c.drawImage(pg,0,0);c.restore();
 }
   // Вадим: стакан на столе, косится на Мишу
-  v2armGlass(c,cam,S,t,{g:[25,99],el:[16,121],sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],col:['#1e2434','#0f131d'],w:[9.4,8.2,6.6],lit:1,deep:'#020306',lv:4.0});
+  v2armGlass(c,cam,S,t,{g:[25,99],R,who:{p:VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0});
   // Миша: левая рука держит стакан, правая двигает к тебе телефон
-  v2armGlass(c,cam,S,t,{g:[5,92],el:[-4,115],sd:-1,F:D3FM,cuff:['#c3ccd8','#7d889c'],col:['#b5bfcd','#6b778b'],w:[8.8,7.6,6.2],lit:1,lv:4.5});
-  v2armPhone(c,cam,S,{W:[-17,95.5],fd:[.32,-.95],hand:'R',el:[-25,117],F:D3FM,col:['#b5bfcd','#6b778b'],w:[8.8,7.6,6.0],lit:1,cuffSeam:'#7d889c',fold:'#7d889c',screen:v2bankScreen()});
+  v2armGlass(c,cam,S,t,{g:[5,92],R,who:{p:MIp,side:1,cloth:CM},sd:-1,F:D3FM,cuff:['#c3ccd8','#7d889c'],hw:6.3,lv:4.5});
+  v2armPhone(c,cam,S,{W:[-17,95.5],fd:[.32,-.95],hand:'R',R,who:{p:MIp,side:-1,cloth:CM},F:D3FM,hw:6.2,cuffSeam:'#7d889c',screen:v2bankScreen()});
   // твой стакан — ближе всех к камере, в тени
   {const G=v2at(cam,-20.5,61);c.save();v2glass(c,G,{side:0,F:D3FM,S,t,lv:3.6});c.restore();
     c.save();c.globalCompositeOperation='multiply';c.fillStyle=RG(c,G.x,G.y-4*G.s,0,10*G.s,[[0,'rgba(30,40,56,.8)'],[.7,'rgba(30,40,56,.6)'],[1,'rgba(30,40,56,0)']]);c.fillRect(G.x-10*G.s,G.y-14*G.s,20*G.s,20*G.s);c.restore();}
