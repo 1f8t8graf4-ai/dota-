@@ -555,7 +555,7 @@ V2.vipf=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],v2q('f',1520),0
 /* вариант 7 — vipg (29.11): лица с листа Gemini (face2d.js) вместо наших голов, всё остальное — как vipf */
 V2.vipg=(c,t)=>{const cam=cam3({...lookAt([0,-122,0],[0,-95,200],v2q('f',1520),0),cy:HH/2+v2q('cy',-150)});
   const tm=v2q('tm',t),CM={c:'#b5bfcd',s:'#6b778b',d:'#454d60'},CV={c:'#1e2434',s:'#121722',d:'#0b0e16'};
-  const R=v2room(c,tm,cam,{PM:{soft:1,dx:.6,look:.1,talk:0,browsUp:-.15,art:'misha',artScale:v2q('ams',1.06)},PV:{soft:1,look:-.45,head:VADIM_ROUND,chin2:1,art:'vadim',artScale:v2q('avs',1.04)}}),{S,LP}=R;
+  const R=v2room(c,tm,cam,{PM:{soft:1,dx:.6,look:.1,talk:0,browsUp:-.15,art:'misha',artScale:v2q('ams',1.22),flip:v2q('mfl',1),artRim:1.1},PV:{soft:1,look:-.45,head:VADIM_ROUND,chin2:1,art:'vadim',artScale:v2q('avs',1.24),flip:v2q('vfl',1),artRim:-1.1}}),{S,LP}=R;
   v2armGlass(c,cam,S,tm,{g:[v2q('gvx',22.5),v2q('gvz',93)],R,who:{p:R.VAp,side:-1,cloth:CV},sd:-1,F:D3FV,cuff:['#9db4d2','#6f86a6'],hw:6.8,lv:4.0,shade:'L',fk:v2q('fk',.72)});
   // айфон под нижней кистью: верхняя рамка под кончиками пальцев
   {const T=SEAT2D.at(R.MIp,[v2q('tfx',15.2),v2q('tfy',38.6)+v2q('ady',6.5)]),Q=v2solve(cam,T),pa=v2q('pa',-.25),k=5.76-v2q('ov',.4);
