@@ -21,7 +21,7 @@ def ell(shape, cx, cy, rx, ry, fe):
     m = np.zeros(shape[:2], np.float32); cv2.ellipse(m, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, 1, -1)
     return cv2.GaussianBlur(m, (0, 0), fe)
 class Puppet:
-    def __init__(s, name, cut, sheet, heads, place, sc, lampSide, eyes, mouth):
+    def __init__(s, name, cut, sheet, heads, place, sc, lampSide, eyes, mouth, rig):
         a = cv2.imread(D + '/' + cut, cv2.IMREAD_UNCHANGED); s.base = night(f32(a[..., :3])); al = f32(a[..., 3])
         # край: на 1 px внутрь, цвет края берём изнутри (без серой каймы фона)
         al = cv2.erode(al, np.ones((3, 3), np.uint8), iterations=3); inner = cv2.erode((al > .99).astype(np.float32), np.ones((5, 5), np.uint8))
@@ -42,17 +42,39 @@ class Puppet:
                 ring = (m > .05) & (m < .5)
                 if ring.sum() > 50:
                     d = (s.base[ring] - v[ring]).mean(0); v += d * m[..., None]
-        s.place, s.sc, s.side = place, sc, lampSide
+        s.place, s.sc, s.side, s.rig = place, sc, lampSide, rig
         # контурный свет со стороны лампы
         k = 5; sh = np.zeros_like(s.al); dx = -s.side * k
         if dx > 0: sh[:, dx:] = s.al[:, :-dx]
         else: sh[:, :dx] = s.al[:, -dx:]
         rim = np.clip(s.al - sh, 0, 1); rim = cv2.GaussianBlur(rim, (0, 0), 1.6)
         yy = np.linspace(1, .25, h)[:, None]; s.rim = rim * yy
-    def img(s, eye=0, mouth=0):
+    def jaw(s, b, o, wf):
+        # o 0..1 — насколько открыт рот, wf — ширина щели (А шире, О уже)
+        if o < .02: return b
+        mx, my, mw, chin, fw, J = s.rig; h, w = b.shape[:2]
+        x0, x1, y0, y1 = int(mx - fw * 2), int(mx + fw * 2), int(my - 10), int(chin + 40)
+        Y, X = np.mgrid[y0:y1, x0:x1].astype(np.float32)
+        d = o * J
+        fy = np.clip((Y - my + 1) / 4, 0, 1) * np.clip(1 - (Y - chin) / 26, 0, 1)
+        fx = np.exp(-((X - mx) / fw) ** 2)
+        dy = d * fy * fx
+        out = b.copy(); out[y0:y1, x0:x1] = cv2.remap(b, X, Y - dy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        # щель рта: тёмная, сверху тонкая полоска зубов (только на широком «А»)
+        cav = np.zeros((h, w), np.float32); ry = max(1., d * .55); rx = mw / 2 * wf
+        cv2.ellipse(cav, (int(mx * 4), int((my + d * .5) * 4)), (int(rx * 4), int(ry * 4)), 0, 0, 360, 1, -1, cv2.LINE_AA, 2)
+        cav = cv2.GaussianBlur(cav, (0, 0), .7)[..., None]
+        out = out * (1 - cav) + np.array([.07, .05, .09], np.float32) * cav
+        if wf > .6 and d > 4:
+            th = np.zeros((h, w), np.float32)
+            cv2.ellipse(th, (int(mx * 4), int((my + d * .18) * 4)), (int(rx * .7 * 4), int(d * .16 * 4)), 0, 0, 360, 1, -1, cv2.LINE_AA, 2)
+            th = cv2.GaussianBlur(th, (0, 0), .6)[..., None] * cav
+            out = out * (1 - th * .8) + np.array([.62, .64, .68], np.float32) * th * .8
+        return out
+    def img(s, eye=0, mouth=(0, .7)):
         b = s.base.copy()
         if eye: b = b * (1 - s.meye[..., None]) + s.var[eye] * s.meye[..., None]
-        if mouth: b = b * (1 - s.mmouth[..., None]) + s.var[mouth] * s.mmouth[..., None]
+        b = s.jaw(b, *mouth)
         b = b + s.rim[..., None] * np.array([1., .93, .82], np.float32) * .8
         # книзу (к столу) темнее, лёгкий холодный налёт
         h = b.shape[0]; g = np.linspace(0, 1, h)[:, None, None]
@@ -69,14 +91,14 @@ class Puppet:
             return dst * (1 - m[..., None] * .8)
         im = cv2.warpAffine(s.img(eye, mouth), M, (W, H), flags=cv2.INTER_CUBIC)
         return dst * (1 - al[..., None]) + im * al[..., None]
-MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 280, 1262), .77, +1, (425, 238, 78, 30), (428, 338, 82, 58))
-VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 812, 1262), .77, -1, (448, 257, 72, 27), (432, 345, 70, 50))
+MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 318, 1300), .68, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
+VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 742, 1300), .68, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
 # --- телефон под пальцами Миши
 def phone_layer():
     w, h = 300, 600; P = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
     d.rounded_rectangle((0, 0, w - 1, h - 1), 46, fill=(18, 20, 26, 255), outline=(150, 160, 175, 255), width=6)
     d.rounded_rectangle((16, 16, w - 17, h - 17), 34, fill=(10, 12, 18, 255))
-    fnt = ImageFont.truetype(D + '/../../../../../../../home/user/dota-/shorts/fonts/rubik-var.ttf' if False else '/home/user/dota-/shorts/fonts/rubik-var.ttf', 46)
+    fnt = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 46)
     try: fnt.set_variation_by_axes([800])
     except Exception: pass
     f2 = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 26)
@@ -87,7 +109,7 @@ def phone_layer():
 PH = phone_layer()
 def draw_phone(dst, t):
     h, w = PH.shape[:2]
-    cx, cy = 500, 1302; L, Wd, ang = 215, 92, -.3  # длина вдаль (сжата перспективой), ширина
+    cx, cy = 486, 1336; L, Wd, ang = 200, 86, -.3  # длина вдаль (сжата перспективой), ширина
     ca, sa = math.cos(ang), math.sin(ang)
     # углы телефона на столе: верх (дальний край) уже — лёгкая перспектива
     def pt(u, v): return [cx + u * Wd * ca - v * L * .42 * sa, cy + u * Wd * sa * .45 + v * L * .42 * ca]
@@ -103,10 +125,15 @@ def draw_phone(dst, t):
 # --- речь Миши: слоги → рот (0 закрыт, 2 «А», 3 «О», 4 «М/Е»)
 SYL = [('О', .45), ('Е', .70), ('А', .90), ('О', 1.18), ('Е', 1.38), ('О', 1.62), ('Е', 1.82), ('Е', 2.08), ('Е', 2.30)]
 VIS = {'А': 2, 'О': 3, 'Е': 4}
+SHP = {'А': (1.0, .8), 'О': (.8, .48), 'Е': (.5, .9)}
 def mouth_at(t):
+    best = (0., .7)
     for v, t0 in SYL:
-        if t0 <= t < t0 + .15: return VIS[v]
-    return 0
+        u = (t - t0 + .03) / .2
+        if 0 <= u <= 1:
+            o = math.sin(math.pi * u) ** 1.3 * SHP[v][0]
+            if o > best[0]: best = (o, SHP[v][1])
+    return best
 WORDS = [('ДРУГ', .40, 0), ('МИША', .66, 0), ('ХОЧЕТ', 1.12, 1), ('ТВОИ', 1.58, 0), ('ДЕНЬГИ', 2.02, 1)]
 def blink(t, ts): return 1 if any(b <= t < b + .14 for b in ts) else 0
 FB = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 84)
@@ -137,13 +164,13 @@ def frame(t):
     sc = room.copy()
     sc = MI.draw(sc, t, 0, 0, True); sc = VA.draw(sc, t, 0, 0, True)
     sc = draw_phone(sc, t)
-    sc = VA.draw(sc, t, blink(t, [1.6, 4.1]) and 1, 0)
+    sc = VA.draw(sc, t, blink(t, [1.6, 4.1]) and 1, (0, .7))
     sc = MI.draw(sc, t, blink(t, [.15, 2.75, 4.4]) and 1, mouth_at(t))
     # свет лампы мягко поверх (воздух)
     yy, xx = np.mgrid[0:H, 0:W]
     # камера: медленный наезд на Мишу
     k = 1 + .07 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR)))
-    cx, cy = 470, 1050
+    cx, cy = 470, 1100
     M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
     sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sc = sc * VIG
