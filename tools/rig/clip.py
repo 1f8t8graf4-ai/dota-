@@ -107,15 +107,15 @@ class Puppet:
         M = np.array([[s.sc, -sway / 600, fx - s.sc * ax], [0, s.sc * br, fy - s.sc * br * ay]], np.float32)
         al = cv2.warpAffine(Puppet.warp([s.al], ops)[0] if ops else s.al, M, (W, H), flags=cv2.INTER_LINEAR)
         if shadowOnly:
-            m = cv2.GaussianBlur(np.roll(al, 10, 0), (0, 0), 9) * .55; m[:1440] = 0; m = cv2.GaussianBlur(m, (0, 0), 3)  # тень только на столе
+            m = cv2.GaussianBlur(np.roll(al, 10, 0), (0, 0), 9) * .55; m[:1300] = 0; m = cv2.GaussianBlur(m, (0, 0), 3)  # тень только на столе
             return dst * (1 - m[..., None] * .8)
         rgb = s.img(eye, mouth)
         if ops:
             rgb, a0 = Puppet.warp([rgb, s.al], ops); al = cv2.warpAffine(a0, M, (W, H), flags=cv2.INTER_LINEAR)
         im = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
         return dst * (1 - al[..., None]) + im * al[..., None]
-MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 330, 1522), .64, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
-VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 752, 1522), .64, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
+MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 332, 1362), .64, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
+VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 750, 1362), .64, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
 # --- телефон под пальцами Миши
 def phone_layer():
     w, h = 300, 600; P = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
@@ -132,7 +132,7 @@ def phone_layer():
 PH = phone_layer()
 def draw_phone(dst, t):
     h, w = PH.shape[:2]
-    k = push(t); cx, cy = 490 + 26 * k * MI.sc, 1556 + 11 * k * MI.sc; L, Wd, ang = 190, 80, -.3  # длина вдаль (сжата перспективой), ширина
+    k = push(t); cx, cy = 490 + 26 * k * MI.sc, 1398 + 11 * k * MI.sc; L, Wd, ang = 190, 80, -.3  # длина вдаль (сжата перспективой), ширина
     ca, sa = math.cos(ang), math.sin(ang)
     # углы телефона на столе: верх (дальний край) уже — лёгкая перспектива
     def pt(u, v): return [cx + u * Wd * ca - v * L * .42 * sa, cy + u * Wd * sa * .45 + v * L * .42 * ca]
@@ -215,7 +215,7 @@ def frame(t):
     yy, xx = np.mgrid[0:H, 0:W]
     # камера: медленный наезд на Мишу
     k = 1.22 * (1 + .06 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
-    cx, cy = 540, 1400
+    cx, cy = 540, 1250
     M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
     sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sc = sc * VIG
