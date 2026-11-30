@@ -15,7 +15,7 @@ room = room[8:8 + H]
 room = f32(room)
 LAMP = (round(720 * rs), round(800 * rs) - 8)
 # --- «ночь» для людей: меньше насыщенности, холоднее, чуть темнее
-def night(bgr, sat=.92, mul=(1.0, 1.0, .97), gam=.97):
+def night(bgr, sat=.88, mul=(1.05, 1.01, .94), gam=.92):
     l = (bgr * [.114, .587, .299]).sum(-1, keepdims=True)
     c = l + (bgr - l) * sat
     c = c * np.array(mul, np.float32)
@@ -118,9 +118,12 @@ class Puppet:
             al = al * cv2.warpAffine(r, M, (W, H))
         im = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
         return dst * (1 - al[..., None]) + im * al[..., None]
-MI = Puppet('mi', 'mi2_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 332, 1400), .64, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
-MI.fixed = [(585, 705, 0, 34, 40, 640, None)]  # рукав правой руки уходит вниз, за стол (руки нет — она под столом)
-VA = Puppet('va', 'vad2_a.png', None, None, (520, 880, 812, 1354), .66, -1, (350, 266, 60, 22), (350, 340, 50, 40), (350, 340, 40, 380, 40, 0))
+MI = Puppet('mi', 'mi2_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 372, 1400), .64, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
+MI.fixed = [(585, 705, 0, 34, 40, 640, None)]
+_st = (cv2.imread(D + '/src/mi2.jpg').astype(int)); _w = (_st[..., 2] - _st[..., 0] > 14)
+_bx = np.zeros(_w.shape, bool); _bx[745:890, 176:305] = True
+MI.al[cv2.dilate((_w & _bx).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool) & _bx] = 0  # рукав правой руки уходит вниз, за стол (руки нет — она под столом)
+VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 792, 1327), .66, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
 # --- стол из комнаты отдельным слоем: перекрывает туловища, под руками и телефоном
 def table_mask():
     m = np.zeros((H, W), np.float32); k = rs
@@ -133,7 +136,10 @@ TMASK = table_mask(); ROOM0 = room.copy()
 def table_over(dst): return dst * (1 - TMASK) + ROOM0 * TMASK
 # --- рука Миши с телефоном — отдельный слой (рисунок Gemini), экран дорисован
 ARM = cv2.imread(D + '/arm_a.png', cv2.IMREAD_UNCHANGED)
-ARM_RGB = night(f32(ARM[..., :3])); ARM_A = cv2.GaussianBlur(cv2.erode(f32(ARM[..., 3]), np.ones((3, 3), np.uint8), iterations=2), (0, 0), .8)
+ARM_RGB = night(f32(ARM[..., :3]))
+_a = ARM[..., :3].astype(int); _cool = (_a[..., 2] - _a[..., 0] < 8) & (_a.mean(-1) > 120)  # белый рукав
+_ka = f32(ARM[..., 3]); _ka[:, :236] = 0; _ka[(_cool) & (np.arange(_ka.shape[1])[None, :] < 330)] = 0
+ARM_A = cv2.GaussianBlur(cv2.erode(_ka, np.ones((3, 3), np.uint8), iterations=2), (0, 0), .8)
 def arm_screen():
     g = ARM[..., :3].astype(int); Lm = g.mean(-1); st = g.max(-1) - g.min(-1)
     m = np.zeros(Lm.shape, np.uint8); m[425:560, 600:985] = ((Lm > 52) & (Lm < 110) & (st < 16))[425:560, 600:985]
@@ -161,15 +167,15 @@ def arm_rgb():
     m = cv2.GaussianBlur(m[..., 0], (0, 0), .7)[..., None]
     return b * (1 - m) + SCR_IM * m
 ARM_IMG = arm_rgb()
-AS = .70  # масштаб руки к рисунку Миши
+AS = .66  # масштаб руки к рисунку Миши (по толщине предплечья)
 def arm_draw(dst, t, shadowOnly=False):
-    k = push(t); d = 130 * k  # толчок: предплечье скользит по столу к Вадиму (в px рисунка Миши)
-    ang = -.035 * k
+    k = push(t); d = 150 * k  # толчок: предплечье выдвигается из рукава к Вадиму (px рисунка Миши)
+    ang = -.03 * k
     ax, ay, fx, fy = MI.place; sc = MI.sc
-    # рука: точка рукава (180,330) → в рисунке Миши (168 + d, 800 + d*.12)
-    px, py = 168 + d, 800 + .12 * d
+    # начало предплечья (262,350) на картинке руки → под манжетой Миши (196,818), едет вдоль руки
+    px, py = 150 + d, 815 + .1 * d
     c, s_ = math.cos(ang) * AS, math.sin(ang) * AS
-    A = np.array([[c, -s_, px - (c * 180 - s_ * 330)], [s_, c, py - (s_ * 180 + c * 330)], [0, 0, 1]])
+    A = np.array([[c, -s_, px - (c * 262 - s_ * 350)], [s_, c, py - (s_ * 262 + c * 350)], [0, 0, 1]])
     B = np.array([[sc, 0, fx - sc * ax], [0, sc, fy - sc * ay], [0, 0, 1]])
     M = (B @ A)[:2].astype(np.float32)
     al = cv2.warpAffine(ARM_A, M, (W, H))
@@ -230,31 +236,32 @@ def nod(t):
     return v
 def mi_ops(t):
     k = push(t); n = nod(t)
-    return [(425, 235, 1.2 * n, 4.2 * n, 120, None, 392)]
+    return [(425, 235, 1.2 * n + 5 * k, 4.2 * n + 2 * k, 120, None, 392), (250, 600, 9 * k, 3 * k, 200, None, 760),
+            (150, 805, 75 * k, 8 * k, 95, 705, None)]  # манжета (локоть) едет за рукой
 def va_ops(t):
-    tap = 2.2 * max(0, math.sin(2 * math.pi * 3.2 * t)) * ease((t - .3) / .2) * (1 - ease((t - 1.6) / .2))  # пальцы по столу
+    sw = 2.6 * math.sin(2 * math.pi * 1.7 * t) * ease((t - .35) / .3) * (1 - ease((t - 1.7) / .3))
     br = -4.5 * ease((t - 2.0) / .18) * (1 - .6 * ease((t - 2.9) / .5))
-    lk = ease((t - 2.6) / .35)
-    return [(612, 838, 0, -tap, 26, None, None),
-            (318, 243, 0, br, 17, None, 256), (390, 247, 0, br, 19, None, 258),
-            (318, 266, -2.4 * lk, 1.6 * lk, 6, None, None), (386, 268, -2.4 * lk, 1.6 * lk, 6, None, None),
-            (372, 270, -4 * lk, 4.5 * lk, 112, None, 378)]
+    lk = ease((t - 2.7) / .35)
+    return [(312, 845, sw, -abs(sw) * .25, 52, None, None),
+            (402, 233, 0, br, 17, None, 248), (468, 230, 0, br, 19, None, 246),
+            (407, 257, -2.2 * lk, 1.6 * lk, 6, None, None), (464, 257, -2.2 * lk, 1.6 * lk, 6, None, None),
+            (470, 260, -3.5 * lk, 4.5 * lk, 115, None, 398)]
 def frame(t):
     sc = room.copy()
-    sc = VA.draw(sc, t, 0, (0, .7), False, va_ops(t))
+    sc = VA.draw(sc, t, blink(t, [1.5, 4.3]) and 1, (0, .7), False, va_ops(t))
     sc = MI.draw(sc, t, blink(t, [.15, 3.5, 4.6]) and 1, mouth_at(t), False, mi_ops(t))
     sc = table_over(sc)
     sc = VA.draw(sc, t, 0, 0, True, va_ops(t))
-    sc = VA.draw(sc, t, 0, (0, .7), False, va_ops(t), rect=(370, 735, 670, 880))
-    sc = MI.draw(sc, t, 0, (0, .7), False, mi_ops(t), rect=(80, 715, 310, 885))
+    sc = VA.draw(sc, t, blink(t, [1.5, 4.3]) and 1, (0, .7), False, va_ops(t), rect=(170, 730, 585, 925))
     sc = arm_draw(sc, t, True)
     sc = arm_draw(sc, t)
+    sc = MI.draw(sc, t, 0, (0, .7), False, mi_ops(t), rect=(55, 700, 335, 892))
     # свет лампы мягко поверх (воздух)
     yy, xx = np.mgrid[0:H, 0:W]
     # камера: медленный наезд на Мишу
-    k = 1.22 * (1 + .06 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
-    cx, cy = 540, 1250
-    M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
+    k = 1.28 * (1 + .05 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
+    cx, cy, tx, ty = 545, 1150, 540, 985  # точка сцены (cx,cy) → в кадр (tx,ty): головы выше, стол под сабами
+    M = np.array([[k, 0, tx - k * cx], [0, k, ty - k * cy]], np.float32)
     sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sc = sc * VIG
     rng = np.random.default_rng(int(t * FPS)); sc = sc + (rng.standard_normal((H, W, 1)).astype(np.float32) * .012)
