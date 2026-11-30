@@ -12,7 +12,7 @@ room = cv2.resize(room, (W, round(room.shape[0] * rs)), interpolation=cv2.INTER_
 room = f32(room)
 LAMP = (round(720 * rs), round(800 * rs) - 8)
 # --- «ночь» для людей: меньше насыщенности, холоднее, чуть темнее
-def night(bgr, sat=.66, mul=(1.0, .88, .78), gam=1.1):
+def night(bgr, sat=.86, mul=(1.0, .97, .93), gam=1.0):
     l = (bgr * [.114, .587, .299]).sum(-1, keepdims=True)
     c = l + (bgr - l) * sat
     c = c * np.array(mul, np.float32)
@@ -183,9 +183,16 @@ VIG = vignette()
 ease = lambda u: 0 if u <= 0 else 1 if u >= 1 else u * u * (3 - 2 * u)
 def push(t):  # Миша подталкивает телефон к Вадиму: 2.45–3.05 с
     return ease((t - 2.45) / .6)
+NODS = [(1.12, 1.0), (2.02, 1.2), (.66, .5)]  # «ХОЧЕТ», «ДЕНЬГИ», «МИША»
+def nod(t):
+    v = 0.
+    for t0, a in NODS:
+        u = (t - t0 + .05) / .45
+        if 0 <= u <= 1: v += a * math.sin(math.pi * u)
+    return v
 def mi_ops(t):
-    k = push(t)
-    return [(590, 880, 26 * k, 11 * k, 52, 814, None), (515, 840, 14 * k, 6 * k, 46, 814, None)]
+    k = push(t); n = nod(t)
+    return [(425, 235, 1.2 * n, 4.2 * n, 120, None, 392),(590, 880, 26 * k, 11 * k, 52, 814, None), (515, 840, 14 * k, 6 * k, 46, 814, None)]
 def va_ops(t):
     sw = 2.6 * math.sin(2 * math.pi * 1.7 * t) * ease((t - .35) / .3) * (1 - ease((t - 1.7) / .3))  # покачивает стакан
     br = -4.5 * ease((t - 2.0) / .18) * (1 - .6 * ease((t - 2.9) / .5))                            # брови вверх на «ДЕНЬГИ»
@@ -203,8 +210,8 @@ def frame(t):
     # свет лампы мягко поверх (воздух)
     yy, xx = np.mgrid[0:H, 0:W]
     # камера: медленный наезд на Мишу
-    k = 1 + .07 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR)))
-    cx, cy = 470, 1100
+    k = 1.28 * (1 + .06 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
+    cx, cy = 530, 1020
     M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
     sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sc = sc * VIG
