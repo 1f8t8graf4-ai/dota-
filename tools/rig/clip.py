@@ -8,11 +8,14 @@ ONLY = [float(v) for v in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
 f32 = lambda im: im.astype(np.float32) / 255.
 # --- комната
 room = cv2.imread(D + '/src/room.jpg'); rs = W / room.shape[1]
-room = cv2.resize(room, (W, round(room.shape[0] * rs)), interpolation=cv2.INTER_AREA)[8:8 + H]
+room = cv2.resize(room, (W, round(room.shape[0] * rs)), interpolation=cv2.INTER_LANCZOS4 if rs > 1 else cv2.INTER_AREA)
+if rs > 1:  # мелкая картинка — чуть резкости после увеличения
+    bl = cv2.GaussianBlur(room, (0, 0), 1.6); room = cv2.addWeighted(room, 1.6, bl, -.6, 0)
+room = room[8:8 + H]
 room = f32(room)
 LAMP = (round(720 * rs), round(800 * rs) - 8)
 # --- «ночь» для людей: меньше насыщенности, холоднее, чуть темнее
-def night(bgr, sat=.86, mul=(1.0, .97, .93), gam=1.0):
+def night(bgr, sat=.92, mul=(1.0, 1.0, .97), gam=.97):
     l = (bgr * [.114, .587, .299]).sum(-1, keepdims=True)
     c = l + (bgr - l) * sat
     c = c * np.array(mul, np.float32)
@@ -104,15 +107,15 @@ class Puppet:
         M = np.array([[s.sc, -sway / 600, fx - s.sc * ax], [0, s.sc * br, fy - s.sc * br * ay]], np.float32)
         al = cv2.warpAffine(Puppet.warp([s.al], ops)[0] if ops else s.al, M, (W, H), flags=cv2.INTER_LINEAR)
         if shadowOnly:
-            m = cv2.GaussianBlur(np.roll(al, 10, 0), (0, 0), 9) * .55; m[:1185] = 0; m = cv2.GaussianBlur(m, (0, 0), 3)  # тень только на столе
+            m = cv2.GaussianBlur(np.roll(al, 10, 0), (0, 0), 9) * .55; m[:1440] = 0; m = cv2.GaussianBlur(m, (0, 0), 3)  # тень только на столе
             return dst * (1 - m[..., None] * .8)
         rgb = s.img(eye, mouth)
         if ops:
             rgb, a0 = Puppet.warp([rgb, s.al], ops); al = cv2.warpAffine(a0, M, (W, H), flags=cv2.INTER_LINEAR)
         im = cv2.warpAffine(rgb, M, (W, H), flags=cv2.INTER_CUBIC)
         return dst * (1 - al[..., None]) + im * al[..., None]
-MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 318, 1300), .68, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
-VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 742, 1300), .68, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
+MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 330, 1522), .64, +1, (425, 238, 78, 30), (428, 338, 82, 58), (426, 327, 66, 372, 46, 13))
+VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 752, 1522), .64, -1, (448, 257, 72, 27), (432, 345, 70, 50), (433, 342, 56, 386, 42, 9))
 # --- телефон под пальцами Миши
 def phone_layer():
     w, h = 300, 600; P = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
@@ -129,7 +132,7 @@ def phone_layer():
 PH = phone_layer()
 def draw_phone(dst, t):
     h, w = PH.shape[:2]
-    k = push(t); cx, cy = 486 + 26 * k * MI.sc, 1336 + 11 * k * MI.sc; L, Wd, ang = 200, 86, -.3  # длина вдаль (сжата перспективой), ширина
+    k = push(t); cx, cy = 490 + 26 * k * MI.sc, 1556 + 11 * k * MI.sc; L, Wd, ang = 190, 80, -.3  # длина вдаль (сжата перспективой), ширина
     ca, sa = math.cos(ang), math.sin(ang)
     # углы телефона на столе: верх (дальний край) уже — лёгкая перспектива
     def pt(u, v): return [cx + u * Wd * ca - v * L * .42 * sa, cy + u * Wd * sa * .45 + v * L * .42 * ca]
@@ -156,7 +159,7 @@ def mouth_at(t):
     return best
 WORDS = [('ДРУГ', .40, 0), ('МИША', .66, 0), ('ХОЧЕТ', 1.12, 1), ('ТВОИ', 1.58, 0), ('ДЕНЬГИ', 2.02, 1)]
 def blink(t, ts): return 1 if any(b <= t < b + .14 for b in ts) else 0
-FB = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 84)
+FB = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 78)
 try: FB.set_variation_by_axes([900])
 except Exception: pass
 FH = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 34)
@@ -164,17 +167,18 @@ try: FH.set_variation_by_axes([600])
 except Exception: pass
 def text_layer(t):
     P = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
-    d.text((60, 88), '23:40 · КЛУБ, ВИП', font=FH, fill=(235, 238, 244, 230))
+    d.rounded_rectangle((44, 78, 44 + d.textlength('23:40 · КЛУБ, ВИП', font=FH) + 32, 132), 14, fill=(10, 14, 22, 150))
+    d.text((60, 88), '23:40 · КЛУБ, ВИП', font=FH, fill=(240, 243, 248, 240))
     if t >= WORDS[0][1] - .05:
         lines = [WORDS[:2], WORDS[2:]]
-        y = 1640
+        y = 1700
         for ln in lines:
             ws = [w for w in ln]; tw = sum(d.textlength(w[0] + ' ', font=FB) for w in ws); x = (W - tw) / 2
             for w, t0, k in ws:
                 col = (255, 160, 60, 255) if (k and t >= t0) else ((255, 255, 255, 255) if t >= t0 else (150, 155, 165, 255))
                 d.text((x, y), w, font=FB, fill=col, stroke_width=7, stroke_fill=(8, 10, 16, 255))
                 x += d.textlength(w + ' ', font=FB)
-            y += 100
+            y += 92
     a = np.array(P).astype(np.float32) / 255.; return a[..., [2, 1, 0]], a[..., 3:4]
 def vignette():
     yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / (W * .75), (yy - H * .48) / (H * .62))
@@ -210,8 +214,8 @@ def frame(t):
     # свет лампы мягко поверх (воздух)
     yy, xx = np.mgrid[0:H, 0:W]
     # камера: медленный наезд на Мишу
-    k = 1.28 * (1 + .06 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
-    cx, cy = 530, 1020
+    k = 1.22 * (1 + .06 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR))))
+    cx, cy = 540, 1400
     M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
     sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
     sc = sc * VIG
