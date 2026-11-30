@@ -1,8 +1,11 @@
 import cv2, numpy as np, sys
-def cut(path, out, glass=None, table=None, holes=None, erase=None):
+def cut(path, out, glass=None, table=None, holes=None, erase=None, nodark=False, light=False, tight=False, holesL=None):
     im = cv2.imread(path); H, W = im.shape[:2]
     f = im.astype(np.int32); L = f.mean(-1); sat = f.max(-1) - f.min(-1)
-    bgish = (sat < 18) & (((L > 105) & (L < 185)) | ((L > 45) & (L < 112)))
+    bgish = (sat < 18) & (((L > 105) & (L < (252 if light else 185))) | ((L > 45) & (L < 112)))
+    if tight:  # фон ровный: только очень близкие к нему цвета (тени ткани не трогать)
+        c0 = np.median(f[:8, :8].reshape(-1, 3), 0); bgish = np.abs(f - c0).max(-1) < 12
+        if light: bgish |= (sat < 20) & (L > 140)  # светлый диван
     m = bgish.astype(np.uint8)
     # заливка от краёв
     n, lab = cv2.connectedComponents(m, connectivity=4)
@@ -10,6 +13,7 @@ def cut(path, out, glass=None, table=None, holes=None, erase=None):
     bg = np.isin(lab, list(edge))
     # линия стола (тёмная обводка) под руками: всё ниже, что соединено с фоном через неё
     dark = (L < 75) & (sat < 11)
+    if nodark: dark = np.zeros_like(dark)
     bg2 = bg | dark
     n2, lab2 = cv2.connectedComponents(bg2.astype(np.uint8), connectivity=8)
     edge2 = set(np.unique(np.concatenate([lab2[0], lab2[-1], lab2[:, 0], lab2[:, -1]]))) - {0}
@@ -33,6 +37,11 @@ def cut(path, out, glass=None, table=None, holes=None, erase=None):
         x, y, w, h, ar = sh[i]
         if ar > 300 and holes and any(x >= b[0] and y >= b[1] and x + w <= b[2] and y + h <= b[3] for b in holes): fig &= ~(lh == i)
     for b in (erase or []): fig[b[1]:b[3], b[0]:b[2]] = False
+    for b in (holesL or []):  # светлые дырки (диван между рукой и телом) в рамке
+        sub = ((sat < 20) & (L > 140))[b[1]:b[3], b[0]:b[2]].astype(np.uint8)
+        nn, ll, ss, _ = cv2.connectedComponentsWithStats(sub)
+        for i in range(1, nn):
+            if ss[i][4] > 400: fig[b[1]:b[3], b[0]:b[2]][ll == i] = False
     if table:  # стол на картинке (эллипс + бортик): нейтральный серый — прочь, стакан не трогаем
         cx, cy, rx, ry, dep = table; YY, XX = np.mgrid[0:H, 0:W]
         inT = (((XX - cx) / rx) ** 2 + ((YY - cy) / ry) ** 2 <= 1.0) | ((np.abs(XX - cx) <= rx) & (YY >= cy) & (YY <= cy + dep + ry))
@@ -54,4 +63,4 @@ def cut(path, out, glass=None, table=None, holes=None, erase=None):
 if __name__ == '__main__':
     import json
     o = json.loads(sys.argv[3]) if len(sys.argv) > 3 else {}
-    cut(sys.argv[1], sys.argv[2], o.get('glass'), o.get('table'), o.get('holes'), o.get('erase'))
+    cut(sys.argv[1], sys.argv[2], o.get('glass'), o.get('table'), o.get('holes'), o.get('erase'), o.get('nodark', False), o.get('light', False), o.get('tight', False), o.get('holesL'))
