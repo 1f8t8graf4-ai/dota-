@@ -1,0 +1,159 @@
+# Тест «кукла из рисунка Gemini»: вип, Миша говорит, оба моргают и дышат, камера наезжает. 5 с, 30 к/с.
+import cv2, numpy as np, json, subprocess, math, sys, os
+from PIL import Image, ImageDraw, ImageFont
+D = os.path.dirname(os.path.abspath(__file__)) + '/..'
+W, H, FPS, DUR = 1080, 1920, 30, 5.0
+OUT = sys.argv[1] if len(sys.argv) > 1 else D + '/test.mp4'
+ONLY = [float(v) for v in sys.argv[2].split(',')] if len(sys.argv) > 2 else None
+f32 = lambda im: im.astype(np.float32) / 255.
+# --- комната
+room = cv2.imread(D + '/src/room.jpg'); rs = W / room.shape[1]
+room = cv2.resize(room, (W, round(room.shape[0] * rs)), interpolation=cv2.INTER_AREA)[8:8 + H]
+room = f32(room)
+LAMP = (round(720 * rs), round(800 * rs) - 8)
+# --- «ночь» для людей: меньше насыщенности, холоднее, чуть темнее
+def night(bgr, sat=.66, mul=(1.0, .88, .78), gam=1.1):
+    l = (bgr * [.114, .587, .299]).sum(-1, keepdims=True)
+    c = l + (bgr - l) * sat
+    c = c * np.array(mul, np.float32)
+    return np.clip(c, 0, 1) ** gam
+def ell(shape, cx, cy, rx, ry, fe):
+    m = np.zeros(shape[:2], np.float32); cv2.ellipse(m, (int(cx), int(cy)), (int(rx), int(ry)), 0, 0, 360, 1, -1)
+    return cv2.GaussianBlur(m, (0, 0), fe)
+class Puppet:
+    def __init__(s, name, cut, sheet, heads, place, sc, lampSide, eyes, mouth):
+        a = cv2.imread(D + '/' + cut, cv2.IMREAD_UNCHANGED); s.base = night(f32(a[..., :3])); al = f32(a[..., 3])
+        # край: на 1 px внутрь, цвет края берём изнутри (без серой каймы фона)
+        al = cv2.erode(al, np.ones((3, 3), np.uint8), iterations=3); inner = cv2.erode((al > .99).astype(np.float32), np.ones((5, 5), np.uint8))
+        num = cv2.GaussianBlur(s.base * inner[..., None], (0, 0), 2.5); den = cv2.GaussianBlur(inner, (0, 0), 2.5)[..., None]
+        band = (al > 0) & (inner < 1)
+        s.base[band] = (num / np.maximum(den, 1e-4))[band]
+        s.al = cv2.GaussianBlur(al, (0, 0), .8)
+        S = cv2.imread(D + '/' + sheet); J = json.load(open(D + '/' + heads))
+        h, w = s.al.shape
+        s.var = []
+        for M in J['M']:
+            v = night(f32(cv2.warpAffine(S, np.array(M, np.float32), (w, h), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)))
+            s.var.append(v)
+        s.meye = ell(s.al.shape, *eyes, 9); s.mmouth = ell(s.al.shape, *mouth, 12)
+        # подгонка тона заплаток под основу (по кольцу маски)
+        for i, v in enumerate(s.var):
+            for m in (s.meye, s.mmouth):
+                ring = (m > .05) & (m < .5)
+                if ring.sum() > 50:
+                    d = (s.base[ring] - v[ring]).mean(0); v += d * m[..., None]
+        s.place, s.sc, s.side = place, sc, lampSide
+        # контурный свет со стороны лампы
+        k = 5; sh = np.zeros_like(s.al); dx = -s.side * k
+        if dx > 0: sh[:, dx:] = s.al[:, :-dx]
+        else: sh[:, :dx] = s.al[:, -dx:]
+        rim = np.clip(s.al - sh, 0, 1); rim = cv2.GaussianBlur(rim, (0, 0), 1.6)
+        yy = np.linspace(1, .25, h)[:, None]; s.rim = rim * yy
+    def img(s, eye=0, mouth=0):
+        b = s.base.copy()
+        if eye: b = b * (1 - s.meye[..., None]) + s.var[eye] * s.meye[..., None]
+        if mouth: b = b * (1 - s.mmouth[..., None]) + s.var[mouth] * s.mmouth[..., None]
+        b = b + s.rim[..., None] * np.array([1., .93, .82], np.float32) * .8
+        # книзу (к столу) темнее, лёгкий холодный налёт
+        h = b.shape[0]; g = np.linspace(0, 1, h)[:, None, None]
+        b = b * (1 - .22 * np.clip((g - .55) / .45, 0, 1)) * np.array([1.0, .98, .95], np.float32)
+        return np.clip(b, 0, 1)
+    def draw(s, dst, t, eye, mouth, shadowOnly=False):
+        ax, ay, fx, fy = s.place  # точка картинки (ax,ay) → кадр (fx,fy)
+        br = 1 + .007 * math.sin(t * 2 * math.pi / 3.6 + s.side)  # дыхание: плечи вверх, низ на месте
+        sway = 1.2 * math.sin(t * 2 * math.pi / 5.3 + s.side * 2)
+        M = np.array([[s.sc, -sway / 600, fx - s.sc * ax], [0, s.sc * br, fy - s.sc * br * ay]], np.float32)
+        al = cv2.warpAffine(s.al, M, (W, H), flags=cv2.INTER_LINEAR)
+        if shadowOnly:
+            m = cv2.GaussianBlur(np.roll(al, 10, 0), (0, 0), 9) * .55; m[:1185] = 0; m = cv2.GaussianBlur(m, (0, 0), 3)  # тень только на столе
+            return dst * (1 - m[..., None] * .8)
+        im = cv2.warpAffine(s.img(eye, mouth), M, (W, H), flags=cv2.INTER_CUBIC)
+        return dst * (1 - al[..., None]) + im * al[..., None]
+MI = Puppet('mi', 'mi_a.png', 'src/mi_h.jpg', 'mi_heads.json', (385, 880, 280, 1262), .77, +1, (425, 238, 78, 30), (428, 338, 82, 58))
+VA = Puppet('va', 'vad_a.png', 'src/vad_h.jpg', 'vad_heads.json', (490, 880, 812, 1262), .77, -1, (448, 257, 72, 27), (432, 345, 70, 50))
+# --- телефон под пальцами Миши
+def phone_layer():
+    w, h = 300, 600; P = Image.new('RGBA', (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 46, fill=(18, 20, 26, 255), outline=(150, 160, 175, 255), width=6)
+    d.rounded_rectangle((16, 16, w - 17, h - 17), 34, fill=(10, 12, 18, 255))
+    fnt = ImageFont.truetype(D + '/../../../../../../../home/user/dota-/shorts/fonts/rubik-var.ttf' if False else '/home/user/dota-/shorts/fonts/rubik-var.ttf', 46)
+    try: fnt.set_variation_by_axes([800])
+    except Exception: pass
+    f2 = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 26)
+    d.text((w / 2, 150), 'Счёт клуба', font=f2, fill=(170, 180, 195, 255), anchor='mm')
+    d.text((w / 2, 290), '−600 000 $', font=fnt, fill=(255, 80, 80, 255), anchor='mm')
+    d.rectangle((40, 360, w - 40, 364), fill=(60, 66, 80, 255))
+    return f32(np.array(P)[..., [2, 1, 0, 3]])
+PH = phone_layer()
+def draw_phone(dst, t):
+    h, w = PH.shape[:2]
+    cx, cy = 500, 1302; L, Wd, ang = 215, 92, -.3  # длина вдаль (сжата перспективой), ширина
+    ca, sa = math.cos(ang), math.sin(ang)
+    # углы телефона на столе: верх (дальний край) уже — лёгкая перспектива
+    def pt(u, v): return [cx + u * Wd * ca - v * L * .42 * sa, cy + u * Wd * sa * .45 + v * L * .42 * ca]
+    dstp = np.float32([pt(-.5 * .92, -.5), pt(.5 * .92, -.5), pt(.5, .5), pt(-.5, .5)])
+    srcp = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+    Mp = cv2.getPerspectiveTransform(srcp, dstp)
+    im = cv2.warpPerspective(PH, Mp, (W, H), flags=cv2.INTER_LINEAR)
+    a = im[..., 3:4]
+    sh = cv2.GaussianBlur(np.roll(a[..., 0], 6, 0), (0, 0), 6)[..., None] * .6
+    dst = dst * (1 - sh)
+    glow = cv2.GaussianBlur(a[..., 0], (0, 0), 18)[..., None] * np.array([.35, .35, .9], np.float32) * .18
+    return dst * (1 - a) + im[..., :3] * a + glow
+# --- речь Миши: слоги → рот (0 закрыт, 2 «А», 3 «О», 4 «М/Е»)
+SYL = [('О', .45), ('Е', .70), ('А', .90), ('О', 1.18), ('Е', 1.38), ('О', 1.62), ('Е', 1.82), ('Е', 2.08), ('Е', 2.30)]
+VIS = {'А': 2, 'О': 3, 'Е': 4}
+def mouth_at(t):
+    for v, t0 in SYL:
+        if t0 <= t < t0 + .15: return VIS[v]
+    return 0
+WORDS = [('ДРУГ', .40, 0), ('МИША', .66, 0), ('ХОЧЕТ', 1.12, 1), ('ТВОИ', 1.58, 0), ('ДЕНЬГИ', 2.02, 1)]
+def blink(t, ts): return 1 if any(b <= t < b + .14 for b in ts) else 0
+FB = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 84)
+try: FB.set_variation_by_axes([900])
+except Exception: pass
+FH = ImageFont.truetype('/home/user/dota-/shorts/fonts/rubik-var.ttf', 34)
+try: FH.set_variation_by_axes([600])
+except Exception: pass
+def text_layer(t):
+    P = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(P)
+    d.text((60, 88), '23:40 · КЛУБ, ВИП', font=FH, fill=(235, 238, 244, 230))
+    if t >= WORDS[0][1] - .05:
+        lines = [WORDS[:2], WORDS[2:]]
+        y = 1640
+        for ln in lines:
+            ws = [w for w in ln]; tw = sum(d.textlength(w[0] + ' ', font=FB) for w in ws); x = (W - tw) / 2
+            for w, t0, k in ws:
+                col = (255, 160, 60, 255) if (k and t >= t0) else ((255, 255, 255, 255) if t >= t0 else (150, 155, 165, 255))
+                d.text((x, y), w, font=FB, fill=col, stroke_width=7, stroke_fill=(8, 10, 16, 255))
+                x += d.textlength(w + ' ', font=FB)
+            y += 100
+    a = np.array(P).astype(np.float32) / 255.; return a[..., [2, 1, 0]], a[..., 3:4]
+def vignette():
+    yy, xx = np.mgrid[0:H, 0:W]; r = np.hypot((xx - W / 2) / (W * .75), (yy - H * .48) / (H * .62))
+    return np.clip(1 - .55 * np.clip(r - .45, 0, 1) ** 1.4, 0, 1)[..., None].astype(np.float32)
+VIG = vignette()
+def frame(t):
+    sc = room.copy()
+    sc = MI.draw(sc, t, 0, 0, True); sc = VA.draw(sc, t, 0, 0, True)
+    sc = draw_phone(sc, t)
+    sc = VA.draw(sc, t, blink(t, [1.6, 4.1]) and 1, 0)
+    sc = MI.draw(sc, t, blink(t, [.15, 2.75, 4.4]) and 1, mouth_at(t))
+    # свет лампы мягко поверх (воздух)
+    yy, xx = np.mgrid[0:H, 0:W]
+    # камера: медленный наезд на Мишу
+    k = 1 + .07 * (0.5 - 0.5 * math.cos(math.pi * min(1, t / DUR)))
+    cx, cy = 470, 1050
+    M = np.array([[k, 0, cx - k * cx], [0, k, cy - k * cy]], np.float32)
+    sc = cv2.warpAffine(sc, M, (W, H), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
+    sc = sc * VIG
+    rng = np.random.default_rng(int(t * FPS)); sc = sc + (rng.standard_normal((H, W, 1)).astype(np.float32) * .012)
+    tc, ta = text_layer(t); sc = sc * (1 - ta) + tc * ta
+    return (np.clip(sc, 0, 1) * 255).astype(np.uint8)
+if ONLY:
+    for t in ONLY: cv2.imwrite(f'{D}/fr_{t:.2f}.jpg', frame(t), [cv2.IMWRITE_JPEG_QUALITY, 92])
+    sys.exit()
+p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+                      '-c:v', 'libx264', '-crf', '18', '-preset', 'medium', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], stdin=subprocess.PIPE)
+for i in range(int(DUR * FPS)): p.stdin.write(frame(i / FPS).tobytes())
+p.stdin.close(); p.wait(); print('ok', OUT)
