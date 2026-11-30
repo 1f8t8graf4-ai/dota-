@@ -13,6 +13,7 @@ const CART=(()=>{
   const FIN=[ // [x основания, длина 1-го и 2-го сустава, радиус]
     [-.17,.20,.16,.058],[-.055,.22,.18,.06],[.06,.21,.165,.058],[.165,.16,.13,.052]];
   const POSE={
+    relax:{curl:[.08,.12,.16,.22],spread:.3,th:.3,thc:.15},
     open:{curl:[0,0,0,0],spread:.6,th:.15,thc:0},
     rest:{curl:[.25,.3,.35,.4],spread:.25,th:.35,thc:.2},
     fist:{curl:[1,1,1,1],spread:0,th:.8,thc:.7},
@@ -27,7 +28,7 @@ const CART=(()=>{
     c.arc(x2,y2,r2,n,n-Math.PI,true);c.arc(x1,y1,r1,n-Math.PI,n,true);c.closePath();}
   function handParts(o){const P=o.pose||POSE.rest,side=o.view==='side',fl=[];
     // ладонь
-    const palm=[[-.2,0],[.2,0],[.27,-.25],[.26,-.47],[-.24,-.48],[-.27,-.22]];
+    const palm=[[-.17,.02],[.17,.02],[.24,-.24],[.24,-.5],[-.21,-.51],[-.25,-.22]];
     // пальцы
     FIN.forEach(([bx,l1,l2,r],i)=>{const c=P.curl[i],sp=(i-1.5)*.11*P.spread;let x=bx,y=-.46,a=-Math.PI/2+sp;
       let k1,k2;if(side){a+=c*1.15;k1=1;k2=1;}else{k1=1-.55*c;k2=1-.85*c;}
@@ -38,12 +39,14 @@ const CART=(()=>{
     const t1=[tb[0]+Math.cos(ta)*tl1,tb[1]+Math.sin(ta)*tl1],ta2=ta+lp(.2,1.1,tc),t2=[t1[0]+Math.cos(ta2)*tl2*(1-.3*tc),t1[1]+Math.sin(ta2)*tl2*(1-.3*tc)];
     return {palm,fl,th:{b:tb,m:t1,e:t2,r:.068}};}
   function handPath(c,H,grow,dx,dy){const g=grow||0;c.beginPath();
-    c.moveTo(H.palm[0][0]+dx,H.palm[0][1]+dy);for(const p of H.palm)c.lineTo(p[0]+dx,p[1]+dy);c.closePath();
+    {const P=H.palm.map(p=>[p[0]+dx,p[1]+dy]),n=P.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],s0=m(P[n-1],P[0]);c.moveTo(s0[0],s0[1]);
+      for(let i=0;i<n;i++){const q=P[i],nx=m(P[i],P[(i+1)%n]);c.quadraticCurveTo(q[0],q[1],nx[0],nx[1]);}c.closePath();}
     for(const f of [...H.fl,H.th]){cap(c,f.b[0]+dx,f.b[1]+dy,f.m[0]+dx,f.m[1]+dy,f.r+g,f.r*.96+g);cap(c,f.m[0]+dx,f.m[1]+dy,f.e[0]+dx,f.e[1]+dy,f.r*.96+g,f.r*.86+g);}}
   function hand(c,o){const s=o.s||100,H=handParts(o),lw=(o.lw||2.2)/s,sk=o.skin||'#e6b49a',sh=o.shade||'#c48c78';
     c.save();c.translate(o.x,o.y);c.rotate(o.ang||0);c.scale(s*(o.side||1),s);
     c.lineJoin='round';c.lineCap='round';
     // 1) обводка: всё чуть толще, тёмным
+    if(o.cast){c.save();c.shadowColor='rgba(6,20,34,.5)';c.shadowBlur=o.cast*16;c.shadowOffsetY=o.cast*10;c.fillStyle=o.ol||OL;handPath(c,H,0,0,0);c.fill('nonzero');c.restore();}
     c.fillStyle=o.ol||OL;handPath(c,H,0,0,0);c.lineWidth=lw*2;c.strokeStyle=o.ol||OL;c.fill('nonzero');c.stroke();
     // 2) тень (сдвиг), 3) свет сверху
     c.fillStyle=sh;handPath(c,H,0,0,0);c.fill('nonzero');
