@@ -1,0 +1,171 @@
+<title>Сценарий «Духless»</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: сценарный лист ролика, который читают и пересылают
+   IDEA монтажная линейка + лист сценария: ролик по времени, глава = свой цвет, как в самом ролике
+   PICTURE весь ролик полосой в настоящем масштабе: главы цветом, каждая новая картинка — штрих, паузы — разрывы, голос Макса — штриховка, большие цифры над полосой
+   COLOUR белый / почти чёрный, чернила; цвета глав из палитры ролика; рыжий мигалки — для кнопок
+   TYPE Oswald (как сжатые субтитры Династии) + Golos Text
+   LAYOUT сверху название, одна фраза и кнопки, под ними линейка во всю ширину; ниже главы: время | голос | кадры; на телефоне — столбиком */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1012);--ink:light-dark(#141414,#ececed);--mut:light-dark(#5b5f66,#a2a6ad);--line:light-dark(#e6e6e8,#27292d);--card:light-dark(#f4f4f5,#17181b);--acc:#ff7a1a;--accink:light-dark(#b34c00,#ff9a4d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:600 clamp(36px,5.4vw,56px)/1.05 Oswald,"Arial Narrow",sans-serif;letter-spacing:-.01em;margin:0 0 12px}
+.lead{font-size:17px;max-width:62ch;margin:0 0 18px;color:var(--ink)}
+.lead b{font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
+button{font:600 15px/1 "Golos Text",sans-serif;border-radius:10px;padding:13px 16px;min-height:44px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.main{background:var(--acc);border-color:var(--acc);color:#1a0d00}
+button:hover{filter:brightness(1.05)}
+button:focus-visible{outline:3px solid var(--accink);outline-offset:2px}
+.ok{font-size:14px;color:var(--mut)}
+.fig{position:relative;height:clamp(200px,24vw,250px)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:18px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.ch{border-top:1px solid var(--line);padding-top:26px;margin-top:30px}
+.chh{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:baseline;margin-bottom:12px}
+.chh h2{font:600 clamp(26px,3.4vw,34px)/1.1 Oswald,"Arial Narrow",sans-serif;margin:0;display:flex;align-items:center;gap:12px}
+.chh h2 span{display:inline-block;width:14px;height:34px;border-radius:3px;background:var(--c)}
+.chh .tm{font-size:15px;color:var(--mut);white-space:nowrap}
+.chh p{grid-column:1/-1;margin:0;font-size:14px;color:var(--mut)}
+.chh code{font:500 13px/1.4 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--card);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,1.15fr);gap:8px 22px;padding:14px 0;border-bottom:1px solid var(--line);border-left:4px solid transparent}
+.row .t{font:600 15px/1.4 "Golos Text",sans-serif;font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}
+.vo{font-size:18px;line-height:1.45;font-weight:500;margin:0}
+.clip .vo{font-style:italic}
+.clip .who{display:block;font:600 13px/1.3 "Golos Text",sans-serif;font-style:normal;color:var(--accink);margin-bottom:4px}
+.shots{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.shots li{font-size:15px;line-height:1.45;display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:baseline}
+.k{font:600 12.5px/1 "Golos Text",sans-serif;padding:4px 7px;border-radius:6px;border:1px solid var(--c);color:var(--ink);white-space:nowrap}
+.st{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pause{grid-column:2/-1;font-size:14px;color:var(--mut);display:flex;align-items:center;gap:10px}
+.pause:before{content:"";flex:0 0 38px;border-top:2px dashed var(--mut)}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 40px;border-top:1px solid var(--line);margin-top:34px;padding-top:28px}
+.notes h3{font:600 22px/1.15 Oswald,"Arial Narrow",sans-serif;margin:0 0 10px}
+.notes ul{margin:0;padding-left:20px;display:grid;gap:7px}
+.notes li{font-size:15.5px}
+.film li{list-style:none;margin-left:-20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px}
+.film b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--mut);white-space:nowrap}
+.foot{font-size:13px;color:var(--mut);margin-top:30px}
+@media(max-width:980px){.row{grid-template-columns:56px minmax(0,1fr)}.shots{grid-column:2}}
+@media(max-width:640px){.row{grid-template-columns:minmax(0,1fr);gap:6px}.shots,.pause{grid-column:1}.vo{font-size:17px}.notes{grid-template-columns:minmax(0,1fr)}.shots li{grid-template-columns:auto minmax(0,1fr)}.shots .st{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<main class="band"><div class="wrap">
+  <h1>Сценарий «Духless»</h1>
+  <p class="lead" id="lead"></p>
+  <div class="acts">
+    <button class="main" id="cpAll" type="button">Скопировать для Gemini</button>
+    <button id="cpTxt" type="button">Скопировать только текст</button>
+    <span class="ok" id="ok" role="status"></span>
+  </div>
+  <div class="fig" id="fig"><svg id="tl" role="img" aria-label="Ролик по времени: главы, кадры, паузы"></svg></div>
+  <div class="legend" id="legend"></div>
+  <div id="chs"></div>
+  <section class="notes" id="notes"></section>
+  <p class="foot">Время — оценка по слогам в темпе Династии; точное встанет по записи голоса. Сюжет не меняется без слова Андрея — это вариант 10 на выбор.</p>
+</div></main>
+
+<script type="text/plain" id="md">@@MD@@</script>
+<script>
+{
+const D = /*DATA*/null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.min(59, Math.round(t % 60)); return m + ':' + String(s).padStart(2, '0'); };
+const pl = (n, a, b, c) => { const k = Math.abs(n) % 100, d = k % 10; return k > 10 && k < 15 ? c : d === 1 ? a : d > 1 && d < 5 ? b : c; };
+
+const rows = D.ch.flatMap(c => c.rows.map(r => ({...r, c})));
+document.getElementById('lead').innerHTML =
+  `Под подачу Династии: <b>${esc(D.dur)}</b>, ${D.words} ${pl(D.words,'слово','слова','слов')} диктора и голос Макса из фильма, <b>${D.shots} ${pl(D.shots,'кадр','кадра','кадров')}</b> — новая картинка каждые ${(D.T / D.shots).toFixed(1).replace('.', ',')} с. Начало — мусоровоз, как в самом фильме, дальше — утверждённый сюжет с добавками. Рук с предметами нет.`;
+
+document.getElementById('legend').innerHTML = D.ch.map(c => `<span><i style="background:${esc(c.col)}"></i>${esc(c.n)} ${esc(c.name)}</span>`).join('') +
+  `<span><i style="background:repeating-linear-gradient(135deg,#000a 0 3px,#0000 3px 6px),#888"></i>голос Макса</span><span>штрих — новая картинка, разрыв — пауза</span>`;
+
+document.getElementById('chs').innerHTML = D.ch.map(c => `
+  <section class="ch" style="--c:${esc(c.col)}">
+    <div class="chh"><h2><span></span>${esc(c.n)} · ${esc(c.name)}</h2><div class="tm">${mmss(c.a)}–${mmss(c.b)}</div>
+      <p>Цвет: ${esc(c.pal)}. HUD: <code>${esc(c.hud)}</code></p></div>
+    ${c.rows.map(r => `
+    <div class="row${r.clip ? ' clip' : ''}">
+      <div class="t">${mmss(r.a)}</div>
+      <p class="vo">${r.clip ? '<span class="who">Голос Макса из фильма · 2,6 с</span>«' + esc(r.t) + '»' : esc(r.t)}</p>
+      <ul class="shots">${r.shots.map(s => `<li><span class="st">${mmss(s.a)}</span><span class="k">${esc(s.k)}</span><span>${esc(s.d)}</span></li>`).join('')}</ul>
+      ${r.pause ? `<div class="pause">пауза ${String(r.pause.d).replace('.', ',')} с — ${esc(r.pause.note)}</div>` : ''}
+    </div>`).join('')}
+  </section>`).join('');
+
+document.getElementById('notes').innerHTML =
+  `<div><h3>Почему это Династия</h3><ul>${D.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div><h3>Что поправил у Gemini</h3><ul>${D.gem.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+     <h3 style="margin-top:22px">По желанию</h3><ul>${D.opt.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+   <div class="film" style="grid-column:1/-1"><h3>Сверено с фильмом</h3><ul>${D.film.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ul></div>`;
+
+const svg = document.getElementById('tl'), fig = document.getElementById('fig');
+const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight, T = D.T;
+  const top = 64, bh = Math.max(48, H - top - 50), x = t => t / T * W, narrow = W < 560;
+  let o = '';
+  o += `<defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3.5" height="7" fill="#000" fill-opacity=".45"/></pattern></defs>`;
+  D.ch.forEach(c => {
+    o += `<rect x="${x(c.a)}" y="${top}" width="${Math.max(1, x(c.b) - x(c.a))}" height="${bh}" fill="${esc(c.col)}"/>`;
+  });
+  rows.forEach(r => {
+    if (r.clip) o += `<rect x="${x(r.a)}" y="${top}" width="${x(r.b) - x(r.a)}" height="${bh}" fill="url(#hatch)"/>`;
+    r.shots.forEach((s, i) => { if (i || r.a - r.c.a > .05) o += `<line x1="${x(s.a)}" x2="${x(s.a)}" y1="${top + 6}" y2="${top + bh - 6}" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>`; });
+    if (r.pause) o += `<rect x="${x(r.pause.a)}" y="${top - 2}" width="${Math.max(3, x(r.pause.a + r.pause.d) - x(r.pause.a))}" height="${bh + 4}" fill="var(--bg)"/>`;
+  });
+  const lanes = [[], []], lead0 = [], fs = narrow ? 13 : 15;
+  rows.forEach(r => (r.nums || []).forEach((n, i) => {
+    const t = r.a + i * (r.b - r.a) / Math.max(1, r.nums.length), cx = x(t);
+    const w = n.length * fs * .56 + 10, at = c => Math.min(Math.max(c, w / 2), W - w / 2);
+    const free = (k, l, rr) => lanes[k].every(([a, b]) => rr + 8 < a || l - 8 > b);
+    const noLead = (l, rr) => lead0.every(v => v < l - 4 || v > rr + 4);
+    let ax = at(cx), lane = -1;
+    if (free(0, ax - w / 2, ax + w / 2) && lanes[1].every(([a, b]) => cx < a - 4 || cx > b + 4)) lane = 0;
+    else {
+      const cands = [ax, ...lead0.map(v => at(v + 8 + w / 2)), ...lead0.map(v => at(v - 8 - w / 2))].filter(c => Math.abs(c - cx) < 44);
+      const c = cands.find(c => free(1, c - w / 2, c + w / 2) && noLead(c - w / 2, c + w / 2));
+      if (c !== undefined) { ax = c; lane = 1; }
+    }
+    if (lane < 0) return;
+    const l = ax - w / 2, rr = ax + w / 2;
+    lanes[lane].push([l, rr]); if (!lane) lead0.push(cx);
+    const y = lane ? 46 : 22, lx = Math.min(Math.max(cx, l + 6), rr - 6);
+    o += `<line x1="${cx}" x2="${lx}" y1="${top}" y2="${y + 6}" stroke="var(--mut)" stroke-width="1"/>`;
+    o += `<text x="${ax}" y="${y}" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-weight="600" font-size="${fs}" fill="var(--ink)">${esc(n)}</text>`;
+  }));
+  D.ch.forEach(c => {
+    const w = x(c.b) - x(c.a), full = `${c.n} ${c.name}`, lab = !narrow && w > full.length * 7.6 + 10 ? full : c.n;
+    o += `<text x="${x(c.a) + 3}" y="${top + bh + 18}" font-size="13" font-weight="600" fill="var(--ink)">${esc(lab)}</text>`;
+  });
+  for (let m = 0; m <= T; m += narrow ? 60 : 30) {
+    o += `<line x1="${x(m)}" x2="${x(m)}" y1="${top + bh + 26}" y2="${top + bh + 32}" stroke="var(--mut)"/>`;
+    o += `<text x="${Math.min(Math.max(x(m), 14), W - 14)}" y="${H - 2}" text-anchor="middle" font-size="12.5" fill="var(--mut)">${mmss(m)}</text>`;
+  }
+  svg.innerHTML = o;
+};
+const ro = new ResizeObserver(draw); ro.observe(fig);
+
+const txt = () => D.ch.map(c => `${c.n} · ${c.name.toUpperCase()}\n` + c.rows.map(r => r.clip ? `[Голос Макса из фильма]: «${r.t}»` : r.t).join('\n')).join('\n\n');
+const copy = async (s, what) => {
+  const ok = document.getElementById('ok');
+  try { await navigator.clipboard.writeText(s); ok.textContent = what + ' — скопировано'; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = s; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let done = false; try { done = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); ok.textContent = done ? what + ' — скопировано' : 'Не вышло скопировать — выдели текст ниже вручную';
+  }
+};
+document.getElementById('cpAll').onclick = () => copy(document.getElementById('md').textContent, 'Весь сценарий');
+document.getElementById('cpTxt').onclick = () => copy(txt(), 'Текст диктора');
+}
+</script>
