@@ -133,5 +133,5 @@
     // тень на полу к зрителю
     G.fillStyle = 'rgba(0,0,0,.35)'; G.beginPath(); G.moveTo(430, 1840); G.lineTo(620, 1840); G.lineTo(760, H); G.lineTo(330, H); G.closePath(); G.fill();
   }
-  shots([[0, shotClown], [1, shotMax], [2, shotPair], [3, shotSil]]);
+  if (!window.NO_DUH2) shots([[0, shotClown], [1, shotMax], [2, shotPair], [3, shotSil]]);
 })();
