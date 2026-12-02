@@ -83,3 +83,52 @@ function solBack(c,x,y,s,t,o={}){c.save();c.translate(x,y);c.scale(s,s);const sk
   // сарисса в правой руке, вертикально
   if(o.spear!==0){const hx=x+66*s,hy=y-282*s;c.save();c.strokeStyle='#3a2216';c.lineWidth=Math.max(1.2,6*s);c.lineCap='round';c.beginPath();c.moveTo(hx,hy+60*s);c.lineTo(hx+sw*s,hy-780*s);c.stroke();
     c.fillStyle='#dfe6f0';c.beginPath();c.moveTo(hx+sw*s,hy-830*s);c.lineTo(hx+sw*s-7*s,hy-776*s);c.lineTo(hx+sw*s+7*s,hy-776*s);c.closePath();c.fill();c.restore();}}
+
+/* ---------- v4: всадник анфас — конь летит прямо на камеру (атака, стрелы) ----------
+   x,y — грудь коня; s — масштаб (голова коня ≈ 330·s); o.ph — фаза галопа; o.spear — копьё вверх; o.alex — шлем и лицо Александра */
+function chargeFront(c,x,y,s,t,o={}){const ph=(o.ph??(t*2.5))%1,bob=-Math.abs(Math.sin(ph*Math.PI))*26,nod=Math.sin(ph*TAU)*.05,cw=Math.sin(t*5.2),dk='#15111a',dk2='#221c28';
+  c.save();c.translate(x,y+bob*s);c.scale(s,s);
+  // плащ крыльями за спиной
+  const CL=o.cape||'#b81e2a';for(const sd of [-1,1]){const w1=Math.sin(t*4.6+sd)*30;
+    fl(c,pS([[sd*60,-560],[sd*(330+w1),-700-w1*.6],[sd*(560+w1*1.2),-560],[sd*(600+w1),-300],[sd*(470+w1*.6),-110],[sd*(300+w1*.4),-200],[sd*150,-330]],.75),sd<0?mixh(CL,'#000000',.18):CL,{d:.42,h:.3,i:.3,ib:14,r:.5});
+    c.strokeStyle='rgba(60,6,10,.35)';c.lineWidth=5;for(const k2 of [.35,.6]){c.beginPath();c.moveTo(sd*90,-540);c.quadraticCurveTo(sd*(330+w1)*k2*1.4,-560,sd*(520+w1)*k2*1.5,-180);c.stroke();}}
+  // круп за грудью
+  fl(c,pE(0,-70,215,150),dk2,{d:.3});
+  // попона по бокам
+  for(const sd of [-1,1])fl(c,pP([[sd*150,-250],[sd*235,-230],[sd*250,-40],[sd*160,-60]]),'#9a1820',{d:.35,fx:g=>{g.fillStyle='#e3b040';g.fillRect(sd>0?160:-252,-52,92,9);}});
+  // ноги всадника по бокам
+  for(const sd of [-1,1]){fl(c,pL([[sd*110,-300],[sd*204,-182],[sd*190,-46]],[56,48,38],.4),'#d8a070',{d:.3});fl(c,pL([[sd*202,-160],[sd*190,-46]],[46,36],.4),'#c8913a',{d:.3});fl(c,pE(sd*192,-32,30,18),'#3a2214',{});}
+  // шея и грудь коня
+  fl(c,pS([[-112,-280],[112,-280],[176,-130],[208,0],[176,135],[0,182],[-176,135],[-208,0],[-176,-130]],.8),dk,{d:.36,h:.25,i:.3,ib:16,r:.4,rc:'#ffb070'});
+  c.fillStyle='rgba(255,170,110,.16)';c.beginPath();c.ellipse(110,-40,40,120,.2,0,TAU);c.fill();
+  // грива
+  fl(c,pS([[-60,-300],[-20,-260],[-90,-170],[-150,-120],[-120,-210]],.7),'#0a080c',{});
+  // передние ноги: одна тянется вниз, другая подогнута к камере
+  const lg=sd=>{const up=sd>0?ph<.5:ph>=.5,u=Math.sin((sd>0?ph:ph+.5)*TAU*1)*.5+.5,x0=sd*98;
+    if(up){fl(c,pL([[x0,110],[x0+sd*8,285],[x0-sd*6,258]],[74,56,50],.5),dk,{d:.3});fl(c,pE(x0-sd*6,262,48,36),'#2a2220',{});fl(c,pE(x0-sd*6,266,32,21),'#5a4a40',{});}
+    else{const ext=lp(400,480,u);fl(c,pL([[x0,110],[x0+sd*5,ext*.62],[x0,ext]],[74,54,44],.5),dk,{d:.3});fl(c,pE(x0,ext+12,42,22),'#2a2220',{});}};
+  lg(-1);lg(1);
+  // всадник: торс, юбка без полос, рука с копьём вверх, рука с поводом
+  fl(c,pP([[-106,-470],[106,-470],[88,-300],[-88,-300]]),'#efe6d6',{d:.38,h:.3,i:.3,r:.4,fx:g=>{g.fillStyle='rgba(200,150,60,.85)';g.fillRect(-106,-470,212,16);g.fillStyle='rgba(120,90,40,.25)';g.fillRect(-18,-470,36,170);}});
+  fl(c,pP([[-104,-305],[104,-305],[128,-218],[-128,-218]]),'#a8242a',{d:.35,fx:g=>{g.fillStyle='rgba(70,10,14,.35)';for(const xx of [-60,0,60])g.fillRect(xx-2,-300,4,80);}});
+  fl(c,pR(-100,-312,200,14,4),'#e3b040',{});
+  if(o.spear!==0){const sa=o.sa??.42;c.save();c.strokeStyle='#3a2216';c.lineWidth=13;c.lineCap='round';const hx=228,hy2=-650,dx=Math.sin(sa),dy=-Math.cos(sa);c.beginPath();c.moveTo(hx-dx*260,hy2-dy*260);c.lineTo(hx+dx*520,hy2+dy*520);c.stroke();
+    const tp=[hx+dx*520,hy2+dy*520];fl(c,pP([[tp[0]+dx*70,tp[1]+dy*70],[tp[0]+dy*16,tp[1]-dx*16],[tp[0]-dy*16,tp[1]+dx*16]]),'#e8eef8',{d:.2});c.restore();
+    fl(c,pL([[98,-452],[196,-540],[228,-650]],[58,52,44],.5),'#d8a070',{d:.3});fl(c,pE(228,-652,32,32),'#d8a070',{d:.3});}
+  fl(c,pL([[-98,-452],[-160,-382],[-84,-306]],[58,52,42],.5),'#d8a070',{d:.3});
+  c.strokeStyle='#5a2a14';c.lineWidth=6;c.beginPath();c.moveTo(-84,-296);c.quadraticCurveTo(-60,-200,-30,-120);c.moveTo(-84,-296);c.quadraticCurveTo(-20,-220,30,-120);c.stroke();
+  // лицо и шлем — тот же bust3, что в портретах (обрезан по плечи)
+  c.save();c.beginPath();c.rect(-700,-1400,1400,1400-470+8);c.clip();
+  bust3(c,0,-590,.44,t,Object.assign({helm:'#d8963c',plume:'#f2ede6',skin:'#e0ac7a',tun:'#efe6d6',cloak:CL,eyeC:'#3a64c8',worry:.0,look:[0,0],ph:7},o.face||{}));c.restore();
+  // голова коня — перед торсом
+  c.save();c.translate(0,-280);c.rotate(nod);c.translate(0,280+Math.sin(ph*TAU)*8);
+  for(const sd of [-1,1])fl(c,pP([[sd*36,-338],[sd*88,-338],[sd*70,-436]]),dk,{});
+  fl(c,pS([[-92,-340],[92,-340],[106,-230],[80,-100],[62,10],[0,52],[-62,10],[-80,-100],[-106,-230]],.85),dk,{d:.38,h:.3,i:.3,ib:12,r:.45,rc:'#ffb070'});
+  fl(c,pS([[-22,-322],[22,-322],[17,-150],[27,-30],[0,4],[-27,-30],[-17,-150]],.7),'#efe8e0',{d:.25});
+  fl(c,pS([[-58,-348],[0,-326],[58,-348],[24,-308],[-24,-308]],.6),'#0a080c',{});
+  for(const sd of [-1,1]){fl(c,pE(sd*96,-252,12,17),'#0c0606',{});c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(sd*94,-257,3.5,0,TAU);c.fill();
+    c.fillStyle='#1a0c0a';c.beginPath();c.ellipse(sd*30,14,13,10,sd*.3,0,TAU);c.fill();}
+  c.strokeStyle='#8a1a1e';c.lineWidth=14;c.beginPath();c.moveTo(-102,-290);c.lineTo(102,-290);c.moveTo(-80,-100);c.lineTo(80,-100);c.stroke();
+  for(const sd of [-1,1]){fl(c,pE(sd*88,-100,16,16),'#e3b040',{d:.3});fl(c,pE(sd*100,-290,15,15),'#e3b040',{d:.3});}
+  c.restore();
+  c.restore();}
