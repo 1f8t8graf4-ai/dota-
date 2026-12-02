@@ -10,6 +10,8 @@ CLIP.draw=(c,t)=>{reset(c);const k=Q.get('style');
   if(k==='horse')horseTest(c,t);
   if(k==='hgal')horseGait(c,t,1);
   if(k==='alex4')alex4Test(c,t);
+  if(k==='eleph')elephTest(c,t);
+  if(k==='ewalk'){setL(-.7,-.45,'#ffc890','#2a1432');const hy=600;sky3(c,t,{hy,sx:300});ground3(c,t,{hy,sx:300,g:gcam({hy})});elephant5(c,560,1450,190,0,epWalk(t),{t,tower:1,dust:1});vig3(c,.5);}
   if(k==='hwalk')horseGait(c,t,0);
   if(k==='hdbg'){setL(-.7,-.45,'#ffc890','#2a1432');c.fillStyle='#806050';c.fillRect(0,0,W,H);horse5(c,420,1200,380,0,hpStand(),{t,dbg:1});}};
 
@@ -100,3 +102,12 @@ function alex4Test(c,t){setL(.7,-.45,'#ffd8a8','#2a1432');const g=c.createLinear
   [Math.PI/2,.62,0,Math.PI].forEach((yw,i)=>{bust5(c,140+i*268,1330,168,t,Object.assign({},A,{yaw:yw,bodyYaw:yw,ph:i}));});
   c.save();font(c,{f:'O',w:600,s:30,ls:2});c.textAlign='center';c.fillStyle=rgba('#f2e2c8',.7);lbl.forEach((s,i)=>c.fillText(s.toUpperCase(),140+i*268,1860));c.restore();
   vig3(c,.45);}
+
+/* ---------- боевой слон: ракурсы и ход ---------- */
+function elephTest(c,t){setL(-.7,-.45,'#ffc890','#2a1432');const hy=520;sky3(c,t,{hy,sx:300});ground3(c,t,{hy,sx:300,g:gcam({hy})});
+  const k=118;
+  elephant5(c,330,1000,k,0,epWalk(t),{t,tower:1,dust:1});
+  elephant5(c,860,1000,k*.8,-Math.PI/2+.4,epStand(),{t,tower:1});
+  elephant5(c,290,1760,k*.9,-Math.PI/2,epWalk(t+.5),{t,tower:1,dust:1});
+  elephant5(c,790,1760,k*.85,Math.PI/2-.45,epStand({trunk:.3,curl:.8}),{t,tower:1});
+  vig3(c,.6);}
