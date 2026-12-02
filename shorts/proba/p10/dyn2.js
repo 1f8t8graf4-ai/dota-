@@ -110,7 +110,7 @@ function d2Head(c,P,o){const v=o.v,fw=P.fw,w=100*fw,lk=o.look||0,br=o.brow||0,M=
 function d2Body(c,P,o,full){const v=o.v,key=o.key||1,rim=o.rim,rs=o.rimSide||-1,pose=o.pose||{};
   const SH=P.fw>1.05?224:210;
   // шея — цилиндр, тень от головы сверху
-  c.fillStyle=LG(c,-44,0,44,0,[[0,key<0?P.sk:P.sd],[1,key<0?P.sd:P.sk]]);c.beginPath();c.moveTo(-56,100);c.lineTo(56,100);c.lineTo(62,196);c.lineTo(-62,196);c.closePath();c.fill();
+  c.fillStyle=LG(c,-44,0,44,0,[[0,key<0?P.sk:P.sd],[1,key<0?P.sd:P.sk]]);const NW=P.nw||56;c.beginPath();c.moveTo(-NW,100);c.lineTo(NW,100);c.lineTo(NW+6,196);c.lineTo(-NW-6,196);c.closePath();c.fill();
   c.save();c.clip();c.fillStyle=LG(c,0,100,0,170,[[0,rgba(P.sd,1)],[.5,rgba(P.sd,.7)],[1,rgba(P.sd,0)]]);c.fillRect(-70,100,140,90);c.restore();
   const jk=P.jk,jk2=P.jk2;
   // руки (за корпусом) — плечо, рукав, кисть
