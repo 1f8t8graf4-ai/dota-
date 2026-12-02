@@ -193,7 +193,7 @@ const FACE_KEYS = [
   [[-.03, -.52], [.25, -.45], [.36, -.28], [.4, -.08], [.385, .02], [.45, .15], [.405, .195], [.41, .25], [.4, .3], [.37, .36], [.3, .43], [.16, .39], [.03, .3], [-.1, .17], [-.27, .0], [-.44, -.14], [-.44, -.32], [-.28, -.47]],
 ];
 function faceOutline(D, turn) {
-  const a = Math.abs(turn), sg = turn < 0 ? -1 : 1, [A, B, k] = a <= .5 ? [FACE_KEYS[0], FACE_KEYS[1], a / .5] : [FACE_KEYS[1], FACE_KEYS[2], (a - .5) / .5];
+  const a = Math.abs(turn), sg = turn < 0 ? -1 : 1, FK = D.faceKeys || FACE_KEYS, [A, B, k] = a <= .5 ? [FK[0], FK[1], a / .5] : [FK[1], FK[2], (a - .5) / .5];
   return A.map((p, i) => {
     let x = lerp(p[0], B[i][0], k), y = lerp(p[1], B[i][1], k);
     if (y > .15) { x *= D.jawW; y = .15 + (y - .15) * (D.chinY - .15) / (.465 - .15); }
@@ -301,8 +301,8 @@ function drawBrow(D, cx, cy, j, persp, br, lw) {
 // ======================================================================================= mouths
 // Mouth names: neutral smile grin wide open o cat frown wavy line set grit shout wail + talk shapes a i u e o n
 function drawMouth(D, mx, my, fw, name, lw, t) {
-  const line = tone(D.line), inC = tone(D.mouthIn), tg = tone(D.tongue);
-  G.save(); G.translate(mx, my); G.scale(fw, 1);
+  const line = tone(D.mouthLine || D.line), inC = tone(D.mouthIn), tg = tone(D.tongue);
+  G.save(); G.translate(mx, my); G.scale(fw * (D.mouthW || 1), 1);
   const lip = (pts, w = .013, prof = TAPER.both) => ink(pts, w, line, prof);
   const hole = (pts, tongue = true, teeth = 0) => {
     const p = polyPath(crPts(pts, true, 6)); G.fillStyle = inC; G.fill(p);
@@ -446,7 +446,7 @@ function drawHeadFront(D, hg, o, t, lw) {
   G.fillStyle = tone(hc.s); G.globalAlpha = .9; G.fill(shifted(hairU, 0, .0)); G.globalAlpha = 1;
   G.clip(shifted(hairU, _L[0] * .05, _L[1] * .05 - .012));
   G.fillStyle = tone(hc.b); G.fill(hairU);
-  for (const g of frontLocks) { const p = polyPath(g.pts); G.save(); G.clip(p); G.fillStyle = tone(hc.s); G.fill(p); G.clip(shifted(p, _L[0] * g.L.w * .24, _L[1] * g.L.w * .12 - .01)); G.fillStyle = tone(hc.b); G.fill(p); G.restore(); }
+  if (!D.flatHair) for (const g of frontLocks) { const p = polyPath(g.pts); G.save(); G.clip(p); G.fillStyle = tone(hc.s); G.fill(p); G.clip(shifted(p, _L[0] * g.L.w * .24, _L[1] * g.L.w * .12 - .01)); G.fillStyle = tone(hc.b); G.fill(p); G.restore(); }
   // the "angel ring" specular band
   // a zig-zag band on the skull, broken into clumps, biased toward the light; it slides as the head turns
   const H = HAIR[D.hairStyle], q = rnd('spec' + D.name), band = new Path2D(), lb = _L[0] < 0 ? -1 : 1;
@@ -464,7 +464,7 @@ function drawHeadFront(D, hg, o, t, lw) {
   G.fillStyle = tone(hc.spec); G.fill(band);
 
   G.restore();
-  for (const g of frontLocks) if (!g.L.ahoge) strand(g, tone(hc.line), lw * .75);
+  if (!D.noStrands) for (const g of frontLocks) if (!g.L.ahoge) strand(g, tone(hc.line), lw * .75);
   // eyes and brows (drawn over the hair, as anime does), clipped to the face so turned heads hide the far eye
   G.save(); G.clip(union([hg.facePath, hairU]));
   const look = o.look || ex.eye.look || [0, 0], eyeState = { ...ex.eye };
@@ -575,7 +575,16 @@ function drawChar(D, x, y, u, o = {}) {
   const armGeo = s => {
     const A = (s < 0 ? pose.armL : pose.armR) || [4, 6, 'open'], lift = clamp((Math.abs(A[0]) - 40) / 100) * .1;
     const sh = addV(shJ(s), [side ? f * lift * .6 * Math.sign(A[0]) : s * lift * .35, -lift]);
-    const a1 = (side ? A[0] * f : A[0] * s) * DEG, a2 = a1 + (side ? (A[1] || 0) * f : (A[1] || 0) * s) * DEG;
+    let a1 = (side ? A[0] * f : A[0] * s) * DEG, a2 = a1 + (side ? (A[1] || 0) * f : (A[1] || 0) * s) * DEG;
+    const tg = s < 0 ? o.reachL : o.reachR;
+    if (tg) {   // IK: the hand's grip goes to a screen point (elbow out / back)
+      const T = [(tg[0] - x) / (u * fx * sx), (tg[1] - y) / (u * syy)], L1 = D.ua, L2 = D.fa * (A[4] ?? 1) + D.hl * .45;
+      const dx = T[0] - sh[0], dy = T[1] - sh[1], d = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + .01, L1 + L2 - .002);
+      const th = Math.atan2(dx, dy), al = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), c1 = th + al, c2 = th - al;
+      const A1 = side ? (Math.sin(c1) * f < Math.sin(c2) * f ? c1 : c2) : (Math.sin(c1) * s > Math.sin(c2) * s ? c1 : c2);
+      const E = addV(sh, dirA(A1), L1), Tn = addV(sh, [Math.sin(th) * d, Math.cos(th) * d]), A2 = Math.atan2(Tn[0] - E[0], Tn[1] - E[1]);
+      a1 = A1 - lean * .4; a2 = A2 - lean * .4;
+    }
     const e = addV(sh, dirA(a1 + lean * .4), D.ua), w = addV(e, dirA(a2 + lean * .4), D.fa * (A[4] ?? 1));
     const ha = a2 + lean * .4 + (A[3] || 0) * DEG * (side ? f : s);
     return { sh, e, w, ha, hand: A[2] || 'open', a1, a2, A };
@@ -598,7 +607,7 @@ function drawChar(D, x, y, u, o = {}) {
     const cuffCol = D.clothes === 'hina' ? { b: tone(mixCol(cl.b, cl.s, .45)), s: tone(cl.s) } : { b: tone(cl.b), s: tone(cl.s) };
     const parts = [{ path: polyPath(ccw(sleeve)), b: tone(cl.b), s: tone(cl.s), h: tone(cl.h), d: .07, r: .015 }, { path: polyPath(ccw(cuff)), b: cuffCol.b, s: cuffCol.s, d: .05 }];
     drawGroup(parts, tone(D.line), lw);
-    const n = [-dir[1], dir[0]], bendK = Math.abs(Math.sin((g.a2 - g.a1) / 2)), inner = Math.sign(Math.sin(g.a2 - g.a1)) || 1, soft = tone(D.lineSoft);
+    const n = [-dir[1], dir[0]], bendK = Math.abs(Math.sin((g.a2 - g.a1) / 2)), inner = Math.sign(Math.sin(g.a2 - g.a1)) || 1, soft = tone(D.foldCol || D.lineSoft);
     // elbow: creases on the inner side (more as it bends), a point line on the outer side
     for (let k = 0; k < 2 + (bendK > .4); k++) { const o1 = addV(addV(g.e, n, -inner * wd[2] * (.5 - k * .12)), dir, -.03 + k * .05);
       ink([o1, addV(addV(o1, n, inner * wd[2] * (.35 + bendK * .2)), dir, .03 + bendK * .04)], lw * (1 - k * .2), soft, TAPER.both); }
@@ -620,7 +629,7 @@ function drawChar(D, x, y, u, o = {}) {
     const parts = [], dirS = nrm2([an[0] - k[0], an[1] - k[1]]);
     // shoe
     const sideShoe = side || Math.abs(Math.sin(g.a2)) > .5, sf = side ? f : (Math.sin(g.a2) >= 0 ? 1 : -1);
-    const footA = side ? (g.a2 - (o.ground === false ? 0 : 0)) * .5 : 0;
+    const footA = side && !o.flatFeet ? (g.a2 - (o.ground === false ? 0 : 0)) * .5 : 0;
     const sh = D.shoe, shoeP = sideShoe
       ? [[-.1, -.06], [.03, -.1], [.2, -.06], [.3, .01], [.3, .06], [-.11, .06]].map(([a, b]) => { const r = rot2(a * sf, b, footA); return [an[0] + r[0], an[1] + D.ankleH * .35 + r[1]]; })
       : [[-.11, -.05], [.11, -.05], [.14, .05], [.08, .1], [-.08, .1], [-.14, .05]].map(([a, b]) => [an[0] + a + s * .02, an[1] + D.ankleH * .2 + b]);
@@ -634,7 +643,7 @@ function drawChar(D, x, y, u, o = {}) {
     parts.push({ path: smooth(shoeP, true, 5), b: tone(sh.b), s: tone(sh.s), h: tone(sh.h), d: .04, r: .015 });
     drawGroup(parts, tone(D.line), lw);
     if (D.clothes === 'hina') { ink([addV(k, dirS, .2), addV(addV(k, dirS, .2), [-dirS[1], dirS[0]], wd[3] * .5)], lw * .6, tone(D.lineSoft)); }
-    else { ink([addV(k, [0, -.1]), addV(k, [s * .05, .08]), addV(k, [s * .02, .2])], lw * .7, tone(D.lineSoft), TAPER.both); G.fillStyle = D.shoeAcc; }
+    else { ink([addV(k, [0, -.1]), addV(k, [s * .05, .08]), addV(k, [s * .02, .2])], lw * .7, tone(D.foldCol || D.lineSoft), TAPER.both); G.fillStyle = D.shoeAcc; }
     info[s < 0 ? 'footL' : 'footR'] = an;
   };
   // torso
@@ -684,6 +693,22 @@ function drawChar(D, x, y, u, o = {}) {
     } else {
       parts.push({ path: torso, b: tone(D.blazer.b), s: tone(D.blazer.s), h: tone(D.blazer.h), d: .12, r: .02 });
       drawGroup(parts, tone(D.line), lw);
+      if (D.vNeck) {
+        const CH = D.collarH || 1.84, vb = D.vNeck, sv = cx(vb), top = cx(CH + .03);
+        const shirt = polyPath(ccw([F(CH, -.15 * wf + bt * .05), top, F(CH, .15 * wf + bt * .05), sv]));
+        drawGroup([{ path: shirt, b: tone(D.shirt.b), s: tone(D.shirt.s), d: .03 }], tone(D.line), lw * .9, { thick: .2 });
+        if (D.bow) { const bk = cx(CH - .06), wing = sg => polyPath(ccw(crPts([[bk[0], bk[1]], [bk[0] + sg * .17, bk[1] - .075], [bk[0] + sg * .21, bk[1] - .005], [bk[0] + sg * .175, bk[1] + .065]], true, 6)));
+          drawGroup([wing(-1), wing(1)].map(p => ({ path: p, b: tone(D.tie.b), s: tone(D.tie.s), d: .03 })), tone(D.line), lw * .85);
+          const kn = new Path2D(); kn.ellipse(bk[0], bk[1], .04, .046, 0, 0, TAU); drawGroup([{ path: kn, b: tone(D.tie.b), s: tone(D.tie.s), d: .01 }], tone(D.line), lw * .8); }
+        else if (!D.noTie) { const tk = cx(CH - .02), tb = cx(vb + .06);
+          const tie = polyPath(ccw([[tk[0] - .035, tk[1]], [tk[0] + .035, tk[1]], [tk[0] + .03, tk[1] + .07], [tb[0] + .05, tb[1]], [tb[0] - .05, tb[1]], [tk[0] - .03, tk[1] + .07]]));
+          drawGroup([{ path: tie, b: tone(D.tie.b), s: tone(D.tie.s), d: .02 }], tone(D.line), lw * .85); }
+        // лацканы до выреза, пуговицы, линия запаха ниже
+        for (const sg of [-1, 1]) ink([F(CH + .01, sg * .16 * wf + bt * .05), F((CH + vb) / 2 + .06, sg * .22 * wf + bt * .12), sv], lw * 1.0, tone(D.lapel || D.line), TAPER.soft);
+        for (const v of [vb - .16, vb - .46]) { const b = cx(v); G.fillStyle = tone(D.blazer.s); G.beginPath(); G.arc(b[0] + .02, b[1], .026, 0, TAU); G.fill(); }
+        ink([sv, cx(vb - .55), F(-.1, .05 * wf + bt * .2)], lw * .8, tone(D.lapel || D.lineSoft), TAPER.soft);
+        const pk = F(.3, .32 * wf * (bt >= 0 ? 1 : -1) + bt * .05); ink([addV(pk, [-.1, 0]), addV(pk, [.1, 0])], lw * .8, tone(D.lineSoft), TAPER.soft);
+      } else {
       // open jacket: shirt panel, tie, lapels
       const CH = D.collarH || 1.84, sh = polyPath(ccw([F(CH, -.13 * wf), F(CH + .02, .0), F(CH, .13 * wf), cx(1.1), F(.95, .1 * wf + bt * .2), F(-.08, .12 * wf + bt * .2), F(-.08, -.1 * wf + bt * .2), F(.95, -.1 * wf + bt * .2)]));
       drawGroup([{ path: sh, b: tone(D.shirt.b), s: tone(D.shirt.s), d: .04 }], tone(D.line), lw * .9, { thick: .2 });
@@ -696,6 +721,7 @@ function drawChar(D, x, y, u, o = {}) {
       for (const sg of [-1, 1]) ink([F(1.72, sg * .15 * wf), F(1.45, sg * .24 * wf + bt * .1), F(1.05, sg * .12 * wf + bt * .2), F(-.1, sg * .13 * wf + bt * .2)], lw * 1.1, tone(D.line), TAPER.soft);
       ink([F(1.45, .24 * wf), F(1.35, .3 * wf)], lw * .8, tone(D.line), TAPER.both); ink([F(1.45, -.24 * wf), F(1.35, -.3 * wf)], lw * .8, tone(D.line), TAPER.both);
       const pk = F(.35, .3 * wf * (bt >= 0 ? 1 : -1)); ink([addV(pk, [-.1, 0]), addV(pk, [.1, 0])], lw * .8, tone(D.lineSoft), TAPER.soft);
+      }
     }
   };
   // ---- draw order: back hair, far limbs, legs, neck, torso, near arms, head

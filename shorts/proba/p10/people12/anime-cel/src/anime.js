@@ -97,6 +97,7 @@ function hatch(x, y, n, len, ang, gap, w, col) {
 // cel(path, base, shade, hi, d, r): flat base; a hard-edged shadow where the shape, pushed d toward the light,
 // no longer covers it (the far side); a rim highlight r wide on the lit side. Works for any path (unions too).
 function cel(path, b, s, h, d = .08, r = 0) {
+  d *= (window.SHADE_K ?? 1); r *= (window.RIM_K ?? 1);
   G.fillStyle = b; G.fill(path);
   if (!(s && d) && !(h && r)) return;
   G.save(); G.clip(path);
@@ -112,8 +113,8 @@ function drawGroup(parts, line, lw, o = {}) {
   G.save(); G.strokeStyle = line; G.lineCap = 'round'; G.miterLimit = 8;
   const k = o.thick ?? .6;
   for (const p of parts) {
-    if (!p || p.noLine) continue;
-    G.lineJoin = p.join || 'round'; const w = p.lw ?? lw; G.lineWidth = 2 * w; G.stroke(p.path);
+    if (!p || p.noLine || (window.OUTLINE_K ?? 1) <= 0) continue;
+    G.lineJoin = p.join || 'round'; const w = (p.lw ?? lw) * (window.OUTLINE_K ?? 1); G.lineWidth = 2 * w; G.stroke(p.path);
     if (k) { G.save(); G.translate(-_L[0] * w * k, -_L[1] * w * k); G.stroke(p.path); G.restore(); }
   }
   G.restore();
