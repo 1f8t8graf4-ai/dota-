@@ -239,6 +239,10 @@ if __name__ == '__main__':
     D = timeline(); mode = sys.argv[1] if len(sys.argv) > 1 else 'md'
     if mode == 'md': sys.stdout.write(md(D))
     elif mode == 'text': sys.stdout.write(text(D))
+    elif mode == 'js':
+        rows=[dict(i=ci,t=r['t'],a=round(r['a'],3),b=round(r['b'],3),clip=bool(r.get('clip')),pause=r.get('pause'),nums=r['nums'],shots=[dict(k=x['k'],d=x['d'],a=round(x['a'],3)) for x in r['shots']]) for ci,c in enumerate(D['ch']) for r in c['rows']]
+        ch=[dict(n=c['n'],name=c['name'],a=round(c['a'],3),b=round(c['b'],3),hud=c['hud']) for c in D['ch']]
+        sys.stdout.write('window.SCEN10='+json.dumps(dict(T=round(D['T'],3),rows=rows,ch=ch),ensure_ascii=False)+';\n')
     elif mode == 'stat': print(f'{mmss(D["T"])} · {D["words"]} слов · {D["shots"]} кадр. · {fx(D["wps"])} сл/с · прыжок на {mmss(D["jump"])} · кадр {fx(D["T"]/D["shots"])} с')
     elif mode == 'html':
         why, gem = facts(D)
