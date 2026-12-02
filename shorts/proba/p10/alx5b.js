@@ -161,7 +161,18 @@ function torso5(pr,J,k,yaw,o={}){const TT=o.lino?TOR5L:TOR5;const c2=Math.cos(ya
   return {path:pL(ctr,ws,.18,1),ctr,ws};}
 
 /* ---------- человек ---------- */
-function man5(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),pr=prj5(x,y,k,yaw),sk=C.skin||'#d4a070',F={d:.3,h:.16,i:.16,r:.24};
+function man5(c,x,y,k,yaw,P,C,o={}){
+  // цельная фигура (02.12, Gemini): все куски плоскими цветами в один слой, мягкие тени перекрытий, затем один свет и одна кромка по силуэту
+  if(!o.raw&&!window.FLAT5&&!o.shaded&&typeof formFlat==='function'){const J0=rig5(P,{kid:o.kid||1,hs:o.hs}),pr0=prj5(x,y,k,yaw);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    const ext=(p,r)=>{const q=pr0(p);x0=Math.min(x0,q[0]-r);x1=Math.max(x1,q[0]+r);y0=Math.min(y0,q[1]-r);y1=Math.max(y1,q[1]+r);};
+    for(const v of Object.values(J0))if(Array.isArray(v)&&v.length===3&&typeof v[0]==='number')ext(v,.14*k);ext(J0.head,.46*k*(J0.hs||1));
+    const W2=o.weapon;if(W2){const s=W2.hand||'R',g=v3lerp(J0['wr'+s],J0['ht'+s],.55);if(W2.type==='spear'){const d=v3unit(W2.dir||[.08,-1,0]),L=W2.l||(C.spear&&C.spear.l)||2.6,bk=W2.back??.35;ext(v3add(g,v3mul(d,-L*bk)),.05*k);ext(v3add(g,v3mul(d,L*(1-bk)+.25)),.08*k);}else ext(g,.7*k);}
+    if(C.sword==='hip')ext(v3add(J0.pel,[-.45,.78,-.35]),.12*k);
+    if(!o.noShadow){const g=pr0([J0.pel[0],0,J0.pel[2]]);gsh(c,g[0],y,Math.max(.5,.42*k),Math.max(.5,.08*k),.42);}
+    const q=Object.assign({},o,{raw:1,noShadow:1});let out=null;
+    formFlat(c,[x0,y0,x1,y1],g=>{out=man5(g,x,y,k,yaw,P,C,q);},Object.assign({d:.3,h:.1,v:.14,i:.26,r:.42,ib:.05*k,id:.024*k,rb:.016*k,rd:.012*k,ao:.24,aoBlur:Math.max(1,.02*k),aoOff:.01*k},o.light||{}));
+    return out;}
+  const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),pr=prj5(x,y,k,yaw),sk=C.skin||'#d4a070',F={d:.3,h:.16,i:.16,r:.24};
   const sc=v=>Math.max(.5,v*k),F2=r=>Object.assign({ib:sc(.03*r),id:sc(.015*r),rb:sc(.012*r),rd:sc(.009*r)},F);
   const zOf=pts=>pts.reduce((a,p)=>a+pr(p)[2],0)/pts.length,dk=(col,z)=>z<-.02?mixh(col,'#1a0c10',.24):col;
   const legs={},arms={};for(const s of ['L','R']){legs[s]=zOf([J['hip'+s],J['knee'+s],J['ank'+s]]);arms[s]=zOf([J['sh'+s],J['el'+s],J['wr'+s]]);}
@@ -172,7 +183,7 @@ function man5(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
     if(C.body!=='robe'||o.legsVis)fl(c,loft5(pr,p1.concat(p2.slice(1)),r1.concat(r2.slice(1)).map(r=>r*kid),k,.6).path,dk(sk,z),F2(1));
     if(C.trous){const [t1,tr]=seg5(hip,v3lerp(kn,an,.9),prf([[0,.09],[.5,.075],[1,.052]]),8);fl(c,loft5(pr,t1,tr.map(r=>r*kid),k,.4).path,dk(C.trous,z),F2(1));}
     if(C.grv){const [g1,gr]=seg5(v3lerp(kn,an,.05),v3lerp(kn,an,.86),PR_SN,6,bulge(kn,an,.017,u=>Math.sin(Math.PI*Math.min(1,u*1.55)),-1));fl(c,loft5(pr,g1,gr.map(r=>r*1.1*kid),k,.35).path,dk(C.grv,z),Object.assign(F2(1),{h:.38,s:null}));}
-    if(k>45&&C.body!=='robe'){const kp=pr(v3add(kn,v3mul(v3unit(v3cross(v3unit(v3sub(an,hip)),[0,0,1])),.03))),kr=sc(.03);c.fillStyle=rgba(mixh(sk,'#ffffff',.3),.35);c.beginPath();c.ellipse(kp[0],kp[1]-kr*.2,kr*.8,kr,0,0,TAU);c.fill();
+    if(k>45&&C.body!=='robe'&&!window.FLAT5){const kp=pr(v3add(kn,v3mul(v3unit(v3cross(v3unit(v3sub(an,hip)),[0,0,1])),.03))),kr=sc(.03);c.fillStyle=rgba(mixh(sk,'#ffffff',.3),.35);c.beginPath();c.ellipse(kp[0],kp[1]-kr*.2,kr*.8,kr,0,0,TAU);c.fill();
       c.fillStyle=rgba('#3a1810',.18);c.beginPath();c.ellipse(kp[0],kp[1]+kr*1.1,kr*.9,kr*.35,0,0,TAU);c.fill();}
     foot5(c,pr,an,J['toe'+s],J['heel'+s],k,dk(sk,z),C.san);};
   const drawArm=s=>{const sh=J['sh'+s],el=J['el'+s],wr=J['wr'+s],ht=J['ht'+s],z=arms[s],col=dk(sk,z);
@@ -181,7 +192,7 @@ function man5(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
     fl(c,loft5(pr,p1.concat(p2.slice(1)),r1.concat(r2.slice(1)).map(r=>r*kid),k,.7).path,col,F2(.9));
     if(C.body==='robe'){const [q1,qr]=seg5(sh,v3lerp(el,wr,.9),prf([[0,.066],[.5,.062],[1,.085]]),7);fl(c,loft5(pr,q1,qr,k,.3).path,dk(C.sleeves||C.robe,z),F2(1));}
     else if(C.body==='lino'||C.body==='cuir'){const [q1,qr]=seg5(v3lerp(sh,el,-.02),v3lerp(sh,el,.5),prf([[0,.068],[1,.058]]),4);fl(c,loft5(pr,q1,qr,k,.1).path,dk(C.tun,z),F2(1));
-      if(C.body==='lino'&&k>40){const sd=s==='L'?-1:1,zi=sh[2]-sd*.012,path=[[-.1,.05],[-.06,-.04],[0,-.065],[.06,-.035],[.1,.06],[.11,.14]],E1=[],E2=[];for(const [px,py] of path){E1.push(pr([sh[0]+px,sh[1]+py,zi-sd*.045]));E2.push(pr([sh[0]+px,sh[1]+py,zi+sd*.02]));}
+      if(C.body==='lino'&&k>40&&(!window.FLAT5||Math.abs(Math.cos(yaw))>.45)){const sd=s==='L'?-1:1,zi=sh[2]-sd*.075,path=[[-.11,.06],[-.07,-.045],[0,-.068],[.07,-.04],[.11,.06],[.12,.16]],E1=[],E2=[];for(const [px,py] of path){E1.push(pr([sh[0]+px,sh[1]+py,zi-sd*.05]));E2.push(pr([sh[0]+px,sh[1]+py,zi+sd*.045]));}
         fl(c,pS([...E1,...E2.slice().reverse()],.6),dk(mixh(C.lino||'#efe6d4','#ffffff',.06),z),{d:.3,h:.2,ib:sc(.02),id:sc(.01),r:.2});c.strokeStyle=rgba(C.pterB||'#b81e2a',.6);c.lineWidth=sc(.01);c.beginPath();c.moveTo(E1[5][0],E1[5][1]);c.lineTo(E2[5][0],E2[5][1]);c.stroke();}}
     hand5(c,pr,wr,ht,k,col,{open:o['open'+s],relax:!mine&&!P['hand'+s]});if(mine&&W.behind===false)weap5(c,pr,J,s,k,C,W);};
   // меч на левом бедре: висит вниз-назад на перевязи; глубина — как у бедра
@@ -220,9 +231,11 @@ function man5(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
     if(body==='bare'&&k>60){c.strokeStyle=rgba('#5a2a14',.25);c.lineWidth=sc(.008);c.beginPath();c.ellipse(ch[0],ch[1]-sc(.02),sc(.08)*Math.max(.3,fr),sc(.04),0,.3,Math.PI-.3);c.stroke();}
     c.restore();
     if(C.sword==='hip'&&k>30){const a=pr(v3add(J.shR,[.02,-.02,0])),b=pr(v3add(J.pel,[.0,-.02,-.17]));c.save();c.clip(T.path);c.strokeStyle='#4a2a16';c.lineWidth=sc(.035);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();c.strokeStyle=rgba('#ffffff',.12);c.lineWidth=sc(.008);c.stroke();c.restore();}};
-  const drawHead=()=>{const hd=pr(J.head),hs=.235*k*kid*J.hs;
+  const drawHead=()=>{const hd=pr(J.head),hs=.235*k*kid*J.hs;const F5=window.FLAT5,ao0=F5?F5.ao:0;
+    if(F5&&F5.ao>0){const [lx,ly]=ldir(c);c.save();c.globalCompositeOperation='source-atop';c.filter=`blur(${F5.blur*1.6}px)`;c.fillStyle=rgba(F5.aoc,F5.ao*1.1);c.beginPath();c.ellipse(hd[0]-lx*F5.off*1.5,hd[1]-ly*F5.off*1.5+hs*.12,hs*.5,hs*.62,0,0,TAU);c.fill();c.restore();F5.ao=0;}
+    try{
     if(hs>=26&&typeof face5==='function'){const hm={boeo:1,phry:'phry',tiara:'hood',nemesS:'nemes'}[C.helm]||null;face5(c,hd[0],hd[1],hs,o.t||0,{yaw:yaw+Math.PI/2+(P.hYaw||0),tilt:P.hTilt||0,pitch:(P.hPitch||0)*.6-.08,skin:C.skin,hair:C.hair,hairStyle:C.hairStyle||(C.helm==='boeo'?'anastole':'short'),beard:C.beard,beardStyle:C.beardStyle,eyeC:C.eye,helm:hm,helmC:C.helmC,crest:C.crest,wings:C.wings,stripe:'#2a4a8a',mouth:P.mouth,worry:P.worry,look:P.look,stern:P.stern,ph:o.ph||0});}
-    else head5(c,hd[0],hd[1],k*kid,yaw+(P.hYaw||0),(P.hTilt||0),C,{mouth:P.mouth,blink:P.blink,worry:P.worry,hs:J.hs,look:P.look});};
+    else head5(c,hd[0],hd[1],k*kid,yaw+(P.hYaw||0),(P.hTilt||0),C,{mouth:P.mouth,blink:P.blink,worry:P.worry,hs:J.hs,look:P.look});}finally{if(F5)F5.ao=ao0;}};
   if(!o.noShadow){const g=pr([J.pel[0],0,J.pel[2]]);gsh(c,g[0],y,sc(.42),sc(.08),.42);}
   const lo=['L','R'].sort((a,b)=>legs[a]-legs[b]),ao=['L','R'].sort((a,b)=>arms[a]-arms[b]),swz=C.sword==='hip'?swordZ():null;
   for(const s of ao)if(arms[s]<-.05)drawArm(s);

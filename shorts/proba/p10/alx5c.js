@@ -199,7 +199,10 @@ function laurel5(c,P,s,yaw,back){for(let i=0;i<22;i++){const a=i/22*TAU,p=P(Math
 const BODY5=[[.26,.19,.17,.19,0,-.02],[.4,.2,.16,.2,0,-.04],[.52,.205,.15,.21,0,-.06],[.6,.26,.17,.23,0,-.08],[.68,.42,.22,.28,0,-.1],[.76,.64,.28,.32,0,-.12],
   [.84,.78,.36,.36,0,-.13],[.95,.76,.44,.4,0,-.13],[1.1,.72,.48,.42,0,-.12],[1.35,.68,.48,.42,0,-.1],[1.65,.64,.45,.4,0,-.1],[1.98,.62,.42,.38,0,-.1]];
 function bodyOutline5(P,lv,y0,sc=1){const Ls=[],Rs=[];for(const [y,w,f,b,,z0] of lv){if(y<y0)continue;let L=null,R=null;for(let i=0;i<40;i++){const a=i/40*TAU,xx=w*Math.cos(a)*sc,zz=(Math.sin(a)>0?f:b)*Math.sin(a)*sc+z0,p=P(xx,y,zz);if(!L||p[0]<L[0])L=p;if(!R||p[0]>R[0])R=p;}Ls.push(L);Rs.push(R);}return [...Rs,...Ls.reverse()];}
-function bust5(c,x,y,s,t,o={}){const br=Math.sin(t*1.9+(o.ph||0))*s*.006,yaw=o.yaw||0,by=o.bodyYaw??yaw*.45,PB=hd5P(x,y+br,s,by,o.bodyPitch??-.06,0),cbY=Math.cos(by);
+function bust5(c,x,y,s,t,o={}){
+  // цельный бюст: плоские цвета в один слой, один свет и одна кромка по силуэту (матовое 2D)
+  if(!o.raw&&!window.FLAT5&&!o.shaded&&typeof formFlat==='function'){const q=Object.assign({},o,{raw:1});formFlat(c,[x-s*1.45,y-s*1.25,x+s*1.45,y+s*2.1],g=>bust5(g,x,y,s,t,q),Object.assign({d:.28,h:.08,v:.12,i:.24,r:.4,ib:s*.06,id:s*.03,rb:s*.02,rd:s*.015,ao:.22,aoBlur:Math.max(1,s*.02),aoOff:s*.01,fade:o.fade===false?null:[y+s*1.5,y+s*2.05]},o.light||{}));return;}
+const br=Math.sin(t*1.9+(o.ph||0))*s*.006,yaw=o.yaw||0,by=o.bodyYaw??yaw*.45,PB=hd5P(x,y+br,s,by,o.bodyPitch??-.06,0),cbY=Math.cos(by);
   let sk=o.marble?(o.stone||'#d9d2c4'):(o.skin||'#d6a07a');if(o.pale)sk=mixh(sk,'#b9c4d4',o.pale*.55);if(o.frost)sk=mixh(sk,'#a9bcd6',o.frost*.4);
   // руки: дельта и плечо — отдельным объёмом; дальняя рука — за торсом, ближняя — перед
   const armZ=sd=>PB(sd*.82,1.3,-.06)[2],arm=(sd)=>{const pts=[[sd*.8,.92,-.08],[sd*.86,1.15,-.06],[sd*.88,1.5,-.04],[sd*.88,2.0,-.02]].map(q=>PB(...q)),rad=[.21,.215,.19,.175].map(r=>r*s*2);

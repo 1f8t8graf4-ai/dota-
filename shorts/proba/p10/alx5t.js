@@ -6,7 +6,12 @@ CLIP.draw=(c,t)=>{reset(c);const k=Q.get('style');
   if(k==='cloth')clothTest(c,t);
   if(k==='men')menTest(c,t);
   if(k==='faces')facesTest(c,t);
-  if(k==='heads')headsTest(c,t);};
+  if(k==='heads')headsTest(c,t);
+  if(k==='horse')horseTest(c,t);
+  if(k==='hgal')horseGait(c,t,1);
+  if(k==='alex4')alex4Test(c,t);
+  if(k==='hwalk')horseGait(c,t,0);
+  if(k==='hdbg'){setL(-.7,-.45,'#ffc890','#2a1432');c.fillStyle='#806050';c.fillRect(0,0,W,H);horse5(c,420,1200,380,0,hpStand(),{t,dbg:1});}};
 
 /* ---------- проверка ткани: идёт, скачет, флаг ---------- */
 function clothTest(c,t){setL(.8,-.3,'#ffcf8a','#2c1236');const hy=760;sky3(c,t,{hy,sx:860});ground3(c,t,{hy,sx:860,g:gcam({hy})});
@@ -70,3 +75,28 @@ function headsTest(c,t){setL(.7,-.5,'#ffd8a8','#2a1432');const g=c.createLinearG
   const D={skin:'#c99064',hair:'#24140c',beard:'#24140c',beardStyle:'persian',crown:1,body:'robe',robe:'#6a2a6a',trim:'#d6a43a',eyeC:'#3a2416',hairStyle:'persian'};
   yaws.forEach((yw,i)=>{const x=150+i*260;bust5(c,x,Y[2],S*.82,t,Object.assign({},D,{yaw:yw,bodyYaw:yw,ph:i+8}));});
   vig3(c,.5);}
+
+/* ---------- конь: ракурсы и позы; аллюры — по одному коню в кадре (чистые ячейки листа) ---------- */
+function horseTest(c,t){setL(-.7,-.45,'#ffc890','#2a1432');const hy=520;sky3(c,t,{hy,sx:300});ground3(c,t,{hy,sx:300,g:gcam({hy})});
+  const k=300/1.5;
+  horse5(c,300,860,k*.95,0,hpStand(),{t});
+  horse5(c,830,860,k*.8,-Math.PI/2+.35,hpStand({neck:.05}),{t});
+  horse5(c,330,1840,k*.9,0,hpRear(cl(t/1.2,0,1)),{t});
+  horse5(c,820,1840,k*.8,-Math.PI/2,hpStand(),{t});
+  horse5(c,560,1340,k*.75,Math.PI/2-.4,hpStand({head:.1}),{t});
+  vig3(c,.6);}
+// один конь по центру, камера едет с ним: style hgal | hwalk
+function horseGait(c,t,gal){setL(-.7,-.45,'#ffc890','#2a1432');const hy=640,v=gal?9:1.6;c.save();sky3(c,t,{hy,sx:300});c.restore();
+  // земля бежит назад — видно скорость
+  ground3(c,t,{hy,sx:300,g:gcam({hy})});c.save();for(let i=0;i<40;i++){const gx=((i*137-t*v*190)%1400+1400)%1400-160,gy=1250+((i*53)%330);c.fillStyle=rgba('#3a1a10',.35);c.beginPath();c.ellipse(gx,gy,10+(i%5)*4,3,0,0,TAU);c.fill();}c.restore();
+  horse5(c,560,1300,250,0,gal?hpGallop(t):hpWalk(t),{t,speed:v});vig3(c,.5);}
+
+/* ---------- Александр: четыре ракурса в рост и голова крупно — матовое 2D ---------- */
+function alex4Test(c,t){setL(.7,-.45,'#ffd8a8','#2a1432');const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5a3a4a');g.addColorStop(.55,'#2a1a28');g.addColorStop(1,'#140c16');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle=rgba('#000000',.25);c.fillRect(0,1080,W,4);
+  const yaws=[0,-.62,-Math.PI/2,Math.PI/2],big=640/1.78,lbl=['профиль','три четверти','анфас','спина'];
+  yaws.forEach((yw,i)=>{man5(c,140+i*268,1000,big,yw,p5stand({}),COS5.alex,{t,ph:i});});
+  const A={helm:1,skin:'#e3ad80',hair:'#e2b04c',hairStyle:'anastole',eyeC:'#3b5fa8',body:'lino',stern:.3};
+  [Math.PI/2,.62,0,Math.PI].forEach((yw,i)=>{bust5(c,140+i*268,1330,168,t,Object.assign({},A,{yaw:yw,bodyYaw:yw,ph:i}));});
+  c.save();font(c,{f:'O',w:600,s:30,ls:2});c.textAlign='center';c.fillStyle=rgba('#f2e2c8',.7);lbl.forEach((s,i)=>c.fillText(s.toUpperCase(),140+i*268,1860));c.restore();
+  vig3(c,.45);}

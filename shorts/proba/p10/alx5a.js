@@ -105,3 +105,58 @@ function clothSpecFlag(top,bot,o={}){const nx=o.nx||13,ny=o.ny||8,W=o.W||1.2,dir
     wind:o.wind||((t,x,y,z)=>[dir*(o.v??6)*(1+.28*Math.sin(t*1.7+y*.9)+.16*Math.sin(t*3.3+x*1.3)),.4*Math.sin(t*2.1+x),.9*Math.sin(t*1.3+x*.7)])};}
 // ветер с порывами — общий для сцены
 function windGust(v,dir,o={}){return (t,x,y,z)=>{const g=1+(o.g??.3)*Math.sin(t*1.3+y*.7+x*.2)+(o.g2??.15)*Math.sin(t*3.1+x*1.1);return [dir[0]*v*g,dir[1]*v*g+(o.up??.0),dir[2]*v*g+.6*Math.sin(t*1.7+x*.5)];};}
+
+/* ---------- цельная форма (02.12; Gemini: «конь собран из кусков — швы, шарниры, колпачки») ----------
+   Все куски одной формы заливаются одним цветом в маску (одна картинка), и уже поверх слитого силуэта кладутся:
+   цветные зоны (копыта, грива, звезда), мягкие полутона мышц, один общий свет, одна внутренняя тень и одна кромка света —
+   строго по внешнему контуру. Перекрытия внутри силуэта (нога перед грудью, голова перед шеей) — только мягкой тенью, без линий.
+   formMerge(c, polys, col, o): polys — выпуклые многоугольники в координатах холста; o — как у shp (d,h,v,i,r,ib,id,rb,rd)
+   + regions:[{polys,col}], paint(g) — до света, post(g) — после кромки, occl:[{polys,excl,onto,a,blur,dx,dy}]. */
+const FMC=[];
+function fmCv(i,w,h){let cv=FMC[i];if(!cv)cv=FMC[i]=document.createElement('canvas');if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}const g=cv.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.shadowColor='rgba(0,0,0,0)';g.shadowBlur=0;g.shadowOffsetX=0;g.shadowOffsetY=0;g.clearRect(0,0,w,h);return [cv,g];}
+function fillPolys(g,polys){g.beginPath();for(const q of polys){if(!q||q.length<3)continue;g.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)g.lineTo(q[i][0],q[i][1]);g.closePath();}g.fill();}
+function polysBox(polys){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of polys){if(!q)continue;for(const p of q){if(p[0]<x0)x0=p[0];if(p[1]<y0)y0=p[1];if(p[0]>x1)x1=p[0];if(p[1]>y1)y1=p[1];}}return [x0,y0,x1,y1];}
+// рамка слоя в пикселях холста под фигуру/форму
+function fmBox(c,b,mU){const T=c.getTransform(),k=Math.sqrt(Math.abs(T.a*T.d-T.b*T.c))||1,tp=(x,y)=>[T.a*x+T.c*y+T.e,T.b*x+T.d*y+T.f],cs=[tp(b[0]-mU,b[1]-mU),tp(b[2]+mU,b[1]-mU),tp(b[2]+mU,b[3]+mU),tp(b[0]-mU,b[3]+mU)];
+  const CW=c.canvas.width,CH=c.canvas.height;let X0=Math.floor(Math.min(...cs.map(p=>p[0]))),Y0=Math.floor(Math.min(...cs.map(p=>p[1]))),X1=Math.ceil(Math.max(...cs.map(p=>p[0]))),Y1=Math.ceil(Math.max(...cs.map(p=>p[1])));
+  X0=Math.max(X0,-300);Y0=Math.max(Y0,-300);X1=Math.min(X1,CW+300);Y1=Math.min(Y1,CH+300);const fb=[tp(b[0],b[1]),tp(b[2],b[3])];
+  return {T,k,X0,Y0,w:X1-X0,h:Y1-Y0,M:[T.a,T.b,T.c,T.d,T.e-X0,T.f-Y0],cx:(fb[0][0]+fb[1][0])/2-X0,cy:(fb[0][1]+fb[1][1])/2-Y0,R:Math.hypot(fb[1][0]-fb[0][0],fb[1][1]-fb[0][1])*.5+1};}
+// один свет на всю форму: градиенты по маске, одна внутренняя тень и одна кромка по внешнему контуру
+function fmLight(ga,A,X,o,ci){const {w,h,k,cx,cy,R}=X,BIG=w+h+200,ll=Math.hypot(LT.x,LT.y)||1,lx=LT.x/ll,ly=LT.y/ll,d=o.d??.42,hi=o.h??.26,v=o.v??.2,ib=o.ib??12,id=o.id??7,rb=o.rb??4,rd=o.rd??3.5;
+  ga.setTransform(1,0,0,1,0,0);ga.globalCompositeOperation='source-over';
+  const over=(paint,mode)=>{const [B,gb]=fmCv(ci,w,h);paint(gb);gb.globalCompositeOperation='destination-in';gb.drawImage(A,0,0);ga.save();ga.globalCompositeOperation=mode;ga.drawImage(B,0,0);ga.restore();};
+  if(d>0)over(g=>{g.fillStyle=LG(g,cx+lx*R,cy+ly*R,cx-lx*R,cy-ly*R,[[0,'#ffffff'],[o.dk??.36,'#ffffff'],[1,mixc('#ffffff',o.sc||LT.sh,d)]]);g.fillRect(0,0,w,h);},'multiply');
+  if(v>0)over(g=>{g.fillStyle=LG(g,cx,cy-R,cx,cy+R,[[0,'#ffffff'],[o.vk??.42,'#ffffff'],[1,mixc('#ffffff','#1c0e1a',v)]]);g.fillRect(0,0,w,h);},'multiply');
+  if(hi>0)over(g=>{g.fillStyle=LG(g,cx+lx*R,cy+ly*R,cx+lx*R*.05,cy+ly*R*.05,[[0,rgba(o.lc||LT.col,hi)],[1,rgba(o.lc||LT.col,0)]]);g.fillRect(0,0,w,h);},'screen');
+  const iA=o.i??.3,rA=o.r??.42;
+  if(iA>0||rA>0){const [O,go]=fmCv(ci+1,w,h);go.fillStyle='#fff';go.fillRect(0,0,w,h);go.globalCompositeOperation='destination-out';go.drawImage(A,0,0);
+    ga.save();ga.globalCompositeOperation='source-atop';
+    if(iA>0){ga.shadowColor=rgba(o.ic||LT.sh,iA);ga.shadowBlur=ib*k;ga.shadowOffsetX=BIG+LT.x*id*k;ga.shadowOffsetY=LT.y*id*k;ga.drawImage(O,-BIG,0);}
+    if(rA>0){ga.shadowColor=rgba(o.rc||LT.col,rA);ga.shadowBlur=rb*k;ga.shadowOffsetX=BIG-LT.x*rd*k;ga.shadowOffsetY=-LT.y*rd*k;ga.drawImage(O,-BIG,0);}
+    ga.restore();}}
+function formMerge(c,polys,col,o={}){const b=polysBox(polys);if(!(b[2]>b[0]&&b[3]>b[1]))return null;
+  const ib=o.ib??12,id=o.id??7,rb=o.rb??4,rd=o.rd??3.5,X=fmBox(c,b,Math.max(ib+id,rb+rd)*2+8),{k,w,h,M}=X;if(w<2||h<2)return null;const BIG=w+h+200;
+  const [A,ga]=fmCv(0,w,h);ga.setTransform(...M);ga.fillStyle=col;fillPolys(ga,polys);
+  ga.globalCompositeOperation='source-atop';if(o.regions)for(const R of o.regions){if(!R.polys||!R.polys.length)continue;ga.save();if(R.blur)ga.filter=`blur(${R.blur*k}px)`;ga.globalAlpha=R.a??1;ga.fillStyle=R.col;fillPolys(ga,R.polys);ga.restore();}
+  if(o.paint){ga.save();o.paint(ga,k);ga.restore();}
+  fmLight(ga,A,X,o,1);
+  if(o.occl)for(const Q of o.occl){if(!Q.polys||!Q.polys.length)continue;const [C,gc]=fmCv(2,w,h);gc.setTransform(...M);gc.fillStyle='#000';fillPolys(gc,Q.polys);gc.setTransform(1,0,0,1,0,0);
+    const [D,gd]=fmCv(1,w,h);gd.shadowColor=rgba(Q.col||'#000000',Q.a??.4);gd.shadowBlur=(Q.blur??6)*k;gd.shadowOffsetX=BIG+(Q.dx||0)*k;gd.shadowOffsetY=(Q.dy||0)*k;gd.drawImage(C,-BIG,0);
+    gd.shadowColor='rgba(0,0,0,0)';gd.shadowBlur=0;gd.shadowOffsetX=0;gd.shadowOffsetY=0;gd.globalCompositeOperation='destination-out';gd.setTransform(...M);gd.fillStyle='#000';fillPolys(gd,Q.excl||Q.polys);
+    if(Q.onto){const [E,ge]=fmCv(3,w,h);ge.setTransform(...M);ge.fillStyle='#000';fillPolys(ge,Q.onto);gd.setTransform(1,0,0,1,0,0);gd.globalCompositeOperation='destination-in';gd.drawImage(E,0,0);}
+    gd.setTransform(1,0,0,1,0,0);ga.save();ga.globalCompositeOperation='source-atop';ga.drawImage(D,0,0);ga.restore();}
+  if(o.post){ga.save();ga.setTransform(...M);ga.globalCompositeOperation='source-atop';o.post(ga,k);ga.restore();}
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(A,X.X0,X.Y0);c.restore();
+  return polysPath(polys);}
+/* плоский режим для фигур (люди): shp/fl только заливают цветом, а под каждым куском — мягкая тень на то, что уже нарисовано
+   позади (тень падает только на уже закрашенное). Свет, внутренняя тень и кромка — потом, один раз на весь силуэт (formFlat). */
+var FLAT5=null;
+function flatFill(c,p,col,o){const A=FLAT5;if(A.ao>0&&o.ao!==0){const [lx,ly]=ldir(c);c.save();c.globalCompositeOperation='source-atop';c.filter=`blur(${A.blur}px)`;c.fillStyle=rgba(A.aoc,A.ao);c.translate(-lx*A.off,-ly*A.off);c.fill(p);c.restore();}
+  c.save();c.fillStyle=col;c.fill(p);c.restore();}
+function formFlat(c,b,draw,o={}){const ib=o.ib??12,id=o.id??7,rb=o.rb??4,rd=o.rd??3.5,X=fmBox(c,b,Math.max(ib+id,rb+rd)*2+8),{w,h,M}=X;if(w<2||h<2)return;
+  const [A,ga]=fmCv(4,w,h);ga.setTransform(...M);const prev=FLAT5;FLAT5={ao:o.ao??.22,blur:o.aoBlur??4,off:o.aoOff??2,aoc:o.aoc||'#1a0a12'};
+  try{draw(ga);}finally{FLAT5=prev;}
+  fmLight(ga,A,X,o,5);
+  if(o.fade){ga.save();ga.setTransform(...M);ga.globalCompositeOperation='destination-out';const g=ga.createLinearGradient(0,o.fade[0],0,o.fade[1]);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,1)');ga.fillStyle=g;ga.fillRect(b[0]-1e4,o.fade[0],2e4,1e4);ga.restore();}
+  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(A,X.X0,X.Y0);c.restore();}
