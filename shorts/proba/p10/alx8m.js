@@ -21,7 +21,7 @@ function man8(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
   const fw=[Math.cos(yaw),-Math.sin(yaw)],prof=Math.abs(fw[0])>.55,sgn=fw[0]>=0?1:-1;
   const near=s=>Z(J['sh'+s])>=Z(J['sh'+(s==='L'?'R':'L')])-1e-6;const nS=near('R')?'R':'L',fS=nS==='R'?'L':'R';
   const legCol=Q.trous||Q.skin,armCol=C.body==='robe'?Q.sleeve:Q.skin;
-  const leg=(s,dark)=>{const d=dark?.25:0,lc=mixh(legCol,'#000000',d);caps([J['hip'+s],J['knee'+s]],[.078,.056],lc);caps([J['knee'+s],J['ank'+s]],[.054,.036],lc);
+  const leg=(s,dark)=>{const d=dark?.25:0,lc=mixh(legCol,'#000000',d);caps([J['hip'+s],v3lerp(J['hip'+s],J['knee'+s],.45),J['knee'+s]],[.088,.078,.058],lc);caps([J['knee'+s],v3lerp(J['knee'+s],J['ank'+s],.3),J['ank'+s]],[.056,.062,.036],lc);
     if(Q.grv&&!Q.trous)caps([v3lerp(J['knee'+s],J['ank'+s],.1),v3lerp(J['knee'+s],J['ank'+s],.88)],[.056,.04],mixh(Q.grv,'#000000',d));
     caps([J['heel'+s],J['ank'+s],J['toe'+s]],[.034,.038,.026],mixh(Q.san,'#000000',d));};
   const arm=(s,dark)=>{const d=dark?.28:0;caps([J['sh'+s],J['el'+s]],[.056,.044],mixh(armCol,'#000000',d));caps([J['el'+s],J['wr'+s]],[.043,.033],mixh(armCol,'#000000',d));
@@ -43,9 +43,15 @@ function man8(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
   // пояс и кайма
   {const a=S(v3lerp(J.pel,J.chest,.32)),w=.13*k*kid,dx=S(J.hipR)[0]-S(J.hipL)[0];g.strokeStyle=Q.trim;g.lineWidth=.035*k*kid;g.beginPath();g.moveTo(a[0]-Math.max(w,Math.abs(dx)*.7),a[1]);g.lineTo(a[0]+Math.max(w,Math.abs(dx)*.7),a[1]);g.stroke();}
   // юбка-птеруги или подол: полосы от пояса вниз
-  if(C.body!=='robe'){const a=v3lerp(J.pel,J.chest,.28),n=prof?4:6;for(let i=0;i<n;i++){const f=i/(n-1)-.5,base=v3add(a,prof?[f*.2,.0,0]:[0,0,f*.3]),e=v3add(base,[0,.22,0]);const p=new Path2D();chainP(p,[S(base),S(e)],[.045*k*kid,.04*k*kid]);g.fillStyle=i%2?Q.pter:mixh(Q.pter,Q.trim,.4);fillP(g,p);}}
-  else{const a=S(v3lerp(J.pel,J.chest,.2)),hb=S(v3lerp(J.kneeL,J.kneeR,.5)),w=.17*k*kid;g.fillStyle=Q.body;g.beginPath();g.moveTo(a[0]-w,a[1]);g.lineTo(a[0]+w,a[1]);g.lineTo(hb[0]+w*1.15,hb[1]+.05*k);g.lineTo(hb[0]-w*1.15,hb[1]+.05*k);g.closePath();g.fill();g.strokeStyle=Q.trim;g.lineWidth=.03*k;g.beginPath();g.moveTo(hb[0]-w*1.15,hb[1]+.05*k);g.lineTo(hb[0]+w*1.15,hb[1]+.05*k);g.stroke();}
   leg(nS,0);
+  if(C.body!=='robe'){const a=v3lerp(J.pel,J.chest,.3),A=S(a),pad=.075*k*kid,pts=[];
+    for(const sd of [-1,1])pts.push([A[0]+sd*Math.max(.13*k*kid,Math.abs(S(J.hipR)[0]-S(J.hipL)[0])*.6),A[1]]);
+    for(const s2 of ['L','R']){const hm=S(v3lerp(J['hip'+s2],J['knee'+s2],.52));pts.push([hm[0]-pad,hm[1]],[hm[0]+pad,hm[1]],[hm[0],hm[1]+.02*k]);}
+    const hl=hull2(pts),sp=new Path2D();sp.moveTo(...hl[0]);for(const q of hl.slice(1))sp.lineTo(...q);sp.closePath();g.fillStyle=Q.pter;g.fill(sp);
+    g.save();g.clip(sp);g.strokeStyle=rgba(mixh(Q.pter,'#000000',.4),.45);g.lineWidth=Math.max(.8,.012*k*kid);const n=prof?5:7,xs=hl.map(q=>q[0]),x0=Math.min(...xs),x1=Math.max(...xs),y1=Math.max(...hl.map(q=>q[1]));
+    for(let i=1;i<n;i++){const x=lp(x0,x1,i/n);g.beginPath();g.moveTo(lp(A[0],x,.5),A[1]);g.lineTo(x,y1+2);g.stroke();}
+    g.strokeStyle=Q.trim;g.lineWidth=Math.max(1,.03*k*kid);g.beginPath();const hb=hl.filter(q=>q[1]>A[1]+.05*k).sort((p,q)=>p[0]-q[0]);if(hb.length>1){g.moveTo(...hb[0]);for(const q of hb.slice(1))g.lineTo(...q);g.stroke();}g.restore();}
+  else{const a=S(v3lerp(J.pel,J.chest,.2)),hb=S(v3lerp(J.kneeL,J.kneeR,.5)),w=.17*k*kid;g.fillStyle=Q.body;g.beginPath();g.moveTo(a[0]-w,a[1]);g.lineTo(a[0]+w,a[1]);g.lineTo(hb[0]+w*1.15,hb[1]+.05*k);g.lineTo(hb[0]-w*1.15,hb[1]+.05*k);g.closePath();g.fill();g.strokeStyle=Q.trim;g.lineWidth=.03*k;g.beginPath();g.moveTo(hb[0]-w*1.15,hb[1]+.05*k);g.lineTo(hb[0]+w*1.15,hb[1]+.05*k);g.stroke();}
   if(spear&&Z(J['wr'+(spear.hand||'R')])>=Z(J.pel))drawSpear();
   arm(nS,0);
   if(C.shield){const w=S(J['wr'+'L']),r=.32*k*kid;g.fillStyle=C.shield;g.beginPath();g.ellipse(w[0],w[1],prof?r*.35:r,r,0,0,TAU);g.fill();g.strokeStyle=mixh(C.shield,'#000000',.35);g.lineWidth=.03*k;g.stroke();}
