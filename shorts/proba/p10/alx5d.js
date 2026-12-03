@@ -168,11 +168,17 @@ function horse5(c,x,y,k,yaw,P,o={}){const J=hrig5(P),pr=prj5(x,y,k,yaw),col=o.co
   const headHid=zh<zc-.25;for(const sd of [-1,1]){const vis=sd*Math.cos(yaw);if(vis<-.32||headHid)continue;const fz=cl(vis+.45,.35,1);
     const ns=S(H(.95,-.005,sd*.055));c.fillStyle='#0a0606';c.beginPath();c.ellipse(ns[0],ns[1],sc(.022)*fz,sc(.013),Math.atan2(dir[1],dir[0])+.6*sd*near,0,TAU);c.fill();
     if(vis>.2){const mo=S(H(.93,.045+(P.mouth||0)*.03,sd*.05)),mo2=S(H(.78,.064,sd*.07));c.strokeStyle=rgba('#0a0606',.7);c.lineWidth=sc(.008);c.beginPath();c.moveTo(mo[0],mo[1]);c.lineTo(mo2[0],mo2[1]);c.stroke();}
-    const ey=S(H(.2,-.035,sd*.108)),ew=sc(.033)*fz,eh=sc(.017),ang=vis>.2?Math.atan2(dir[1],dir[0]):0;c.save();c.translate(ey[0],ey[1]);c.rotate(ang);
-    c.fillStyle=rgba('#000000',.3);c.beginPath();c.ellipse(0,-eh*.6,ew*1.5,eh*1.6,0,0,TAU);c.fill();
-    if(!o.eyeShut){c.fillStyle='#120c0a';c.beginPath();c.moveTo(-ew,0);c.quadraticCurveTo(0,-eh*1.25,ew,0);c.quadraticCurveTo(0,eh*.9,-ew,0);c.fill();c.fillStyle=rgba('#7a5a40',.55);c.beginPath();c.arc(ew*.15,eh*.05,eh*.5,0,TAU);c.fill();
-      c.fillStyle=rgba('#ffffff',.32);c.beginPath();c.arc(ew*.35,-eh*.25,eh*.18,0,TAU);c.fill();}
-    c.strokeStyle=rgba('#000000',.8);c.lineWidth=sc(.008);c.beginPath();c.moveTo(-ew*1.1,eh*.1);c.quadraticCurveTo(0,-eh*1.45,ew*1.15,-eh*.05);c.stroke();c.restore();}
+    // глаз (03.12, Gemini: «сливается с вороной мордой»): миндаль чуть крупнее, тёплая радужка, тёплый блик, тонкий тёплый ободок века;
+    // длинная ось — почти горизонтально (передний угол чуть ниже), а не вдоль всей головы
+    const ey=S(H(.2,-.035,sd*.108)),ew=sc(.041)*fz,eh=sc(.021),ang=vis>.2?Math.atan2(dir[1]*.25,dir[0]):0;c.save();c.translate(ey[0],ey[1]);c.rotate(ang);
+    c.fillStyle=rgba('#000000',.16);c.beginPath();c.ellipse(-ew*.1,-eh*.45,ew*1.45,eh*1.55,0,0,TAU);c.fill();
+    const alm=new Path2D();alm.moveTo(-ew,eh*.05);alm.quadraticCurveTo(-ew*.1,-eh*1.35,ew,-eh*.05);alm.quadraticCurveTo(ew*.05,eh*1.05,-ew,eh*.05);
+    if(!o.eyeShut){c.fillStyle='#140b08';c.fill(alm);c.save();c.clip(alm);c.fillStyle='#4f2f1a';c.beginPath();c.ellipse(ew*.08,-eh*.05,ew*.6,eh*.9,0,0,TAU);c.fill();
+      c.fillStyle='#120806';c.beginPath();c.ellipse(ew*.1,-eh*.02,ew*.34,eh*.34,0,0,TAU);c.fill();c.restore();
+      c.fillStyle=rgba('#ffd9a0',.72);c.beginPath();c.ellipse(ew*.4,-eh*.36,ew*.11,eh*.15,-.3,0,TAU);c.fill();
+      c.strokeStyle=rgba('#9a6a46',.42);c.lineWidth=sc(.005);c.stroke(alm);}
+    c.strokeStyle=rgba('#000000',.85);c.lineWidth=sc(.009);c.lineCap='round';c.beginPath();c.moveTo(-ew*1.12,eh*.12);c.quadraticCurveTo(-ew*.1,-eh*1.5,ew*1.15,-eh*.02);c.stroke();
+    c.strokeStyle=rgba('#b07a52',.16);c.lineWidth=sc(.006);c.beginPath();c.moveTo(-ew*.6,-eh*1.35);c.quadraticCurveTo(0,-eh*2.0,ew*.8,-eh*1.1);c.stroke();c.restore();}
   // уздечка: тонкие ремни, бронзовое кольцо
   if(!o.noTack&&k>40&&!headHid){c.strokeStyle='#2a1810';c.lineWidth=sc(.016);c.lineCap='round';const ln=(a,b)=>{const p=S(a),q=S(b);c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(q[0],q[1]);c.stroke();};
     for(const sd of [-1,1]){if(sd*Math.cos(yaw)<-.3)continue;ln(H(.03,-.085,sd*.095),H(.03,.14,sd*.105));ln(H(.72,-.068,sd*.08),H(.72,.085,sd*.08));ln(H(.03,.14,sd*.105),H(.87,.07,sd*.074));}
