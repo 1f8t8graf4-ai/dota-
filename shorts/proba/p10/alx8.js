@@ -46,8 +46,8 @@ D4.death=(c,t,lt,k)=>{const tr=c.translate;c.translate=function(x,y){if(x===980&
   c.save();c.translate(600,1140);c.scale(1.18,1.18);c.translate(-540,-1250);
   fl(c,pS([[290,1230],[420,1196],[560,1190],[700,1206],[800,1196],[900,1214],[1000,1222],[1012,1366],[280,1376]],.6),'#a8202a',{d:0,h:0,v:0,i:.3,r:0,ib:20,id:10});
   c.strokeStyle='rgba(40,0,8,.35)';c.lineWidth=6;c.lineCap='round';for(const [a,b] of [[[460,1200],[520,1370]],[[640,1205],[700,1370]],[[820,1200],[860,1368]]]){c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(a[0]+40,(a[1]+b[1])/2,b[0],b[1]);c.stroke();}
-  fl(c,pR(1050,1250,120,150,8),'#3a2216',{d:0,h:0,v:0,i:0.2,r:0});helm7(c,1130,1250,.7);
-  {const fl3=.8+.2*Math.sin(t*13)+.1*Math.sin(t*29);c.save();c.translate(1072,1250);c.fillStyle='#c8a050';c.fillRect(-14,-8,28,8);c.fillStyle='#f4ecd8';c.fillRect(-9,-62,18,54);
+  fl(c,pR(800,1250,120,150,8),'#3a2216',{d:0,h:0,v:0,i:0.2,r:0});helm7(c,880,1250,.7);
+  {const fl3=.8+.2*Math.sin(t*13)+.1*Math.sin(t*29);c.save();c.translate(822,1250);c.fillStyle='#c8a050';c.fillRect(-14,-8,28,8);c.fillStyle='#f4ecd8';c.fillRect(-9,-62,18,54);
    c.save();c.globalCompositeOperation='screen';c.fillStyle=RG(c,0,-80,0,300*fl3,[[0,'rgba(255,200,120,.5)'],[1,'rgba(255,160,80,0)']]);c.fillRect(-400,-480,800,800);c.restore();c.fillStyle='#ffd070';c.beginPath();c.ellipse(0,-80,8,20*fl3,0,0,TAU);c.fill();c.restore();}
   c.restore();
   c.save();c.globalCompositeOperation='screen';c.fillStyle=RG(c,560,1000,0,420,[[0,'rgba(255,190,110,.22)'],[1,'rgba(255,160,80,0)']]);c.fillRect(0,500,W,1000);c.restore();};
@@ -57,7 +57,14 @@ D4.heirs=(c,t,lt,k)=>{const lay0=lay,pz=poseStand;lay=function(c2,fn,b,o){if(o&&
   try{D4heirs6(c,t,lt,k);}finally{lay=lay0;poseStand=pz;}
   if(lt<.6){const a=cl(1-lt/.6);c.save();c.globalCompositeOperation='screen';c.fillStyle=`rgba(120,150,220,${.25*a})`;c.fillRect(0,0,W,H);c.restore();}};
 // ---- Инд: слон за всадником, а не призраком поверх (рисуется перед конём) ----
-D4.india=(c,t,lt,k)=>{const hf=horseF;let done=0;horseF=function(...a){if(!done){done=1;lay(a[0],g=>elephantW(g,880,1010,.16,t,t*.5,{low:1}),2.2,{k:'IEL',tint:'rgba(120,150,130,1)',ta:.55});}return hf.apply(this,a);};
-  try{D4india6(c,t,lt,k);}finally{horseF=hf;}if(!done)lay(c,g=>elephantW(g,880,1010,.16,t,t*.5,{low:1}),2.2,{k:'IEL',tint:'rgba(120,150,130,1)',ta:.55});};
+D4.india=(c,t,lt,k)=>{const hf=horseF;let done=0;horseF=function(...a){if(!done){done=1;lay(a[0],g=>elephantW(g,760,1040,.24,t,t*.5,{low:1}),2.2,{k:'IEL',tint:'rgba(120,150,130,1)',ta:.55});}return hf.apply(this,a);};
+  try{D4india6(c,t,lt,k);}finally{horseF=hf;}if(!done)lay(c,g=>elephantW(g,760,1040,.24,t,t*.5,{low:1}),2.2,{k:'IEL',tint:'rgba(120,150,130,1)',ta:.55});};
 // ---- шлемы: бронза темнее, не «строительная каска» ----
 const helmGeo5_7=helmGeo5;helmGeo5=function(P,s,o,helm){const hc=o.helmC||'#cf973e';return helmGeo5_7(P,s,Object.assign({},o,{helmC:mixh(hc,'#5a3010',.32)}),helm);};
+
+// ---- 1:40 смерть: двое скорбящих у ложа — тёмные силуэты, головы опущены ----
+const D4death_8=D4.death;
+D4.death=(c,t,lt,k)=>{D4death_8(c,t,lt,k);for(const [x,s,f] of [[120,.95,0],[975,.9,1]]){const P=poseStand(x,1560,s,{neck:.55,lean:.08,shR:.2,elR:-1.6,shL:.1,elL:.3});P._noflip=1;
+    const draw=()=>manC(c,P,s,'mac',t,{cape:f?'#5a2a4a':'#2b4aa8'});if(f)mir(c,x,draw);else draw();}};
+// ---- 1:35 Инд: индийский слон виден (раньше прятался за пальмой) ----
+const D4india_8=D4.india;D4.india=(c,t,lt,k)=>{D4india_8(c,t,lt,k);c.save();c.globalAlpha=.92;elephantW(c,250,1010,.2,t,t*.5,{low:1});c.restore();};

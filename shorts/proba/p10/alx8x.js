@@ -20,3 +20,17 @@ D4.egypt=(c,t,lt,k)=>{const pk=poseKneel,pw=poseWalk,az=lp(5.2,10,ss(0,5,lt)),vm
   poseKneel=function(x,y,s,bow){const Z=2200/Math.max(1,y-980)+lt*.4,near=ss(az+7,az+1.2,Z);return pk(x,y,s,lp(.08,1,near)+(bow-.75)*.5);};
   poseWalk=function(tt,o){return pw(tt,Object.assign({},o,{vm,dist:az}));};
   try{D4egypt_7(c,t,lt,k);}finally{poseKneel=pk;poseWalk=pw;}};
+
+/* ---- камера как у Династии (пункт 32: «мёртвая или вялый микро-дрейф»): в каждой сцене наезд или отъезд 12–30 %, с панорамой,
+   на склейке — короткий толчок; у отдельных сцен — свой ход (отъезд от спины к войску, наезд на лезвие, зум на всадника) ---- */
+const CAM8={hero:[1.4,1.0,540,1150],spears:[1.0,1.18,540,900],army:[1.22,1.02,540,1000],plain:[1.0,1.14,540,960],enemy:[1.0,1.2,540,980],horde:[1.18,1.0,540,980],
+  chariot:[1.0,1.32,620,1250],elephant:[1.0,1.16,540,900],gens:[1.0,1.14,560,800],hand:[1.0,1.2,560,900],gens2:[1.14,1.24,560,820],rear:[1.0,1.14,540,1000],
+  pella:[1.0,1.15,600,1000],ride:[1.1,1.0,540,960],eyes:[1.0,1.16,540,900],philip:[1.0,1.15,400,900],plots:[1.0,1.18,540,960],greece:[1.0,1.15,540,960],
+  persia:[1.0,1.12,540,960],spear:[1.0,1.18,540,1100],knot:[1.0,1.22,540,900],cut:[1.15,1.0,540,900],egypt:[1.0,1.08,540,1200],gaug:[1.25,1.0,540,960],
+  darius:[1.0,1.18,540,900],horns:[1.0,1.16,600,1150],charge:[1.0,1.2,540,1200],arrows:[1.0,1.3,600,1000],darius2:[1.05,1.3,540,880],flee:[1.15,1.0,540,1100],
+  fall:[1.0,1.16,540,1100],march:[1.0,1.14,540,1100],india:[1.0,1.16,540,1000],death:[1.0,1.2,560,1100],ruins:[1.18,1.0,540,1100],heirs:[1.0,1.16,540,1000],caesar:[1.0,1.14,540,1000]};
+function cam8(S,si,k,t,lt){const q=CAM8[S.d]||(si%2?[1.16,1.02,540,960]:[1.02,1.16,540,960]),e=k*k*(3-2*k),z0=lp(q[0],q[1],e),kick=.045*Math.exp(-lt*7),z=z0+kick,
+  pan=(si%2?1:-1)*lp(-1,1,e)*Math.max(0,(Math.min(q[0],q[1])-1))*420,dx=pan+Math.sin(t*.37+si)*6,dy=Math.cos(t*.29+si*1.7)*5;return {z,cx:q[2],cy:q[3],dx,dy};}
+{const src=CLIPdraw_7.toString(),a="const z=1.025+.045*eio(k),dx=Math.sin(t*.37+si)*8,dy=Math.cos(t*.29+si*1.7)*6;c.translate(540+dx,960+dy);c.scale(z,z);c.translate(-540,-960);";
+ if(src.includes(a))CLIPdraw_7=(new Function('return '+src.replace(a,"const C8=cam8(S,si,k,t,lt);c.translate(C8.cx+C8.dx,C8.cy+C8.dy);c.scale(C8.z,C8.z);c.translate(-C8.cx,-C8.cy);")))();
+ else console.error('cam8: не нашёл строку камеры');}

@@ -38,7 +38,7 @@ poseWalk=function(t,o){const P=poseWalk_3(t,o);const s=o.s,k=K53*s;
 const lerpPose_3=lerpPose;lerpPose=function(A,B,u){const R=lerpPose_3(A,B,u);delete R._w;return R;};
 // кто идёт со скоростью 0, но сдвигается по экрану (старые сцены двигали x снаружи) — скорость по прошлому кадру; кто стоит — стоит
 let G8F={t:-9,i:0,prev:[],cur:[]},G8LT=0;
-const CLIPdraw_7=CLIP.draw;CLIP.draw=(c,t,i)=>{if(Math.abs(t-G8F.t)>1e-6){G8F.prev=Math.abs(t-G8F.t)<.25?G8F.cur:[];G8F.cur=[];G8F.t=t;}G8F.i=0;{let si=0;while(si<S3.length-1&&t>=S3[si+1].t0)si++;G8LT=t-S3[si].t0;}return CLIPdraw_7(c,t,i);};
+let CLIPdraw_7=CLIP.draw;CLIP.draw=(c,t,i)=>{if(Math.abs(t-G8F.t)>1e-6){G8F.prev=Math.abs(t-G8F.t)<.25?G8F.cur:[];G8F.cur=[];G8F.t=t;}G8F.i=0;{let si=0;while(si<S3.length-1&&t>=S3[si+1].t0)si++;G8LT=t-S3[si].t0;}return CLIPdraw_7(c,t,i);};
 function g8from3(P3,s){const w=P3._w,k=K53*s;let vm,dist;
   if(w.vm!=null){vm=w.vm;dist=w.dist??vm*w.t;}
   else if(w.v){vm=w.v/k;dist=w.x/k;}
