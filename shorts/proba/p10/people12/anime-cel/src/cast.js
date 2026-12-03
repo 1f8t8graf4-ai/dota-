@@ -645,7 +645,7 @@ function drawChar(D, x, y, u, o = {}) {
     } else {
       const legPath = D.jointPatch ? (() => { const c = new Path2D(); c.ellipse(k[0], k[1], wd[2] * .52, wd[2] * .52, 0, 0, TAU);
         return union([polyPath(ccw(tubePts(P5.slice(0, 4), 5))), polyPath(ccw(tubePts(P5.slice(3), 5))), c]); })() : polyPath(ccw(tubePts(P5.map((p, i) => [p[0], p[1], p[2]]), 6)));
-      parts.push({ path: legPath, b: tone(D.pants.b), s: tone(D.pants.s), h: tone(D.pants.h), d: .08, r: D.rimR ?? .015 });
+      parts.push({ path: legPath, b: tone(D.pants.b), s: tone(D.pants.s), h: tone(D.pants.h), d: .08, r: D.rimLeg ?? D.rimR ?? .015 });
     }
     parts.push({ path: smooth(shoeP, true, 5), b: tone(sh.b), s: tone(sh.s), h: tone(sh.h), d: .04, r: .015 });
     drawGroup(parts, tone(D.line), lw);

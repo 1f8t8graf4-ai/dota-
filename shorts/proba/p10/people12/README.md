@@ -115,6 +115,32 @@ CHROME_PATH=/opt/pw-browsers/chromium node render.mjs --encode --out=out/move3.m
 
 Кадры по отдельности — `--stills=4.0,9.6,13.3 --out=out/st`.
 
+## Тело v4 и проба арт-деко (03.12) — `anime-cel/src/duh7.js`
+
+Андрей прислал ещё два разбора Gemini к v3. Gemini советует: сначала один кадр, видео — после «ок». Так и сделано: кадр `--stills=0.5,1.5,2.5,3.5`:
+- 0.5 — v3 как есть;
+- 1.5 — тело исправлено (`DESIGNS.maxb`);
+- 2.5 — арт-деко стоя (`DESIGNS.maxd`);
+- 3.5 — арт-деко сидя.
+
+Тело v4:
+- плечи квадратные, плечо крепится в верхнем углу пиджака (`shV 1.74`, `shX .6`);
+- грудь без горба, талия без корсета (`torso`);
+- без светлой полосы на штанах — `D.rimLeg: 0` (новый флаг в `cast.js`);
+- глаза чуть шире (`eyeR .38`).
+
+Арт-деко:
+- окно-зиккурат, ступенчатые башни, лучи из-за горизонта;
+- латунь, чёрный лак, бирюза, мрамор с инкрустацией, фриз с шевронами;
+- кресло-«клуб» той же высоты сиденья;
+- на костюме тусклая тёплая кромка: золотая читалась как лампасы.
+
+Не взял из разбора Gemini:
+- «великан, −20 % роста»: по цифрам рост 180 см, сиденье 47 см, спинка 104 см — это реальные пропорции;
+- «лысина»: по кадрам не подтвердилась.
+
+Сейчас `studio.html` грузит `duh7.js` (`NO_DUH6=1`).
+
 ## Что поменяно в движке anime-cel (`anime-cel/`)
 
 - Кадр 1080×1920: `W, H` в `src/kit.js`, холст в `studio.html`, `--window-size` в `render.mjs`.
@@ -128,6 +154,7 @@ CHROME_PATH=/opt/pw-browsers/chromium node render.mjs --encode --out=out/move3.m
   - v2: `D.vNeck`, `D.noTie`, `D.lapel`, `D.foldCol`, `D.faceKeys`, `D.mouthW`, `D.mouthLine`, `D.flatHair`, `D.noStrands`;
     в позе — `reachL` / `reachR` (рука в точку экрана), `flatFeet` (стопа плашмя);
   - v3: `D.jointPatch`, `D.tieKnot`, `D.pocketCol`, `D.rimR`, `D.sideW`, `D.neckPin`, `D.elbowMax`;
+    `D.rimLeg` (кромка на штанах отдельно, 0 — без «лампаса»);
     в позе — `hem` (низ пиджака при приседе и посадке), `elbowL` / `elbowR: 'down'` (локоть вниз в IK).
 - `src/anime.js`: `window.OUTLINE_K` (обводка), `SHADE_K` (ширина тени), `RIM_K` (кромка света).
 - Движок MIT (ReelMimic, `LICENSE-ReelMimic.txt`, `anime-cel/LICENSE-render.mjs.txt`).
