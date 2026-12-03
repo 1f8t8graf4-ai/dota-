@@ -5,7 +5,7 @@
    идут сечения-эллипсы, на экран попадает их край, поэтому рука сбоку и рука спереди — одна и та же рука. Рисуется плоско,
    с одним светом сцены (shp), как остальной ролик. Кисти держат оружие в кулаке, копьё рисуется на глубине своей руки.
    man5(c,x,y,k,yaw,P,C,o): x,y — точка на земле под тазом, k — пикселей на метр (рост 1,78 м), P — поза (p5*), C — костюм (COS5). */
-const HB5={pel:.99,hipW:.088,th:.445,sn:.43,ank:.075,foot:.185,heel:.05,shY:1.455,shW:.188,neckB:1.505,ua:.295,fa:.262,hand:.185,neck:.095,headH:.235};
+const HB5={pel:.99,hipW:.088,th:.445,sn:.43,ank:.075,foot:.165,heel:.045,shY:1.455,shW:.188,neckB:1.505,ua:.295,fa:.262,hand:.185,neck:.095,headH:.235};
 const v3add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],v3sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v3mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],v3len=a=>Math.hypot(a[0],a[1],a[2]);
 const v3lerp=(a,b,u)=>[lp(a[0],b[0],u),lp(a[1],b[1],u),lp(a[2],b[2],u)],v3unit=a=>{const l=v3len(a)||1;return [a[0]/l,a[1]/l,a[2]/l];};
 const v3cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],v3dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -20,7 +20,7 @@ const rotZ=(p,a,o=[0,0,0])=>{const c=Math.cos(a),s=Math.sin(a),x=p[0]-o[0],y=p[1
 /* ---------- позы (локально, метры; земля y=0, вверх — минус) ---------- */
 // P: pel (сдвиг таза), lean (наклон корпуса вперёд), side (вбок), twist (плечи против таза), footL/footR (лодыжки), toeL/toeR (наклон стопы),
 //    handL/handR (кисти, или null — висят), elbL/elbR (куда локоть), grip (что в руках), hYaw/hPitch/hTilt (голова), mouth, blink…
-function p5stand(o={}){const st=o.st??.085;return Object.assign({pel:[0,-(HB5.pel-.012-(o.cr||0)),.025],lean:o.lean??.03,side:-.035,twist:.06,
+function p5stand(o={}){const st=o.st??.085;return Object.assign({pel:[0,-(HB5.pel+.004-(o.cr||0)),.025],lean:o.lean??.03,side:-.035,twist:.06,
   footL:[(o.fl??.07),-HB5.ank,-st-.02],footR:[(o.fr??-.02),-HB5.ank,st*.7],toeL:.08,toeR:0,hYaw:0,hPitch:0,hTilt:.04,armL:.06,armR:-.03},o);}
 function p5walk(t,o={}){const T=o.T||1.0,v=o.v??1.3,ph=(t/T)%1,str=v*T/2,lift=o.lift??.09,P=p5stand(o);
   const leg=(q)=>{const u=(ph+q)%1;if(u<.5){const k=u/.5;return [[lp(str/2,-str/2,k),-HB5.ank,0],0];}const k=(u-.5)/.5,e=k*k*(3-2*k);return [[lp(-str/2,str/2,e),-HB5.ank-lift*Math.sin(Math.PI*k),0],-.35*Math.sin(Math.PI*k)];};
@@ -170,7 +170,7 @@ function man5(c,x,y,k,yaw,P,C,o={}){
     if(C.sword==='hip')ext(v3add(J0.pel,[-.45,.78,-.35]),.12*k);
     if(!o.noShadow){const g=pr0([J0.pel[0],0,J0.pel[2]]);gsh(c,g[0],y,Math.max(.5,.42*k),Math.max(.5,.08*k),.42);}
     const q=Object.assign({},o,{raw:1,noShadow:1});let out=null;
-    formFlat(c,[x0,y0,x1,y1],g=>{out=man5(g,x,y,k,yaw,P,C,q);},Object.assign({d:.3,h:.1,v:.14,i:.26,r:.42,ib:.05*k,id:.024*k,rb:.016*k,rd:.012*k,ao:.24,aoBlur:Math.max(1,.02*k),aoOff:.01*k},o.light||{}));
+    formFlat(c,[x0,y0,x1,y1],g=>{out=man5(g,x,y,k,yaw,P,C,q);},Object.assign({d:0,h:0,v:0,i:.3,r:0,ib:.05*k,id:.024*k,rb:.016*k,rd:.012*k,ao:.24,aoBlur:Math.max(1,.02*k),aoOff:.01*k},o.light||{}));
     return out;}
   const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),pr=prj5(x,y,k,yaw),sk=C.skin||'#d4a070',F={d:.3,h:.16,i:.16,r:.24};
   const sc=v=>Math.max(.5,v*k),F2=r=>Object.assign({ib:sc(.03*r),id:sc(.015*r),rb:sc(.012*r),rd:sc(.009*r)},F);
@@ -204,9 +204,11 @@ function man5(c,x,y,k,yaw,P,C,o={}){
     if(k>60){c.save();c.clip(nk);c.fillStyle=rgba('#3a1408',.3);c.beginPath();c.ellipse(lp(nb[0],hd[0],.55),lp(nb[1],hd[1],.55)+sc(.015),sc(.075),sc(.04),0,0,TAU);c.fill();c.restore();}
     // юбки: ширина по бёдрам в этом ракурсе, низ — по коленям
     const hipW=Math.hypot(.125*Math.cos(yaw),.18*Math.sin(yaw))*k,kn=[pr(J.kneeL),pr(J.kneeR)],down=v3unit(v3sub(J.pel,J.neckB));
-    const skirt=(len,flare,col,o2={})=>{const top=pr(v3add(J.pel,v3mul(down,-.06))),hl=pr(v3lerp(J.hipL,J.kneeL,cl(len/HB5.th,0,1.6))),hr=pr(v3lerp(J.hipR,J.kneeR,cl(len/HB5.th,0,1.6)));
-      const yb=Math.max(hl[1],hr[1]),xl=Math.min(hl[0],hr[0])-hipW*flare,xr=Math.max(hl[0],hr[0])+hipW*flare,w0=hipW*1.02;
-      const q=[[top[0]-w0,top[1]],[top[0]+w0,top[1]],[xr,yb-sc(.01)],[lp(xl,xr,.75),yb+sc(.012)],[lp(xl,xr,.25),yb+sc(.012)],[xl,yb-sc(.01)]];return {path:pS(q,.55),xl,xr,yb,top,w0};};
+    const skirt=(len,flare,col,o2={})=>{// юбка — усечённый конус вокруг таза (03.12): форма не зависит от шага, ноги видны из-под неё
+      const dS=v3unit(v3lerp(down,[0,1,0],.72)),top=pr(v3add(J.pel,v3mul(dS,-.06))),c0=v3add(J.pel,v3mul(dS,-.06)),c1=v3add(J.pel,v3mul(dS,.055+len)),pts=[];
+      for(let i=0;i<20;i++){const a=i/20*TAU;pts.push(pr(v3add(c0,[Math.cos(a)*.125,0,Math.sin(a)*.17])));pts.push(pr(v3add(c1,[Math.cos(a)*(.15+.09*flare),0,Math.sin(a)*(.19+.07*flare)])));}
+      const h=hull2(pts.map(p=>[p[0],p[1]]));let xl=1e9,xr=-1e9,yb=-1e9;for(const p of h){xl=Math.min(xl,p[0]);xr=Math.max(xr,p[0]);yb=Math.max(yb,p[1]);}
+      return {path:pS(h,.55),xl,xr,yb,top,w0:(xr-xl)/2};};
     if(body==='lino'||body==='cuir'){const und=skirt(.30,.22,C.tun);fl(c,und.path,dk(C.tun,0),F2(1));
       for(const [l0,len,fla,sh2] of [[0,.24,.5,0],[.1,.15,.36,.12]]){const S=skirt(len,fla,C.pter);if(k<30){fl(c,S.path,C.pter,F2(1));continue;}
         const n=Math.max(5,Math.round((S.xr-S.xl)/sc(.06)));for(let i=0;i<n;i++){const u0=i/n,u1=(i+1)/n,xa=lp(S.xl,S.xr,u0),xb=lp(S.xl,S.xr,u1),yb2=S.yb+sc(.012)*Math.sin(Math.PI*(u0+u1)/2);
@@ -234,13 +236,13 @@ function man5(c,x,y,k,yaw,P,C,o={}){
   const drawHead=()=>{const hd=pr(J.head),hs=.235*k*kid*J.hs;const F5=window.FLAT5,ao0=F5?F5.ao:0;
     if(F5&&F5.ao>0){const [lx,ly]=ldir(c);c.save();c.globalCompositeOperation='source-atop';c.filter=`blur(${F5.blur*1.6}px)`;c.fillStyle=rgba(F5.aoc,F5.ao*1.1);c.beginPath();c.ellipse(hd[0]-lx*F5.off*1.5,hd[1]-ly*F5.off*1.5+hs*.12,hs*.5,hs*.62,0,0,TAU);c.fill();c.restore();F5.ao=0;}
     try{
-    if(hs>=26&&typeof face5==='function'){const hm={boeo:1,phry:'phry',tiara:'hood',nemesS:'nemes'}[C.helm]||null;face5(c,hd[0],hd[1],hs,o.t||0,{yaw:yaw+Math.PI/2+(P.hYaw||0),tilt:P.hTilt||0,pitch:(P.hPitch||0)*.6-.08,skin:C.skin,hair:C.hair,hairStyle:C.hairStyle||(C.helm==='boeo'?'anastole':'short'),beard:C.beard,beardStyle:C.beardStyle,eyeC:C.eye,helm:hm,helmC:C.helmC,crest:C.crest,wings:C.wings,stripe:'#2a4a8a',mouth:P.mouth,worry:P.worry,look:P.look,stern:P.stern,ph:o.ph||0});}
+    if(hs>=26&&typeof face5==='function'){const hm={boeo:1,phry:'phry',tiara:'hood',nemesS:'nemes'}[C.helm]||null;face5(c,hd[0],hd[1],hs,o.t||0,{yaw:yaw+Math.PI/2+(P.hYaw||0),tilt:P.hTilt||0,pitch:(P.hPitch||0)*.6-.08,skin:C.skin,hair:C.hair,hairStyle:C.hairStyle||(C.helm==='boeo'?'anastole':'short'),beard:C.beard,beardStyle:C.beardStyle,eyeC:C.eye,helm:hm,helmC:C.helmC,crest:C.crest,wings:C.wings,stripe:'#2a4a8a',mouth:P.mouth,worry:P.worry,look:P.look,stern:P.stern,ph:o.ph||0,marble:C.marble,stone:C.stone,crown:C.crown,laurel:C.laurel,pale:P.pale,fear:P.fear,blink:P.blink,frost:P.frost,crack:C.crack});}
     else head5(c,hd[0],hd[1],k*kid,yaw+(P.hYaw||0),(P.hTilt||0),C,{mouth:P.mouth,blink:P.blink,worry:P.worry,hs:J.hs,look:P.look});}finally{if(F5)F5.ao=ao0;}};
   if(!o.noShadow){const g=pr([J.pel[0],0,J.pel[2]]);gsh(c,g[0],y,sc(.42),sc(.08),.42);}
   const lo=['L','R'].sort((a,b)=>legs[a]-legs[b]),ao=['L','R'].sort((a,b)=>arms[a]-arms[b]),swz=C.sword==='hip'?swordZ():null;
   for(const s of ao)if(arms[s]<-.05)drawArm(s);
   if(swz!==null&&swz<-.03)drawSword();
-  for(const s of lo)drawLeg(s);
+  for(const s of lo)if(!(o.noFarLeg&&s===lo[0]))drawLeg(s);
   drawBody();
   if(swz!==null&&swz>=-.03)drawSword();
   for(const s of ao)if(arms[s]>=-.05)drawArm(s);

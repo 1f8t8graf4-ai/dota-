@@ -181,14 +181,14 @@ function helmGeo5(P,s,o,helm){if(!helm)return null;const t=o.t||0;
   if(helm===1||helm==='boeo'){const hc=o.helmC||'#cf973e',dome=ell(-.18,.44,.46,.47,.5),rim=a=>{const z=Math.sin(a);return z>0?lp(-.17,-.1,Math.pow(Math.abs(Math.cos(a)),1.5)):lp(-.1,.02,-z);};
     const D=hd5Patch(P,dome,()=>-.64,rim,{n:72,k:12}),ring=(r,y0,dy)=>{const q=[];for(let i=0;i<48;i++){const a=i/48*TAU;q.push(P(Math.cos(a)*r,y0+(dy?dy(a):0),Math.sin(a)*r*1.06));}return q;};
     const brimDy=a=>{const z=Math.sin(a);return z>0?lp(-.06,0,Math.abs(Math.cos(a))):lp(0,.1,-z);};const fBehind=sd=>P(sd*.45,-.31,-.14)[2]<P(0,-.31,0)[2]+.05;
-    return {back(c){c.save();c.fillStyle=mixh(hc,'#000000',.25);if(D.B.n)c.fill(D.B);c.restore();for(const sd of [-1,1])if(fBehind(sd))helmFeather5(c,P,s,o,sd);
+    return {back(c){c.save();c.fillStyle=mixh(hc,'#000000',.25);if(D.B.n)c.fill(D.B);c.restore();if(o.wings!==null)for(const sd of [-1,1])if(fBehind(sd))helmFeather5(c,P,s,o,sd);
         const q=ring(.52,-.1,brimDy);fl(c,pS(q,.9),mixh(hc,'#000000',.2),{d:0,h:0,v:0,i:0,r:0,flat:1,ao:0});},
       front(c){if(D.F.n){fl(c,D.F,hc,{d:0,h:0,v:0,i:0,r:0,flat:1,ao:.22});c.save();c.clip(D.F);c.strokeStyle=rgba('#7a4a14',.4);c.lineWidth=s*.014;c.beginPath();let on=0;ring(.4,-.21,a=>{const z=Math.sin(a);return z>0?0:.05*(-z);}).forEach(p=>{if(p[2]<0){on=0;return;}on?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);on=1;});c.stroke();
           const hl=P(-.14,-.4,.32);c.fillStyle=rgba('#fff2c8',.22);c.beginPath();c.ellipse(hl[0],hl[1],s*.1,s*.05,-.3,0,TAU);c.fill();c.restore();}
         // передняя кромка полей
         const outer=ring(.52,-.1,brimDy),inner=ring(.4,-.15,a=>{const z=Math.sin(a);return z>0?lp(-.02,.05,Math.abs(Math.cos(a))):.1;}),q=[],q2=[];for(let i=0;i<48;i++)if(outer[i][2]>-.02)q.push(outer[i]);for(let i=47;i>=0;i--)if(inner[i][2]>-.02)q2.push(inner[i]);
         if(q.length>3)fl(c,pS([...q,...q2],.8),hc,{d:0,h:0,v:0,i:0,r:0,flat:1,ao:.18});
-        helmCrest5(c,P,s,o);for(const sd of [-1,1])if(!fBehind(sd))helmFeather5(c,P,s,o,sd);}};}
+        if(o.crest!==null)helmCrest5(c,P,s,o);if(o.wings!==null)for(const sd of [-1,1])if(!fBehind(sd))helmFeather5(c,P,s,o,sd);}};}
   if(helm==='phry'){const hc=o.helmC||'#c48a3a',surf=(yy,a)=>{if(yy>=-.2)return hd5Surf(yy,a,1.1);const [,w,f,b]=hd5Lerp(HD5,-.2),u=cl((-.2-yy)/.42,0,1),r=Math.sqrt(Math.max(0,1-u*u)),sa=Math.sin(a);return [w*1.1*r*Math.cos(a),yy,(sa>0?f:b)*1.1*r*sa+Math.max(0,-.32-yy)*1.1];};
     const rim=a=>{const z=Math.sin(a);return z>0?lp(-.18,.3,Math.pow(Math.abs(Math.cos(a)),1.4)):lp(.3,.12,-z);},D=hd5Patch(P,surf,()=>-.62,rim,{n:72,k:12});
     return {back(c){if(D.B.n){c.save();c.fillStyle=mixh(hc,'#000000',.22);c.fill(D.B);c.restore();}},front(c){if(D.F.n)fl(c,D.F,hc,{d:0,h:0,v:0,i:0,r:0,flat:1,ao:.2});
@@ -200,8 +200,8 @@ function helmGeo5(P,s,o,helm){if(!helm)return null;const t=o.t||0;
   return null;}
 // гребень (конский волос): основание по средней линии купола; в анфас — широкий веер, а не палочка
 function helmCrest5(c,P,s,o){const col=o.crest||'#c0262e',sec=[];for(let i=0;i<=16;i++){const u=i/16,ph=lp(.22,.95,u)*Math.PI,sn=Math.sin(ph),cs=Math.cos(ph),rz=cs>0?.47:.5,by=-.18-.46*sn,bz=rz*cs,
-      hh=.2*Math.sin(Math.PI*Math.min(1,u*1.2))+.045,nl=Math.hypot(sn/.46,cs/rz)||1,ny=-sn/.46/nl,nz=cs/rz/nl,dr=u>.8?(u-.8)*.5:0;
-    sec.push([P(-.05,by,bz),P(.05,by,bz),P(.09,by+ny*hh+dr,bz+nz*hh),P(-.09,by+ny*hh+dr,bz+nz*hh)]);}
+      hh=.15*Math.sin(Math.PI*Math.min(1,u*1.2))+.035,nl=Math.hypot(sn/.46,cs/rz)||1,ny=-sn/.46/nl,nz=cs/rz/nl,dr=u>.8?(u-.8)*.5:0;
+    sec.push([P(-.035,by,bz),P(.035,by,bz),P(.055,by+ny*hh+dr,bz+nz*hh),P(-.055,by+ny*hh+dr,bz+nz*hh)]);}
   const path=new Path2D();for(let i=0;i<sec.length-1;i++){const q=hull2(sec[i].concat(sec[i+1]).map(p=>[p[0],p[1]]));path.moveTo(q[0][0],q[0][1]);for(let j=1;j<q.length;j++)path.lineTo(q[j][0],q[j][1]);path.closePath();}
   fl(c,path,col,{d:0,h:0,v:0,i:0,r:0,flat:1,ao:.14});
   if(s>70){c.save();c.clip(path);c.lineCap='round';for(let i=0;i<=16;i++){const q=sec[i],m0=[(q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2],m1=[(q[2][0]+q[3][0])/2,(q[2][1]+q[3][1])/2];c.strokeStyle=rgba(i%2?'#5a0a12':'#ff8a8a',i%2?.35:.16);c.lineWidth=s*.008;c.beginPath();c.moveTo(m0[0],m0[1]);c.lineTo(m1[0],m1[1]);c.stroke();}c.restore();}}
@@ -237,13 +237,13 @@ function bodyOutline5(P,lv,y0,sc=1){const Ls=[],Rs=[];for(const [y,w,f,b,,z0] of
 function body5Surf(y,a,th=1){const [,w,f,b,,z0]=hd5Lerp(BODY5,cl(y,.26,1.98)),sa=Math.sin(a);return [w*Math.cos(a)*th,y,(sa>0?f:b)*sa*th+z0];}
 function bust5(c,x,y,s,t,o={}){
   // цельный бюст: плоские цвета в один слой, одна мягкая тень по краю силуэта, без бликов и цилиндрических градиентов
-  if(!o.raw&&!window.FLAT5&&!o.shaded&&typeof formFlat==='function'){const q=Object.assign({},o,{raw:1});formFlat(c,[x-s*1.45,y-s*1.25,x+s*1.45,y+s*2.1],g=>bust5(g,x,y,s,t,q),Object.assign({d:0,h:0,v:0,i:.3,r:0,ib:s*.07,id:s*.035,ao:.2,aoBlur:Math.max(1,s*.025),aoOff:s*.012,fade:o.fade===false?null:[y+s*1.5,y+s*2.05]},o.light||{}));return;}
-  const br=Math.sin(t*1.9+(o.ph||0))*s*.006,yaw=o.yaw||0,by=o.bodyYaw??yaw*.45,PB=hd5P(x,y+br,s,by,o.bodyPitch??-.06,0),cbY=Math.cos(by);
+  if(!o.raw&&!window.FLAT5&&!o.shaded&&typeof formFlat==='function'){const q=Object.assign({},o,{raw:1});const YE0=Math.max(2.05,o.yEnd||0);formFlat(c,[x-s*1.45,y-s*1.25,x+s*1.45,y+s*(YE0+.05)],g=>bust5(g,x,y,s,t,q),Object.assign({d:0,h:0,v:0,i:.3,r:0,ib:s*.07,id:s*.035,ao:.2,aoBlur:Math.max(1,s*.025),aoOff:s*.012,fade:o.fade===false?null:[y+s*(YE0-.55),y+s*YE0]},o.light||{}));return;}
+  const YE=Math.max(2.05,o.yEnd||0),BL=YE>2.05?BODY5.concat([[YE,.67,.42,.37,0,-.08]]):BODY5,br=Math.sin(t*1.9+(o.ph||0))*s*.006,yaw=o.yaw||0,by=o.bodyYaw??yaw*.45,PB=hd5P(x,y+br,s,by,o.bodyPitch??-.06,0),cbY=Math.cos(by);
   let sk=o.marble?(o.stone||'#d9d2c4'):(o.skin||'#d6a07a');if(o.pale)sk=mixh(sk,'#b9c4d4',o.pale*.55);if(o.frost)sk=mixh(sk,'#a9bcd6',o.frost*.4);
   const F0={d:0,h:0,v:0,i:0,r:0,flat:1};
   // плащ за спиной (если есть) — задние и передние грани участка на спине, до тела
-  if(o.cloak&&!o.marble){const CP=hd5Patch(PB,(yy,a)=>body5Surf(yy,a,1.07),a=>Math.sin(a)<-.05?.66:9,()=>2.05,{n:64,k:8});c.save();c.fillStyle=mixh(o.cloak,'#000000',.25);if(CP.B.n)c.fill(CP.B);c.restore();if(CP.F.n)fl(c,CP.F,o.cloak,Object.assign({},F0,{ao:.15}));}
-  const body=pS(bodyOutline5(PB,BODY5,0),.8);fl(c,body,sk,Object.assign({},F0,{ao:.15}));
+  if(o.cloak&&!o.marble){const CP=hd5Patch(PB,(yy,a)=>body5Surf(yy,a,1.07),a=>Math.sin(a)<-.05?.66:9,()=>YE,{n:64,k:8});c.save();c.fillStyle=mixh(o.cloak,'#000000',.25);if(CP.B.n)c.fill(CP.B);c.restore();if(CP.F.n)fl(c,CP.F,o.cloak,Object.assign({},F0,{ao:.15}));}
+  const body=pS(bodyOutline5(PB,BL,0),.8);fl(c,body,sk,Object.assign({},F0,{ao:.15}));
   // тень от головы на шею — по линии челюсти
   const PH=hd5P(x,y+br*.5,s,yaw,o.pitch??-.08,o.tilt||0),jaw=[[-.29,.33],[-.23,.42],[-.14,.48],[0,.505],[.14,.48],[.23,.42],[.29,.33]].map(([a,b])=>PH(a,b,hd5Z(a,b)));
   c.save();c.clip(body);c.fillStyle=rgba(o.marble?'#4a4a52':'#3a1420',.38);c.beginPath();jaw.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));for(let i=jaw.length-1;i>=0;i--)c.lineTo(jaw[i][0],jaw[i][1]+s*.1);c.closePath();c.filter=`blur(${Math.max(1,s*.022)}px)`;c.fill();c.filter='none';c.restore();
@@ -252,7 +252,7 @@ function bust5(c,x,y,s,t,o={}){
   const sleeveC=o.marble?sk:(o.body==='robe'?(o.sleeves||o.robe||'#6a2a6a'):o.body==='toga'?(o.toga||'#efe8dc'):(o.tun||'#b81e2a')),longSl=o.body==='robe'||o.body==='toga';
   const neck=a=>{const z=Math.sin(a);if(o.body==='toga')return z>0?lp(.63,.7,z*z):.61;return z>0?lp(.61,o.body==='robe'?.645:.67,Math.pow(z,2.2)):.61;};
   const isArm=a=>Math.abs(Math.cos(a))>.86,cs=th=>(yy,a)=>body5Surf(yy,a,th);
-  const torso=hd5Patch(PB,cs(1.012),a=>isArm(a)&&!longSl?9:neck(a),()=>2.05,{n:72,k:12});
+  const torso=hd5Patch(PB,cs(1.012),a=>isArm(a)&&!longSl?9:neck(a),()=>YE,{n:72,k:12});
   const sleeve=longSl?null:hd5Patch(PB,cs(1.018),a=>Math.abs(Math.cos(a))>.8?.7:9,()=>1.24,{n:72,k:8});
   if(torso.F.n)fl(c,torso.F,bodyC,Object.assign({},F0,{ao:.12}));
   if(sleeve&&sleeve.F.n)fl(c,sleeve.F,sleeveC,Object.assign({},F0,{ao:.12}));
@@ -262,12 +262,12 @@ function bust5(c,x,y,s,t,o={}){
   if(torso.F.n){c.save();c.clip(torso.F);
     if(o.body==='lino'&&!o.marble){const band=hd5Patch(PB,cs(1.02),a=>isArm(a)?9:1.58,a=>isArm(a)?0:1.64,{n:72,k:2});if(band.F.n){c.fillStyle=o.trim||'#b81e2a';c.fill(band.F);}}
     if(o.scale&&!o.marble){for(let r=0;r<11;r++)for(let i=-12;i<=12;i++){const u=i/12*Math.PI/2+(r%2)*.06,p=PB(Math.sin(u)*.98,.92+r*.09,Math.cos(u)*.46-.1);if(p[2]<0)continue;c.fillStyle=mixh(bodyC,'#000000',.08+.06*((i+r)%2));c.beginPath();c.arc(p[0],p[1],s*.05,0,Math.PI);c.fill();}}
-    if(o.body==='robe'&&!o.marble){const st=hd5Patch(PB,cs(1.03),a=>Math.abs(a-Math.PI/2)<.17?.66:9,()=>2.05,{n:96,k:6});if(st.F.n){c.fillStyle=o.trim||'#d6a43a';c.fill(st.F);for(let i=0;i<5;i++){const p=PB(0,.95+i*.2,.47);if(p[2]<0)continue;c.fillStyle=rgba('#f6e2a0',.85);c.beginPath();c.arc(p[0],p[1],s*.028,0,TAU);c.fill();}}}
+    if(o.body==='robe'&&!o.marble){const st=hd5Patch(PB,cs(1.03),a=>Math.abs(a-Math.PI/2)<.17?.66:9,()=>YE,{n:96,k:6});if(st.F.n){c.fillStyle=o.trim||'#d6a43a';c.fill(st.F);for(let i=0;i<5;i++){const p=PB(0,.95+i*.2,.47);if(p[2]<0)continue;c.fillStyle=rgba('#f6e2a0',.85);c.beginPath();c.arc(p[0],p[1],s*.028,0,TAU);c.fill();}}}
     if(o.body==='toga'&&!o.marble){c.strokeStyle=rgba('#7a6a50',.24);c.lineWidth=s*.02;for(let i=0;i<5;i++){const a=PB(-.92+i*.1,.85,.22),b=PB(.5,1.95,.42);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(lp(a[0],b[0],.5),lp(a[1],b[1],.35),b[0],b[1]);c.stroke();}}
     if(o.marble){c.strokeStyle=rgba('#7a746a',.28);c.lineWidth=s*.016;for(let i=0;i<5;i++){const a=PB(-.92+i*.12,.86,.22),b=PB(.6,1.95,.42);c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(lp(a[0],b[0],.5),lp(a[1],b[1],.3),b[0],b[1]);c.stroke();}}
     c.restore();}
   // руки: мягкая складка-тень по границе торса и руки с обеих сторон
   {const ab=Math.acos(.8),z0=PB(0,1.4,0)[2];c.save();c.clip(body);c.filter=`blur(${Math.max(.6,s*.012)}px)`;c.lineCap='round';c.strokeStyle=rgba(o.marble?'#4a4a52':'#2a1020',.3);c.lineWidth=s*.03;
-    for(const a of [ab,Math.PI-ab,-ab,-(Math.PI-ab)]){const fac=PB(Math.cos(a),1.4,Math.sin(a))[2]-z0;if(fac<.12)continue;c.beginPath();for(let i=0;i<=10;i++){const yy=lp(.98,2.0,i/10),p=PB(...body5Surf(yy,a,1.03));i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();}c.restore();}
+    for(const a of [ab,Math.PI-ab,-ab,-(Math.PI-ab)]){const fac=PB(Math.cos(a),1.4,Math.sin(a))[2]-z0;if(fac<.12)continue;c.beginPath();for(let i=0;i<=10;i++){const yy=lp(.98,Math.min(YE,3.2),i/10),p=PB(...body5Surf(yy,a,1.03));i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);}c.stroke();}c.restore();}
   if(o.cloak&&!o.marble){const pin=PB(.6,.82,.3);if(pin[2]>0){c.fillStyle='#e3b040';c.beginPath();c.arc(pin[0],pin[1],s*.055,0,TAU);c.fill();c.fillStyle='#a8742e';c.beginPath();c.arc(pin[0],pin[1],s*.025,0,TAU);c.fill();}}
   return face5(c,x,y+br*.5,s,t,o);}
