@@ -422,6 +422,31 @@
     for (const [d, w, a] of HAND_LN) { G.strokeStyle = 'rgba(' + c1 + ',' + a + ')'; G.lineWidth = w * k * S; G.stroke(M(svgPts(d))); }
     G.restore();
   }
+  // v8.8: кисть ОДНОЙ заливкой без линий — ладонь + большой палец + 4 пальца слиты (union), пальцы видны по ПРОСВЕТАМ между ними.
+  // Шаблон в единицах манжеты (28 = ширина): x — вперёд(−)/назад(+), y — вниз от манжеты. Пальцы подгибаются только вперёд.
+  const HPALM = [[-8, -4], [-9, 8], [-9.6, 17], [-8.6, 25], [-5, 28.5], [2, 29], [8, 26.5], [10, 17], [9.2, 6], [8, -4]];
+  const HFING = [   // основание, длины фаланг, полуширины, угол (° от вертикали, минус — вперёд), подгиб второй фаланги вперёд
+    { b: [-5.4, 24], L: [12, 9], W: [2.8, 2.6, 2.2], a: -12, k: -16 },    // указательный
+    { b: [-1.4, 25], L: [13.5, 9.5], W: [2.9, 2.7, 2.3], a: -4, k: -14 },    // средний
+    { b: [2.6, 25], L: [12.5, 9], W: [2.8, 2.6, 2.2], a: 4, k: -13 },    // безымянный
+    { b: [6.3, 23.5], L: [10, 7.5], W: [2.4, 2.2, 1.9], a: 11, k: -11 },       // мизинец
+  ];
+  const HTHUMB = { b: [-7, 8], L: [9, 7.5], W: [3.3, 2.9, 2.4], a: -26, k: 14 };
+  function handG(Q, sk, far) {
+    const k = .0088, T = (x, y) => Q(y * k, x * k);
+    const U = new Path2D(), add = pts => { let A = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; A += a[0] * b[1] - b[0] * a[1]; } U.addPath(path(A < 0 ? pts.slice().reverse() : pts)); };   // один обход у всех — слияние без дыр
+    add(HPALM.map(([x, y]) => T(x, y)));
+    const lim = f => { let p = f.b, a = f.a * Math.PI / 180; const ch = [p]; f.L.forEach((l, i) => { if (i) a += f.k * Math.PI / 180; p = [p[0] + Math.sin(a) * l, p[1] + Math.cos(a) * l]; ch.push(p); }); return tube(ch.map(([x, y]) => T(x, y)), f.W.map(w => w * k)); };
+    add(lim(HTHUMB)); HFING.forEach(f => add(lim(f)));
+    G.fillStyle = MODE === 'sil' ? SIL : sk[0]; G.fill(U);
+    if (MODE === 'sil') return;
+    G.save(); G.clip(U);
+    // тень по заднему краю (мизинец и безымянный — в тени), у дальней руки — ладонь в тени
+    const sh = [[3, 10], [6, 22], [4, 34], [3.5, 60], [20, 60], [20, 8]];
+    if (far) { G.fillStyle = 'rgba(' + hx(sk[1]).join(',') + ',.55)'; G.fill(path([[-9, 14], [0, 24], [10, 20], [12, 60], [-9, 60]].map(([x, y]) => T(x, y)))); }
+    G.fillStyle = sk[1]; G.fill(path(sh.map(([x, y]) => T(x, y))));
+    G.restore();
+  }
   function walker(t) {
     const p = t / CYC, GA = gait(p), A = GA.A, B = GA.B, hy = GA.hy;
     const H = [0, hy], lean = rad(3);
@@ -458,7 +483,7 @@
       // 1) КИСТЬ — первой, под рукавом и манжетой. Узкий клин: запястье ±.085 (≈63 % рукава .27),
       //    у костяшек .19 (≈70 %), к кончикам сужается, нос скруглён и чуть вперёд; большой палец — только бугорок спереди
       const sk = far ? HSF : HSK;
-      { const ha = sa + e + wf, hux = -Math.sin(ha), huy = -Math.cos(ha); handS((u, v) => [Wr[0] + hux * u - huy * v, Wr[1] + huy * u + hux * v], sk, far); }   // кисть одним силуэтом, запястье отстаёт от маха
+      { const ha = sa + e + wf, hux = -Math.sin(ha), huy = -Math.cos(ha); handG((u, v) => [Wr[0] + hux * u - huy * v, Wr[1] + huy * u + hux * v], sk, far); }   // кисть одним силуэтом, запястье отстаёт от маха
       // 2) РУКАВ поверх кисти
       if (!far) { G.save(); G.translate(.018 * S, .006 * S); G.fillStyle = 'rgba(10,12,18,.55)'; G.fill(path(AP)); G.restore(); }
       cel(AP, far ? DK(C.suit) : C.suit, .04, .02);
