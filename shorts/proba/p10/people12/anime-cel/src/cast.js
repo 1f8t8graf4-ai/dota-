@@ -610,7 +610,7 @@ function drawChar(D, x, y, u, o = {}) {
     const disc = (p, r) => { const c = new Path2D(); c.ellipse(p[0], p[1], r, r, 0, 0, TAU); return c; };
     const sleevePath = D.jointPatch ? union([polyPath(ccw(tubePts([[...g.sh, wd[0]], [...m1, wd[1]], [...g.e, wd[2]]], 4))), polyPath(ccw(tubePts([[...g.e, wd[2]], [...f1, wd[3]], [...addV(cs, dir, .02), wd[4]]], 4))),
       disc(g.e, wd[2] * .52), disc(g.sh, wd[0] * .5)]) : polyPath(ccw(sleeve));
-    const parts = [{ path: sleevePath, b: tone(cl.b), s: tone(cl.s), h: tone(cl.h), d: .07, r: D.rimR ?? .015 }, { path: polyPath(ccw(cuff)), b: cuffCol.b, s: cuffCol.s, d: .05 }];
+    const parts = [{ path: sleevePath, b: tone(cl.b), s: tone(cl.s), h: tone(cl.h), d: D.sleeveD ?? .07, r: D.rimR ?? .015, noLine: !!D.sleeveNoLine }, { path: polyPath(ccw(cuff)), b: cuffCol.b, s: cuffCol.s, d: .05 }];
     drawGroup(parts, tone(D.line), lw);
     const n = [-dir[1], dir[0]], bendK = Math.abs(Math.sin((g.a2 - g.a1) / 2)), inner = Math.sign(Math.sin(g.a2 - g.a1)) || 1, soft = tone(D.foldCol || D.lineSoft);
     // elbow: creases on the inner side (more as it bends), a point line on the outer side
@@ -699,7 +699,7 @@ function drawChar(D, x, y, u, o = {}) {
       const knot = new Path2D(); knot.ellipse(rb[0], rb[1], .035, .04, 0, 0, TAU); drawGroup([{ path: knot, b: tone(D.ribbon.b), s: tone(D.ribbon.s), d: .01 }], tone(D.line), lw * .8);
       }
     } else {
-      parts.push({ path: torso, b: tone(D.blazer.b), s: tone(D.blazer.s), h: tone(D.blazer.h), d: .12, r: .02 });
+      parts.push({ path: torso, b: tone(D.blazer.b), s: tone(D.blazer.s), h: tone(D.blazer.h), d: D.torsoD ?? .12, r: .02 });
       drawGroup(parts, tone(D.line), lw);
       if (D.vNeck) {
         const CH = D.collarH || 1.84, vb = D.vNeck, sv = cx(vb), top = cx(CH + .03);
