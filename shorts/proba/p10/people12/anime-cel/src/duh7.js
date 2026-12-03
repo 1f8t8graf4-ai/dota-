@@ -4,22 +4,28 @@
   const U = 250, FLOOR = 1790, A = DESIGNS.maxa;
   // ---------- тело v4: плечи квадратные, сустав плеча в верхнем углу пиджака, грудь без горба, талия без корсета,
   // штаны без светлой полосы, глаза чуть шире, кисти расслаблены
-  const BODY = { shV: 1.74, shX: .6,
-    torso: [[2.0, .16], [1.99, .36], [1.96, .56], [1.9, .67], [1.8, .7], [1.64, .69], [1.45, .66], [1.22, .62], [1.0, .6], [.7, .59], [.3, .6], [-.08, .61]],
-    armW: [.32, .28, .24, .25, .23, .23], sideW: .66, eyeR: .38, rimLeg: 0,
-    hl: .54, handD: .035, shSide: .05, handFn: handA };
+  // v5 (разбор Gemini №3): плечи со скосом от шеи (трапеция), а не доска; пиджак сужается к талии, низ без «юбки»;
+  // профиль мельче (нет дуги груди), шея тоньше, глаза шире; кромка — одна на весь силуэт, а не вокруг каждой руки
+  const BODY = { shV: 1.7, shX: .58, neckW: .25, headS: .68, neckLen: .19, eyeR: .42, eyeW: .145,
+    torso: [[2.02, .15], [1.99, .27], [1.94, .42], [1.87, .56], [1.79, .66], [1.68, .69], [1.5, .66], [1.28, .61], [1.05, .57], [.75, .56], [.35, .56], [-.08, .555]],
+    armW: [.3, .27, .23, .245, .225, .22], sideW: .58, rimR: 0, rimLeg: 0, silRim: '#7a6272',
+    hl: .54, handD: .035, shSide: .05, handFn: handA, hairStyle: 'maxb' };
+  const upB = (az, w, lean) => ({ p: [[az, -.27, .43], [az + lean * .45, -.37, .452], [az + lean, -.43, .448], [az + lean * 1.25, -.455, .44]], w, flex: .1 });
+  HAIR.maxb = { ...HAIR.maxa, front: [upB(-34, .2, 18), upB(-10, .22, 20), upB(14, .22, 18), upB(38, .2, 14), upB(60, .17, 8), upB(-56, .17, 10), ...HAIR.maxa.front.slice(6)] };
   // взрослая кисть: ладонь и сомкнутые пальцы одним куском, большой палец отдельно, 2 тонкие линии вместо 4 «когтей»
   function handA(shape) {
     const mitt = (c, o) => [[-.02, -.14], [.3, -.19], [.6, -.18], [.82, -.13 + c * .02], [.95, -.04 + c * .08], [.97, .06 + c * .1], [.9, .15 + c * .08], [.74, .19 + c * .02], [.52, .2], [.3, .17], [-.02, .12]];
     const thumb = [[.1, .1], [.26, .22], [.44, .3], [.55, .29], [.52, .22], [.36, .14]];
+    if (shape === 'edge') return { back: [[[-.02, -.1], [.35, -.12], [.62, -.11], [.84, -.07], [.95, .0], [.93, .07], [.82, .11], [.6, .12], [.32, .11], [-.02, .09]]],   // кисть ребром: виден бок и большой палец
+      front: [[[.1, .05], [.3, .13], [.5, .17], [.6, .15], [.56, .09], [.36, .05]]], lines: [[[.62, .02], [.86, .05]]] };
     if (shape === 'relax') return { back: [mitt(1)], front: [thumb], lines: [[[.66, -.05], [.88, .0]], [[.66, .06], [.86, .11]]] };
     if (shape === 'open') return { back: [mitt(0)], front: [thumb], lines: [[[.66, -.05], [.92, -.03]], [[.66, .06], [.9, .08]]] };
     return null;
   }
   const B = DESIGNS.maxb = { ...A, ...BODY, name: 'maxb' };
   // арт-деко: чёрно-синий костюм, золотая кромка вместо светлой, кожа теплее, волосы темнее
-  const DECO = DESIGNS.maxd = { ...B, name: 'maxd', rimR: .028, rimLeg: 0,
-    blazer: { b: '#1a2130', s: '#0c1018', h: '#6b5a3c' }, pants: { b: '#1a2130', s: '#0c1018', h: '#1a2130' },
+  const DECO = DESIGNS.maxd = { ...B, name: 'maxd', silRim: '#d8b46a', shadeK: 3.2,
+    blazer: { b: '#1a2130', s: '#0a0d14', h: '#1a2130' }, pants: { b: '#1a2130', s: '#0a0d14', h: '#1a2130' },
     shirt: { b: '#efe7d6', s: '#b9ab90' }, tie: { b: '#0f3b3c', s: '#082425' }, lapel: '#0a0d14', foldCol: '#0b0f17', pocketCol: '#0a0d14',
     skin: { b: '#e7bd9c', s: '#b98a6e', h: '#ffdcb6' }, hair: { ...A.hair, b: '#2c1f18', s: '#1a120d', h: '#6e4a30' },
     shoe: { b: '#14110f', s: '#070606', h: '#a8864a' } };
@@ -132,18 +138,28 @@
     const Kx = t1 * Math.sin(a1), Ky = t1 * Math.cos(a1), a2 = Math.atan2(tx - Kx, ty - Ky);
     return { L: [a1 * f / DEG, (a1 - a2) * f / DEG], knee: [xPel + (hx + Kx) * U, FLOOR + (-hp + Ky) * U] };
   }
+  // фигура целиком → одна кромка света по силуэту с освещённой стороны (руки не обводятся отдельно)
+  function figure(D, draw) {
+    const kS = window.SHADE_K; if (D.shadeK) window.SHADE_K = D.shadeK;
+    if (!D.silRim) { draw(); window.SHADE_K = kS; return; }
+    const keep = G, M = G.getTransform(), mk = () => { const c = document.createElement('canvas'); c.width = keep.canvas.width; c.height = keep.canvas.height; return c; };
+    const c = mk(); G = c.getContext('2d'); G.setTransform(M); draw(); G = keep; window.SHADE_K = kS;
+    const r = mk(), q = r.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = D.silRim; q.fillRect(0, 0, r.width, r.height);
+    q.globalCompositeOperation = 'destination-out'; q.drawImage(c, 4 * M.a, 2 * M.a);
+    G.save(); G.setTransform(1, 0, 0, 1, 0, 0); G.drawImage(c, 0, 0); G.drawImage(r, 0, 0); G.restore();
+  }
   const face = { eye: { open: .95, look: [-.15, 0] }, brow: { ang: -.02 }, mouth: 'line' };
   function dry(D, x, o) { const keep = G, cv = document.createElement('canvas'); cv.width = 8; cv.height = 8; G = cv.getContext('2d'); const inf = drawChar(D, x, FLOOR, U, o); G = keep; return inf; }
   // стоит в 3/4 рядом со стулом: видны оба плеча, обе руки и ноги
   function standing(D, x) {
     const o = { t: 1, turn: -.22, lean: 0, bend: 0, tilt: -2, look: [-.15, 0], stance: 'straight', flatFeet: true, face, mouth: 'line',
-      armL: [3, 10, 'relax', 2], armR: [3, 12, 'relax', -2], legL: [1, 0], legR: [-2, 0] };
+      armL: [-1, 6, D.handFn ? 'edge' : 'relax', 0], armR: [-1, 6, D.handFn ? 'edge' : 'relax', 0], legL: [1, 0], legR: [-2, 0] };
     G.fillStyle = 'rgba(0,0,0,.3)'; G.beginPath(); G.ellipse(x + 10, FLOOR + 4, 130, 14, 0, 0, TAU); G.fill();
-    drawChar(D, x, FLOOR, U, o);
+    figure(D, () => drawChar(D, x, FLOOR, U, o));
   }
   // сидит в профиль лицом к окну, кисти на бёдрах, спина прямая
-  function seated(D) {
-    const f = -1, abt = .9, SX = DC.x + .6 * DC.w, SH = (DC.seat + .2 * U) / U, FX = DC.x - .12 * U;
+  function seated(D, C = DC, cush = .2) {
+    const f = -1, abt = .9, SX = C.x + .6 * C.w, SH = (C.seat + cush * U) / U, FX = C.x - .12 * U;
     const lg = [-1, 1].map(s => legIK(D, f, abt, s, SX, SH, FX + s * D.hipX * .3 * U + s * f * .08 * U));
     const o = { t: 1, turn: -.9, lean: 4 * f, bend: 0, tilt: -3 * f, look: [-.3, 0], stance: 'straight', flatFeet: true, face, mouth: 'line',
       legL: lg[0].L, legR: lg[1].L, hem: .2, armL: [10, 50, 'relax', 0, .95], armR: [10, 50, 'relax', 0, .95], elbowL: 'down', elbowR: 'down' };
@@ -152,19 +168,22 @@
     const fix = (k, T) => { const g = dry(D, SX, { ...o, ['reach' + k]: T })['hand' + k]; return g ? [2 * T[0] - g[0], 2 * T[1] - g[1]] : T; };
     o.reachR = fix('R', tR); o.reachL = fix('L', tL);
     G.fillStyle = 'rgba(0,0,0,.35)'; G.beginPath(); G.ellipse(FX + 40, FLOOR + 4, 140, 14, 0, 0, TAU); G.fill();
-    drawChar(D, SX, FLOOR, U, o);
+    figure(D, () => drawChar(D, SX, FLOOR, U, o));
   }
   function label(t) { G.font = '800 46px system-ui, sans-serif'; G.fillStyle = 'rgba(255,255,255,.85)'; G.fillText(t, 40, 90); }
 
+  // 0 — стоя у стула, 1 — сидя (старый стиль); 2, 3 — то же в арт-деко; 4 — фигура на зелёном (замер роста в головах)
   function shot(t) {
     const i = Math.floor(t);
+    if (i === 4) { G.fillStyle = '#00ff00'; G.fillRect(0, 0, W, H); camBegin(W / 2, H / 2, 1); drawChar(B, 520, FLOOR, U, { t: 1, turn: -.22, stance: 'straight', flatFeet: true, face, armL: [-1, 6, 'edge'], armR: [-1, 6, 'edge'], legL: [1, 0], legR: [-2, 0] }); camEnd(); return; }
     if (i < 2) {
       setTOD('room'); setLight(-.85, -.45); camBegin(W / 2, H / 2, 1); room(); chair();
-      standing(i ? B : A, 520); camEnd(); label(i ? 'тело исправлено' : 'v3 как есть');
+      if (i === 0) standing(B, 520); else seated(B, CHR, .26);
+      camEnd(); label(i ? 'сидя' : 'стоя у стула');
     } else {
       setTOD('deco'); setLight(-.85, -.45); camBegin(W / 2, H / 2, 1); decoRoom(); decoChair();
       if (i === 2) standing(DECO, 520); else seated(DECO);
-      decoGrade(); camEnd(); label(i === 2 ? 'арт-деко' : 'арт-деко · сидя');
+      decoGrade(); camEnd(); label(i === 2 ? 'арт-деко · стоя' : 'арт-деко · сидя');
     }
   }
   if (!window.NO_DUH7) shots([[0, shot]]);
