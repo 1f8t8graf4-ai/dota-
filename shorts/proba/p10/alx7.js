@@ -135,8 +135,8 @@ p3to5=function(P3,s){if(P3._noflip)return p3to5_6(P3,s);const Q=Object.assign({}
 // всадник: на вздыбленном коне ложится к шее, руки держат поводья (линии к удилам), подол мягкий (alx7b)
 riderF=function(c,R,x,y,s,dir,t,o={}){if(!R||!R.saddle)return;const S=R.saddle,P=p5stand({}),pit=R._pit||0,ca=Math.cos(-pit*.35),sa=Math.sin(-pit*.35),rot=(dx,dy)=>[dx*ca-dy*sa,dx*sa+dy*ca];
   const so=[-.05,-.17],pel=[S[0]+so[0],S[1]+so[1],0],at=(dx,dy,z)=>{const q=rot(dx,dy);return [pel[0]+q[0],pel[1]+q[1],z];};
-  P.pel=pel;P.lean=(o.lean??.2)*.8+pit*.62;P.side=0;P.twist=0;P.footL=at(.17,.76,-.32);P.footR=at(.17,.76,.32);P.toeL=-.3+pit;P.toeR=-.3+pit;
-  const hf=at(.42+pit*.25,-.36-pit*.2,0);P.handL=[hf[0],hf[1],-.1];P.handR=o.spear?(o.couch?[pel[0]+.24,pel[1]-.36,.26]:[pel[0]+.14,pel[1]-.7,.2]):[hf[0],hf[1],.1];P.hPitch=-.04-pit*.3;
+  P.pel=pel;P.lean=(o.lean??.2)*.8+pit*.5;P.side=0;P.twist=0;P.footL=at(.17,.76,-.32);P.footR=at(.17,.76,.32);P.toeL=-.3+pit;P.toeR=-.3+pit;
+  const hf=[pel[0]+.46+pit*.12,pel[1]-.4-pit*.08,0];P.handL=[hf[0],hf[1],-.1];P.handR=o.spear?(o.couch?[pel[0]+.24,pel[1]-.36,.26]:[pel[0]+.14,pel[1]-.7,.2]):[hf[0],hf[1],.1];P.hPitch=-.04-pit*.3;
   const r=man6(c,R._x,R._gy,R._k,R._yaw,P,COS6[o.cos||'alex'],{t,ph:o.ph||0,capeL:.78,noFarLeg:1,weapon:o.spear?{type:'spear',hand:'R',dir:o.sdir||[.35,-1,0],l:2.6,back:.3}:null});
   if(r&&r.J&&R.bit&&R.pr&&R._k>25){const b=R.pr(R.bit);c.save();c.strokeStyle='#2a1810';c.lineWidth=Math.max(1,R._k*.012);c.lineCap='round';
     for(const w of o.spear?[r.J.wrL]:[r.J.wrL,r.J.wrR]){const h=r.pr(w);c.beginPath();c.moveTo(h[0],h[1]);c.quadraticCurveTo((h[0]+b[0])/2,Math.max(h[1],b[1])+R._k*.06,b[0],b[1]);c.stroke();}c.restore();}};
@@ -469,3 +469,18 @@ D4.ruins=(c,t,lt,k)=>{D4ruins7(c,t,lt,k);const hy=1180;
     c.fillStyle='rgba(110,80,50,.22)';for(let i=1;i<6;i++){const xx=-w/2+i*w/6;c.fillRect(xx-3,-h+10,6,h-30);}c.fillStyle='rgba(70,40,20,.25)';c.fillRect(w*.18,-h,w*.32,h-20);
     if(!br){fl(c,pR(-w*.75,-h-36,w*1.5,36,4),'#dcc49c',{d:0,h:0,v:0,i:.25,r:0});fl(c,pR(-w*.62,-h-60,w*1.24,26,4),'#d2b88e',{d:0,h:0,v:0,i:.25,r:0});}
     c.restore();}};
+
+/* =============== добивка по списку (рендер кусками) =============== */
+// 0:05 — у Бессмертных золотой счётчик «≈ 140 000» (как у них), дальше — орда 250 000
+const D4enemy7=D3.enemy;
+D3.enemy=(c,t,lt,k)=>{D4enemy7(c,t,lt,k);const n=Math.round(lp(98000,148000,eo(cl((lt-.1)/1.2))));gold3(c,'≈'+fmt(n),540,300,130,{a:cl((lt-.1)/.15),glint:cl((lt-.2)/1)});};
+// 0:17 — подпись «Буцефал · бычья голова» над конём на дыбах
+const D3rear7=D3.rear;
+D3.rear=(c,t,lt,k)=>{D3rear7(c,t,lt,k);if(lt>1.3)tag3(c,'БУЦЕФАЛ · «БЫЧЬЯ ГОЛОВА»',540,420,{s:22,a:cl((lt-1.3)/.3)});};
+// 0:28 — тактика: без двух размытых кубов на переднем плане
+const D3wedge7=D3.wedge;
+D3.wedge=(c,t,lt,k)=>{const lay0=lay;lay=function(c2,fn,b,o){if(o&&o.k==='W2')return;return lay0(c2,fn,b,o);};try{D3wedge7(c,t,lt,k);}finally{lay=lay0;}};
+// даты: Персеполь 331–330, пустыня Гедросии — 325, Гиндукуш — 329
+{const F=S3.find(s=>s.d==='fall');F.h=[F.h[0],'331–330 ДО Н.Э.',F.h[2]];}
+const D4march9=D4.march;
+D4.march=(c,t,lt,k)=>{D4march9(c,t,lt,k);PST.hudR=(lt>=2.15&&lt<4.45)?'325 ДО Н.Э.':'329 ДО Н.Э.';};
