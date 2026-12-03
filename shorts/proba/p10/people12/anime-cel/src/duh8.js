@@ -51,10 +51,26 @@
       gr.addColorStop(0, lift(col[0], .12)); gr.addColorStop(.55, col[0]); gr.addColorStop(1, col[1]);
       G.fillStyle = gr; G.fill(P); return P;
     }
+    if (MODE === 'roto') {   // ротоскоп («Помутнение», «Undone»): три тона без переходов и тонкая цветная линия
+      G.fillStyle = dark(col[1], .28); G.fill(P);
+      G.save(); G.clip(P);
+      G.save(); G.translate(-dx * S * .5, dy * S * .5); G.fillStyle = col[1]; G.fill(P); G.restore();
+      G.translate(-dx * S * 1.7, dy * S * 1.4); G.fillStyle = col[0]; G.fill(P); G.restore();
+      G.save(); G.strokeStyle = dark(col[1], .5); G.lineWidth = .011 * S; G.lineJoin = 'round'; G.stroke(P); G.restore(); return P;
+    }
+    if (MODE === 'paint') {  // живопись («Аркейн»): мягкий объём, свет из окна справа-сзади кромкой
+      const b = bbox(pts), gr = G.createLinearGradient(b[0], b[1], b[2], b[3]);
+      gr.addColorStop(0, lift(col[0], .1)); gr.addColorStop(.5, col[0]); gr.addColorStop(1, dark(col[1], .2));
+      G.save(); G.clip(P); G.fillStyle = RIM; G.fill(P);
+      G.translate(-.028 * S, .006 * S); G.fillStyle = gr; G.fill(P);
+      G.translate(-dx * S * .8, dy * S * .8); G.globalAlpha = .35; G.fillStyle = lift(col[0], .12); G.fill(P); G.restore(); return P;
+    }
     G.fillStyle = col[1]; G.fill(P);
     G.save(); G.clip(P); G.translate(-dx * S, dy * S); G.fillStyle = col[0]; G.fill(P); G.restore();
     return P;
   }
+  let RIM = '#e0b48a';
+  function dark(c, k) { const a = hx(c); if (!a) return c; return 'rgb(' + a.map(v => Math.round(v * (1 - k))).join(',') + ')'; }
   function bbox(pts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { const [a, b] = at(x, y); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return [x0, y0, x1, y1]; }
   const fill = (pts, c) => { const P = path(pts); G.fillStyle = MODE === 'sil' ? SIL : MODE === 'ink' ? mixP(c, .45) : MODE === 'soft' ? lift(c, .03) : c; G.fill(P); return P; };
   function line(pts, w, c, cap = 'round') { if (MODE === 'sil') return; G.save(); G.strokeStyle = MODE === 'ink' ? INK : c; G.lineWidth = w * S; G.lineCap = cap; G.lineJoin = 'round'; G.stroke(path(pts, true)); G.restore(); }
@@ -241,32 +257,128 @@
     inLocal(-.16, 4.74, HS, () => headSide(false));
   }
 
-  function bg() {
-    if (MODE === 'ink') { G.fillStyle = PAPER; G.fillRect(0, 0, W, H); G.strokeStyle = 'rgba(30,26,22,.35)'; G.lineWidth = 3; G.beginPath(); G.moveTo(40, 1800); G.lineTo(W - 40, 1800); G.stroke(); return; }
-    if (MODE === 'sil') {
-      const g = G.createLinearGradient(0, 0, 0, 1800); g.addColorStop(0, '#2a3550'); g.addColorStop(.5, '#c56a4a'); g.addColorStop(.82, '#f2b46a'); g.addColorStop(1, '#ffd89a');
-      G.fillStyle = g; G.fillRect(0, 0, W, 1800); G.fillStyle = '#1a1416'; G.fillRect(0, 1800, W, H - 1800);
-      const r = G.createRadialGradient(540, 1500, 50, 540, 1500, 700); r.addColorStop(0, 'rgba(255,240,200,.55)'); r.addColorStop(1, 'rgba(255,240,200,0)'); G.fillStyle = r; G.fillRect(0, 0, W, 1800); return;
-    }
-    const g = G.createLinearGradient(0, 0, 0, H); g.addColorStop(0, MODE === 'soft' ? '#2f3a52' : C.bg0); g.addColorStop(.8, MODE === 'soft' ? '#1d2435' : C.bg1); G.fillStyle = g; G.fillRect(0, 0, W, H);
-    if (MODE === 'soft') { const r = G.createRadialGradient(560, 900, 60, 560, 900, 760); r.addColorStop(0, 'rgba(255,200,140,.35)'); r.addColorStop(1, 'rgba(255,200,140,0)'); G.fillStyle = r; G.fillRect(0, 0, W, H); }
-    const f = G.createLinearGradient(0, 1800, 0, H); f.addColorStop(0, C.floor0); f.addColorStop(1, C.floor1); G.fillStyle = f; G.fillRect(0, 1800, W, H - 1800);
+  // ================= ИДЁТ В ПРОФИЛЬ (влево) =================
+  const KF = (keys, p) => { p = ((p % 1) + 1) % 1; for (let i = 0; i < keys.length - 1; i++) { const [a, va] = keys[i], [b, vb] = keys[i + 1]; if (p <= b) { const u = (p - a) / (b - a), e = u * u * (3 - 2 * u); return va + (vb - va) * e; } } return keys[keys.length - 1][1]; };
+  const TH = [[0, 24], [.5, -18], [.62, -13], [.76, 8], [.9, 25], [1, 24]];          // бедро вперёд (+)
+  const KN = [[0, 4], [.15, 17], [.4, 6], [.6, 36], [.73, 60], [.88, 26], [1, 4]];    // сгиб колена
+  const FT = [[0, -14], [.08, 0], [.42, 0], [.6, 30], [.7, 22], [.86, 0], [.95, -10], [1, -14]]; // носок вниз (+)
+  const LT = 1.78, LS = 1.72, AU = 1.42, AF = 1.25, rad = d => d * Math.PI / 180;
+  const SHOE = [[.30, -.25, true], [.31, -.02], [.18, .1], [-.05, .12], [-.32, .05], [-.58, -.04], [-.78, -.1], [-.86, -.17], [-.83, -.25, true]];
+  function legPose(p) {   // от бедра (0,0): колено, щиколотка, наклон стопы
+    const a = rad(KF(TH, p)), k = rad(KF(KN, p)), f = rad(KF(FT, p));
+    const kn = [-Math.sin(a) * LT, -Math.cos(a) * LT], an = [kn[0] - Math.sin(a - k) * LS, kn[1] - Math.cos(a - k) * LS];
+    const sole = SHOE.map(([x, y]) => [an[0] + x * Math.cos(f) + y * Math.sin(f), an[1] + y * Math.cos(f) - x * Math.sin(f)]);
+    return { kn, an, f, sole, low: sole.reduce((m, q) => q[1] < m[1] ? q : m) };
   }
-  function label(x, y, t) { G.font = '600 30px system-ui, sans-serif'; G.fillStyle = MODE === 'ink' ? 'rgba(30,26,22,.7)' : 'rgba(235,235,240,.8)'; G.textAlign = 'center'; G.fillText(t, x, y); G.textAlign = 'left'; }
-  const STY = { 2: ['ink', 'тушь по бумаге'], 3: ['sil', 'силуэт в контровом свете'], 4: ['soft', 'мягкий вектор, как «Династия»'] };
+  const CYC = 1.12;       // секунд на два шага
+  let WALK = null;
+  function walkState(t) {  // интегрируем: опорная (нижняя) точка стопы стоит на месте
+    if (!WALK || WALK.t > t) WALK = { t: 0, x: 0 };
+    const dt = 1 / 240;
+    while (WALK.t + dt <= t) {
+      const p0 = WALK.t / CYC, p1 = (WALK.t + dt) / CYC;
+      const A0 = legPose(p0), B0 = legPose(p0 + .5), A1 = legPose(p1), B1 = legPose(p1 + .5);
+      const useA = A0.low[1] <= B0.low[1], l0 = useA ? A0.low : B0.low, l1 = useA ? A1.low : B1.low;
+      WALK.x -= (l1[0] - l0[0]); WALK.t += dt;
+    }
+    return WALK.x;
+  }
+  function tube(chain, wid) {   // нога или рука одной формой, без швов в суставах
+    const n = chain.length, L = [], R = [];
+    for (let i = 0; i < n; i++) {
+      const a = chain[Math.max(0, i - 1)], b = chain[Math.min(n - 1, i + 1)];
+      let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+      L.push([chain[i][0] - ty * wid[i], chain[i][1] + tx * wid[i]]); R.push([chain[i][0] + ty * wid[i], chain[i][1] - tx * wid[i]]);
+    }
+    const e = chain[n - 1], d = [e[0] - chain[n - 2][0], e[1] - chain[n - 2][1]], dl = Math.hypot(...d);
+    const cap = [e[0] + d[0] / dl * wid[n - 1] * .7, e[1] + d[1] / dl * wid[n - 1] * .7];
+    return [...L, cap, ...R.reverse()];
+  }
+  const DK = c => [dark(c[0], .3), dark(c[1], .3)];
+  function walker(t) {
+    const p = t / CYC, A = legPose(p), B = legPose(p + .5);
+    const hy = -Math.min(...A.sole.map(q => q[1]), ...B.sole.map(q => q[1]));   // нижняя стопа — на полу
+    const H = [0, hy], lean = rad(4);
+    ell(.05, -.02, 1.05, .09, 'rgba(0,0,0,.32)');
+    const leg = (P, far) => {
+      const K = [H[0] + P.kn[0], H[1] + P.kn[1]], N = [H[0] + P.an[0], H[1] + P.an[1]];
+      const col = far ? DK(C.pants) : C.pants;
+      cel(tube([[H[0] + .04, H[1] + .25], H, K, N], [.33, .31, .21, .15]), col, .045, 0);
+      const sh = P.sole.map(([x, y], i) => [H[0] + x, H[1] + y, SHOE[i][2]]);
+      cel(sh, far ? DK(C.shoe) : C.shoe, .03, .02);
+      line([sh[0], sh[8]], .05, C.sole, 'butt');
+      if (!far) line([sh[5], sh[7]], .012, C.shoeH);
+    };
+    const sw = KF(TH, p);   // рука против ноги
+    const arm = (s, far) => {
+      const sa = rad(-s * .7 + 2), e = rad(14 + Math.max(0, -s) * .9);
+      const Sh = [-.02 + Math.sin(lean) * 2.4, hy + 2.45];
+      const El = [Sh[0] - Math.sin(sa) * AU, Sh[1] - Math.cos(sa) * AU], Wr = [El[0] - Math.sin(sa + e) * AF, El[1] - Math.cos(sa + e) * AF];
+      cel(tube([[Sh[0], Sh[1] + .15], Sh, El, Wr], [.22, .23, .17, .13]), far ? DK(C.suit) : C.suit, .04, .02);
+      const ux = -Math.sin(sa + e), uy = -Math.cos(sa + e), px = -uy, py = ux;
+      const P = (u, v) => [Wr[0] + ux * u + px * v, Wr[1] + uy * u + py * v];
+      fill([P(-.02, .12), P(.06, .12), P(.06, -.12), P(-.02, -.12)], far ? dark(C.shirt[1], .3) : C.shirt[1]);
+      cel([P(.04, .11), P(.24, .12), P(.47, .07), P(.56, .0), P(.5, -.08), P(.32, -.1), P(.22, -.16), P(.12, -.14), P(.04, -.1)], far ? DK(C.skin) : C.skin, .03, .01);
+    };
+    G.save(); G.translate(OX, OY); G.rotate(0); G.restore();
+    arm(-sw, true); leg(B, true); leg(A, false);
+    // корпус: наклон вперёд, грудь, ровная спина
+    const T = [[-.22, 2.62, true], [-.42, 2.36], [-.5, 1.9], [-.47, 1.38], [-.44, .9], [-.45, .35], [-.47, -.18, true], [.40, -.22, true], [.45, .2], [.42, .9], [.46, 1.5], [.46, 2.05], [.40, 2.36], [.22, 2.6], [0, 2.66]]
+      .map(([x, y, k]) => [x + Math.sin(lean) * (y + .2), hy + y + .02, k]);
+    const nx = -.17 + Math.sin(lean) * 2.95, ny = hy + 2.79;
+    inLocal(nx, ny, HS, () => sideNeck(.42));
+    cel(T, C.suit, .05, .02);
+    const tx = (x, y) => [x + Math.sin(lean) * (y + .2), hy + y];
+    cel([tx(-.25, 2.74), tx(-.10, 2.71), tx(-.11, 2.58), tx(-.30, 2.54)], C.shirt, .02, .01);
+    fill([tx(-.30, 2.55), tx(-.245, 2.58), tx(-.27, 2.44), tx(-.33, 2.38)], C.tie[0]);
+    cel([tx(-.22, 2.62), tx(-.08, 2.63), tx(-.17, 2.34), tx(-.33, 2.0), tx(-.445, 1.76), tx(-.48, 1.96), tx(-.43, 2.26), tx(-.33, 2.5)], C.lapel, .02, .01);
+    ell(...tx(-.47, 1.45), .025, .025, C.seam);
+    inLocal(nx, ny, HS, () => headSide(false));
+    arm(sw, false);
+  }
+  // мир, по которому идёт: пол с плиткой, стена с панелями (камера следит за ним)
+  function room(x) {
+    const o = -x * 182 * .6, w = 260, base = 1800;
+    for (let i = -2; i < 8; i++) {
+      const px = ((i * w + o) % (w * 6) + w * 6) % (w * 6) - w;
+      G.fillStyle = 'rgba(255,255,255,.035)'; G.fillRect(px, 260, 6, base - 260);
+      G.fillStyle = 'rgba(0,0,0,.08)'; G.fillRect(px + 6, 260, 3, base - 260);
+    }
+    G.fillStyle = 'rgba(0,0,0,.12)'; G.fillRect(0, base - 26, W, 26);
+    for (let i = -2; i < 12; i++) { const px = ((i * 140 + o / .6) % (140 * 10) + 140 * 10) % (140 * 10) - 140; G.fillStyle = 'rgba(255,255,255,.05)'; G.fillRect(px, base + 4, 3, H - base); }
+  }
+
+  function bg() {
+    const pal = { cel: [C.bg0, C.bg1], soft: ['#2f3a52', '#1d2435'], roto: ['#57524b', '#403c37'], paint: ['#1c2a30', '#111a1e'] }[MODE] || [C.bg0, C.bg1];
+    const g = G.createLinearGradient(0, 0, 0, H); g.addColorStop(0, pal[0]); g.addColorStop(.8, pal[1]); G.fillStyle = g; G.fillRect(0, 0, W, H);
+    if (MODE === 'soft' || MODE === 'paint') { const r = G.createRadialGradient(MODE === 'paint' ? 900 : 560, 800, 60, 560, 900, 820); r.addColorStop(0, MODE === 'paint' ? 'rgba(255,190,130,.32)' : 'rgba(255,200,140,.3)'); r.addColorStop(1, 'rgba(255,200,140,0)'); G.fillStyle = r; G.fillRect(0, 0, W, H); }
+    const f = G.createLinearGradient(0, 1800, 0, H); f.addColorStop(0, 'rgba(0,0,0,.25)'); f.addColorStop(1, 'rgba(0,0,0,.45)'); G.fillStyle = f; G.fillRect(0, 1800, W, H - 1800);
+  }
+  let GRAIN = null;
+  function grain(a) {
+    if (!GRAIN) { GRAIN = document.createElement('canvas'); GRAIN.width = GRAIN.height = 256; const c = GRAIN.getContext('2d'), d = c.createImageData(256, 256); let s = 7; for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } c.putImageData(d, 0, 0); }
+    G.save(); G.globalAlpha = a; G.globalCompositeOperation = 'overlay'; G.fillStyle = G.createPattern(GRAIN, 'repeat'); G.fillRect(0, 0, W, H); G.restore();
+  }
+  function label(x, y, t, sub) { G.font = '600 34px system-ui, sans-serif'; G.fillStyle = 'rgba(240,240,245,.9)'; G.textAlign = 'center'; G.fillText(t, x, y); if (sub) { G.font = '400 26px system-ui, sans-serif'; G.fillStyle = 'rgba(240,240,245,.6)'; G.fillText(sub, x, y + 40); } G.textAlign = 'left'; }
+  const STY = [['cel', 'плоский', 'как сейчас: заливка и одна тень'], ['roto', 'ротоскоп', 'как «Помутнение», «Undone»: 3 тона и тонкая линия'],
+    ['paint', 'живопись', 'как «Аркейн»: объём, свет из окна, зерно'], ['soft', 'мягкий вектор', 'как «Династия»: градиенты, тёплый свет']];
+  // 0–12 с — идёт (по 3 с на стиль); 12.5 + k — лист в стиле k; 16.5 — головы
   function shot(t) {
-    const k = Math.floor(t); MODE = STY[k] ? STY[k][0] : 'cel';
-    bg();
-    if (k !== 1) {
-      OX = 255; OY = 1800; S = 182; standFront();
-      OX = 905; OY = 1800; S = 182; sitSide();
-      if (STY[k]) { label(540, 120, STY[k][1]); return; }
-      label(255, 120, 'стоит · анфас'); label(760, 120, 'сидит · профиль');
+    if (t < 12) {
+      const k = Math.min(3, Math.floor(t / 3)); MODE = STY[k][0];
+      bg(); const x = walkState(t); room(x);
+      OX = 600; OY = 1800; S = 182; walker(t);
+      if (MODE === 'paint') grain(.07); if (MODE === 'roto') grain(.04);
+      label(540, 150, STY[k][1], STY[k][2]);
       return;
     }
-    OX = 290; OY = 1250; S = 560; headFront();
-    OX = 800; OY = 1250; S = 560; headSide();
-    label(290, 340, 'анфас'); label(800, 340, 'профиль');
+    if (t >= 16) { MODE = 'cel'; bg(); OX = 290; OY = 1250; S = 560; headFront(); OX = 800; OY = 1250; S = 560; headSide(); label(290, 340, 'анфас'); label(800, 340, 'профиль'); return; }
+    const k = Math.min(3, Math.floor(t - 12)); MODE = STY[k][0];
+    bg();
+    OX = 255; OY = 1800; S = 182; standFront();
+    OX = 905; OY = 1800; S = 182; sitSide();
+    if (MODE === 'paint') grain(.07); if (MODE === 'roto') grain(.04);
+    label(540, 120, STY[k][1], STY[k][2]);
   }
   if (!window.NO_DUH8) shots([[0, shot]]);
 })();
