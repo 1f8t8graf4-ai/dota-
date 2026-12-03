@@ -15,7 +15,7 @@ const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[
   r.writeHead(404);r.end();});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));
 const port=srv.address().port,[clip,style,out,mode,list]=process.argv.slice(2);
-const N=+(process.env.N||300),NW=+(process.env.NW||4);
+const N=+(process.env.N||300),NW=+(process.env.NW||4),F0=+(process.env.F0||0);// F0 — с какого кадра (кусок ролика)
 const br=await chromium.launch({args:['--disable-web-security']});
 async function page(){const pg=await br.newPage({viewport:{width:1080,height:1920},deviceScaleFactor:1});
   pg.on('console',m=>{if(m.type()==='error'||m.type()==='warning')console.log('console:',m.text());});pg.on('pageerror',e=>console.log('pageerror:',e.message));
@@ -28,7 +28,7 @@ if(mode==='shots'){fs.mkdirSync(out,{recursive:true});const pg=await page();
   for(const s of list.split(',')){const t=+s;await grab(pg,Math.round(t*30),path.join(out,`${clip}-${style}-${t.toFixed(2)}.jpg`));}}
 else{const fd=out.replace(/\.mp4$/,'')+'_f';fs.rmSync(fd,{recursive:true,force:true});fs.mkdirSync(fd,{recursive:true});
   const pages=await Promise.all(Array.from({length:NW},page));let done=0;
-  await Promise.all(pages.map(async(pg,w)=>{for(let i=w;i<N;i+=NW){await grab(pg,i,path.join(fd,`f${String(i).padStart(4,'0')}.jpg`));if(++done%50===0)process.stdout.write(done+' ');}}));
+  await Promise.all(pages.map(async(pg,w)=>{for(let i=w;i<N;i+=NW){await grab(pg,i+F0,path.join(fd,`f${String(i).padStart(4,'0')}.jpg`));if(++done%50===0)process.stdout.write(done+' ');}}));
   const ff=spawnSync('ffmpeg',['-y','-v','error','-framerate','30','-i',path.join(fd,'f%04d.jpg'),'-frames:v',String(N),'-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:'inherit'});
   if(ff.status!==0)throw new Error('ffmpeg');fs.rmSync(fd,{recursive:true,force:true});
   spawnSync('ffmpeg',['-y','-v','error','-i',out,'-vf','fps=2,scale=216:384:flags=lanczos,tile=10x2','-frames:v','1',out.replace(/\.mp4$/,'_sheet.jpg')]);}
