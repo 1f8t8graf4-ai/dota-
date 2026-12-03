@@ -350,7 +350,7 @@ const man6_6=man6;
 man6=function(c,x,y,k,yaw,P,C,o={}){const m=c.getTransform();if(m.a*m.d-m.b*m.c<0){c.save();c.translate(x,y);c.scale(-1,1);c.translate(-x,-y);try{return man6_6(c,x,y,k,Math.PI-yaw,P,C,o);}finally{c.restore();}}return man6_6(c,x,y,k,yaw,P,C,o);};
 dariusBust=function(c,x,y,s,t,o={}){const S=300*s,lk=o.look||[0,0],f=o.fear||0;
   bust5(c,x,y-6*s,S,t,{skin:'#c99064',hair:'#24140c',beard:'#24140c',beardStyle:'persian',hairStyle:'persian',crown:1,body:'robe',robe:'#5a2a7a',trim:'#d6a43a',
-    eyeC:'#3a2416',stern:f?0:.35,fear:f,worry:o.worry??f,mouth:o.talk||0,pale:o.pale??f*.5,look:[lk[0]*.9,lk[1]*.7],yaw:lk[0]*.25,tilt:f?Math.sin(t*37)*.012:0,ph:2,yEnd:3.4,fade:false});};
+    eyeC:'#3a2416',stern:f?0:.35,fear:f,worry:o.worry??f,shock:o.shock||0,gasp:o.gasp||0,mouth:o.talk||0,pale:o.pale??f*.5,look:[lk[0]*.9,lk[1]*.7],yaw:lk[0]*.25,tilt:f?Math.sin(t*37)*.012:0,ph:2,yEnd:3.4,fade:false});};
 
 /* =============== АКТ 4 · 1:28–1:50 =============== */
 // поход: на коне в горах — Александр (было пустое седло); горы слоями со снегом и тенью; обмороженный — живое лицо в инее, а не статуя; чаша ближе
@@ -487,3 +487,7 @@ D4.march=(c,t,lt,k)=>{D4march9(c,t,lt,k);PST.hudR=(lt>=2.15&&lt<4.45)?'325 ДО 
 // империя: плашка площади; наследники: первые полсекунды не чёрный экран — луч уже горит
 const D4empire8=D4.empire;D4.empire=(c,t,lt,k)=>{D4empire8(c,t,lt,k);if(lt>.6&&lt<2.9)tag3(c,'≈ 5,2 МЛН КМ² · ОТ ГРЕЦИИ ДО ИНДИИ',540,1500,{s:22,a:cl((lt-.6)/.3)*cl((2.9-lt)/.3),col:'#ffd27a'});};
 const D4heirs8=D4.heirs;D4.heirs=(c,t,lt,k)=>{D4heirs8(c,t,lt,k);if(lt<.6){const a=cl(1-lt/.6);c.save();c.globalCompositeOperation='screen';c.fillStyle=LG(c,540,0,540,1600,[[0,`rgba(170,200,255,${.3*a})`],[1,`rgba(170,200,255,${.06*a})`]]);c.beginPath();c.moveTo(500,0);c.lineTo(580,0);c.lineTo(860,1600);c.lineTo(220,1600);c.closePath();c.fill();c.restore();}};
+// Дарий не выдерживает — через новый dariusBust (с открытым ртом), а не через старый
+const dariusBust7=dariusBust;
+D4.darius2=(c,t,lt,k)=>{dariusBust=function(c2,x,y,s,t2,o){return dariusBust7(c2,x,y,s,t2,Object.assign({},o,{fear:1,shock:1,gasp:1,talk:.75+.25*Math.sin(t2*9),worry:1.3,pale:.6}));};
+  try{D3.darius2(c,t,lt,k);}finally{dariusBust=dariusBust7;}};

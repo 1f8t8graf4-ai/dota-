@@ -115,7 +115,7 @@ function faceFeat5(c,P,s,t,o,v){const {sk,skD,lidC,lipC,lineC,marble,fear,shock,
     // в профиль — крыло носа: короткая мягкая дуга
     if(Math.abs(sy)>.55){const sd=sy>0?-1:1,a=SP(sd*.06,.2,.004),b=SP(sd*.05,.238,.004);c.strokeStyle=rgba(skD,.5);c.lineWidth=s*.01;c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(lp(a[0],b[0],.5)-sd*s*.012,lp(a[1],b[1],.5),b[0],b[1]);c.stroke();}}
   // ---- рот: линия и тень нижней губы; открытый — тёмная полость с зубами ----
-  {const cn=(sad*.024+fear*.012)-(o.smile||0)*.02+(o.stern||0)*.004,wsp=o.whisper?Math.max(0,.012+.014*Math.sin(t*16)*Math.sin(t*5.3))*o.whisper:0,op=mouth*.075+wsp,sq=1-shock*.3-fear*.1;
+  {const gp=o.gasp||0,cn=(sad*.024+fear*.012+gp*.05)-(o.smile||0)*.02+(o.stern||0)*.004,wsp=o.whisper?Math.max(0,.012+.014*Math.sin(t*16)*Math.sin(t*5.3))*o.whisper:0,op=mouth*.075+wsp+gp*.045,sq=1-shock*.3-fear*.1-gp*.12;
     const N=9,pts=[];for(let i=0;i<=N;i++){const u=i/N,xx=lp(-.104,.104,u)*sq,yy=.346+cn*Math.pow(Math.abs(xx)/.104,1.6)+(o.smile||0)*-.004;pts.push({x:xx,y:yy,p:SP(xx,yy,.006),v:visAt(xx,yy)});}
     const vis2=pts.filter(q=>q.v>-.02);
     if(op>.006&&vis2.length>1){const top=vis2.map(q=>SP(q.x,q.y-.004,.006)),bot=vis2.map(q=>SP(q.x,q.y+op*(1-Math.pow(Math.abs(q.x)/.104,2)*.75),.002));
@@ -169,7 +169,7 @@ function beard5(c,P,s,t,o,mouth,dropY,dep,part){const col=o.beard,st=o.beardStyl
   if(s>70&&BP.F.n){c.save();c.clip(BP.F);c.strokeStyle=rgba(mixh(col,'#000000',.45),.45);c.lineWidth=s*.007;c.lineCap='round';for(let r=0;r<3;r++)for(let i=0;i<9;i++){const u=(i+.5)/9,xx=lp(-.27,.27,u),yy=.36+r*.045;if(dep(xx,0,.4)<0)continue;const p=P(xx,yy+dropY*(yy-.33)/.17,hd5Z(xx,Math.min(yy,.5))+.05);
       if(st==='persian'){c.beginPath();c.arc(p[0],p[1],s*.015,0,Math.PI*1.5);c.stroke();}else{c.beginPath();c.moveTo(p[0],p[1]-s*.016);c.quadraticCurveTo(p[0]+s*.01,p[1],p[0],p[1]+s*.016);c.stroke();}}c.restore();}
   // рот поверх бороды: тёмная щель и нижняя губа цветом губ, чтобы рот читался
-  const op=mouth*.075,pts=[];for(let i=0;i<=8;i++){const u=i/8,xx=lp(-.09,.09,u),yy=.346;if(dep(xx*2.5,0,1)>-.02)pts.push(P(xx,yy,hd5Z(xx,yy)+.06));}
+  const gp=o.gasp||0,op=mouth*.075+gp*.04,pts=[];for(let i=0;i<=8;i++){const u=i/8,xx=lp(-.09,.09,u)*(1-gp*.3),yy=.346+gp*(.03*(1-Math.sin(u*Math.PI))-.022*Math.sin(u*Math.PI));if(dep(xx*2.5,0,1)>-.02)pts.push(P(xx,yy,hd5Z(xx,yy)+.06));}
   if(pts.length>1){const sk=o.skin||'#d6a07a',lipC=mixh(sk,'#8a3634',.35);if(op>.006){const g=new Path2D();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));for(let i=pts.length-1;i>=0;i--){const u=i/(pts.length-1);g.lineTo(pts[i][0],pts[i][1]+s*op*Math.sin(u*Math.PI));}g.closePath();c.fillStyle='#2a0a0c';c.fill(g);
       c.save();c.clip(g);c.fillStyle='#efe6da';c.fillRect(pts[0][0]-s,pts[0][1]-s*.01,s*2,s*Math.min(op*.3,.02)+s*.01);c.restore();}
     const lo=new Path2D();pts.forEach((p,i)=>{const u=i/(pts.length-1);i?lo.lineTo(p[0],p[1]+s*op*Math.sin(u*Math.PI)):lo.moveTo(p[0],p[1]);});for(let i=pts.length-1;i>=0;i--){const u=i/(pts.length-1);lo.lineTo(pts[i][0],pts[i][1]+s*op*Math.sin(u*Math.PI)+s*.026*Math.sin(u*Math.PI));}lo.closePath();c.fillStyle=lipC;c.fill(lo);
