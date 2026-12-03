@@ -6,7 +6,16 @@
   // штаны без светлой полосы, глаза чуть шире, кисти расслаблены
   const BODY = { shV: 1.74, shX: .6,
     torso: [[2.0, .16], [1.99, .36], [1.96, .56], [1.9, .67], [1.8, .7], [1.64, .69], [1.45, .66], [1.22, .62], [1.0, .6], [.7, .59], [.3, .6], [-.08, .61]],
-    armW: [.36, .31, .26, .28, .26, .26], sideW: .66, eyeR: .38, rimLeg: 0 };
+    armW: [.32, .28, .24, .25, .23, .23], sideW: .66, eyeR: .38, rimLeg: 0,
+    hl: .54, handD: .035, shSide: .05, handFn: handA };
+  // взрослая кисть: ладонь и сомкнутые пальцы одним куском, большой палец отдельно, 2 тонкие линии вместо 4 «когтей»
+  function handA(shape) {
+    const mitt = (c, o) => [[-.02, -.14], [.3, -.19], [.6, -.18], [.82, -.13 + c * .02], [.95, -.04 + c * .08], [.97, .06 + c * .1], [.9, .15 + c * .08], [.74, .19 + c * .02], [.52, .2], [.3, .17], [-.02, .12]];
+    const thumb = [[.1, .1], [.26, .22], [.44, .3], [.55, .29], [.52, .22], [.36, .14]];
+    if (shape === 'relax') return { back: [mitt(1)], front: [thumb], lines: [[[.66, -.05], [.88, .0]], [[.66, .06], [.86, .11]]] };
+    if (shape === 'open') return { back: [mitt(0)], front: [thumb], lines: [[[.66, -.05], [.92, -.03]], [[.66, .06], [.9, .08]]] };
+    return null;
+  }
   const B = DESIGNS.maxb = { ...A, ...BODY, name: 'maxb' };
   // арт-деко: чёрно-синий костюм, золотая кромка вместо светлой, кожа теплее, волосы темнее
   const DECO = DESIGNS.maxd = { ...B, name: 'maxd', rimR: .028, rimLeg: 0,
@@ -128,7 +137,7 @@
   // стоит в 3/4 рядом со стулом: видны оба плеча, обе руки и ноги
   function standing(D, x) {
     const o = { t: 1, turn: -.22, lean: 0, bend: 0, tilt: -2, look: [-.15, 0], stance: 'straight', flatFeet: true, face, mouth: 'line',
-      armL: [6, 12, 'relax', 6], armR: [4, 14, 'relax', -4], legL: [1, 0], legR: [-2, 0] };
+      armL: [3, 10, 'relax', 2], armR: [3, 12, 'relax', -2], legL: [1, 0], legR: [-2, 0] };
     G.fillStyle = 'rgba(0,0,0,.3)'; G.beginPath(); G.ellipse(x + 10, FLOOR + 4, 130, 14, 0, 0, TAU); G.fill();
     drawChar(D, x, FLOOR, U, o);
   }
@@ -139,7 +148,7 @@
     const o = { t: 1, turn: -.9, lean: 4 * f, bend: 0, tilt: -3 * f, look: [-.3, 0], stance: 'straight', flatFeet: true, face, mouth: 'line',
       legL: lg[0].L, legR: lg[1].L, hem: .2, armL: [10, 50, 'relax', 0, .95], armR: [10, 50, 'relax', 0, .95], elbowL: 'down', elbowR: 'down' };
     const km = [(lg[0].knee[0] + lg[1].knee[0]) / 2, (lg[0].knee[1] + lg[1].knee[1]) / 2];
-    const tR = [lerp(km[0], SX, .3), km[1] - .12 * U], tL = [tR[0] + .2 * U, tR[1] + .02 * U];
+    const tR = [lerp(km[0], SX, .68), km[1] - .15 * U], tL = [tR[0] + .16 * U, tR[1] + .02 * U];
     const fix = (k, T) => { const g = dry(D, SX, { ...o, ['reach' + k]: T })['hand' + k]; return g ? [2 * T[0] - g[0], 2 * T[1] - g[1]] : T; };
     o.reachR = fix('R', tR); o.reachL = fix('L', tL);
     G.fillStyle = 'rgba(0,0,0,.35)'; G.beginPath(); G.ellipse(FX + 40, FLOOR + 4, 140, 14, 0, 0, TAU); G.fill();

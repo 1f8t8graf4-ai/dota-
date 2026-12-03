@@ -128,6 +128,11 @@ CHROME_PATH=/opt/pw-browsers/chromium node render.mjs --encode --out=out/move3.m
 - грудь без горба, талия без корсета (`torso`);
 - без светлой полосы на штанах — `D.rimLeg: 0` (новый флаг в `cast.js`);
 - глаза чуть шире (`eyeR .38`).
+- кисти (Андрей: «че у тебя с руками опять»):
+  - своя взрослая кисть — ладонь и сомкнутые пальцы одним куском, большой палец отдельно, две тонкие линии (`D.handFn`, `handA` в `duh7.js`);
+  - кисть больше (`hl .54`, у взрослого ≈ 19 см), тень на кисти мягче (`D.handD`);
+  - аниме-кисть с четырьмя пальцами-«когтями» не используется;
+- рука в профиль крепится по центру корпуса, а не к спине (`D.shSide`); сидя локоть согнут, кисть на бедре.
 
 Арт-деко:
 - окно-зиккурат, ступенчатые башни, лучи из-за горизонта;
@@ -154,7 +159,7 @@ CHROME_PATH=/opt/pw-browsers/chromium node render.mjs --encode --out=out/move3.m
   - v2: `D.vNeck`, `D.noTie`, `D.lapel`, `D.foldCol`, `D.faceKeys`, `D.mouthW`, `D.mouthLine`, `D.flatHair`, `D.noStrands`;
     в позе — `reachL` / `reachR` (рука в точку экрана), `flatFeet` (стопа плашмя);
   - v3: `D.jointPatch`, `D.tieKnot`, `D.pocketCol`, `D.rimR`, `D.sideW`, `D.neckPin`, `D.elbowMax`;
-    `D.rimLeg` (кромка на штанах отдельно, 0 — без «лампаса»);
+    `D.handFn` (своя форма кисти), `D.handD` (тень на кисти), `D.shSide` (плечо в профиль), `D.rimLeg` (кромка на штанах отдельно, 0 — без «лампаса»);
     в позе — `hem` (низ пиджака при приседе и посадке), `elbowL` / `elbowR: 'down'` (локоть вниз в IK).
 - `src/anime.js`: `window.OUTLINE_K` (обводка), `SHADE_K` (ширина тени), `RIM_K` (кромка света).
 - Движок MIT (ReelMimic, `LICENSE-ReelMimic.txt`, `anime-cel/LICENSE-render.mjs.txt`).

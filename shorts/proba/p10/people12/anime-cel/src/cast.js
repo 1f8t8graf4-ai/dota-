@@ -507,10 +507,10 @@ function handShape(shape) {
 }
 function drawHand(D, wrist, ang, th, shape, prop, lw, u) {
   const hl = D.hl, ex = [Math.sin(ang) * hl, Math.cos(ang) * hl], ey = [-Math.cos(ang) * hl * th, Math.sin(ang) * hl * th];
-  const S = handShape(shape), sk = D.skin, line = tone(D.line), L = lw / hl;
+  const S = (D.handFn && D.handFn(shape)) || handShape(shape), sk = D.skin, line = tone(D.line), L = lw / hl;
   let gripAt = null;
   inFrame(ex, ey, wrist, () => {
-    const part = P => ({ path: polyPath(ccw(P.length > 8 ? P : crPts(P, true, 5))), b: tone(sk.b), s: tone(sk.s), d: .07 });
+    const part = P => ({ path: polyPath(ccw(P.length > 8 ? P : crPts(P, true, 5))), b: tone(sk.b), s: tone(sk.s), d: D.handD ?? .07 });
     drawGroup(S.back.map(part), line, L);
     for (const l of S.lines) ink(l, L * 1.1, tone(D.lineSoft), TAPER.both);
     if (S.grip) {
@@ -571,7 +571,7 @@ function drawChar(D, x, y, u, o = {}) {
   const drawHead = () => inFrame([Math.cos(hLean) * (D.headS || 1), Math.sin(hLean) * (D.headS || 1)], [-Math.sin(hLean) * (D.headS || 1), Math.cos(hLean) * (D.headS || 1)], headO, () => { info.hf = drawHeadFront(D, hg, { ...o, expr, blink, mouth, eyeShake: expr.eye.shake }, t, lw); });
   const drawBack = () => inFrame([Math.cos(hLean) * (D.headS || 1), Math.sin(hLean) * (D.headS || 1)], [-Math.sin(hLean) * (D.headS || 1), Math.cos(hLean) * (D.headS || 1)], headO, () => drawHeadBack(D, hg, lw));
   // arms
-  const shJ = s => F(D.shV, s * D.shX * lerp(1, .2, abt) * (side ? 1 : 1));
+  const shJ = s => side && D.shSide != null ? F(D.shV, -f * D.shSide + s * .02) : F(D.shV, s * D.shX * lerp(1, .2, abt));   // shSide: в профиль плечо по центру корпуса, чуть к груди
   const armGeo = s => {
     const A = (s < 0 ? pose.armL : pose.armR) || [4, 6, 'open'], lift = clamp((Math.abs(A[0]) - 40) / 100) * .1;
     const sh = addV(shJ(s), [side ? f * lift * .6 * Math.sign(A[0]) : s * lift * .35, -lift]);
