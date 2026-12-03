@@ -51,6 +51,22 @@
       gr.addColorStop(0, lift(col[0], .12)); gr.addColorStop(.55, col[0]); gr.addColorStop(1, col[1]);
       G.fillStyle = gr; G.fill(P); return P;
     }
+    if (MODE === 'archer') {   // А — взрослый цел-шейдинг (Archer): контур толще на теневой стороне, жёсткая тень ступенью
+      G.save(); G.translate(.011 * S, .008 * S); G.fillStyle = LINE; G.fill(P); G.restore();
+      G.fillStyle = col[1]; G.fill(P);
+      G.save(); G.clip(P); G.translate(-dx * S * 1.25, dy * S); G.fillStyle = col[0]; G.fill(P); G.restore();
+      G.save(); G.strokeStyle = LINE; G.lineWidth = .008 * S; G.lineJoin = 'round'; G.stroke(P); G.restore(); return P;
+    }
+    if (MODE === 'roto2') {    // Б — ротоскоп без контура: глубокая тень, полутон, свет + холодная кромка от окна
+      G.fillStyle = dark(col[1], .3); G.fill(P);
+      G.save(); G.clip(P);
+      G.save(); G.translate(-dx * S * .55, dy * S * .5); G.fillStyle = col[1]; G.fill(P); G.restore();
+      G.translate(-dx * S * 1.9, dy * S * 1.5); G.fillStyle = col[0]; G.fill(P); G.restore();
+      const b = Array.isArray(pts) ? bbox(pts) : [0, 0, 999, 0];
+      if (RIMOK) { const R = new Path2D(); R.rect(-W, -H, 3 * W, 3 * H); R.addPath(P, new DOMMatrix([1, 0, 0, 1, -.026 * S, 0]));
+        G.save(); G.clip(P); G.globalAlpha = .8; G.fillStyle = COLD; G.fill(R, 'evenodd'); G.restore(); }
+      return P;
+    }
     if (MODE === 'roto') {   // ротоскоп («Помутнение», «Undone»): три тона без переходов и тонкая цветная линия
       G.fillStyle = dark(col[1], .28); G.fill(P);
       G.save(); G.clip(P);
@@ -70,6 +86,10 @@
     return P;
   }
   let RIM = '#e0b48a';
+  const LINE = '#15141b', COLD = '#8fb7e6';
+  let RIMOK = false;
+  const FS = () => MODE === 'archer' || MODE === 'roto2';
+  const ST = c => MODE === 'roto2' ? dark(c, .22) : c;
   function dark(c, k) { const a = hx(c); if (!a) return c; return 'rgb(' + a.map(v => Math.round(v * (1 - k))).join(',') + ')'; }
   function bbox(pts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { const [a, b] = at(x, y); x0 = Math.min(x0, a); x1 = Math.max(x1, a); y0 = Math.min(y0, b); y1 = Math.max(y1, b); } return [x0, y0, x1, y1]; }
   const fill = (pts, c) => { const P = path(pts); G.fillStyle = MODE === 'sil' ? SIL : MODE === 'ink' ? mixP(c, .45) : MODE === 'soft' ? lift(c, .03) : c; G.fill(P); return P; };
@@ -91,13 +111,21 @@
     const F = [...face, ...mir(face).reverse().slice(1, -1)];
     // уши
     for (const sg of [1, -1]) { const ear = [[.35, .40], [.415, .43], [.43, .52], [.415, .60], [.365, .61]].map(([x, y]) => [x * sg, y]); fill(ear, sg > 0 ? C.skin[1] : C.ear); fill([[.37, .45], [.40, .47], [.40, .55], [.375, .56]].map(([x, y]) => [x * sg, y]), C.skinD); }
-    cel(F, C.skin, .035, .012);
+    RIMOK = true; cel(F, C.skin, .035, .012); RIMOK = false;
     // тень по скуле и челюсти справа, под подбородком
     fill([[.33, .86], [.355, .72], [.36, .55], [.33, .38], [.29, .25], [.21, .11], [.10, .015], [.07, .035], [.16, .12], [.23, .26], [.265, .42], [.275, .58], [.27, .74]], C.skin[1]);
     // брови
     for (const sg of [1, -1]) fill([[.055, .585], [.15, .607], [.255, .603], [.275, .588], [.17, .583], [.065, .562]].map(([x, y]) => [x * sg, y]), C.brow);
     eye(.15, .5); eye(-.15, .5);
     // нос — одна тень справа и ноздри
+    if (FS()) {   // тень по форме: под чёлкой, глазницы, скула и щека в тени, под губой
+      const sh = ST(C.skin[1]), soft = MODE === 'roto2' ? 'rgba(120,80,64,.42)' : 'rgba(150,100,80,.38)';
+      fill([[-.33, .63], [-.305, .75], [-.22, .785], [-.12, .82], [-.04, .80], [.06, .785], [.17, .77], [.27, .76], [.325, .69], [.338, .56], [.30, .58], [.28, .67], [.2, .71], [.08, .72], [-.04, .735], [-.15, .745], [-.24, .72], [-.29, .66]], soft);
+      for (const sg of [1, -1]) fill([[.04, .575], [.12, .6], [.24, .59], [.29, .55], [.25, .53], [.15, .535], [.06, .54]].map(([x, y]) => [x * sg, y]), sg > 0 ? sh : soft);
+      if (MODE === 'roto2') fill([[.05, .6], [.06, .32], [.13, .22], [.12, .1], [.08, .03], [.1, .015], [.21, .11], [.29, .25], [.33, .36], [.36, .52], [.365, .62], [.35, .70], [.3, .66], [.2, .62]], 'rgba(70,45,40,.38)');
+      fill([[.34, .48], [.24, .42], [.19, .31], [.18, .19], [.11, .06], [.21, .11], [.29, .25], [.33, .37]], sh);
+      fill([[-.06, .135], [.07, .135], [.045, .108], [-.035, .108]], sh);
+    }
     fill([[.012, .50], [.045, .37], [.062, .30], [.035, .275], [.02, .32]], C.skin[1]);
     fill([[-.055, .29], [.06, .29], [.0, .262]], C.skinD);
     ell(.034, .283, .015, .008, '#8f5f4c'); ell(-.032, .283, .012, .007, '#a06a55');
@@ -107,18 +135,18 @@
     // волосы — шапка на всём черепе: макушка, виски до ушей, косой пробор слева
     const H = [[.355, .53, true], [.40, .66], [.425, .83], [.39, 1.0], [.23, 1.10], [0, 1.12], [-.23, 1.095], [-.39, .995], [-.425, .83], [-.405, .66], [-.355, .53, true],
       [-.33, .63], [-.305, .75], [-.22, .785], [-.12, .82], [-.04, .80], [.06, .785], [.17, .77], [.27, .76], [.325, .69], [.338, .56, true]];
-    cel(H, C.hair, .04, .02);
+    RIMOK = true; cel(H, C.hair, .04, .02); RIMOK = false;
     line([[-.12, .82], [-.2, .95], [-.18, 1.05]], .014, C.hair[1]);        // пробор
     line([[-.06, .84], [.06, .95], [.2, 1.02]], .014, C.hairH);             // прядь на свету
     line([[-.32, .78], [-.36, .9], [-.3, 1.0]], .012, C.hairH);
   }
   function sideNeck(len = .4) {   // шея в профиле: спереди от-под челюсти, сзади от затылка, наклон вперёд
-    cel([[-.07, .06], [.04, .2], [.30, .32], [.37, .05], [.47, -len, true], [-.02, -len - .04, true], [-.07, -.15]], C.skin, .04, 0);
+    cel([[-.07, .06], [.04, .2], [.36, .36], [.42, .2], [.45, .0], [.50, -len, true], [-.04, -len - .04, true], [-.08, -.15]], C.skin, .04, 0);
     fill([[-.07, .06], [.04, .2], [.30, .32], [.32, .12], [.1, .0], [-.08, -.02]], C.skin[1]);
   }
   function headSide(neck = true) {   // смотрит влево; тот же череп, что анфас: ширина лица .73, глубина .85
     if (neck) sideNeck();
-    const S0 = [[-.13, -.005, true], [-.205, .04], [-.228, .105], [-.252, .15], [-.238, .185], [-.266, .222], [-.258, .262, true], [-.40, .285], [-.39, .33], [-.315, .45], [-.285, .52, true],
+    const S0 = [[-.13, -.005, true], [-.205, .04], [-.228, .105], [-.252, .15], [-.238, .185], [-.266, .222], [-.258, .262, true], [-.36, .272], [-.395, .295], [-.392, .325], [-.315, .45], [-.285, .52, true],
       [-.31, .60], [-.30, .74], [-.24, .88], [-.04, .965], [.22, .95], [.42, .84], [.49, .64], [.47, .44], [.40, .32], [.22, .27], [.12, .17, true], [.02, .06]];
     cel(S0, C.skin, .03, .012);
     // тень по челюсти и под скулой — одной формой
@@ -131,7 +159,7 @@
     line([[-.24, .19], [-.195, .183]], .015, C.lip);
     ell(-.32, .275, .028, .012, C.skinD);
     // волосы: шапка до затылка, бакенбард перед ухом, вырез вокруг уха
-    const H = [[-.26, .79], [-.31, .90], [-.24, 1.03], [-.04, 1.105], [.21, 1.09], [.42, .97], [.52, .78], [.52, .56], [.46, .40], [.40, .33, true], [.33, .37], [.25, .42], [.215, .53],
+    const H = [[-.26, .79], [-.31, .90], [-.24, 1.03], [-.04, 1.105], [.21, 1.09], [.42, .97], [.52, .78], [.52, .56], [.49, .44], [.45, .36], [.41, .31], [.34, .33], [.26, .41], [.215, .53],
       [.19, .62], [.12, .655], [.05, .61], [.035, .45, true], [-.005, .47], [-.03, .62], [-.13, .74]];
     cel(H, C.hair, .04, .02);
     line([[-.22, .9], [-.05, 1.02], [.18, 1.04]], .014, C.hairH);
@@ -161,7 +189,7 @@
     const R = [[.20, 6.20, true], [.46, 6.11], [.70, 6.02], [.86, 5.90], [.945, 5.70], [.965, 5.30], [.965, 4.85], [.955, 4.40], [.93, 3.95], [.905, 3.70, true], [.695, 3.70, true],
       [.71, 4.05], [.73, 4.55], [.72, 4.95], [.675, 5.26, true], [.62, 5.05], [.585, 4.60], [.585, 4.25], [.615, 3.85], [.65, 3.48, true], [.10, 3.40, true]];
     const J = [...R, ...mir(R).reverse()];
-    cel(J, C.suit, .06, .02);
+    RIMOK = true; cel(J, C.suit, .06, .02); RIMOK = false;
     // разрез полочек ниже пуговицы — видны брюки
     fill([[.0, 3.98], [.13, 3.41], [-.09, 3.41]], C.pants[1]);
     line([[.02, 4.47], [.0, 3.98], [.13, 3.42]], .012, C.seam);
@@ -200,6 +228,15 @@
       G.save(); G.strokeStyle = C.seam; G.lineWidth = .012 * S; G.stroke(P); G.restore();
     }
     for (const y of [4.40, 3.98]) { ell(0, y, .028, .028, C.seam); ell(-.007, y + .007, .012, .012, '#4b5468'); }
+    if (FS()) {
+      const d = ST(C.suit[1]);
+      for (const sg of [1, -1]) {
+        fill([[.43, 5.62], [.49, 5.57], [.37, 5.17], [.18, 4.69], [.07, 4.44], [.025, 4.47], [.13, 4.72], [.31, 5.2]].map(([x, y]) => [sg * x, y]), sg > 0 ? d : 'rgba(18,22,32,.55)');
+        fill([[.675, 5.26], [.6, 5.3], [.54, 5.0], [.52, 4.6], [.53, 4.2], [.585, 4.25], [.585, 4.6], [.62, 5.05]].map(([x, y]) => [sg * x, y]), sg > 0 ? d : 'rgba(18,22,32,.5)');
+        fill([[.80, 4.72], [.92, 4.68], [.93, 4.6], [.84, 4.62]].map(([x, y]) => [sg * x, y]), d);
+      }
+      fill([[.0, 5.96], [.042, 5.96], [.088, 5.2], [.082, 4.62], [.03, 4.6]], ST(C.tie[1]));
+    }
     inLocal(0, 6.43, HS, headFront);
   }
 
@@ -259,20 +296,24 @@
 
   // ================= ИДЁТ В ПРОФИЛЬ (влево) =================
   const KF = (keys, p) => { p = ((p % 1) + 1) % 1; for (let i = 0; i < keys.length - 1; i++) { const [a, va] = keys[i], [b, vb] = keys[i + 1]; if (p <= b) { const u = (p - a) / (b - a), e = u * u * (3 - 2 * u); return va + (vb - va) * e; } } return keys[keys.length - 1][1]; };
-  const TH = [[0, 24], [.5, -18], [.62, -13], [.76, 8], [.9, 25], [1, 24]];          // бедро вперёд (+)
-  const KN = [[0, 4], [.15, 17], [.4, 6], [.6, 36], [.73, 60], [.88, 26], [1, 4]];    // сгиб колена
-  const FT = [[0, -14], [.08, 0], [.42, 0], [.6, 30], [.7, 22], [.86, 0], [.95, -10], [1, -14]]; // носок вниз (+)
-  const LT = 1.78, LS = 1.72, AU = 1.42, AF = 1.25, rad = d => d * Math.PI / 180;
-  const SHOE = [[.30, -.25, true], [.31, -.02], [.18, .1], [-.05, .12], [-.32, .05], [-.58, -.04], [-.78, -.1], [-.86, -.17], [-.83, -.25, true]];
-  function legPose(p) {   // от бедра (0,0): колено, щиколотка, наклон стопы
-    const a = rad(KF(TH, p)), k = rad(KF(KN, p)), f = rad(KF(FT, p));
+  const TH = [[0, 26], [.5, -20], [.62, -14], [.76, 10], [.9, 27], [1, 26]];          // бедро вперёд (+)
+  const KN = [[0, 3], [.13, 18], [.4, 5], [.6, 38], [.73, 62], [.88, 22], [1, 3]];     // сгиб колена
+  const FT = [[0, -22], [.07, 0], [.4, 0], [.58, 28], [.66, 30], [.75, 8], [.9, -8], [1, -22]]; // пятка вверх (+)
+  const LT = 1.78, LS = 1.72, AU = 1.42, AF = 1.22, rad = d => d * Math.PI / 180;
+  // туфля короче на треть (длина ≈ голова); носок гнётся в подушечке при отрыве
+  const SHOE = [[.24, -.25, true], [.25, -.02], [.14, .1], [-.04, .12], [-.22, .06], [-.38, -.02], [-.52, -.08], [-.6, -.15], [-.57, -.25, true]];
+  const BALL = -.38;
+  function legPose(p) {
+    const a = rad(KF(TH, p)), k = rad(KF(KN, p)), f = rad(KF(FT, p)), pp = ((p % 1) + 1) % 1;
+    const tb = pp > .4 && pp < .7 ? f * .9 * Math.sin(Math.PI * (pp - .4) / .3) : 0;   // перекат через носок
     const kn = [-Math.sin(a) * LT, -Math.cos(a) * LT], an = [kn[0] - Math.sin(a - k) * LS, kn[1] - Math.cos(a - k) * LS];
-    const sole = SHOE.map(([x, y]) => [an[0] + x * Math.cos(f) + y * Math.sin(f), an[1] + y * Math.cos(f) - x * Math.sin(f)]);
+    const loc = SHOE.map(([x, y]) => { if (x >= BALL) return [x, y]; const bx = BALL, by = -.25, dx = x - bx, dy = y - by; return [bx + dx * Math.cos(tb) - dy * Math.sin(tb), by + dx * Math.sin(tb) + dy * Math.cos(tb)]; });
+    const sole = loc.map(([x, y]) => [an[0] + x * Math.cos(f) + y * Math.sin(f), an[1] + y * Math.cos(f) - x * Math.sin(f)]);
     return { kn, an, f, sole, low: sole.reduce((m, q) => q[1] < m[1] ? q : m) };
   }
-  const CYC = 1.12;       // секунд на два шага
+  const CYC = 1.1;
   let WALK = null;
-  function walkState(t) {  // интегрируем: опорная (нижняя) точка стопы стоит на месте
+  function walkState(t) {
     if (!WALK || WALK.t > t) WALK = { t: 0, x: 0 };
     const dt = 1 / 240;
     while (WALK.t + dt <= t) {
@@ -283,7 +324,7 @@
     }
     return WALK.x;
   }
-  function tube(chain, wid) {   // нога или рука одной формой, без швов в суставах
+  function tube(chain, wid) {
     const n = chain.length, L = [], R = [];
     for (let i = 0; i < n; i++) {
       const a = chain[Math.max(0, i - 1)], b = chain[Math.min(n - 1, i + 1)];
@@ -294,47 +335,60 @@
     const cap = [e[0] + d[0] / dl * wid[n - 1] * .7, e[1] + d[1] / dl * wid[n - 1] * .7];
     return [...L, cap, ...R.reverse()];
   }
-  const DK = c => [dark(c[0], .3), dark(c[1], .3)];
+  const DK = c => [dark(c[0], .36), dark(c[1], .36)];
+  // кисть в профиль: ладонь, чуть согнутые пальцы, большой палец спереди (u — вдоль предплечья, v<0 — вперёд)
+  const HAND = [[0, .1], [.16, .115], [.3, .11], [.42, .09], [.52, .06], [.58, .0], [.58, -.05], [.52, -.08], [.44, -.075], [.36, -.09], [.22, -.11], [.08, -.115], [0, -.1]];
+  const THUMB = [[.1, -.1], [.2, -.15], [.3, -.165], [.36, -.15], [.34, -.12], [.24, -.105]];
   function walker(t) {
     const p = t / CYC, A = legPose(p), B = legPose(p + .5);
-    const hy = -Math.min(...A.sole.map(q => q[1]), ...B.sole.map(q => q[1]));   // нижняя стопа — на полу
-    const H = [0, hy], lean = rad(4);
-    ell(.05, -.02, 1.05, .09, 'rgba(0,0,0,.32)');
+    const hy = -Math.min(...A.sole.map(q => q[1]), ...B.sole.map(q => q[1]));
+    const H = [0, hy], lean = rad(3);
+    // тень: под каждой стопой и общая под телом
+    const fx = P => (P.sole[0][0] + P.sole[8][0]) / 2, fh = P => Math.min(...P.sole.map(q => q[1])) + hy;
+    ell((fx(A) + fx(B)) / 2, -.02, Math.abs(fx(A) - fx(B)) / 2 + .45, .07, 'rgba(0,0,0,.2)');
+    for (const P of [A, B]) { const h = fh(P); ell(fx(P), -.02, .4 - h * .3, .06, 'rgba(0,0,0,' + Math.max(.08, .34 - h * .6).toFixed(2) + ')'); }
     const leg = (P, far) => {
       const K = [H[0] + P.kn[0], H[1] + P.kn[1]], N = [H[0] + P.an[0], H[1] + P.an[1]];
-      const col = far ? DK(C.pants) : C.pants;
-      cel(tube([[H[0] + .04, H[1] + .25], H, K, N], [.33, .31, .21, .15]), col, .045, 0);
+      cel(tube([[H[0] + .04, H[1] + .25], H, K, N], [.33, .31, .21, .155]), far ? DK(C.pants) : C.pants, .045, 0);
+      if (!far) line([[K[0] - .14, K[1] + .05], [K[0] - .02, K[1] - .06]], .012, C.pants[1]);   // складка на колене
       const sh = P.sole.map(([x, y], i) => [H[0] + x, H[1] + y, SHOE[i][2]]);
       cel(sh, far ? DK(C.shoe) : C.shoe, .03, .02);
-      line([sh[0], sh[8]], .05, C.sole, 'butt');
-      if (!far) line([sh[5], sh[7]], .012, C.shoeH);
+      line([sh[0], sh[1]], .02, C.sole, 'butt'); line([sh[5], sh[6], sh[7], sh[8]], .03, C.sole, 'round');
+      fill([sh[0], [sh[0][0], sh[0][1] + .06], [sh[0][0] - .2, sh[0][1] + .06], [sh[0][0] - .2, sh[0][1]]].map((q, i) => i === 0 || i === 3 ? q : q), C.sole);
+      if (!far) line([sh[4], sh[6]], .012, C.shoeH);
     };
-    const sw = KF(TH, p);   // рука против ноги
-    const arm = (s, far) => {
-      const sa = rad(-s * .7 + 2), e = rad(14 + Math.max(0, -s) * .9);
-      const Sh = [-.02 + Math.sin(lean) * 2.4, hy + 2.45];
+    const thA = KF(TH, p);   // ближняя нога; ближняя рука — в противофазе
+    const arm = (sw, far) => {   // sw: + вперёд, градусы
+      const sa = rad(sw), e = rad(8 + Math.max(0, sw) * .9);
+      const Sh = [-.02 + Math.sin(lean) * 2.4, hy + 2.42];
       const El = [Sh[0] - Math.sin(sa) * AU, Sh[1] - Math.cos(sa) * AU], Wr = [El[0] - Math.sin(sa + e) * AF, El[1] - Math.cos(sa + e) * AF];
-      cel(tube([[Sh[0], Sh[1] + .15], Sh, El, Wr], [.22, .23, .17, .13]), far ? DK(C.suit) : C.suit, .04, .02);
+      cel(tube([[Sh[0], Sh[1] + .15], Sh, El, Wr], [.22, .23, .17, .135]), far ? DK(C.suit) : C.suit, .04, .02);
+      if (!far) line([[El[0] - .1, El[1] + .02], [El[0] + .02, El[1] - .08]], .011, C.seam);
       const ux = -Math.sin(sa + e), uy = -Math.cos(sa + e), px = -uy, py = ux;
-      const P = (u, v) => [Wr[0] + ux * u + px * v, Wr[1] + uy * u + py * v];
-      fill([P(-.02, .12), P(.06, .12), P(.06, -.12), P(-.02, -.12)], far ? dark(C.shirt[1], .3) : C.shirt[1]);
-      cel([P(.04, .11), P(.24, .12), P(.47, .07), P(.56, .0), P(.5, -.08), P(.32, -.1), P(.22, -.16), P(.12, -.14), P(.04, -.1)], far ? DK(C.skin) : C.skin, .03, .01);
+      const Q = (u, v) => [Wr[0] + ux * u + px * v, Wr[1] + uy * u + py * v];
+      fill([Q(-.03, .145), Q(.05, .145), Q(.05, -.145), Q(-.03, -.145)], far ? dark(C.shirt[1], .3) : C.shirt[0]);
+      const sk = far ? DK(C.skin) : C.skin;
+      cel(HAND.map(([u, v]) => Q(u + .04, v)), sk, .025, .01);
+      cel(THUMB.map(([u, v]) => Q(u + .04, v)), sk, .02, .01);
+      line([Q(.4, -.02), Q(.56, -.03)], .007, 'rgba(120,80,62,.55)'); line([Q(.38, .04), Q(.52, .03)], .007, 'rgba(120,80,62,.5)');
     };
-    G.save(); G.translate(OX, OY); G.rotate(0); G.restore();
-    arm(-sw, true); leg(B, true); leg(A, false);
-    // корпус: наклон вперёд, грудь, ровная спина
-    const T = [[-.22, 2.62, true], [-.42, 2.36], [-.5, 1.9], [-.47, 1.38], [-.44, .9], [-.45, .35], [-.47, -.18, true], [.40, -.22, true], [.45, .2], [.42, .9], [.46, 1.5], [.46, 2.05], [.40, 2.36], [.22, 2.6], [0, 2.66]]
+    arm(-thA * .95, true); leg(B, true); leg(A, false);
+    const sway = .035 * Math.sin(2 * Math.PI * 2 * p);
+    const T = [[-.22, 2.62, true], [-.42, 2.36], [-.5, 1.9], [-.47, 1.38], [-.44, .9], [-.45, .35], [-.47 + sway, -.18, true], [.40 + sway, -.22, true], [.45, .2], [.42, .9], [.46, 1.5], [.46, 2.05], [.40, 2.36], [.22, 2.6], [0, 2.66]]
       .map(([x, y, k]) => [x + Math.sin(lean) * (y + .2), hy + y + .02, k]);
-    const nx = -.17 + Math.sin(lean) * 2.95, ny = hy + 2.79;
+    const nx = -.17 + Math.sin(lean) * 2.95, ny = hy + 2.74;
     inLocal(nx, ny, HS, () => sideNeck(.42));
-    cel(T, C.suit, .05, .02);
     const tx = (x, y) => [x + Math.sin(lean) * (y + .2), hy + y];
-    cel([tx(-.25, 2.74), tx(-.10, 2.71), tx(-.11, 2.58), tx(-.30, 2.54)], C.shirt, .02, .01);
-    fill([tx(-.30, 2.55), tx(-.245, 2.58), tx(-.27, 2.44), tx(-.33, 2.38)], C.tie[0]);
+    cel([tx(-.3, 2.5), tx(-.27, 2.66), tx(-.05, 2.76), tx(.2, 2.78), tx(.24, 2.62), tx(.02, 2.6)], C.shirt, .015, .01);   // воротник вокруг шеи
+    cel(T, C.suit, .05, .02);
+    fill([tx(.06, 2.66), tx(.26, 2.7), tx(.36, 2.48), tx(.12, 2.5)], C.lapel[1]);                                      // воротник пиджака сзади
+    cel([tx(-.25, 2.66), tx(-.12, 2.64), tx(-.14, 2.5), tx(-.31, 2.47)], C.shirt, .015, .01);
+    fill([tx(-.31, 2.48), tx(-.25, 2.5), tx(-.27, 2.36), tx(-.33, 2.3)], C.tie[0]);
     cel([tx(-.22, 2.62), tx(-.08, 2.63), tx(-.17, 2.34), tx(-.33, 2.0), tx(-.445, 1.76), tx(-.48, 1.96), tx(-.43, 2.26), tx(-.33, 2.5)], C.lapel, .02, .01);
-    ell(...tx(-.47, 1.45), .025, .025, C.seam);
+    line([tx(-.40, .95), tx(-.08, .92)], .014, C.seam);                                       // клапан кармана
+    line([tx(.30, 1.9), tx(.28, 1.2), tx(.30, .2)], .01, 'rgba(26,31,42,.6)');               // боковой шов
     inLocal(nx, ny, HS, () => headSide(false));
-    arm(sw, false);
+    arm(thA * .95, false);
   }
   // мир, по которому идёт: пол с плиткой, стена с панелями (камера следит за ним)
   function room(x) {
@@ -348,6 +402,24 @@
     for (let i = -2; i < 12; i++) { const px = ((i * 140 + o / .6) % (140 * 10) + 140 * 10) % (140 * 10) - 140; G.fillStyle = 'rgba(255,255,255,.05)'; G.fillRect(px, base + 4, 3, H - base); }
   }
 
+  function office() {   // ночной офис: тёмная стена, окно справа на ночной город, тёплая лампа слева
+    const g = G.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#141a24'); g.addColorStop(1, '#0b0e14'); G.fillStyle = g; G.fillRect(0, 0, W, H);
+    const wx = 610, wy = 140, ww = 520, wh = 1500;
+    const sky = G.createLinearGradient(0, wy, 0, wy + wh); sky.addColorStop(0, '#0c1830'); sky.addColorStop(1, '#22304e'); G.fillStyle = sky; G.fillRect(wx, wy, ww, wh);
+    let r = 11; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 9; i++) { const bx = wx + i * 64 - 20, bw = 50 + rnd() * 40, bh = 500 + rnd() * 800; G.fillStyle = i % 2 ? '#101a2c' : '#0d1526'; G.fillRect(bx, wy + wh - bh, bw, bh);
+      for (let yy = wy + wh - bh + 20; yy < wy + wh - 10; yy += 22) for (let xx = bx + 6; xx < bx + bw - 8; xx += 12) if (rnd() < .35) { G.fillStyle = rnd() < .7 ? 'rgba(255,214,150,.75)' : 'rgba(170,210,255,.7)'; G.fillRect(xx, yy, 5, 8); } }
+    G.fillStyle = '#06080c'; for (const x of [wx, wx + 170, wx + 340]) G.fillRect(x - 8, wy, 16, wh); G.fillRect(wx, wy + 620, ww, 14);
+    const cold = G.createRadialGradient(900, 700, 50, 900, 700, 900); cold.addColorStop(0, 'rgba(120,160,230,.16)'); cold.addColorStop(1, 'rgba(120,160,230,0)'); G.fillStyle = cold; G.fillRect(0, 0, W, H);
+    const warm = G.createRadialGradient(40, 1300, 30, 40, 1300, 700); warm.addColorStop(0, 'rgba(255,180,110,.22)'); warm.addColorStop(1, 'rgba(255,180,110,0)'); G.fillStyle = warm; G.fillRect(0, 0, W, H);
+  }
+  function halfBody(m, title, sub) {
+    MODE = m; office();
+    OX = 520; OY = 3560; S = 420; standFront();
+    const v = G.createLinearGradient(0, 1500, 0, H); v.addColorStop(0, 'rgba(8,10,14,0)'); v.addColorStop(1, 'rgba(8,10,14,.85)'); G.fillStyle = v; G.fillRect(0, 1500, W, H - 1500);
+    grain(m === 'roto2' ? .06 : .035);
+    label(540, 1790, title, sub);
+  }
   function bg() {
     const pal = { cel: [C.bg0, C.bg1], soft: ['#2f3a52', '#1d2435'], roto: ['#57524b', '#403c37'], paint: ['#1c2a30', '#111a1e'] }[MODE] || [C.bg0, C.bg1];
     const g = G.createLinearGradient(0, 0, 0, H); g.addColorStop(0, pal[0]); g.addColorStop(.8, pal[1]); G.fillStyle = g; G.fillRect(0, 0, W, H);
@@ -365,13 +437,12 @@
   // 0–12 с — идёт (по 3 с на стиль); 12.5 + k — лист в стиле k; 16.5 — головы
   function shot(t) {
     if (t < 12) {
-      const k = Math.min(3, Math.floor(t / 3)); MODE = STY[k][0];
-      bg(); const x = walkState(t); room(x);
+      MODE = 'cel'; bg(); const x = walkState(t); room(x);
       OX = 600; OY = 1800; S = 182; walker(t);
-      if (MODE === 'paint') grain(.07); if (MODE === 'roto') grain(.04);
-      label(540, 150, STY[k][1], STY[k][2]);
       return;
     }
+    if (t >= 17 && t < 18) return halfBody('archer', 'А · взрослый цел-шейдинг', 'как Archer, Invincible: контур толще в тени, жёсткие тени ступенью');
+    if (t >= 18) return halfBody('roto2', 'Б · ротоскоп без контура', 'как Undone, «Помутнение»: 3 тона, холодная кромка от окна');
     if (t >= 16) { MODE = 'cel'; bg(); OX = 290; OY = 1250; S = 560; headFront(); OX = 800; OY = 1250; S = 560; headSide(); label(290, 340, 'анфас'); label(800, 340, 'профиль'); return; }
     const k = Math.min(3, Math.floor(t - 12)); MODE = STY[k][0];
     bg();
