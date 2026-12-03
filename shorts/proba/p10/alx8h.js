@@ -26,7 +26,7 @@ function fillP(ctx,g){ctx.fill(g);if(g._parts){for(const q of g._parts)ctx.fill(
 const lp2=(a,b,u)=>[lp(a[0],b[0],u),lp(a[1],b[1],u)];
 // кромка света: пиксели силуэта, у которых сосед в сторону света — пусто
 function rimOf(src,dx,dy,col,a=1){const {b}=h8cv(),g=b.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);
-  g.drawImage(src,0,0);g.globalCompositeOperation='destination-out';g.drawImage(src,-dx,-dy);g.globalCompositeOperation='source-in';g.fillStyle=rgba(col,a);g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';return b;}
+  g.drawImage(src,0,0);g.globalCompositeOperation='destination-out';g.drawImage(src,-dx,-dy);g.globalCompositeOperation='source-in';g.fillStyle=rgba(col,a);g.fillRect(-4*W,-4*H,9*W,9*H);g.globalCompositeOperation='source-over';return b;}
 
 function horse8(c,x,gy,k,yaw,P,o={}){
   const J=hrig5(P),sgn=Math.cos(yaw)>=0?1:-1,t=o.t||0,spd=cl((o.speed||0)/10,0,1),col=o.col||H8.col,hair=o.hair||H8.hair;
@@ -75,12 +75,13 @@ function horse8(c,x,gy,k,yaw,P,o={}){
     const m=lp2([bx,b[1]],tip,.45),px=Math.cos(tilt)*w,py=-Math.sin(tilt)*w;const p=[M([bx-px,b[1]-py]),M([m[0]-px*1.15,m[1]-py*1.15]),M(tip),M([m[0]+px*1.05,m[1]+py*1.05]),M([bx+px,b[1]+py])];
     g.moveTo(...p[0]);crTo(g,p.slice(1),false);g.closePath();};
   const {a:A}=h8cv(),g=A.getContext('2d');
-  const prep=()=>{g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);};
+  const prep=()=>{g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);g.setTransform(c.getTransform());};
+  const px=X=>{c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(X,0,0);c.restore();};
   const ld=[LT.x*sgn>0?1:-1,LT.y<0?-1:1],rw=Math.max(1.5,Math.min(5,k*.012)),dx=Math.round(-LT.x*rw),dy=Math.round(-LT.y*rw*.8);
   if(!o.noShadow){const g0=M([J.cen[0],0]);gsh(c,g0[0],gy+2,k*1.05,k*.12,.45);}
   // 1. дальние ноги, дальнее ухо — темнее, за корпусом
   prep();{const gp=new Path2D();for(const n in legs)if(!isNear(n))legPath(legs[n],gp);earP(gp,1);g.fillStyle=H8.far;fillP(g,gp);for(const n in legs)if(!isNear(n)){g.fillStyle='#1d1a1d';g.fill(hoofPath(legs[n]));}}
-  c.drawImage(A,0,0);c.drawImage(rimOf(A,dx,dy,LT.col,.55),0,0);
+  px(A);px(rimOf(A,dx,dy,LT.col,.55));
   if(o.under)o.under(c,{J,pr,_k:k,_sgn:sgn,_x:x,_gy:gy,withers:J.at(.42,-1.58,0),bit:[...Hh(.95,.08),0]});// плащ всадника и прочее — за корпусом
   // 2. корпус + ближние ноги + хвост + грива — одна форма
   prep();{const body=crPath(L,true);g.fillStyle=col;g.fill(body);const gp=new Path2D();for(const n in legs)if(isNear(n))legPath(legs[n],gp);fillP(g,gp);
@@ -88,12 +89,12 @@ function horse8(c,x,gy,k,yaw,P,o={}){
     g.fillStyle=col;const ge=new Path2D();earP(ge,0);g.fill(ge);
     // объём, как аэрограф: низ темнее, плечо/бедро/скула — мягкий отсвет
     g.globalCompositeOperation='source-atop';
-    const wt=M(J.at(0,-1.55,0)),bl=M(J.at(0,-.8,0));g.fillStyle=LG(g,0,wt[1],0,bl[1]+k*.1,[[0,'rgba(0,0,0,0)'],[.6,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]);g.fillRect(0,0,W,H);
+    const wt=M(J.at(0,-1.55,0)),bl=M(J.at(0,-.8,0));g.fillStyle=LG(g,0,wt[1],0,bl[1]+k*.1,[[0,'rgba(0,0,0,0)'],[.6,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.35)']]);g.fillRect(-4*W,-4*H,9*W,9*H);
     for(const [p,r,a] of [[J.at(.5,-1.32,0),.32,.55],[J.at(-.6,-1.36,0),.36,.5],[Hh(.3,.08),.16,.45],[J.at(.85,-1.55,0),.22,.3]]){const q=M(p);g.fillStyle=RG(g,q[0],q[1],0,r*k,[[0,rgba(H8.sheen,a)],[1,rgba(H8.sheen,0)]]);g.fillRect(q[0]-r*k,q[1]-r*k,2*r*k,2*r*k);}
     for(const n in legs)if(isNear(n)){g.fillStyle=H8.hoof;g.fill(hoofPath(legs[n]));}
     g.globalCompositeOperation='source-over';}
-  c.drawImage(A,0,0);{const C2=h8cv();if(!C2.last){C2.last=document.createElement('canvas');C2.last.width=W;C2.last.height=H;}const lg=C2.last.getContext('2d');lg.clearRect(0,0,W,H);lg.drawImage(A,0,0);}
-  c.drawImage(rimOf(A,dx,dy,LT.col,.95),0,0);
+  px(A);{const C2=h8cv();if(!C2.last){C2.last=document.createElement('canvas');C2.last.width=W;C2.last.height=H;}const lg=C2.last.getContext('2d');lg.clearRect(0,0,W,H);lg.drawImage(A,0,0);}
+  px(rimOf(A,dx,dy,LT.col,.95));
   // 3. детали морды: глаз, ноздря, рот, уздечка
   const wild=cl((P.ears||0)*-1,0,1);
   if(k>14){c.save();c.lineCap='round';c.lineJoin='round';
@@ -148,7 +149,7 @@ function riderCape8(c,R,o={}){const C=R8C[o.cos||'alex'];if(!C.cape||o.noCape)re
   const T2=[Q.Hp[0]+back[0]*len*(.25+.4*Math.min(1,w)),Q.Hp[1]+len*lp(.45,.12,Math.min(1,w))+wv(1,1.5)];
   const m1=[lp(A[0],T1[0],.5)+up[0]*.04,lp(A[1],T1[1],.5)-.03+wv(.5,0)],m2=[lp(T1[0],T2[0],.5)+back[0]*.05,lp(T1[1],T2[1],.5)+wv(.7,.8)],m3=[lp(B[0],T2[0],.5)+back[0]*.02,lp(B[1],T2[1],.5)+wv(.5,2)];
   const pts=[A,m1,T1,m2,T2,m3,B].map(M),pa=crPath(pts,true);c.save();c.fillStyle=C.cape;c.fill(pa);c.clip(pa);
-  const s0=M(Q.Sh),s1=M(T2);c.fillStyle=LG(c,s0[0],s0[1],s1[0],s1[1],[[0,rgba(C.capeD,.0)],[.6,rgba(C.capeD,.35)],[1,rgba(C.capeD,.7)]]);c.fillRect(0,0,W,H);
+  const s0=M(Q.Sh),s1=M(T2);c.fillStyle=LG(c,s0[0],s0[1],s1[0],s1[1],[[0,rgba(C.capeD,.0)],[.6,rgba(C.capeD,.35)],[1,rgba(C.capeD,.7)]]);c.fillRect(-4*W,-4*H,9*W,9*H);
   c.strokeStyle=rgba(C.capeD,.6);c.lineWidth=Math.max(1,R._k*.01);for(let i=1;i<3;i++){const f=i/3,p0=M(lp2(A,B,f)),p1=M(lp2(T1,T2,f));c.beginPath();c.moveTo(...p0);c.quadraticCurveTo(...M(lp2(lp2(A,B,f),lp2(T1,T2,f),.5).map((v,j)=>v+(j?wv(.5,i):0))),...p1);c.stroke();}
   c.restore();}
 function rider8(c,R,o={}){const C=R8C[o.cos||'alex'],Q=riderJ8(R,o),k=R._k,M=p=>R.pr(p),sgn=R._sgn,t=o.t||0;c.save();c.lineCap='round';c.lineJoin='round';
@@ -161,7 +162,7 @@ function rider8(c,R,o={}){const C=R8C[o.cos||'alex'],Q=riderJ8(R,o),k=R._k,M=p=>
   caps([Q.shJ,Q.El2,Q.Hd2],[.05,.038,.034],mixh(C.skin,'#000000',.35));
   // корпус: хитон по фигуре — спина, плечо, грудь, талия
   const torso=[add(Q.Hp,-.11,.02),add(Q.Hp,-.12,.2),add(Q.Sh,-.12,-.06),add(Q.Sh,-.07,.03),add(Q.Sh,.03,.05),add(Q.Sh,.12,-.02),add(Q.Sh,.13,-.14),add(Q.Hp,.12,.28),add(Q.Hp,.1,.14),add(Q.Hp,.13,.02)];
-  const tg=poly(torso,C.tun);c.save();c.clip(tg);const s0=M(add(Q.Sh,.1,0)),s1=M(add(Q.Hp,-.15,0));c.fillStyle=LG(c,s0[0],s0[1],s1[0],s1[1],[[0,'rgba(255,255,255,0)'],[1,'rgba(90,60,40,.28)']]);c.fillRect(0,0,W,H);
+  const tg=poly(torso,C.tun);c.save();c.clip(tg);const s0=M(add(Q.Sh,.1,0)),s1=M(add(Q.Hp,-.15,0));c.fillStyle=LG(c,s0[0],s0[1],s1[0],s1[1],[[0,'rgba(255,255,255,0)'],[1,'rgba(90,60,40,.28)']]);c.fillRect(-4*W,-4*H,9*W,9*H);
   // пояс, кайма, плечевой щиток
   const b0=M(add(Q.Hp,-.13,.17)),b1=M(add(Q.Hp,.15,.2));c.strokeStyle=C.trim;c.lineWidth=.04*k;c.beginPath();c.moveTo(...b0);c.lineTo(...b1);c.stroke();
   c.restore();
@@ -187,9 +188,9 @@ function head8(c,M,Hc,U,F,k,sgn,C,t,o={}){const r=1,P=(f,u)=>M([Hc[0]+F[0]*f+U[0
   const face=[[-.1,.02],[-.095,.075],[-.04,.112],[.03,.115],[.08,.088],[.1,.05],[.104,.025],[.11,.0],[.148,-.038],[.142,-.05],[.12,-.052],[.124,-.066],[.116,-.076],[.121,-.088],[.113,-.1],[.108,-.118],[.085,-.132],[.04,-.13],[-.01,-.11],[-.045,-.07],[-.07,-.04],[-.09,-.01]].map(q=>P(q[0]*r,q[1]*r));
   const fp=crPath(face,true);c.fillStyle=C.skin;c.fill(fp);c.save();c.clip(fp);
   // аэрограф: светлее спереди, тень под скулой и сзади
-  const fr=P(.1,.02),bk=P(-.08,-.04);c.fillStyle=LG(c,fr[0],fr[1],bk[0],bk[1],[[0,'rgba(255,230,200,.18)'],[.55,'rgba(0,0,0,0)'],[1,rgba(C.skinD,.6)]]);c.fillRect(0,0,W,H);
-  const ch=P(.03,-.06);c.fillStyle=RG(c,ch[0],ch[1],0,.06*k,[[0,rgba(C.skinD,.45)],[1,rgba(C.skinD,0)]]);c.fillRect(0,0,W,H);
-  const ns=P(.13,-.05);c.fillStyle=RG(c,ns[0],ns[1],0,.025*k,[[0,rgba(C.skinD,.6)],[1,rgba(C.skinD,0)]]);c.fillRect(0,0,W,H);c.restore();
+  const fr=P(.1,.02),bk=P(-.08,-.04);c.fillStyle=LG(c,fr[0],fr[1],bk[0],bk[1],[[0,'rgba(255,230,200,.18)'],[.55,'rgba(0,0,0,0)'],[1,rgba(C.skinD,.6)]]);c.fillRect(-4*W,-4*H,9*W,9*H);
+  const ch=P(.03,-.06);c.fillStyle=RG(c,ch[0],ch[1],0,.06*k,[[0,rgba(C.skinD,.45)],[1,rgba(C.skinD,0)]]);c.fillRect(-4*W,-4*H,9*W,9*H);
+  const ns=P(.13,-.05);c.fillStyle=RG(c,ns[0],ns[1],0,.025*k,[[0,rgba(C.skinD,.6)],[1,rgba(C.skinD,0)]]);c.fillRect(-4*W,-4*H,9*W,9*H);c.restore();
   if(C.beard){const bd=crPath([P(-.06,-.02),P(.0,-.06),P(.1,-.07),P(.12,-.1),P(.09,-.16),P(.02,-.15),P(-.05,-.08)].map(q=>q),true);c.fillStyle=C.hair;c.fill(bd);}
   // глаз — крупный, открытый, читается
   const E=P(.07,.022),es=.022*k;c.save();c.translate(E[0],E[1]);c.fillStyle='#f6efe6';c.beginPath();c.ellipse(sgn*es*.15,0,es*1.0,es*.62,0,0,TAU);c.fill();

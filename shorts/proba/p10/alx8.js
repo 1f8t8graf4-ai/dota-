@@ -9,8 +9,8 @@ horse5=function(c,x,y,k,yaw,P,o={}){if(Math.abs(Math.cos(yaw))<.9||o.v7)return h
 const riderF7=riderF;let R8T=null;
 riderF=function(c,R,x,y,s,dir,t,o={}){if(!R||!R._h8)return riderF7(c,R,x,y,s,dir,t,o);
   const ro={t,lean:(o.lean??.2)*.9,wind:o.wind??.6,cos:o.cos||'alex',stab:o.stab,spear:o.spear?{dir:o.couch?[1,-.02]:[.55,-.83],l:2.6}:null,capeL:o.capeL};
-  if(R._k>12){if(!R8T){R8T=document.createElement('canvas');R8T.width=W;R8T.height=H;}const g=R8T.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);
-    riderCape8(g,R,ro);const L=h8cv().last;if(L){g.globalCompositeOperation='destination-out';g.drawImage(L,0,0);g.globalCompositeOperation='source-over';}c.drawImage(R8T,0,0);}
+  if(R._k>12){if(!R8T){R8T=document.createElement('canvas');R8T.width=W;R8T.height=H;}const g=R8T.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.setTransform(c.getTransform());
+    riderCape8(g,R,ro);g.setTransform(1,0,0,1,0,0);const L=h8cv().last;if(L){g.globalCompositeOperation='destination-out';g.drawImage(L,0,0);g.globalCompositeOperation='source-over';}c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(R8T,0,0);c.restore();}
   rider8(c,R,ro);};
 // ---- атака: в профиль, копьё наперевес (без «спиной к врагу» и телепорта плаща) ----
 chargeFront=function(c,x,y,s,t,o={}){const ph=((o.ph??(t*1.9))%1+1)%1,k=262*s*.62;

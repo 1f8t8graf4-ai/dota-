@@ -15,7 +15,7 @@ function man8(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
   const S=p=>{const q=pr(p);return [q[0],q[1]];},Z=p=>pr(p)[2];
   // в отдельный холст — чтобы кромка света шла по всему контуру; мелочь — прямо
   const big=k>70,cv=big?m8cv():null,g=big?cv.getContext('2d'):c;
-  if(big){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);}
+  if(big){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,W,H);g.setTransform(c.getTransform());}
   g.save();g.lineCap='round';g.lineJoin='round';
   const caps=(pts,rs,col)=>{const p=new Path2D();chainP(p,pts.map(S),rs.map(r=>r*k*kid));g.fillStyle=col;fillP(g,p);return p._parts;};
   const fw=[Math.cos(yaw),-Math.sin(yaw)],prof=Math.abs(fw[0])>.55,sgn=fw[0]>=0?1:-1;
@@ -59,7 +59,7 @@ function man8(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,J=rig5(P,{kid,hs:o.hs}),p
   else if(-Math.sin(yaw)<-.2)headB8(g,HM,Hc,U,KK,HC,t,o);else headF8(g,HM,Hc,U,KK,HC,t,o,fw[0]);
   if(Q.cape&&k>18&&!o.noCape)cape6(g,J,pr,k,Q.cape,t,o.ph,o.capeL??.98,'front');
   g.restore();
-  if(big){c.drawImage(cv,0,0);const rw=Math.max(1.5,Math.min(4,k*.01));c.drawImage(rimOf(cv,Math.round(-LT.x*rw),Math.round(-LT.y*rw*.8),LT.col,.75),0,0);}
+  if(big){c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(cv,0,0);const rw=Math.max(1.5,Math.min(4,k*.01));c.drawImage(rimOf(cv,Math.round(-LT.x*rw),Math.round(-LT.y*rw*.8),LT.col,.75),0,0);c.restore();}
   return {J,pr};}
 // голова анфас: овал с челюстью, крупные глаза, брови, тень носа, рот, уши, волосы/шлем/борода
 function headF8(c,M,Hc,U,k,C,t,o={},turn=0){const F=[-U[1],U[0]],tn=cl(turn*1.6,-.5,.5),P=(f,u)=>M([Hc[0]+F[0]*f+U[0]*u*-1*-1,Hc[1]+F[1]*f+U[1]*u*-1*-1]);
@@ -67,8 +67,8 @@ function headF8(c,M,Hc,U,k,C,t,o={},turn=0){const F=[-U[1],U[0]],tn=cl(turn*1.6,
   const face=[[0,.12],[.07,.11],[.098,.06],[.1,.0],[.088,-.06],[.06,-.11],[.025,-.135],[0,-.14],[-.025,-.135],[-.06,-.11],[-.088,-.06],[-.1,0],[-.098,.06],[-.07,.11]].map(q=>Q(q[0],q[1]));
   for(const s of [-1,1]){const e=Q(s*.104,-.005);c.fillStyle=C.skinD;c.beginPath();c.ellipse(e[0],e[1],.02*k,.034*k,0,0,TAU);c.fill();}
   const fp=crPath(face,true);c.fillStyle=C.skin;c.fill(fp);c.save();c.clip(fp);
-  const a=Q(-.12,0),b=Q(.12,0);c.fillStyle=LG(c,a[0],a[1],b[0],b[1],[[0,rgba(C.skinD,.45)],[.4,'rgba(0,0,0,0)'],[.6,'rgba(255,230,200,.1)'],[1,rgba(C.skinD,.35)]]);c.fillRect(0,0,W,H);
-  const ch=Q(0,-.13);c.fillStyle=RG(c,ch[0],ch[1],0,.06*k,[[0,rgba(C.skinD,.4)],[1,rgba(C.skinD,0)]]);c.fillRect(0,0,W,H);c.restore();
+  const a=Q(-.12,0),b=Q(.12,0);c.fillStyle=LG(c,a[0],a[1],b[0],b[1],[[0,rgba(C.skinD,.45)],[.4,'rgba(0,0,0,0)'],[.6,'rgba(255,230,200,.1)'],[1,rgba(C.skinD,.35)]]);c.fillRect(-4*W,-4*H,9*W,9*H);
+  const ch=Q(0,-.13);c.fillStyle=RG(c,ch[0],ch[1],0,.06*k,[[0,rgba(C.skinD,.4)],[1,rgba(C.skinD,0)]]);c.fillRect(-4*W,-4*H,9*W,9*H);c.restore();
   if(C.beard){const bd=crPath([Q(-.098,-.02),Q(-.07,-.1),Q(-.03,-.16),Q(0,-.175),Q(.03,-.16),Q(.07,-.1),Q(.098,-.02),Q(.06,-.06),Q(.03,-.075),Q(-.03,-.075),Q(-.06,-.06)],true);c.fillStyle=C.beard;c.fill(bd);}
   for(const s of [-1,1]){const e=Q(s*.042,.02),es=.018*k;c.fillStyle='#f6efe6';c.beginPath();c.ellipse(e[0],e[1],es*1.15,es*.7,0,0,TAU);c.fill();c.fillStyle=C.eye||'#4a2c18';c.beginPath();c.arc(e[0]+tn*es*.4,e[1],es*.55,0,TAU);c.fill();
     c.fillStyle='#120a06';c.beginPath();c.arc(e[0]+tn*es*.4,e[1],es*.27,0,TAU);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(e[0]+tn*es*.4+es*.2,e[1]-es*.18,Math.max(.7,es*.16),0,TAU);c.fill();
