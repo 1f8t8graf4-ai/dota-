@@ -484,3 +484,6 @@ D3.wedge=(c,t,lt,k)=>{const lay0=lay;lay=function(c2,fn,b,o){if(o&&o.k==='W2')re
 {const F=S3.find(s=>s.d==='fall');F.h=[F.h[0],'331–330 ДО Н.Э.',F.h[2]];}
 const D4march9=D4.march;
 D4.march=(c,t,lt,k)=>{D4march9(c,t,lt,k);PST.hudR=(lt>=2.15&&lt<4.45)?'325 ДО Н.Э.':'329 ДО Н.Э.';};
+// империя: плашка площади; наследники: первые полсекунды не чёрный экран — луч уже горит
+const D4empire8=D4.empire;D4.empire=(c,t,lt,k)=>{D4empire8(c,t,lt,k);if(lt>.6&&lt<2.9)tag3(c,'≈ 5,2 МЛН КМ² · ОТ ГРЕЦИИ ДО ИНДИИ',540,1500,{s:22,a:cl((lt-.6)/.3)*cl((2.9-lt)/.3),col:'#ffd27a'});};
+const D4heirs8=D4.heirs;D4.heirs=(c,t,lt,k)=>{D4heirs8(c,t,lt,k);if(lt<.6){const a=cl(1-lt/.6);c.save();c.globalCompositeOperation='screen';c.fillStyle=LG(c,540,0,540,1600,[[0,`rgba(170,200,255,${.3*a})`],[1,`rgba(170,200,255,${.06*a})`]]);c.beginPath();c.moveTo(500,0);c.lineTo(580,0);c.lineTo(860,1600);c.lineTo(220,1600);c.closePath();c.fill();c.restore();}};
