@@ -52,7 +52,7 @@ let SIL6=null;function sil6(c,col,fn){const w=c.canvas.width,h=c.canvas.height;i
 /* ---------- человек ---------- */
 function man6(c,x,y,k,yaw,P,C,o={}){const kid=o.kid||1,hs=o.hs,J=rig5(P,{kid,hs}),pr=prj5(x,y,k,yaw),cape=C.cape&&!C.dark&&k>18,len=o.capeL??.98;
   const draw=g=>{if(cape)cape6(g,J,pr,k,C.cape,o.t||0,o.ph,len,'back');const r=man5(g,x,y,k,yaw,P,C,Object.assign({noShadow:1},o));if(cape)cape6(g,J,pr,k,C.cape,o.t||0,o.ph,len,'front');
-    if(o.cup!=null){const w=pr(J.wrR);g.save();g.translate(w[0],w[1]);g.rotate(o.cup);const u=k*.0014;fl(g,pP([[-9*u*30,-14*u*30],[9*u*30,-14*u*30],[7*u*30,9*u*30],[-7*u*30,9*u*30]]),'#d0a648',{d:0,h:0,i:.2});g.restore();}return r;};
+    if(o.cup!=null){const w=pr(v3lerp(J.wrR,J.htR,.7));g.save();g.translate(w[0],w[1]);g.rotate(o.cup);const u=k/208;fl(g,pP([[-9*u,-14*u],[9*u,-14*u],[7*u,9*u],[-7*u,9*u]]),'#d0a648',{d:0,h:0,v:0,i:.2,r:0});g.fillStyle='#8a6a2a';g.fillRect(-9*u,-14*u,18*u,3*u);g.restore();}return r;};
   if(C.dark){sil6(c,C.darkC||'#120c14',draw);return {J,pr};}
   return draw(c)||{J,pr};}
 
@@ -64,6 +64,7 @@ function man3(c,P3,s,o={}){const {P,x,y,k}=p3to5(P3,s);let key=o.cos||'mac';
   if(o.lino===0&&C.body==='lino'){C.body='cuir';C.cuir=C.tun;}
   let W=null;if(o.spear){const an=o.spear.a??-.06;W={type:'spear',hand:'R',dir:[Math.sin(an),-Math.cos(an),0],l:(o.spear.l||330)/K53*1.45,back:.36};}
   if(o.sword==='hand'){const a=o.swA??-.6;W={type:'sword',hand:'R',dir:[Math.cos(a),Math.sin(a),0]};}
+  if(o.cup!=null)P.handR=[80/208,-250/208+.03,.08];// чаша там, откуда старая сцена льёт воду
   const ex={t:o.t||0,ph:o.ph||0,weapon:W,cup:o.cup,hs:o.kid?1.3:undefined,capeL:o.capeL?lp(.5,1.02,cl(o.capeL/150,0,1)):undefined};
   return man6(c,x,y,k,0,P,C,ex);}
 function manC(c,P,s,cos,t,extra){const e=extra||{},C=COS6[cos]||COS6.mac;if(cos==='dark')return man3(c,P,s,Object.assign({dark:1,t},e));
