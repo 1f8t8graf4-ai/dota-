@@ -57,24 +57,26 @@
   const ADULT = {
     faceKeys: FACE_M, mouthW: 1.75, mouthLine: '#6e4a44', noStrands: true, flatHair: true,
     realEye: eyeA, noseFn: noseA, headS: .72, eyeW: .16, eyeH: .078, eyeY: .04, eyeR: .35, browW: .05, browDrop: -.05,
-    chinY: .57, jawW: 1.0, faceW: .9, mouthY: .355, earShow: 1, neckLen: .16, neckW: .33, collarH: 1.84,
-    shV: 1.46, shX: .55, neckV: 1.74, ua: 1.1, fa: .97, hl: .5, vNeck: 1.06, thigh: 1.4, shin: 1.32, hipX: .24, ankleH: .1,
-    torso: [[1.86, .13], [1.8, .24], [1.72, .37], [1.64, .51], [1.56, .62], [1.47, .66], [1.32, .65], [1.12, .61], [.9, .56], [.62, .55], [.25, .58], [-.12, .59]],
-    armW: [.34, .3, .25, .28, .26, .26], legW: [.5, .44, .35, .33, .31, .31], whiteCol: '#e6ddd3',
+    chinY: .57, jawW: 1.0, faceW: .9, mouthY: .355, earShow: 1, neckLen: .15, neckW: .3, collarH: 1.98,
+    // v3 (03.12, разбор Gemini): корпус длиннее, ноги и руки короче, кисти меньше, плечи квадратнее, грудь шире в профиль
+    shV: 1.6, shX: .56, neckV: 1.88, ua: 1.04, fa: .92, hl: .42, vNeck: 1.16, thigh: 1.3, shin: 1.26, hipX: .24, ankleH: .1,
+    torso: [[2.0, .14], [1.97, .28], [1.92, .45], [1.85, .58], [1.76, .66], [1.64, .69], [1.47, .67], [1.24, .62], [1.0, .57], [.7, .55], [.3, .58], [-.08, .59]],
+    armW: [.34, .3, .25, .28, .26, .26], legW: [.54, .48, .38, .36, .33, .32], whiteCol: '#e6ddd3',
+    sideW: .72, neckPin: true, jointPatch: true, tieKnot: true, pocketCol: '#161b28', rimR: .03,
   };
   DESIGNS.maxa = { ...R, ...ADULT, name: 'maxa', line: '#3e2c2a', lineSoft: '#7a625c', lidCol: '#2a1d1a',
-    skin: { b: '#e9c3a7', s: '#cc9d83', h: '#f6dcc8' }, mouthIn: '#6a3036', blush: '#d98a80',
+    skin: { b: '#e9c3a7', s: '#cc9d83', h: '#f9d6b6' }, mouthIn: '#6a3036', blush: '#d98a80',
     iris: { top: '#3a2a20', mid: '#4b3426', bot: '#6a4a36', pupil: '#1c120e' }, browCol: '#33241d',
-    hair: { b: '#4a3326', s: '#34231a', h: '#5e4232', spec: '#4a3326', line: '#2a1b13' }, hairStyle: 'maxa',
-    blazer: { b: '#283044', s: '#1c2232', h: '#3d4862' }, shirt: { b: '#eef0f3', s: '#c6cad4' }, tie: { b: '#1d1e25', s: '#111218' },
-    pants: { b: '#283044', s: '#1c2232', h: '#3d4862' }, shoe: { b: '#1c1918', s: '#0e0c0c', h: '#3a3432' }, shoeAcc: '#1c1918',
+    hair: { b: '#4a3326', s: '#34231a', h: '#7c5238', spec: '#4a3326', line: '#2a1b13' }, hairStyle: 'maxa',
+    blazer: { b: '#283044', s: '#1c2232', h: '#6a5462' }, shirt: { b: '#eef0f3', s: '#c6cad4' }, tie: { b: '#1d1e25', s: '#111218' },
+    pants: { b: '#283044', s: '#1c2232', h: '#5e4c5a' }, shoe: { b: '#1c1918', s: '#0e0c0c', h: '#4a3a34' }, shoeAcc: '#1c1918',
     foldCol: '#181d2b', lapel: '#161b28', mouthFX: underLip };
 
   // короткая аккуратная стрижка: чуть длиннее сверху, зачёсана вверх и вбок, но не «шлем»
-  const upA = (az, w, h, lean) => ({ p: [[az, -.27, .43], [az + lean * .45, -.4, .462], [az + lean, -.47 - h, .45], [az + lean * 1.25, -.5 - h, .41]], w, flex: .2 });
+  const upA = (az, w, h, lean) => ({ p: [[az, -.27, .43], [az + lean * .45, -.4, .452], [az + lean, -.47 - h, .44], [az + lean * 1.25, -.5 - h, .41]], w, flex: .1 });
   HAIR.maxa = { Rh: .47, hairline: [-.27, -.3, -.05, .1, .2], specY: -.4, capBack: 'b',
-    front: [upA(-34, .2, 0, 24), upA(-10, .22, .02, 28), upA(14, .22, .015, 26), upA(38, .2, 0, 20), upA(60, .17, -.02, 10), upA(-56, .17, -.02, 14),
-            { p: [[70, -.22, .45], [78, -.08, .48], [82, .03, .46]], w: .1, flex: .2 }, { p: [[-70, -.22, .45], [-78, -.08, .48], [-82, .03, .46]], w: .1, flex: .2 }],
+    front: [upA(-34, .2, 0, 18), upA(-10, .22, 0, 20), upA(14, .22, 0, 18), upA(38, .2, -.01, 14), upA(60, .17, -.02, 8), upA(-56, .17, -.02, 10),
+            { p: [[70, -.22, .45], [76, -.12, .47], [79, -.06, .46]], w: .1, flex: .1 }, { p: [[-70, -.22, .45], [-76, -.12, .47], [-79, -.06, .46]], w: .1, flex: .1 }],
     back: [100, 130, 160, 190, 220, 250].map(a => ({ p: [[a, -.28, .44], [a + 4, -.05, .48], [a + 6, .1, .46], [a + 8, .16, .42]], w: .15 })) };
 
   // клоун: то же лицо и тело, белый грим, лысая шапочка с рыжими кудрями, красная бабочка; рот — плоская краска
@@ -87,7 +89,7 @@
   }
   DESIGNS.maxac = { ...DESIGNS.maxa, name: 'maxac', hairStyle: 'clowncap', headFX: DESIGNS.maxc.headFX, mouthFX: clownMouth,
     faceSkin: { b: '#f1eee9', s: '#d3cec9', h: '#ffffff' }, hair: DESIGNS.maxc.hair,
-    tie: { b: '#c8262c', s: '#8e161c' }, bow: true, lidCol: '#1e1820', vNeck: 1.12 };
+    tie: { b: '#c8262c', s: '#8e161c' }, bow: true, lidCol: '#1e1820', vNeck: 1.22 };
 
   // Юля, 19: скелет Хины, но не школьница — голова меньше, плечи и талия взрослые; тёмные длинные волосы; пальто
   DESIGNS.yula = { ...HN, realEye: eyeA, noseFn: noseA, name: 'yula', noBow: true, headS: .8,

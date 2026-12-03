@@ -545,7 +545,7 @@ function drawChar(D, x, y, u, o = {}) {
     if (side) { pose.lean = (pose.lean || 0) - 2.5 * f * cp; pose.headFwd = 5 * f * cp; }
   }
   const pelvisRoll = side ? 0 : -ws * 7.5 * DEG * cp, shoulderRoll = side ? 0 : ws * 4 * DEG * cp, sCurve = side ? 0 : -ws * 3 * DEG * cp;
-  const lean = (pose.lean || 0) * DEG, bend = (pose.bend || 0) * DEG, wf = lerp(1, .64, abt);
+  const lean = (pose.lean || 0) * DEG, bend = (pose.bend || 0) * DEG, wf = lerp(1, D.sideW ?? .64, abt);
   const expr = typeof o.face === 'object' ? o.face : (EXPR[o.face || 'neutral'] || EXPR.neutral);
   const blink = o.blink ?? (o.autoBlink === false ? 1 : autoBlink(t, D.name === 'ren' ? 5 : 1));
   const mouth = o.mouth || (o.talk ? talk(t, D.name.length) : null);
@@ -566,7 +566,7 @@ function drawChar(D, x, y, u, o = {}) {
   G.save(); G.translate(x, y); G.scale(u * fx * sx, u * syy);
   const keepL = _L; _L = [LIGHT[0] * fx, LIGHT[1]];
   const hLean = lean + bend * .5 + (o.tilt || 0) * DEG - sCurve * .8 + ws * 2.5 * DEG * cp * (side ? 0 : 1) + (pose.headFwd || 0) * DEG, neckB = F(D.neckV, (o.neckX || 0));
-  const headO = addV(addV(neckB, dirA(Math.PI + hLean + (o.tilt || 0) * DEG * .3), D.neckLen + D.chinY * (D.headS || 1) + .02), [bt * .07, abt * .05]);
+  const headO = addV(addV(neckB, D.neckPin ? dirA(Math.PI - hLean - (o.tilt || 0) * DEG * .3) : dirA(Math.PI + hLean + (o.tilt || 0) * DEG * .3), D.neckLen + D.chinY * (D.headS || 1) + .02), [bt * .07, abt * .05]);   // neckPin: голова идёт за наклоном шеи, а не назад
   const hg = headGeom(D, { ...o, sway: [sway[0] - Math.sin(lean) * .15, sway[1]] }, t);
   const drawHead = () => inFrame([Math.cos(hLean) * (D.headS || 1), Math.sin(hLean) * (D.headS || 1)], [-Math.sin(hLean) * (D.headS || 1), Math.cos(hLean) * (D.headS || 1)], headO, () => { info.hf = drawHeadFront(D, hg, { ...o, expr, blink, mouth, eyeShake: expr.eye.shake }, t, lw); });
   const drawBack = () => inFrame([Math.cos(hLean) * (D.headS || 1), Math.sin(hLean) * (D.headS || 1)], [-Math.sin(hLean) * (D.headS || 1), Math.cos(hLean) * (D.headS || 1)], headO, () => drawHeadBack(D, hg, lw));
@@ -581,7 +581,9 @@ function drawChar(D, x, y, u, o = {}) {
       const T = [(tg[0] - x) / (u * fx * sx), (tg[1] - y) / (u * syy)], L1 = D.ua, L2 = D.fa * (A[4] ?? 1) + D.hl * .45;
       const dx = T[0] - sh[0], dy = T[1] - sh[1], d = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + .01, L1 + L2 - .002);
       const th = Math.atan2(dx, dy), al = Math.acos(clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1)), c1 = th + al, c2 = th - al;
-      const A1 = side ? (Math.sin(c1) * f < Math.sin(c2) * f ? c1 : c2) : (Math.sin(c1) * s > Math.sin(c2) * s ? c1 : c2);
+      const down = (s < 0 ? o.elbowL : o.elbowR) === 'down';
+      let A1 = down ? (Math.cos(c1) > Math.cos(c2) ? c1 : c2) : side ? (Math.sin(c1) * f < Math.sin(c2) * f ? c1 : c2) : (Math.sin(c1) * s > Math.sin(c2) * s ? c1 : c2);
+      if (D.elbowMax != null) { const lim = D.elbowMax * DEG; if (Math.abs(A1) > lim) A1 = Math.sign(A1) * lim; }
       const E = addV(sh, dirA(A1), L1), Tn = addV(sh, [Math.sin(th) * d, Math.cos(th) * d]), A2 = Math.atan2(Tn[0] - E[0], Tn[1] - E[1]);
       a1 = A1 - lean * .4; a2 = A2 - lean * .4;
     }
@@ -605,7 +607,10 @@ function drawChar(D, x, y, u, o = {}) {
     const sleeve = tubePts([[...g.sh, wd[0]], [...m1, wd[1]], [...addV(g.e, ud, -.06), wd[2] * 1.03], [...g.e, wd[2]], [...addV(g.e, dir, .07), wd[2] * 1.04], [...f1, wd[3]], [...addV(cs, dir, .02), wd[4]]], 5);
     const cuff = tubePts([[...cs, wd[5]], [...ce, wd[5] * (D.clothes === 'hina' ? .97 : 1)]], 3, false);
     const cuffCol = D.clothes === 'hina' ? { b: tone(mixCol(cl.b, cl.s, .45)), s: tone(cl.s) } : { b: tone(cl.b), s: tone(cl.s) };
-    const parts = [{ path: polyPath(ccw(sleeve)), b: tone(cl.b), s: tone(cl.s), h: tone(cl.h), d: .07, r: .015 }, { path: polyPath(ccw(cuff)), b: cuffCol.b, s: cuffCol.s, d: .05 }];
+    const disc = (p, r) => { const c = new Path2D(); c.ellipse(p[0], p[1], r, r, 0, 0, TAU); return c; };
+    const sleevePath = D.jointPatch ? union([polyPath(ccw(tubePts([[...g.sh, wd[0]], [...m1, wd[1]], [...g.e, wd[2]]], 4))), polyPath(ccw(tubePts([[...g.e, wd[2]], [...f1, wd[3]], [...addV(cs, dir, .02), wd[4]]], 4))),
+      disc(g.e, wd[2] * .52), disc(g.sh, wd[0] * .5)]) : polyPath(ccw(sleeve));
+    const parts = [{ path: sleevePath, b: tone(cl.b), s: tone(cl.s), h: tone(cl.h), d: .07, r: D.rimR ?? .015 }, { path: polyPath(ccw(cuff)), b: cuffCol.b, s: cuffCol.s, d: .05 }];
     drawGroup(parts, tone(D.line), lw);
     const n = [-dir[1], dir[0]], bendK = Math.abs(Math.sin((g.a2 - g.a1) / 2)), inner = Math.sign(Math.sin(g.a2 - g.a1)) || 1, soft = tone(D.foldCol || D.lineSoft);
     // elbow: creases on the inner side (more as it bends), a point line on the outer side
@@ -638,7 +643,9 @@ function drawChar(D, x, y, u, o = {}) {
       const sock = tubePts([[...addV(k, dirS, .16), wd[3] * 1.05], [...c1, wd[3] * 1.06], [...c2, wd[4] * 1.06], [...an, wd[5] * 1.12]], 6);
       parts.push({ path: polyPath(ccw(sock)), b: tone(D.sock.b), s: tone(D.sock.s), d: .06 });
     } else {
-      parts.push({ path: polyPath(ccw(tubePts(P5.map((p, i) => [p[0], p[1], p[2]]), 6))), b: tone(D.pants.b), s: tone(D.pants.s), h: tone(D.pants.h), d: .08, r: .015 });
+      const legPath = D.jointPatch ? (() => { const c = new Path2D(); c.ellipse(k[0], k[1], wd[2] * .52, wd[2] * .52, 0, 0, TAU);
+        return union([polyPath(ccw(tubePts(P5.slice(0, 4), 5))), polyPath(ccw(tubePts(P5.slice(3), 5))), c]); })() : polyPath(ccw(tubePts(P5.map((p, i) => [p[0], p[1], p[2]]), 6)));
+      parts.push({ path: legPath, b: tone(D.pants.b), s: tone(D.pants.s), h: tone(D.pants.h), d: .08, r: D.rimR ?? .015 });
     }
     parts.push({ path: smooth(shoeP, true, 5), b: tone(sh.b), s: tone(sh.s), h: tone(sh.h), d: .04, r: .015 });
     drawGroup(parts, tone(D.line), lw);
@@ -648,11 +655,12 @@ function drawChar(D, x, y, u, o = {}) {
   };
   // torso
   const torsoPts = () => {
-    const R = D.torso.map(([v, w]) => F(v, w * wf + bt * .03 * (v > 1 ? 1 : 0))), Lf = D.torso.map(([v, w]) => F(v, -w * wf + bt * .03 * (v > 1 ? 1 : 0)));
+    const TT = o.hem != null ? D.torso.map(([v, w], i) => [i === D.torso.length - 1 ? Math.max(v, o.hem) : v, w]) : D.torso;
+    const R = TT.map(([v, w]) => F(v, w * wf + bt * .03 * (v > 1 ? 1 : 0))), Lf = TT.map(([v, w]) => F(v, -w * wf + bt * .03 * (v > 1 ? 1 : 0)));
     return [...R, ...Lf.reverse()];
   };
   const drawNeck = () => {
-    const sn = Math.sin(hg.psi), nb = F(D.neckV - .12, -sn * .04), top = addV(addV(headO, dirA(hLean), .16), [-sn * .07 * Math.cos(hLean), 0]);
+    const sn = Math.sin(hg.psi), nb = F(D.neckV - .12, -sn * .04), top = addV(addV(headO, dirA(D.neckPin ? -hLean : hLean), .16), [-sn * .07 * Math.cos(hLean), 0]);
     const neck = polyPath(ccw(tubePts([[...nb, D.neckW * 1.05], [...top, D.neckW]], 4, false)));
     drawGroup([{ path: neck, b: tone(D.skin.b), s: tone(D.skin.s), d: .05 }], tone(D.line), lw);
     // the jaw's cast shadow on the neck
@@ -700,14 +708,23 @@ function drawChar(D, x, y, u, o = {}) {
         if (D.bow) { const bk = cx(CH - .06), wing = sg => polyPath(ccw(crPts([[bk[0], bk[1]], [bk[0] + sg * .17, bk[1] - .075], [bk[0] + sg * .21, bk[1] - .005], [bk[0] + sg * .175, bk[1] + .065]], true, 6)));
           drawGroup([wing(-1), wing(1)].map(p => ({ path: p, b: tone(D.tie.b), s: tone(D.tie.s), d: .03 })), tone(D.line), lw * .85);
           const kn = new Path2D(); kn.ellipse(bk[0], bk[1], .04, .046, 0, 0, TAU); drawGroup([{ path: kn, b: tone(D.tie.b), s: tone(D.tie.s), d: .01 }], tone(D.line), lw * .8); }
-        else if (!D.noTie) { const tk = cx(CH - .02), tb = cx(vb + .06);
+        else if (!D.noTie) {
+          if (D.tieKnot) {   // узел у воротника + полотно, срезанное вырезом пиджака (уходит под пиджак)
+            const tk = cx(CH - .01), tm = cx(CH - .1), tb = cx(vb - .2), tw = .052 * Math.max(wf, .75);
+            const knot = polyPath(ccw([[tk[0] - tw, tk[1]], [tk[0] + tw, tk[1]], [tm[0] + tw * .6, tm[1]], [tm[0] - tw * .6, tm[1]]]));
+            const blade = polyPath(ccw([[tm[0] - tw * .62, tm[1]], [tm[0] + tw * .62, tm[1]], [tb[0] + tw * 1.25, tb[1]], [tb[0], tb[1] + .08], [tb[0] - tw * 1.25, tb[1]]]));
+            G.save(); G.clip(shirt);
+            drawGroup([{ path: blade, b: tone(D.tie.b), s: tone(D.tie.s), d: .02 }], tone(D.line), lw * .85);
+            G.restore();
+            drawGroup([{ path: knot, b: tone(D.tie.b), s: tone(D.tie.s), d: .015 }], tone(D.line), lw * .85);
+          } else { const tk = cx(CH - .02), tb = cx(vb + .06);
           const tie = polyPath(ccw([[tk[0] - .035, tk[1]], [tk[0] + .035, tk[1]], [tk[0] + .03, tk[1] + .07], [tb[0] + .05, tb[1]], [tb[0] - .05, tb[1]], [tk[0] - .03, tk[1] + .07]]));
-          drawGroup([{ path: tie, b: tone(D.tie.b), s: tone(D.tie.s), d: .02 }], tone(D.line), lw * .85); }
+          drawGroup([{ path: tie, b: tone(D.tie.b), s: tone(D.tie.s), d: .02 }], tone(D.line), lw * .85); } }
         // лацканы до выреза, пуговицы, линия запаха ниже
         for (const sg of [-1, 1]) ink([F(CH + .01, sg * .16 * wf + bt * .05), F((CH + vb) / 2 + .06, sg * .22 * wf + bt * .12), sv], lw * 1.0, tone(D.lapel || D.line), TAPER.soft);
         for (const v of [vb - .16, vb - .46]) { const b = cx(v); G.fillStyle = tone(D.blazer.s); G.beginPath(); G.arc(b[0] + .02, b[1], .026, 0, TAU); G.fill(); }
         ink([sv, cx(vb - .55), F(-.1, .05 * wf + bt * .2)], lw * .8, tone(D.lapel || D.lineSoft), TAPER.soft);
-        const pk = F(.3, .32 * wf * (bt >= 0 ? 1 : -1) + bt * .05); ink([addV(pk, [-.1, 0]), addV(pk, [.1, 0])], lw * .8, tone(D.lineSoft), TAPER.soft);
+        const pk = F(.3, .32 * wf * (bt >= 0 ? 1 : -1) + bt * .05); ink([addV(pk, [-.1, 0]), addV(pk, [.1, 0])], lw * .8, tone(D.pocketCol || D.lineSoft), TAPER.soft);
       } else {
       // open jacket: shirt panel, tie, lapels
       const CH = D.collarH || 1.84, sh = polyPath(ccw([F(CH, -.13 * wf), F(CH + .02, .0), F(CH, .13 * wf), cx(1.1), F(.95, .1 * wf + bt * .2), F(-.08, .12 * wf + bt * .2), F(-.08, -.1 * wf + bt * .2), F(.95, -.1 * wf + bt * .2)]));
