@@ -46,57 +46,75 @@ const CHS={
   max:{nm:'Макс',lk:1,ty:1,tx:1.08,ak:1,hs:.975,hk:1,head:'duh8',top:'suit',shoe:'dress',cuff:'shirt',
     legW:[[[0,.42],[.35,.405],[.72,.37]],.335,[[.3,.318],[.7,.302],[1,.29]]],
     armW:[[[0,.305],[.3,.295],[.72,.272]],.255,[[.35,.232],[.75,.208],[1,.19]]]},
-  boss:{nm:'Шеф',lk:.985,ty:1,tx:1.12,ak:1,hs:.99,hk:1.05,head:'boss',top:'suit',shoe:'dress',cuff:'shirt',belly:1,
-    legW:[[[0,.46],[.35,.44],[.72,.39]],.35,[[.3,.33],[.7,.312],[1,.30]]],
-    armW:[[[0,.33],[.3,.32],[.72,.292]],.272,[[.35,.246],[.75,.222],[1,.205]]],
+  boss:{nm:'Шеф',lk:.985,ty:1,tx:1.24,ak:1,hs:.99,hk:1.06,head:'boss',top:'suit',shoe:'dress',cuff:'shirt',belly:1,
+    legW:[[[0,.52],[.35,.49],[.72,.42]],.38,[[.3,.355],[.7,.335],[1,.315]]],
+    armW:[[[0,.355],[.3,.345],[.72,.315]],.292,[[.35,.262],[.75,.236],[1,.216]]],
     col:{suit:['#2a2d35','#1b1d23'],lapel:['#31353f','#20232b'],tie:['#5a2027','#3a1419'],pants:['#282b33','#1a1c22']}},
   yulia:{nm:'Юля',lk:.93,ty:.93,tx:1,ak:.92,hs:.93,hk:.86,head:'yulia',top:'jacketW',shoe:'sneak',cuff:'band',
     legW:[[[0,.37],[.35,.33],[.72,.29]],.255,[[.3,.235],[.7,.215],[1,.205]]],
     armW:[[[0,.255],[.3,.245],[.72,.226]],.21,[[.35,.19],[.75,.172],[1,.165]]],
     col:{top:['#4b5441','#333a2c'],pants:['#3a4d68','#27354c'],skin:['#efcbaf','#d2a488'],hair:['#3b2a21','#21160f'],hairH:'#5c4434',
       sh:['#dcd8d0','#aaa59c'],sole:'#f3f1ec',lip:'#b06a5c',brow:'#3a2820',feat:'#33221c'}},
-  lesha:{nm:'Лёша',lk:.675,ty:.66,tx:.76,ak:.66,hs:.90,hk:.64,nd:.25,nx:.1,head:'boy',top:'tee',shoe:'sneak',cuff:'band',
-    legW:[[[0,.30],[.35,.28],[.72,.25]],.215,[[.3,.20],[.7,.19],[1,.17]]],
-    armW:[[[0,.20],[.3,.19],[.72,.17]],.16,[[.35,.145],[.75,.13],[1,.12]]],
+  lesha:{nm:'Лёша',lk:.64,ty:.72,tx:.84,ak:.66,hs:.80,hk:.64,nd:.1,nx:.06,head:'boy',top:'tee',shoe:'sneak',cuff:'band',
+    legW:[[[0,.34],[.35,.32],[.72,.28]],.24,[[.3,.225],[.7,.21],[1,.195]]],
+    armW:[[[0,.215],[.3,.205],[.72,.185]],.172,[[.35,.158],[.75,.143],[1,.133]]],
     col:{top:['#5e7f8c','#435e69'],stripe:'#d8dee0',pants:['#3d424c','#2a2e36'],skin:['#f1d0b6','#d6aa8f'],hair:['#7b5a3d','#573d27'],hairH:'#9a7652',
       sh:['#2f3a58','#1e263c'],sole:'#eceae4',lip:'#c07f6e',brow:'#6a4c33',feat:'#3a2a22'}}};
 function mkRest(ch){const lk=ch.lk,ty=ch.ty,tx=ch.tx,hr=ch.hs/.975,hip=3.95*lk;
   Object.assign(ch,{LT:1.88*lk,LS:1.82*lk,AH:.25*lk,AU:1.40*ch.ak,AF:1.13*ch.ak,hip,
-    R0:[0,hip],R1:[.15*tx,hip+.5*ty],R2:[.12*tx,hip+1.25*ty],R3:[.02*tx,hip+2.35*ty],RSH:[-.02*tx,hip+2.18*ty]});
+    R0:[0,hip],R1:[.15*tx,hip+.5*ty],R2:[.12*tx,hip+1.25*ty],R3:[.02*tx,hip+2.35*ty],RSH:[.03*tx,hip+2.07*ty]});
   ch.RH=V.add(ch.R3,[-.21*hr+(ch.nx||0),.19*hr-(ch.nd||0)]);ch.RA=V.add(ch.R3,[.08*hr+(ch.nx||0),.5*hr-(ch.nd||0)]);ch.top_y=ch.RH[1]+1.105*ch.hs;}
 for(const k in CHS)mkRest(CHS[k]);
 // цвета: у Макса — принятые duh8
 function pal(ch){const C=D.C,c=ch.col||{};return{suit:c.suit||C.suit,lapel:c.lapel||C.lapel,tie:c.tie||C.tie,pants:c.pants||C.pants,shirt:C.shirt,
   skin:c.skin||C.skin,top:c.top,sh:c.sh||C.shoe,sole:c.sole||C.sole,seam:C.seam,stripe:c.stripe,hair:c.hair,hairH:c.hairH,lip:c.lip,brow:c.brow,feat:c.feat};}
 
-// ---------------- кисть: одна плоская форма, пальцы вместе (без «костей» в пальцах) ----------------
+// ---------------- кисть: ладонь + 4 пальца + большой палец, между пальцами — настоящие просветы ----------------
+// (Андрей: «между пальцами пробелы, а у тебя прикреплены чёрточки», «что это за перчатка») — никаких линий-швов:
+// каждый палец — своя сужающаяся форма с костяшкой у основания и круглым кончиком, к кончикам пальцы расходятся.
 // локально: u — от запястья к кончикам, v — к большому пальцу, когда висит; вверх (тыльная сторона), когда лежит на столе.
-// длина кисти .80 — 0,78 высоты головы. «Висит» и «лежит» — одна и та же форма в двух положениях: точки идут парами, кисть переходит плавно.
-const HANG={b:[[0,.125],[.20,.165],[.40,.165],[.58,.15],[.695,.132],[.74,.104],[.732,.076,1],[.772,.062],[.786,.03],[.768,.001,1],[.758,-.02],[.756,-.05],[.734,-.07,1],[.692,-.09],[.656,-.12],[.56,-.15],[.40,-.165],[.20,-.16],[0,-.125]],
-  th:[[.04,.11],[.16,.205],[.27,.226],[.375,.206],[.40,.172],[.30,.153],[.15,.138]],
-  gp:[[[.50,.083],[.63,.08],[.732,.076]],[[.50,.003],[.65,0],[.768,.001]],[[.50,-.075],[.63,-.073],[.734,-.07]]],
-  kn:[[.40,.135],[.425,.06],[.43,-.02],[.42,-.1],[.40,-.14]]};
-const FLAT={b:[[0,.135],[.20,.158],[.40,.162],[.55,.13],[.665,.086],[.722,.046],[.70,.028,1],[.755,.012],[.772,-.018],[.746,-.03,1],[.757,-.04],[.752,-.056],[.726,-.061,1],[.703,-.066],[.664,-.076],[.56,-.076],[.40,-.068],[.20,-.075],[0,-.065]],
-  th:[[.06,0],[.16,.04],[.27,.05],[.36,.04],[.37,.02],[.27,.01],[.15,0]],
-  gp:[[[.45,.112],[.62,.066],[.70,.028]],[[.45,.062],[.63,.012],[.746,-.03]],[[.45,.014],[.61,-.032],[.726,-.061]]],
-  kn:[[.40,.124],[.415,.10],[.425,.075],[.42,.05],[.405,.025]]};
-const HSIDE=[[0,-.065],[.20,-.075],[.40,-.068],[.56,-.076],[.664,-.076],[.703,-.066],[.684,-.046],[.56,-.045],[.40,-.04],[.20,-.045],[0,-.036]];
-function handGeo(h){const k=h.k,L=(A,B)=>A.map((p,i)=>[mix(p[0],B[i][0],k),mix(p[1],B[i][1],k)]);
-  const b=L(HANG.b,FLAT.b),th=L(HANG.th,FLAT.th),gp=HANG.gp.map((g,j)=>L(g,FLAT.gp[j])),kn=L(HANG.kn,FLAT.kn);
+// длина кисти .78 — 0,76 высоты головы. «Висит» и «лежит» — одни и те же части в двух положениях, переход плавный.
+const HP={
+  // висит: чуть повёрнута ладонью назад — видно тыльную сторону и согнутые пальцы, кончики загибаются вперёд к ладони, большой палец спереди
+  hang:{palm:[[0,.105],[.14,.125],[.28,.118],[.355,.095],[.385,.07],[.395,.045],[.403,.018],[.406,-.012],[.398,-.04],[.388,-.066],[.372,-.092],[.24,-.12],[.10,-.112],[0,-.105]],
+    th:{c:[[.06,.10],[.18,.15],[.29,.162],[.385,.15]],w:[.058,.035]},
+    f:[{c:[[.34,.068],[.50,.072],[.615,.056],[.665,.022]],w:[.046,.033]},{c:[[.36,.014],[.535,.014],[.65,-.006],[.70,-.042]],w:[.047,.034]},
+       {c:[[.355,-.04],[.52,-.043],[.625,-.064],[.67,-.098]],w:[.045,.033]},{c:[[.34,-.087],[.475,-.092],[.565,-.112],[.60,-.142]],w:[.04,.03]}]},
+  // лежит на столе: куполом — костяшки вверх, кончики пальцев и основание ладони касаются стола
+  flat:{palm:[[0,.12],[.14,.15],[.28,.165],[.355,.165],[.385,.15],[.40,.13],[.41,.105],[.412,.075],[.405,.045],[.395,.015],[.375,-.03],[.24,-.065],[.10,-.07],[0,-.065]],
+    th:{c:[[.08,.03],[.18,.05],[.27,.055],[.33,.05]],w:[.03,.024]},
+    f:[{c:[[.36,.135],[.52,.128],[.63,.09],[.68,.035]],w:[.042,.032]},{c:[[.38,.105],[.55,.098],[.665,.055],[.71,-.005]],w:[.043,.033]},
+       {c:[[.37,.07],[.535,.06],[.645,.018],[.685,-.035]],w:[.041,.032]},{c:[[.355,.03],[.50,.018],[.595,-.02],[.63,-.052]],w:[.037,.029]}]}};
+const HSIDE=[[0,-.065],[.10,-.07],[.24,-.065],[.37,-.04],[.36,-.018],[.24,-.04],[.10,-.044],[0,-.038]];
+// палец: плавная линия через суставы (Катмулл-Ром), к кончику тоньше, у основания — костяшка, кончик круглый
+function fingerPoly(c,w0,w1){const n=c.length,S=[];
+  const P=i=>c[Math.max(0,Math.min(n-1,i))];
+  for(let i=0;i<n-1;i++)for(let j=0;j<5;j++){const t=j/5,p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2),t2=t*t,t3=t2*t;
+    S.push([.5*((2*p1[0])+(-p0[0]+p2[0])*t+(2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2+(-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+            .5*((2*p1[1])+(-p0[1]+p2[1])*t+(2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2+(-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]);}
+  S.push(c[n-1]);const m=S.length,L=[],Rr=[];
+  const dir=i=>V.nrm(V.sub(S[Math.min(m-1,i+1)],S[Math.max(0,i-1)]));
+  for(let i=0;i<m;i++){const d=dir(i),nn=[-d[1],d[0]],w=mix(w0,w1,Math.pow(i/(m-1),.85));L.push(V.add(S[i],V.mul(nn,w)));Rr.push(V.sub(S[i],V.mul(nn,w)));}
+  const dt=dir(m-1),a0=Math.atan2(dt[1],dt[0]),tip=[];for(let i=1;i<6;i++){const a=a0+Math.PI/2-Math.PI*i/6;tip.push([S[m-1][0]+Math.cos(a)*w1,S[m-1][1]+Math.sin(a)*w1]);}
+  const db=dir(0),b0=Math.atan2(db[1],db[0]),base=[];for(let i=1;i<6;i++){const a=b0-Math.PI/2-Math.PI*i/6;base.push([S[0][0]+Math.cos(a)*w0,S[0][1]+Math.sin(a)*w0]);}
+  const out=[...L,...tip,...Rr.slice().reverse(),...base];out.L=L;out.R=Rr;out.tip=tip;return out;}
+function handGeo(h){const k=ss(0,1,h.k),A=HP.hang,B=HP.flat,lp=(a,b)=>a.map((p,i)=>[mix(p[0],b[i][0],k),mix(p[1],b[i][1],k)]);
   const f=h.lift||[0,0,0,0];   // кончики пальцев приподняты (указательный, средний, безымянный, мизинец)
-  b[3][1]+=f[0]*.4;b[4][1]+=f[0];b[5][1]+=f[0];b[6][1]+=(f[0]+f[1])*.5;b[7][1]+=f[1];b[8][1]+=f[1];b[9][1]+=(f[1]+f[2])*.5;b[10][1]+=f[2];b[11][1]+=f[2];
-  b[12][1]+=(f[2]+f[3])*.5;b[13][1]+=f[3];b[14][1]+=f[3];b[15][1]+=f[3]*.6;
-  gp[0][2][1]+=(f[0]+f[1])*.5;gp[0][1][1]+=(f[0]+f[1])*.2;gp[1][2][1]+=(f[1]+f[2])*.5;gp[1][1][1]+=(f[1]+f[2])*.2;gp[2][2][1]+=(f[2]+f[3])*.5;gp[2][1][1]+=(f[2]+f[3])*.2;
+  const fin=(a,b,li)=>{const c=lp(a.c,b.c);for(let j=1;j<c.length;j++)c[j][1]+=li*j/(c.length-1);return{c,w:[mix(a.w[0],b.w[0],k),mix(a.w[1],b.w[1],k)]};};
   const d=h.d,m=[d[1],-d[0]],s=h.s,W2=p=>[h.W[0]+(d[0]*p[0]+m[0]*p[1])*s,h.W[1]+(d[1]*p[0]+m[1]*p[1])*s];
-  return{b:b.map(W2),th:th.map(W2),gp:gp.map(g=>g.map(W2)),kn:kn.map(W2),side:HSIDE.map(W2),W2};}
-function drawHand(h,col,far){const g=handGeo(h),sk=far?[D.dark(col[0],.2),D.dark(col[1],.2)]:col;
-  D.cel(g.th,[mixc(sk[0],sk[1],.45),D.dark(sk[1],.08)],.01,.006);
-  const B=D.cel(g.b,sk,.016*h.s,.009*h.s);
-  G2.save();G2.clip(B);
-  if(h.k>.05){G2.globalAlpha=Math.min(1,h.k*1.1)*.85;D.fill(g.side,sk[1]);G2.globalAlpha=1;}
-  for(const q of g.gp)D.line(q,.011*h.s,rgba(D.dark(sk[1],.25),.5));
-  if(h.k<.6)D.line(g.kn,.012*h.s,rgba(D.dark(sk[1],.2),.22*(1-h.k/.6)));
-  G2.restore();return B;}
+  const F=A.f.map((a,i)=>fin(a,B.f[i],f[i])),T=fin(A.th,B.th,0);
+  const fp=(q)=>{const P=fingerPoly(q.c,q.w[0],q.w[1]),o=P.map(W2);o.L=P.L.map(W2);o.R=P.R.map(W2);o.tip=P.tip.map(W2);return o;};
+  return{palm:lp(A.palm,B.palm).map(W2),th:fp(T),f:F.map(fp),side:HSIDE.map(W2),W2,k};}
+function drawHand(h,col,far){const g=handGeo(h),sk=far?[D.dark(col[0],.2),D.dark(col[1],.2)]:col,o=.012*h.s;
+  // вся кисть — один силуэт и одна тень; пальцы различаются выемками силуэта и короткой тенью от среднего сустава к кончику
+  const U=new Path2D();U.addPath(D.path(g.palm));U.addPath(D.path(g.th));for(const f of g.f)U.addPath(D.path(f));
+  G2.fillStyle=sk[1];G2.fill(U);G2.save();G2.clip(U);G2.translate(-o*1.2*CAM.S,o*.75*CAM.S);G2.fillStyle=sk[0];G2.fill(U);G2.restore();
+  G2.save();G2.clip(U);
+  if(g.k>.05){G2.globalAlpha=Math.min(1,g.k*1.1)*.8;D.fill(g.side,sk[1]);G2.globalAlpha=1;}
+  const ln=rgba(D.dark(sk[1],.18),.6),wl=.0085*h.s;
+  for(let i=1;i<4;i++){const f=g.f[i],n=f.L.length,a0=Math.floor(n*.42);D.line([...f.L.slice(a0),...f.tip.slice(0,3)],wl,ln);}
+  if(g.k<.5){const t=g.th,n=t.R.length;G2.globalAlpha=1-g.k*2;D.line(t.R.slice(Math.floor(n*.25)),wl,ln);G2.globalAlpha=1;}
+  G2.restore();return U;}
 
 // ---------------- скелет на позу ----------------
 function ik2(A,T,l1,l2,sgn,soft=0){const d=V.sub(T,A);let L=V.len(d);const lm=l1+l2,ds=lm*(1-soft);
@@ -204,35 +222,35 @@ const JCOL=[[-.02,2.615],[.16,2.635],[.28,2.65,1],[.33,2.43],[.18,2.5],[0,2.57]]
 const SHIRT=[[-.21,2.62],[-.11,2.6],[-.13,2.47],[-.27,2.45]],TIE=[[-.27,2.46],[-.215,2.475],[-.235,2.34],[-.29,2.31]];
 const LAPEL=[[-.22,2.59],[-.08,2.6],[-.17,2.31],[-.33,2.0],[-.445,1.76],[-.475,1.96],[-.43,2.26],[-.33,2.47]];
 const POCK=[[-.40,.95],[-.08,.92]],SEAM=[[.29,1.45],[.28,1.1],[.30,.2]],FLAP=[[-.43,.97,1],[-.06,.94,1],[-.06,.83],[-.43,.85]];
-const YJ=[[-.16,2.56,1],[-.27,2.47],[-.38,2.26],[-.47,2.02],[-.45,1.80],[-.36,1.62],[-.31,1.35],[-.33,1.05],[-.38,.62],[-.41,.25],[-.43,-.12,1],[.44,-.14,1],[.50,.28],[.44,.70],[.31,1.20],[.30,1.55],[.36,1.95],[.33,2.30],[.18,2.55],[.02,2.62]];
+const YJ=[[-.22,2.40,1],[-.30,2.36],[-.38,2.24],[-.47,2.02],[-.45,1.80],[-.36,1.62],[-.31,1.35],[-.33,1.05],[-.38,.62],[-.41,.25],[-.43,-.12,1],[.44,-.14,1],[.50,.28],[.44,.70],[.31,1.20],[.30,1.55],[.36,1.95],[.33,2.30],[.18,2.47],[.0,2.47,1]];
 const BJ=[[-.14,2.56,1],[-.26,2.45],[-.40,2.18],[-.44,1.80],[-.45,1.30],[-.47,.85],[-.44,.35],[-.41,-.12,1],[.40,-.14,1],[.42,.35],[.38,.85],[.38,1.40],[.43,1.95],[.40,2.40],[.24,2.64],[0,2.66]];
 function skinW(y){const wn=ss(6.3,6.52,y)*.6;let wp=1-ss(4.25,4.65,y),wt=ss(4.95,5.4,y),wl=Math.max(0,1-wp-wt);const s=wp+wl+wt;return[wp/s*(1-wn),wl/s*(1-wn),wt/s*(1-wn),wn];}
-function bulge(ch,x,yn){if(!ch.belly)return x;const b=Math.exp(-(((yn-4.58)/.55)**2));return x-.5*b*cl((-x-.05)/.25)+(x>.2?.06*b:0);}
+function bulge(ch,x,yn){if(!ch.belly)return x;const b=Math.exp(-(((yn-4.62)/.8)**2)),c=Math.exp(-(((yn-5.75)/.6)**2));return x-(.3*b+.06*c)*cl((-x-.05)/.25)+(x>.2?.05*b:0);}
 function skinP(R,p,sx=true){const ch=R.ch,yn=p[1]+3.75,w=skinW(yn);const x0=bulge(ch,p[0],yn);
   const q=[x0*(sx?ch.tx:1),ch.hip+(yn-3.95)*ch.ty];let X=0,Y=0;
   for(let k=0;k<4;k++){if(!w[k])continue;const r=V.add(R.Jw[k],V.rot(V.sub(q,R.Jr[k]),R.th[k]));X+=w[k]*r[0];Y+=w[k]*r[1];}
   return p.length>2?[X,Y,p[2]]:[X,Y];}
-const NECK=[[.07,.15],[.14,.24],[.36,.36],[.40,.2],[.424,.0],[.48,-.44,1],[.14,-.46,1],[.09,-.15],[.055,.03]],JAWSH=[[.068,.15],[.12,.2],[.19,.262],[.24,.27],[.2,.215],[.13,.14],[.064,.1]];
+const NECK=[[.07,.15],[.14,.24],[.36,.36],[.40,.2],[.44,.0],[.53,-.44,1],[.19,-.46,1],[.11,-.15],[.06,.03]],JAWSH=[[.068,.15],[.12,.2],[.19,.262],[.24,.27],[.2,.215],[.13,.14],[.064,.1]];
 function headPt(R,p){const ch=R.ch;return V.add(R.JA,V.rot(V.sub([ch.RH[0]+p[0]*ch.hs,ch.RH[1]+p[1]*ch.hs],ch.RA),R.th4));}
 function neckPt(R,p,k){const ch=R.ch,x=.27+(p[0]-.27)*k,q=[ch.RH[0]+x*ch.hs,ch.RH[1]+p[1]*ch.hs],w=ss(-.2,.18,p[1]);
   const a=V.add(R.JA,V.rot(V.sub(q,ch.RA),R.th4)),b=V.add(R.Jw[3],V.rot(V.sub(q,ch.R3),R.th[3]));return[...V.lerp(b,a,w),p[2]];}
 function drawTorso(R,pl){const ch=R.ch,sk=a=>a.map(p=>skinP(R,p)),sk0=a=>a.map(p=>skinP(R,p,false));
-  const nk={suit:1,jacketW:.82,tee:.88}[ch.top];
+  const nk=ch.belly?1.15:{suit:1,jacketW:.84,tee:.9}[ch.top];
   D.cel(NECK.map(p=>neckPt(R,p,nk)),pl.skin,.04,0);
-  if(ch.head==='duh8'||ch.head==='boss')D.fill(JAWSH.map(p=>headPt(R,p)),pl.skin[1]);
+  D.fill(JAWSH.map(p=>headPt(R,p)),rgba(pl.skin[1],ch.head==='duh8'||ch.head==='boss'?1:.8));   // клин тени под челюстью — у всех
   if(ch.top==='suit'){
     D.cel(sk0(COLLAR),pl.shirt,.012,.008);
     const T=sk(TJ0);D.cel(T,pl.suit,.05,.02);
     D.fill(sk(JCOL),pl.lapel[1]);D.cel(sk(SHIRT),pl.shirt,.015,.01);D.fill(sk(TIE),pl.tie[0]);D.cel(sk(LAPEL),pl.lapel,.02,.01);
-    D.line(sk(SEAM),.009,'rgba(26,31,42,.32)');D.cel(sk(FLAP),pl.suit,.012,.012);D.line(sk(POCK),.012,pl.seam);
+    D.line(sk(SEAM),.009,'rgba(26,31,42,.32)');if(!ch.belly){D.cel(sk(FLAP),pl.suit,.012,.012);D.line(sk(POCK),.012,pl.seam);}
     if(ch.belly){const P=D.path(T);G2.save();G2.clip(P);   // пиджак тянет на животе: пуговица и складки от неё
       const b=skinP(R,[-.80,.78]);D.ell(b[0]+.05,b[1],.022,.022,'#15181f');
       for(const[a,c]of[[[-.78,.84],[-.52,1.02]],[[-.78,.74],[-.5,.62]],[[-.74,.92],[-.56,1.2]]])D.line([skinP(R,a),skinP(R,c)],.01,'rgba(10,12,16,.45)');G2.restore();}
     return;}
   if(ch.top==='jacketW'){const T=sk(YJ);
-    D.cel(sk0([[-.17,2.53,1],[-.14,2.70,1],[.21,2.68,1],[.23,2.52,1]]),pl.top.map(c=>D.dark(c,.12)),.012,.01);   // воротник-стойка
+    D.fill(sk0([[-.21,2.42,1],[-.08,2.47],[.08,2.49],[.2,2.47,1],[.17,2.42],[0,2.43],[-.12,2.40]]),'#e9e2d8');   // футболка в вырезе
     D.cel(T,pl.top,.05,.02);
-    D.line(sk([[-.24,2.52],[-.40,2.12],[-.37,1.76],[-.29,1.40],[-.315,1.0],[-.37,.4],[-.39,-.08]]),.009,'rgba(18,20,14,.55)');   // молния
+    D.line(sk([[-.28,2.36],[-.40,2.12],[-.37,1.76],[-.29,1.40],[-.315,1.0],[-.37,.4],[-.39,-.08]]),.009,'rgba(18,20,14,.55)');   // молния
     D.line(sk([[-.40,.62],[-.12,.58]]),.012,'rgba(18,20,14,.6)');D.line(sk([[.25,2.05],[.2,1.2],[.27,-.08]]),.008,'rgba(18,20,14,.32)');
     D.line(sk([[-.42,.02],[.45,.0]]),.01,'rgba(18,20,14,.4)');return;}
   if(ch.top==='tee'){const T=sk(BJ);D.cel(T,pl.top,.05,.02);
@@ -251,7 +269,7 @@ function headDuh(R,pl,blink){const ch=R.ch,C=D.C,keep=[C.hair,C.hairH,C.brow];
     if(ch.head==='boss'){D.fill([[-.17,.055],[-.06,.02],[.08,.04],[.15,.11],[.12,.15],[.02,.09],[-.1,.075]],rgba(C.skin[1],.75));   // второй подбородок
       D.line([[-.29,.40],[-.25,.31],[-.235,.24]],.012,rgba(C.skinD,.6));D.line([[-.2,.66],[-.12,.67]],.01,rgba(C.skinD,.45));}}));   // носогубка, морщина на лбу
   [C.hair,C.hairH,C.brow]=keep;
-  const P=[[.17,.19],[.24,.235],[.32,.265],[.41,.29],[.43,.36],[.33,.335],[.24,.3],[.18,.25]].map(p=>headPt(R,p));G2.save();G2.globalAlpha=.92;D.fill(P,C.skin[0]);G2.restore();}
+}
 // Юля: мягкий профиль, длинные прямые тёмные волосы с пробором посередине, прядь закрывает ухо
 function headY(pl,blink){
   const S0=[[-.165,.065],[-.20,.085],[-.217,.12],[-.228,.155],[-.218,.185],[-.25,.215],[-.242,.248,true],[-.29,.258],[-.316,.28],[-.334,.308],[-.318,.338],[-.282,.43],[-.262,.50,true],[-.282,.585],[-.287,.72],[-.226,.86],[-.04,.95],[.2,.935],[.39,.83],[.455,.64],[.44,.45],[.38,.33],[.22,.265],[.13,.18],[.10,.14],[.065,.108],[0,.088],[-.08,.074],[-.14,.066]];
@@ -265,9 +283,10 @@ function headY(pl,blink){
   lid(al,lash,blink,pl.skin[0],pl.feat,.022);
   D.fill([[-.243,.248],[-.29,.258],[-.302,.268],[-.27,.272],[-.246,.262]],pl.lip);D.fill([[-.243,.246],[-.252,.218],[-.235,.205],[-.222,.226]],rgba(pl.lip,.75));
   D.ell(-.296,.302,.019,.009,rgba(pl.skin[1],.9));
-  const H=[[-.27,.79],[-.305,.90],[-.225,1.02],[-.03,1.09],[.22,1.07],[.43,.95],[.53,.75],[.555,.50],[.56,.20],[.57,-.20],[.59,-.60],[.61,-.92],[.53,-.99,true],[.38,-.96],[.25,-.86],[.18,-.56],[.12,-.20],[.07,.10],[.01,.30],[-.04,.50],[-.09,.68],[-.19,.76]];
+  const H=[[-.27,.79],[-.305,.90],[-.225,1.02],[-.03,1.09],[.22,1.07],[.43,.95],[.53,.75],[.555,.50],[.56,.20],[.57,-.20],[.59,-.60],[.61,-.92],[.53,-.99,true],[.40,-.96],[.31,-.80],[.28,-.45],[.25,-.05],[.22,.30],[.19,.52],[.12,.62],[0,.66],[-.12,.72],[-.2,.76]];
   D.cel(H,pl.hair,.035,.02);
-  D.line([[-.2,.93],[-.03,1.03],[.2,1.03]],.014,pl.hairH);D.line([[.32,.66],[.40,.15],[.44,-.45]],.011,rgba(pl.hair[1],.9));D.line([[.16,.40],[.2,-.1],[.27,-.7]],.009,rgba(pl.hairH,.5));}
+  D.fill([[.07,.40],[.08,.555],[.15,.59],[.19,.50],[.17,.40],[.105,.345]],pl.skin[0]);D.fill([[.095,.42],[.105,.53],[.15,.55],[.16,.47],[.135,.41]],rgba(pl.skin[1],.9));   // ухо
+  D.line([[-.2,.93],[-.03,1.03],[.2,1.03]],.014,pl.hairH);D.line([[.38,.66],[.43,.15],[.46,-.45]],.011,rgba(pl.hair[1],.9));D.line([[.3,.40],[.33,-.1],[.37,-.7]],.009,rgba(pl.hairH,.5));}
 // Лёша (≈ 8 лет): большой лоб, маленькое лицо, курносый, чёлка
 function headB(pl,blink){
   const S0=[[-.15,.085],[-.185,.105],[-.205,.14],[-.212,.175],[-.2,.20],[-.222,.228],[-.215,.255,true],[-.255,.265],[-.282,.285],[-.302,.312],[-.29,.34],[-.258,.40],[-.246,.46,true],[-.272,.54],[-.30,.68],[-.272,.84],[-.13,.98],[.08,1.03],[.30,.98],[.47,.84],[.53,.64],[.50,.44],[.42,.31],[.22,.25],[.12,.17],[.08,.13],[.04,.11],[-.02,.095],[-.09,.085]];
@@ -394,7 +413,7 @@ function shotA(t){const ch=CHS.max;const br=t*TAU/3.6;
   const w=trk([[0,0],[2.25,0],[2.85,1]])(t),k=trk([[0,0],[2.4,0],[2.88,1]])(t);
   const xn=trk([[0,-1.62],[4.35,-1.62],[4.95,-1.3],[5.8,-1.3]])(t);
   const yN=dz(.3)+.07*ch.hk+.02,yF=dz(-.45)+.07*ch.hk+.02;
-  const P={hx,tl,hinge:.9,look,br,fn:[.3,ch.AH],ff:[.02,ch.AH+FAR.gy],df,
+  const P={hx,tl,hinge:.6,look,br,fn:[.3,ch.AH],ff:[.02,ch.AH+FAR.gy],df,
     an:{a1:4+1.2*Math.sin(br),e:12,w,k,T:[xn,yN],dir:180},
     af:{a1:-3+1.2*Math.sin(br+.5),e:14,w,k,T:[-1.9,yF],dir:182}};
   const R=build(ch,P);
@@ -407,7 +426,7 @@ function shotA(t){const ch=CHS.max;const br=t*TAU/3.6;
 function shotSit(t,who){const ch=CHS[who];const br=t*TAU/3.8;const boss=who==='boss';
   if(boss)return shotBoss(t);
   const hx=.92,hy=2.42;
-  const tl=trk([[0,6],[1.8,8],[3.6,6]])(t),look=trk([[0,10],[1.2,14],[2.4,8],[3.6,12]])(t);
+  const tl=trk([[0,6],[1.8,8],[3.6,6]])(t),look=trk([[0,3],[1.2,6],[2.4,2],[3.6,4]])(t);
   const P0={hx,hy,tl,hinge:.35,look,br,fn:[hx-1.72,ch.AH],ff:[hx-1.95,ch.AH+FAR.gy]};
   const R0=build(ch,Object.assign({},P0,{an:{},af:{}}));
   const Rb=build(ch,Object.assign({},P0,{tl:6,br:0,an:{},af:{}}));
@@ -425,7 +444,7 @@ function shotSit(t,who){const ch=CHS[who];const br=t*TAU/3.8;const boss=who==='b
   return R;}
 // шеф: откинулся в кресле, руки на животе (как в кабинете в фильме), смотрит на собеседника
 function shotBoss(t){const ch=CHS.boss,br=t*TAU/4.2;
-  const hx=1.45,hy=2.42,tl=trk([[0,-11],[1.5,-9],[3,-11]])(t),look=trk([[0,-6],[1.1,-9],[2.0,-2],[3,-5]])(t);
+  const hx=1.45,hy=2.42,tl=trk([[0,-11],[1.5,-9],[3,-11]])(t),look=trk([[0,-14],[1.1,-17],[2.0,-11],[3,-13]])(t);
   const P0={hx,hy,tl,hinge:.3,look,br,fn:[hx-1.6,ch.AH],ff:[hx-1.85,ch.AH+FAR.gy]};
   const R0=build(ch,Object.assign({},P0,{an:{},af:{}}));
   const fx=y=>{const F=TJ0.slice(0,7);for(let i=0;i<F.length-1;i++){const a=F[i],c=F[i+1];if(y<=a[1]&&y>=c[1])return mix(a[0],c[0],(a[1]-y)/(a[1]-c[1]));}return -.45;};   // перед пиджака на высоте y
@@ -474,21 +493,30 @@ function lineup(t){const c=G2;const S=146,oy=1640;CAM={S,ox:W/2+.15*S,oy,cx:0};s
     txt(c,Math.round(ch.top_y*23.9)+' см',pix([x,0])[0],oy+156,{font:'500 24px Man',fill:'rgba(240,240,245,.55)'});}
   txt(c,'Рост в головах Макса',540,92,{font:'700 40px Man',fill:'#ffd23f'});}
 
+// ---------------- один герой крупно (проверка) ----------------
+function closeup(t,who){const c=G2,ch=CHS[who]||CHS.lesha,S=1500/ch.top_y,oy=1720;CAM={S,ox:W/2+.1*S,oy,cx:0};setCam();
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#252a35');g.addColorStop(1,'#151820');c.fillStyle=g;c.fillRect(0,0,W,H);c.fillStyle='#10131a';c.fillRect(0,oy,W,H-oy);
+  const br=t*TAU/3.4,sw=Math.sin(t*TAU/4);
+  const P={hx:.04*sw,tl:1.5,hinge:.5,look:1.5*Math.sin(t*TAU/5),br,fn:[.14*ch.lk,ch.AH],ff:[-.12*ch.lk,ch.AH+FAR.gy],df:.03*Math.max(0,sw),dn:.03*Math.max(0,-sw),
+    an:{a1:3+.9*Math.sin(br),e:11},af:{a1:-4+.9*Math.sin(br+.6),e:13}};
+  const R=build(ch,P);shadowOf(R,.8);drawPerson(R,{blink:blinkAt(t,[1.2])});
+  txt(c,ch.nm,540,oy+80,{font:'700 40px Man',fill:'rgba(240,240,245,.92)'});}
+
 // ---------------- лист кистей ----------------
 function handSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
   const items=[['висит',{k:0},'max'],['поворачивается',{k:.5},'max'],['лежит на столе',{k:1},'max'],['барабанит',{k:1,lift:[0,.03,.045,.022]},'max'],
     ['Юля · висит',{k:0},'yulia'],['Лёша · висит',{k:0},'lesha']];
-  items.forEach(([nm,o,who],i)=>{const cx=270+(i%2)*540,cy=440+Math.floor(i/2)*560,S=400;CAM={ox:cx,oy:cy,S,cx:0};setCam();
+  items.forEach(([nm,o,who],i)=>{const cx=270+(i%2)*540,cy=400+Math.floor(i/2)*580,S=400;CAM={ox:cx,oy:cy,S,cx:0};setCam();
     const ch=CHS[who],pl=pal(ch),k=o.k,ang=mix(-90,-180,ss(0,1,k))*DG,d=[Math.cos(ang),Math.sin(ang)];
     const W0=k>.9?[.4,0]:[-.4*d[0],-.4*d[1]+.05];
     if(k>.9)D.fill([[-.75,-.065*ch.hk,1],[.6,-.065*ch.hk,1],[.6,-.32,1],[-.75,-.32,1]],WOOD.top[0]);
     const fo=k>.9?V.nrm([.75,.66]):V.mul(d,-1),n=V.perp(fo),we=ch.armW[2][2][1];
-    const w1=V.add(W0,V.mul(fo,.05)),w2=V.add(W0,V.mul(fo,.5));
+    const w1=V.add(W0,V.mul(fo,ch.cuff==='shirt'?.05:-.03)),w2=V.add(W0,V.mul(fo,.36));
     drawHand({W:V.add(W0,V.mul(fo,-.02)),d,k,s:ch.hk,lift:o.lift},pl.skin,false);
     D.cel([[...V.add(w1,V.mul(n,we)),1],[...V.add(w2,V.mul(n,we*1.12)),1],[...V.add(w2,V.mul(n,-we*1.12)),1],[...V.add(w1,V.mul(n,-we)),1]],ch.top==='suit'?pl.suit:pl.top,.02,.01);
     if(ch.cuff==='shirt'){const w0=V.add(W0,V.mul(fo,-.02));D.fill([[...V.add(w0,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,-we*.94)),1],[...V.add(w0,V.mul(n,-we*.94)),1]],pl.shirt[0]);}
     txt(c,nm,cx,cy+235,{font:'600 30px Man',fill:'rgba(240,240,245,.85)'});});
-  txt(c,'Кисть: одна форма, пальцы вместе',540,90,{font:'700 40px Man',fill:'#ffd23f'});}
+  txt(c,'Кисть: один силуэт, пальцы согнуты',540,90,{font:'700 40px Man',fill:'#ffd23f'});}
 
 // ---------------- кадр ----------------
 CLIP.fonts=['600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man'];
@@ -497,6 +525,7 @@ window.D10={CHS,build,handGeo};
 CLIP.draw=(c,t)=>{G2=c;D.setG(c);D.mode('cel');
   if(STY==='hands')return handSheet();
   if(STY==='line'){lineup(t);vig(c,.3);grain(c,Math.floor(t*30),.03);return;}
+  if(STY==='cl'){closeup(t,Q.get('who'));vig(c,.3);return;}
   let R;if(t<SH[1])R=shotA(t);else if(t<SH[2])R=shotSit(t-SH[1],'max');else R=shotSit(t-SH[2],'boss');
   if(STY==='rig'){c.save();reset(c);c.fillStyle='rgba(8,10,16,.55)';c.fillRect(0,0,W,H);c.restore();drawRig(R);}
   vig(c,.42);grain(c,Math.floor(t*30),.035);};
