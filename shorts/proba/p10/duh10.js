@@ -46,7 +46,7 @@ const CHS={
   max:{nm:'Макс',lk:1,ty:1,tx:1.08,ak:1,hs:.975,hk:1,head:'duh8',top:'suit',shoe:'dress',cuff:'shirt',
     legW:[[[0,.42],[.35,.405],[.72,.37]],.335,[[.3,.318],[.7,.302],[1,.29]]],
     armW:[[[0,.305],[.3,.295],[.72,.272]],.255,[[.35,.232],[.75,.208],[1,.19]]]},
-  boss:{nm:'Шеф',lk:.985,ty:1,tx:1.24,ak:1,hs:.99,hk:1.06,head:'boss',top:'suit',shoe:'dress',cuff:'shirt',belly:1,
+  boss:{nm:'Шеф',lk:.985,ty:1,tx:1.18,ak:1,hs:.99,hk:1.06,nd:.1,nx:.02,head:'boss',top:'suit',shoe:'dress',cuff:'shirt',belly:1,
     legW:[[[0,.52],[.35,.49],[.72,.42]],.38,[[.3,.355],[.7,.335],[1,.315]]],
     armW:[[[0,.355],[.3,.345],[.72,.315]],.292,[[.35,.262],[.75,.236],[1,.216]]],
     col:{suit:['#2a2d35','#1b1d23'],lapel:['#31353f','#20232b'],tie:['#5a2027','#3a1419'],pants:['#282b33','#1a1c22']}},
@@ -442,25 +442,23 @@ function shotSit(t,who){const ch=CHS[who];const br=t*TAU/3.8;const boss=who==='b
   world({lamp:-6,lampDraw:false,wx:.8});chairO(hx+.05);deskBack(dk);
   drawPerson(R,{blink:blinkAt(t,[.8,2.9]),beforeArm:()=>deskFront(dk)});
   return R;}
-// шеф: откинулся в кресле, руки на животе (как в кабинете в фильме), смотрит на собеседника
+// шеф: откинулся в кресле прямой спиной, руки лежат на бёдрах, смотрит на собеседника
 function shotBoss(t){const ch=CHS.boss,br=t*TAU/4.2;
-  const hx=1.45,hy=2.42,tl=trk([[0,-11],[1.5,-9],[3,-11]])(t),look=trk([[0,-14],[1.1,-17],[2.0,-11],[3,-13]])(t);
-  const P0={hx,hy,tl,hinge:.3,look,br,fn:[hx-1.6,ch.AH],ff:[hx-1.85,ch.AH+FAR.gy]};
-  const R0=build(ch,Object.assign({},P0,{an:{},af:{}}));
-  const fx=y=>{const F=TJ0.slice(0,7);for(let i=0;i<F.length-1;i++){const a=F[i],c=F[i+1];if(y<=a[1]&&y>=c[1])return mix(a[0],c[0],(a[1]-y)/(a[1]-c[1]));}return -.45;};   // перед пиджака на высоте y
-  const on=(raw,dv)=>{const y=raw[1],B=skinP(R0,[fx(y)+.01,y]),B1=skinP(R0,[fx(y-.15),y-.15]),B2=skinP(R0,[fx(y+.15),y+.15]);
-    const tg=V.nrm(V.sub(B1,B2)),nout=[tg[1],-tg[0]];const d=V.rot(tg,(dv||0)*DG);   // кисть лежит по поверхности живота пальцами вниз
-    return{T:V.add(B,V.mul(nout,.08*ch.hk)),dir:Math.atan2(d[1],d[0])/DG};};
-  const n=on([0,1.15],-4),f=on([0,.98],-6);
-  const lift=maxL(drum(t,1.3,.04,[0,1],.12),drum(t,1.75,.04,[0,1],.12));
-  const P=Object.assign({},P0,{an:{w:1,k:1,T:n.T,dir:n.dir,lift},af:{w:1,k:1,T:V.add(f.T,[-.02,-.02]),dir:f.dir}});
+  const hx=1.45,hy=2.42,tl=trk([[0,-7],[1.5,-5.5],[3,-7]])(t),look=trk([[0,-6],[1.1,-9],[2.0,-3],[3,-5]])(t);
+  const P0={hx,hy,tl,hinge:.95,look,br,fn:[hx-1.6,ch.AH],ff:[hx-1.85,ch.AH+FAR.gy]};
+  const R0=build(ch,Object.assign({},P0,{tl:-6,br:0,an:{},af:{}}));
+  // кисть лежит на бедре: точка на верху бедра ближе к колену, кисть пальцами к колену
+  const onThigh=(L,f,w)=>{const d=V.nrm(V.sub(L.K,L.H));let n=[-d[1],d[0]];if(n[1]<0)n=V.mul(n,-1);
+    const p=V.add(V.lerp(L.H,L.K,f),V.mul(n,w+.07*ch.hk));return{T:V.sub(p,V.mul(d,.02)),dir:Math.atan2(d[1],d[0])/DG-6};};
+  const n=onThigh(R0.LN,.5,ch.legW[0][1][1]*.95),f=onThigh(R0.LF,.56,ch.legW[0][1][1]*.95);
+  const lift=maxL(drum(t,1.3,.05,[3,2,1,0],.08),drum(t,1.75,.045,[3,2,1,0],.08));
+  const P=Object.assign({},P0,{an:{w:1,k:1,T:n.T,dir:n.dir,lift},af:{w:1,k:1,T:V.add(f.T,[-.05,.04]),dir:f.dir}});
   const R=build(ch,P);
   const x1=-.35,dk={x0:x1-3.3,x1,edge:.75,items:[sheet(x1-1.4,.0,1.2,.85,.1,'#dedad2'),cup(x1-.5,-.55)]};
   const S=232,oy=1880,cx=.9;
   CAM={S,ox:W/2-cx*S+1.0*Math.sin(t*1.2),oy:oy+.6*Math.sin(t*1.6),cx};setCam();
-  world({lamp:-6,lampDraw:false,wx:.4});chairO(hx+.02,true,.2);deskBack(dk);
+  world({lamp:-6,lampDraw:false,wx:.4});chairO(hx+.02,true,.12);deskBack(dk);
   drawPerson(R,{blink:blinkAt(t,[2.2]),beforeArm:()=>deskFront(dk)});
-  if(STY==='dbg'){for(const[q,c]of[[n.T,'red'],[skinP(R0,[-.45,1.22]),'yellow'],[skinP(R,[-.45,1.22]),'cyan'],[R.AN.Wr,'lime'],[R.AN.hand.W,'magenta']]){const p=pix(q);G2.fillStyle=c;G2.beginPath();G2.arc(p[0],p[1],9,0,TAU);G2.fill();}}
   return R;}
 
 // ---------------- скелет поверх ----------------
