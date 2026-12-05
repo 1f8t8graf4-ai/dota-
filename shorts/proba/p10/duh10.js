@@ -140,7 +140,7 @@ function build(ch,P){const R={ch,P};
   const JA=V.add(J3,V.rot(V.sub(ch.RA,ch.R3),th3));
   R.Jr=[ch.R0,ch.R1,ch.R2,ch.R3];R.Jw=[J0,J1,J2,J3];R.th=[th0,th1,th2,th3];R.th4=th4;R.JA=JA;
   const leg=(f,far)=>{const Hp=[hx+(far?FAR.dx:0),hy+(far?FAR.gy:0)-(far?(P.df||0):(P.dn||0))];const ik=ik2(Hp,f,ch.LT,ch.LS,1,0);
-    return{H:Hp,K:ik.J,A:f,d1:ik.d1,d2:ik.d2,gy:far?FAR.gy:0,g:0,tb:0};};
+    return{H:Hp,K:ik.J,A:f,d1:ik.d1,d2:ik.d2,gy:far?FAR.gy:0,g:0,tb:0,fr:far?(P.frf||0):(P.frn||0)};};
   R.LN=leg(P.fn,false);R.LF=leg(P.ff,true);
   const sh=far=>{let p=V.add(J2,V.rot(V.sub(ch.RSH,ch.R2),th2));p[1]+=.012*br;if(far)p=V.add(p,V.rot([.06,.03],th2));return p;};
   R.SN=sh(false);R.SF=sh(true);
@@ -195,7 +195,7 @@ function folds(L,col,k0=18,n=3,len=1){const k=cl((Math.abs(L.bend)/DG-k0)/75);if
     D.fill([...pts,...pt2.reverse()],col);}}
 
 // обувь: туфли (Макс, шеф) и кеды (Юля, Лёша); s — размер стопы
-function drawShoe(L,far,ch,pl){const s=ch.lk,T2=pts=>pts.map(([x,y,k])=>[L.A[0]+x*s,L.A[1]+y*s,k]);
+function drawShoe(L,far,ch,pl){const s=ch.lk,fr=(L.fr||0)*DG,fc=Math.cos(fr),fs=Math.sin(fr),T2=pts=>pts.map(([x,y,k])=>[L.A[0]+(x*fc-y*fs)*s,L.A[1]+(x*fs+y*fc)*s,k]);   // fr — стопа на носок (+) / пятка на полу, носок вверх (−)
   if(ch.shoe==='sneak'){const up=far?DK(pl.sh):pl.sh;
     D.cel(T2([[.23,-.16,1],[.25,-.02],[.21,.08],[.13,.12],[-.02,.13],[-.16,.09],[-.30,.03],[-.44,-.02],[-.55,-.06],[-.61,-.10],[-.62,-.15,1]]),up,.03,.02);
     D.fill(T2([[-.635,-.13,1],[-.625,-.205],[-.56,-.25,1],[.20,-.25,1],[.262,-.21],[.255,-.14,1]]),far?D.dark(pl.sole,.4):pl.sole);
@@ -518,6 +518,43 @@ function heads(t){const c=G2;c.fillStyle='#1f2430';c.fillRect(0,0,W,H);
     const R=build(ch,P);const hy=R.JA[1]-.35,hx=R.JA[0]-.18;CAM={S,ox:cx-hx*S,oy:cy+hy*S+40,cx:0};setCam();drawPerson(R,{});c.restore();
     txt(c,ch.nm,cx,cy+430,{font:'700 34px Man',fill:'rgba(240,240,245,.85)'});});}
 
+// ---------------- 8 поз сбоку, светлый фон, одинаковый масштаб (по суставам манекена) ----------------
+function tableLegs(x0,x1,one){for(const x of(one?[x0+.18]:[x0+.18,x1-.18]))D.fill([[x-.07,DESK.top-.15,1],[x+.07,DESK.top-.15,1],[x+.07,0,1],[x-.07,0,1]],WOOD.panel[1]);}
+function tableTop(x0,x1){D.fill([[x0,DESK.top,1],[x1,DESK.top,1],[x1,DESK.top-.15,1],[x0,DESK.top-.15,1]],WOOD.top[0]);D.fill([[x0,DESK.top-.1,1],[x1,DESK.top-.1,1],[x1,DESK.top-.15,1],[x0,DESK.top-.15,1]],WOOD.face);
+  D.line([[x0,DESK.top-.005],[x1,DESK.top-.005]],.012,WOOD.edge);}
+function onThighP(ch,L,f,w){const d=V.nrm(V.sub(L.K,L.H));let n=[-d[1],d[0]];if(n[1]<0)n=V.mul(n,-1);
+  const p=V.add(V.lerp(L.H,L.K,f),V.mul(n,w+.07*ch.hk));return{T:V.sub(p,V.mul(d,.02)),dir:Math.atan2(d[1],d[0])/DG-6};}
+function poseP(i,ch){const AH=ch.AH,gy=FAR.gy,L=ch.AU+ch.AF;
+  switch(i){
+  case 0:return{P:{hx:0,tl:1.5,hinge:.5,look:0,fn:[.14,AH],ff:[-.12,AH+gy],an:{a1:3,e:11},af:{a1:-4,e:13}}};
+  case 1:return{P:{hx:.05,tl:3,hinge:.5,look:2,fn:[-.98,.3],frn:-18,ff:[.92,.55+gy],frf:35,an:{a1:-22,e:16},af:{a1:24,e:30}}};
+  case 2:return{P:{hx:0,tl:4,hinge:.5,look:2,fn:[.06,AH],ff:[.3,.95+gy],frf:38,an:{a1:-2,e:14},af:{a1:4,e:18}}};
+  case 3:return{P:{hx:.42,hy:3.12,tl:38,hinge:.75,look:8,fn:[-.12,AH],ff:[-.36,AH+gy],an:{a1:58,e:18},af:{a1:52,e:24}},chair:.95,cx:-.75};
+  case 4:return{P:{hx:.92,hy:2.42,tl:3,hinge:.35,look:2,fn:[.92-1.72,AH],ff:[.92-1.95,AH+gy]},chair:.97,thigh:1};
+  case 5:return{P:{hx:.92,hy:2.42,tl:14,hinge:.45,look:6,fn:[.92-1.72,AH],ff:[.92-1.95,AH+gy]},chair:.97,desk:1,cx:-.55};
+  case 6:return{P:{hx:.45,tl:22,hinge:.6,look:16,fn:[.55,AH],ff:[.28,AH+gy],an:{a1:3,e:11},af:{a1:-3,e:14}},lean:1,cx:-.35};
+  case 7:return{P:{hx:.1,hy:2.02,tl:54,hinge:.5,look:36,fn:[-1.05,AH],ff:[1.92,.6+gy],frf:62,af:{}},pick:1,cx:-.1};}}
+function poses(t){const c=G2,i=Math.floor(t)%8,ch=CHS.max;
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dcdde0');g.addColorStop(1,'#cfd0d4');c.fillStyle=g;c.fillRect(0,0,W,H);
+  const S=188,oy=1690,q=poseP(i,ch),P=q.P;P.br=0;P.an=P.an||{};P.af=P.af||{};
+  CAM={S,ox:W/2-(P.hx-.2+(q.cx||0))*S,oy,cx:0};setCam();
+  c.fillStyle='#c3c4c8';c.fillRect(0,oy,W,H-oy);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(0,oy-2,W,3);
+  let before=null;
+  if(q.thigh){const R0=build(ch,Object.assign({},P,{an:{},af:{}}));const n=onThighP(ch,R0.LN,.5,ch.legW[0][1][1]*.95),f=onThighP(ch,R0.LF,.56,ch.legW[0][1][1]*.95);
+    P.an={w:1,k:1,T:n.T,dir:n.dir};P.af={w:1,k:1,T:V.add(f.T,[-.05,.04]),dir:f.dir};}
+  if(q.desk){const R0=build(ch,Object.assign({},P,{an:{},af:{}}));const Ye=DESK.top+.17;
+    const TN=onDesk(ch,R0.SN,Ye-.02,4),TF=onDesk(ch,R0.SF,Ye+.1,6);P.an={w:1,k:1,T:TN,dir:182};P.af={w:1,k:1,T:TF,dir:184};
+    const eb=R0.SN[0]-Math.sqrt(Math.max(.01,ch.AU*ch.AU-(R0.SN[1]-Ye+.02)**2)),x1=eb+.3;q.tx=[x1-2.15,x1];}
+  if(q.lean){const R0=build(ch,Object.assign({},P,{an:{},af:{}}));const S0=R0.SN,Y=DESK.top+.09,L=(ch.AU+ch.AF)*.985,dy=S0[1]-Y;
+    const T=[S0[0]-Math.sqrt(Math.max(.01,L*L-dy*dy)),Y];P.an={w:1,k:1,T,dir:178,e:4};q.tx=[T[0]-1.7,T[0]+.45];}
+  if(q.pick){const R0=build(ch,Object.assign({},P,{an:{},af:{}}));const T=[R0.LN.A[0]-.45,.3];P.an={w:1,k:0,T,dir:250,e:20};const K=R0.LN.K;P.af={w:1,k:1,T:[K[0]+.05,K[1]+.32],dir:192};q.bill=[T[0]-.12,.02];}
+  if(q.chair)chairO(P.hx+q.chair-.92+.05);
+  if(q.tx){tableLegs(q.tx[0],q.tx[1],q.desk);before=()=>tableTop(q.tx[0],q.tx[1]);}
+  if(q.bill){const[x,y]=q.bill;D.fill([[x-.42,y,1],[x+.42,y,1],[x+.36,y+.06,1],[x-.46,y+.05,1]],'#7f9c6c');}
+  const R=build(ch,P);shadowOf(R,.7);drawPerson(R,{beforeArm:before});
+  txt(c,String(i+1),120,190,{font:'700 120px Man',fill:'#2b2f38'});
+  return R;}
+
 // ---------------- лист кистей ----------------
 function handSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
   const items=[['висит',{k:0},'max'],['поворачивается',{k:.5},'max'],['лежит на столе',{k:1},'max'],['барабанит',{k:1,lift:[0,.03,.045,.022]},'max'],
@@ -535,7 +572,7 @@ function handSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
   txt(c,'Кисть: один силуэт, пальцы согнуты',540,90,{font:'700 40px Man',fill:'#ffd23f'});}
 
 // ---------------- кадр ----------------
-CLIP.fonts=['600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man'];
+CLIP.fonts=['700 120px Man','600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man'];
 CLIP.init=async()=>{await loadDuh();mkCity();};
 window.D10={CHS,build,handGeo};
 CLIP.draw=(c,t)=>{G2=c;D.setG(c);D.mode('cel');
@@ -543,6 +580,7 @@ CLIP.draw=(c,t)=>{G2=c;D.setG(c);D.mode('cel');
   if(STY==='line'){lineup(t);vig(c,.3);grain(c,Math.floor(t*30),.03);return;}
   if(STY==='cl'){closeup(t,Q.get('who'));vig(c,.3);return;}
   if(STY==='heads')return heads(t);
+  if(STY==='poses')return poses(t);
   let R;if(t<SH[1])R=shotA(t);else if(t<SH[2])R=shotSit(t-SH[1],'max');else R=shotSit(t-SH[2],'boss');
   if(STY==='rig'){c.save();reset(c);c.fillStyle='rgba(8,10,16,.55)';c.fillRect(0,0,W,H);c.restore();drawRig(R);}
   vig(c,.42);grain(c,Math.floor(t*30),.035);};
