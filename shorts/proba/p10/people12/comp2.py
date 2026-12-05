@@ -8,7 +8,7 @@ above=YL>c0[1]+sl*(XL-c0[0])
 Afg=G('Askin')|G('Ask'+'inD')|G('Ahair')|G('Aink')
 Bb=G('Bskin')|G('BskinD')|G('Bhair')|G('Bshirt')
 Bfg=Bb|(G('Bink')&(cv2.dilate(Bb.astype(np.uint8),K(7))>0)&(cv2.erode(cv2.dilate(Bb.astype(np.uint8),K(15)),K(9))>0))
-Bfg&=~(G('Bshirt')&(YL<-.165))          # треугольник рубашки спереди под воротником — нет
+Bfg&=~(G('Bshirt')&(YL<-.165)&(XL>-.02))
 sil=(Afg&above)|(Bfg&~above)
 sil=cv2.morphologyEx(sil.astype(np.uint8),cv2.MORPH_OPEN,K(7));sil=cv2.morphologyEx(sil,cv2.MORPH_CLOSE,K(9))
 sil=cv2.GaussianBlur(sil.astype(np.float32),(9,9),0)>.5
@@ -29,14 +29,15 @@ n,cc,st,_=cv2.connectedComponentsWithStats(hairM.astype(np.uint8));hairM=cc==(1+
 out['HAIR']=P(hairM,1.4)[0]
 out['BROW']=P(brow,1.0,20)[0]
 # пряди: тёмные линии внутри волос
-inkA=G('Aink')&~(cv2.dilate((~sil).astype(np.uint8),K(13))>0)   # без обводки по краю силуэта
+outl=cv2.dilate((~sil).astype(np.uint8),K(5))>0
+inkA=G('Aink')&~outl
 hs=inkA&(cv2.erode(hairM.astype(np.uint8),K(7))>0)
 out['HSTR']=P(hs,.8,15,True,False)
 # глаз
 eb=box(-.3,-.08,.5,.59)
-AW=warp(A['L']>232,MA)
-out['EYEW']=P(AW&eb,.8,8,True)
-dk=inkA&eb
+BW=warp(B['L']>228,MB)
+out['EYEW']=P(BW&eb,.8,8,True)
+dk=G('Bink')&eb&~(cv2.dilate(BW.astype(np.uint8)*0,K(3))>0)
 n,cc,st,cen=cv2.connectedComponentsWithStats(dk.astype(np.uint8))
 out['EYEL']=P(dk,.7,6,True,False)
 # ухо: оболочка линий уха
@@ -44,17 +45,22 @@ er=box(.17,.40,.33,.64)&G('Aink')
 n,cc,st,_=cv2.connectedComponentsWithStats(er.astype(np.uint8));big=1+np.argmax(st[1:,4]);ear1=cc==big
 ys,xs=np.nonzero(ear1);hull=cv2.convexHull(np.stack([xs,ys],1).astype(np.int32))
 out['EAR']=[[round(gX(x),4),round(gY(y),4)] for x,y in chaikin(cv2.approxPolyDP(hull,1.5,True)[:,0,:].astype(float),2)]
-out['EARL']=P(ear1,.7,8,True,False)
+hm=np.zeros((GH,GW),np.uint8);cv2.fillPoly(hm,[hull],1)
+earin=G('Aink')&(cv2.erode(hm,K(5))>0)
+out['EARL']=P(ear1|earin,.7,8,True,False)
 out['NOSE']=P(inkA&box(-.42,-.18,.33,.47),.7,6,True,False)
 out['MOUTH']=P(inkA&box(-.42,-.18,.2,.33),.7,6,True,False)
 # тени: выше раздела — с A, ниже (под челюстью) — с B
-shd=(G('AskinD')&above)|(G('BskinD')&~above)
-shd=cv2.morphologyEx(shd.astype(np.uint8),cv2.MORPH_OPEN,K(5))>0
-shd=sm(cv2.morphologyEx(shd.astype(np.uint8),cv2.MORPH_CLOSE,K(7))>0)&sil
-out['SHD']=P(shd,1.4,80,True)
+Lf0=A['L'].astype(np.float32);mu0=cv2.blur(Lf0,(7,7));sd0=np.sqrt(np.maximum(cv2.blur(Lf0*Lf0,(7,7))-mu0*mu0,0))
+stz=cv2.morphologyEx(((sd0>2.2)&(A['skin']|A['skinD'])).astype(np.uint8),cv2.MORPH_CLOSE,K(25))
+stz=warp(cv2.dilate(stz,K(9))>0,MA)
+shd=(G('AskinD')&above&~(stz&~box(.15,.45,.3,.7)))|(G('BskinD')&~above)|(G('BskinD')&box(-.2,.42,-.2,.3))   # тень под челюстью — со строгого профиля
+shd=cv2.morphologyEx(shd.astype(np.uint8),cv2.MORPH_OPEN,K(3))>0
+shd=sm(cv2.morphologyEx(shd.astype(np.uint8),cv2.MORPH_CLOSE,K(5))>0,5)&sil
+out['SHD']=P(shd,1.2,25,True)
 out['NECKL']=P(G('Bink')&~above&box(-.1,.5,-.2,.25)&~(cv2.dilate((~sil).astype(np.uint8),K(9))>0),.7,10,True,False)
 # воротник B
-sh=G('Bshirt')&~above&(YL>-.165)
+sh=G('Bshirt')&~above&(YL>-.17)
 sh=cv2.morphologyEx(sh.astype(np.uint8),cv2.MORPH_OPEN,K(5))>0;sh=sm(sh,13);out['SHIRT']=P(sh,2.2,60,True)
 # линия верха воротника (для веса)
 cols=[gx for gx in range(GW) if sh[:,gx].any()]
@@ -77,9 +83,13 @@ for px in range(1000,200,-5):
   if len(col):pts.append((px,600+col.min()))
 JT=[]
 for px,py in pts:
-  xl=-.38+(px-nB[0])*kB;yl=.05+(cyB-py)*kB;xt=(-.1884+.975*xl)/1.08;yt=2.74+.975*yl
-  if -.22<=xt<=.43:JT.append([round(xt,4),round(yt,4)])
+  xl=-.38+(px-nB[0])*kB;yl=.05+(cyB-py)*kB
+  if -.06<=xl<=.67:JT.append([round(xl,4),round(yl,4)])
 out['JTOP']=JT
 print('JTOP',JT[:2],JT[-2:],len(JT))
+BL=warp(B['L']<40,MB)
+tie=G('Bjack')&BL&~above&(XL<.12)&(YL>-.40)
+tie=sm(cv2.morphologyEx(tie.astype(np.uint8),cv2.MORPH_OPEN,K(5))>0,7)
+out['TIE']=[]
 json.dump(out,open('gmax2.json','w'))
 print({k:(len(v) if (not v or not isinstance(v[0],list) or not isinstance(v[0][0],list)) else [len(s) for s in v]) for k,v in out.items()})
