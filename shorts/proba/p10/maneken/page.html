@@ -1,0 +1,92 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff}</style></head><body>
+<script src="three.min.js"></script><script src="GLTFLoader.js"></script>
+<script>
+const W=900,H=1200;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.setPixelRatio(1);
+R.setClearColor(0xffffff,1);document.body.appendChild(R.domElement);
+const S=new THREE.Scene();
+S.add(new THREE.HemisphereLight(0xffffff,0x8a8f99,1.0));
+const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,4,2);S.add(dl);
+const dl2=new THREE.DirectionalLight(0xffffff,.35);dl2.position.set(-3,2,-2);S.add(dl2);
+const props=new THREE.Group();S.add(props);
+const mPropA=new THREE.MeshLambertMaterial({color:0xb9a27f}),mPropB=new THREE.MeshLambertMaterial({color:0x8d7656});
+function box(w,h,d,x,y,z,m){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m||mPropA);b.position.set(x,y,z);props.add(b);return b;}
+const V=new THREE.Vector3(),Q=new THREE.Quaternion(),Q2=new THREE.Quaternion();
+let model,mesh,B={},mixer,clips={},rest={};
+function bone(n){return B['mixamorig'+n]||B['mixamorig:'+n];}
+function wpos(n){S.updateMatrixWorld(true);return bone(n).getWorldPosition(new THREE.Vector3());}
+function resetPose(){for(const k in rest){B[k].quaternion.copy(rest[k].q);B[k].position.copy(rest[k].p);}model.position.set(0,0,0);model.rotation.set(0,0,0);S.updateMatrixWorld(true);}
+// направить кость так, чтобы её «ребёнок» оказался в направлении dir (мировые оси)
+function aim(n,c,dir){S.updateMatrixWorld(true);const b=bone(n),ch=bone(c);
+  const p=b.getWorldPosition(new THREE.Vector3()),pc=ch.getWorldPosition(new THREE.Vector3());
+  const cur=pc.sub(p).normalize(),tg=new THREE.Vector3(...dir).normalize();
+  const q=new THREE.Quaternion().setFromUnitVectors(cur,tg);
+  const wq=b.getWorldQuaternion(new THREE.Quaternion());const nw=q.multiply(wq);
+  const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();b.quaternion.copy(pq.multiply(nw));S.updateMatrixWorld(true);}
+// повернуть кость вокруг мировой оси
+function rotW(n,axis,deg){S.updateMatrixWorld(true);const b=bone(n);
+  const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...axis).normalize(),deg*Math.PI/180);
+  const wq=b.getWorldQuaternion(new THREE.Quaternion());const nw=q.multiply(wq);
+  const pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert();b.quaternion.copy(pq.multiply(nw));S.updateMatrixWorld(true);}
+const D=a=>a*Math.PI/180;
+function dirA(deg){return [0,-Math.cos(D(deg)),Math.sin(D(deg))];} // 0 = вниз, 90 = вперёд, -90 = назад; 180 = вверх
+function leg(s,th,sh,ft){aim(s+'UpLeg',s+'Leg',dirA(th));aim(s+'Leg',s+'Foot',dirA(sh));if(ft!=null)aim(s+'Foot',s+'ToeBase',dirA(ft));}
+function arm(s,ua,fa,hd){aim(s+'Arm',s+'ForeArm',dirA(ua));aim(s+'ForeArm',s+'Hand',dirA(fa));if(hd!=null)aim(s+'Hand',s+'HandMiddle1',dirA(hd));}
+function spine(a){const t=dirA(180-a);aim('Spine','Spine1',t);aim('Spine1','Spine2',t);aim('Spine2','Neck',t);}
+function neck(a,h){aim('Neck','Head',dirA(180-a));aim('Head','HeadTop_End',dirA(180-(h==null?a:h)));}
+// кожа: настоящие позиции вершин с учётом скелета
+function skinned(){S.updateMatrixWorld(true);const out=[];
+  model.traverse(o=>{if(!o.isSkinnedMesh)return;const pos=o.geometry.attributes.position;const v=new THREE.Vector3();
+    for(let i=0;i<pos.count;i+=2){v.fromBufferAttribute(pos,i);o.boneTransform(i,v);v.applyMatrix4(o.matrixWorld);out.push([v.x,v.y,v.z,o.name]);}});return out;}
+function ground(){const P=skinned();let my=1e9;for(const p of P)my=Math.min(my,p[1]);model.position.y-=my;S.updateMatrixWorld(true);return skinned();}
+let cam;
+function camSide(cx,cy,h,front){const a=W/H;cam=new THREE.OrthographicCamera(-h*a/2,h*a/2,h/2,-h/2,.01,50);
+  if(front){cam.position.set(cx,cy,10);cam.lookAt(cx,cy,0);}else{cam.position.set(10,cy,cx);cam.lookAt(0,cy,cx);}cam.updateMatrixWorld(true);cam.updateProjectionMatrix();}
+function scr(p){const v=new THREE.Vector3(...p).project(cam);return [(v.x+1)/2*W,(1-v.y)/2*H];}
+const JN=['Hips','Spine','Spine1','Spine2','Neck','Head','HeadTop_End','LeftShoulder','LeftArm','LeftForeArm','LeftHand','LeftUpLeg','LeftLeg','LeftFoot','LeftToeBase','RightArm','RightForeArm','RightHand','RightUpLeg','RightLeg','RightFoot','RightToeBase'];
+function shot(name,meta){R.render(S,cam);const j={};for(const n of JN){const p=wpos(n);j[n]={w:[p.x,p.y,p.z],s:scr([p.x,p.y,p.z])};}
+  const fl=scr([0,0,0]);return {name,url:R.domElement.toDataURL('image/png'),j,floor:fl,ppm:H/(cam.top-cam.bottom),meta:meta||{}};}
+function clear(){while(props.children.length)props.remove(props.children[0]);}
+function animAt(nm,t){mixer.stopAllAction();resetPose();const a=mixer.clipAction(clips[nm]);a.reset().play();mixer.setTime(t);S.updateMatrixWorld(true);}
+async function main(){const L=new THREE.GLTFLoader();const g=await new Promise((ok,no)=>L.load('Xbot.glb',ok,undefined,no));model=g.scene;S.add(model);
+  model.traverse(o=>{if(o.isBone)B[o.name.replace(':','')]=o,B[o.name]=o;if(o.isSkinnedMesh){o.frustumCulled=false;mesh=o;}
+    if(o.material){o.material=o.material.clone();if(/Joints/.test(o.name))o.material.color.set(0x3a3f4a);else o.material.color.set(0xd9d6cf);o.material.metalness=0;o.material.roughness=.85;}});
+  for(const k in B)rest[k]={q:B[k].quaternion.clone(),p:B[k].position.clone()};
+  mixer=new THREE.AnimationMixer(model);for(const c of g.animations)clips[c.name]=c;
+  const out=[];
+  // 1. стоит — сбоку и спереди
+  animAt('idle',0);let P=ground();let top=Math.max(...P.map(p=>p[1]));
+  camSide(0,.98,2.2);out.push(shot('stand_side',{H:top}));
+  camSide(0,.98,2.2,true);out.push(shot('stand_front',{H:top}));
+  // 2. шаг: 4 фазы
+  for(const t of [0,.12,.24,.36,.48,.6,.72,.84]){animAt('walk',t);P=ground();const hz=wpos('Hips').z;camSide(hz,.98,2.2);out.push(shot('walk_'+t.toFixed(2)));}
+  // 3. садится: шаг 1 — колени согнуты, таз назад, корпус вперёд
+  mixer.stopAllAction();resetPose();spine(28);neck(10,0);leg('Left',55,-25,90);leg('Right',55,-25,90);arm('Left',25,60);arm('Right',30,70);P=ground();
+  camSide(0,.85,2.2);out.push(shot('sit_start'));
+  // 4. сидит ровно на стуле
+  mixer.stopAllAction();resetPose();spine(4);neck(4,0);leg('Left',90,0,90);leg('Right',88,2,90);arm('Left',8,35);arm('Right',10,40);P=ground();
+  {const hz=wpos('Hips').z,hy=wpos('Hips').y;let seat=1e9;for(const p of P)if(p[2]<hz+.06&&p[2]>hz-.25&&p[1]>.25)seat=Math.min(seat,p[1]);
+   clear();box(.48,.04,.46,0,seat-.02,hz-.05);box(.46,.5,.04,0,seat+.25,hz-.29,mPropB);box(.04,seat-.04,.04,.2,(seat-.04)/2,hz+.15,mPropB);box(.04,seat-.04,.04,.2,(seat-.04)/2,hz-.25,mPropB);
+   camSide(hz+.15,.85,2.2);out.push(shot('sit',{seat}));}
+  // 5. сидит, наклонился, предплечья на столе
+  mixer.stopAllAction();resetPose();spine(22);neck(18,10);leg('Left',90,0,90);leg('Right',88,2,90);arm('Left',22,92,95);arm('Right',30,95,100);P=ground();
+  {const hz=wpos('Hips').z;let seat=1e9;for(const p of P)if(p[2]<hz+.06&&p[2]>hz-.25&&p[1]>.25)seat=Math.min(seat,p[1]);
+   const fa=wpos('LeftForeArm'),hd=wpos('LeftHand');let tab=1e9;for(const p of P)if(p[2]>fa.z&&p[2]<hd.z+.05&&p[1]>seat+.1)tab=Math.min(tab,p[1]);
+   clear();box(.48,.04,.46,0,seat-.02,hz-.05);box(.46,.5,.04,0,seat+.25,hz-.29,mPropB);box(1.1,.04,.8,0,tab-.02,fa.z+.38);box(.05,tab-.04,.05,.5,(tab-.04)/2,fa.z+.7,mPropB);
+   camSide(hz+.3,.85,2.2);out.push(shot('sit_table',{seat,tab}));}
+  // 6. стоит, опирается прямой рукой о стол
+  mixer.stopAllAction();resetPose();spine(16);neck(10,0);leg('Left',2,2,90);leg('Right',-6,-4,90);arm('Left',32,32,80);arm('Right',6,20);P=ground();
+  {const hd=wpos('LeftHand');let tab=1e9;for(const p of P)if(Math.abs(p[2]-hd.z)<.08&&p[1]<hd.y+.02)tab=Math.min(tab,p[1]);
+   clear();box(1,.04,.8,0,tab-.02,hd.z+.32);box(.05,tab-.04,.05,.45,(tab-.04)/2,hd.z+.65,mPropB);camSide(wpos('Hips').z+.2,.98,2.2);out.push(shot('lean_table',{tab}));}
+  // 7. нагнулся за купюрой: присед, корпус вперёд, рука к полу
+  mixer.stopAllAction();resetPose();spine(42);neck(30,20);leg('Left',100,-12,92);leg('Right',15,-92,-10);arm('Left',35,22);arm('Right',10,30);P=ground();
+  clear();camSide(wpos('Hips').z+.2,.7,2.2);out.push(shot('pick_up'));
+  // 8. голова и шея крупно
+  clear();animAt('idle',0);ground();const hp=wpos('Head');
+  camSide(hp.z,hp.y,.62);out.push(shot('neck_side'));camSide(0,hp.y,.62,true);out.push(shot('neck_front'));
+  animAt('idle',0);ground();rotW('Neck',[0,1,0],-35);rotW('Head',[0,1,0],-30);camSide(hp.z,hp.y,.62);out.push(shot('neck_turn'));
+  animAt('idle',0);ground();rotW('Neck',[1,0,0],18);rotW('Head',[1,0,0],18);camSide(hp.z,hp.y-.03,.62);out.push(shot('neck_down'));
+  animAt('idle',0);ground();rotW('Neck',[1,0,0],-12);rotW('Head',[1,0,0],-14);camSide(hp.z,hp.y,.62);out.push(shot('neck_up'));
+  window.SHOTS=out;window.DONE=1;}
+main().catch(e=>{window.ERR=String(e&&e.stack||e);window.DONE=1;});
+</script></body></html>
