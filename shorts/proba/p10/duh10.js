@@ -230,15 +230,14 @@ function skinP(R,p,sx=true){const ch=R.ch,yn=p[1]+3.75,w=skinW(yn);const x0=bulg
   const q=[x0*(sx?ch.tx:1),ch.hip+(yn-3.95)*ch.ty];let X=0,Y=0;
   for(let k=0;k<4;k++){if(!w[k])continue;const r=V.add(R.Jw[k],V.rot(V.sub(q,R.Jr[k]),R.th[k]));X+=w[k]*r[0];Y+=w[k]*r[1];}
   return p.length>2?[X,Y,p[2]]:[X,Y];}
-const NECK=[[-.03,.08],[.08,.17],[.36,.36],[.42,.2],[.46,0],[.53,-.44,1],[.10,-.46,1],[.03,-.2],[-.02,-.02]],JAWSH=[[-.02,.075],[.08,.14],[.19,.25],[.26,.28],[.21,.2],[.10,.09],[0,.04]];
+const NECK=[[-.03,.08],[.08,.17],[.36,.36],[.42,.2],[.46,0],[.53,-.44,1],[.10,-.46,1],[.05,-.2],[.005,-.02]],JAWSH=[[-.02,.075],[.08,.14],[.19,.25],[.26,.28],[.21,.2],[.10,.09],[0,.04]];
 function headPt(R,p){const ch=R.ch;return V.add(R.JA,V.rot(V.sub([ch.RH[0]+p[0]*ch.hs,ch.RH[1]+p[1]*ch.hs],ch.RA),R.th4));}
 function neckPt(R,p,k){const ch=R.ch,x=.27+(p[0]-.27)*k,q=[ch.RH[0]+x*ch.hs,ch.RH[1]+p[1]*ch.hs],w=ss(-.2,.18,p[1]);
   const a=V.add(R.JA,V.rot(V.sub(q,ch.RA),R.th4)),b=V.add(R.Jw[3],V.rot(V.sub(q,ch.R3),R.th[3]));return[...V.lerp(b,a,w),p[2]];}
 function drawTorso(R,pl){const ch=R.ch,sk=a=>a.map(p=>skinP(R,p)),sk0=a=>a.map(p=>skinP(R,p,false));
   const nk=ch.belly?1.1:{suit:1,jacketW:.95,tee:.95}[ch.top];
-  const NP=NECK.map(p=>neckPt(R,p,nk));D.cel(NP,pl.skin,.04,0);
-  G2.save();G2.clip(D.path(NP));const JU=[[-.06,.12],[.08,.2],[.2,.31],[.3,.36]],JL=[[-.05,.05],[.08,.11],[.2,.215],[.29,.28]];
-  for(const t of[1,.62,.3])D.fill([...JU,...JL.map((q,i)=>V.lerp(JU[i],q,t)).reverse()].map(p=>headPt(R,p)),rgba(pl.skin[1],.3));G2.restore();   // мягкая тень под челюстью
+  const NP=NECK.map(p=>neckPt(R,p,nk));D.cel(NP,pl.skin,.04,0);jawShade(R,pl,NP);
+
   if(ch.top==='suit'){
     D.cel(sk0(COLLAR),pl.shirt,.012,.008);
     const T=sk(TJ0);D.cel(T,pl.suit,.05,.02);
@@ -254,7 +253,7 @@ function drawTorso(R,pl){const ch=R.ch,sk=a=>a.map(p=>skinP(R,p)),sk0=a=>a.map(p
     D.line(sk([[-.42,.02],[.45,.0]]),.01,'rgba(18,20,14,.4)');return;}
   if(ch.top==='tee'){const T=sk(BJ);D.cel(T,pl.top,.05,.02);
     const P=D.path(T);G2.save();G2.clip(P);for(const y of[1.72,1.52])D.fill(sk([[-.6,y,1],[.6,y,1],[.6,y-.08,1],[-.6,y-.08,1]]),rgba(pl.stripe,.75));G2.restore();
-    D.cel(sk0([[-.15,2.53,1],[-.12,2.63],[.08,2.67],[.22,2.645],[.27,2.57,1],[.08,2.58],[-.05,2.555]]),pl.top.map(c=>D.dark(c,.15)),.01,.01);
+    D.cel(sk0([[-.15,2.53,1],[-.12,2.63],[.08,2.67],[.24,2.65],[.29,2.605],[.315,2.535,1],[.255,2.545],[.08,2.58],[-.05,2.555]]),pl.top.map(c=>D.dark(c,.15)),.01,.01);
     D.line(sk([[-.42,.0],[.41,-.02]]),.012,'rgba(10,20,24,.35)');}}
 // глаз закрывается: веко цветом кожи сверху вниз по белку, ресницы — краем века
 function lid(al,lash,b,skin,feat,w=.02){if(b<=.02)return;const P=D.path(al);const ys=al.map(p=>p[1]),xs=al.map(p=>p[0]);
@@ -270,7 +269,11 @@ function ear(sk,s,c){const T=pts=>pts.map(([x,y])=>[c[0]+(x-.13)*s,c[1]+(y-.47)*
 function headDuh(R,pl,blink){const ch=R.ch,C=D.C,keep=[C.hair,C.hairH,C.brow];
   if(ch.head==='boss'){C.hair=['#a7a6a4','#7c7b7a'];C.hairH='#cfcdc9';C.brow='#6f6c69';}
   rigid(ch.RA,R.JA,R.th4,()=>D.inLocal(ch.RH[0],ch.RH[1],ch.hs,()=>{D.headSide(false);lid(AL8,LA8,blink,C.skin[0],C.feat);
-    if(ch.head==='boss'){D.fill([[-.17,.055],[-.06,.02],[.08,.04],[.15,.11],[.12,.15],[.02,.09],[-.1,.075]],rgba(C.skin[1],.75));   // второй подбородок
+    G2.save();G2.clip(D.path(DUH8_S0));D.fill(DUH8_JC,C.skin[0]);D.fill(DUH8_JW,C.skin[0]);G2.restore();
+    {const P=new Path2D();P.addPath(D.path([[-1,-1],[1,-1],[1,1.5],[-1,1.5]]));P.addPath(D.path(DUH8_S0));G2.save();G2.clip(P,'evenodd');
+     D.fill([[.05,.1],[.1,.135],[.14,.18],[.18,.215],[.16,.11],[.1,.075],[.05,.08]],mixc(C.skin[0],C.skin[1],.62));G2.restore();}   // клин duh8 у угла челюсти — внутри головы убран, тень одна (jawShade)
+    if(ch.head==='boss'){const DC=[[-.19,.055],[-.15,.05],[-.08,.062],[0,.075],[.015,-.02],[-.02,-.075],[-.1,-.055],[-.155,-.02],[-.19,.022]];
+      D.fill(DC,mixc(C.skin[0],C.skin[1],.62));D.line([[-.18,.05],[-.12,.046],[-.06,.058]],.007,rgba(C.skinD,.3));   // второй подбородок — в тени под челюстью, одной плотной формой   // второй подбородок — плотной кожей, тень снизу внутри него
       D.line([[-.29,.40],[-.25,.31],[-.235,.24]],.012,rgba(C.skinD,.5));ear(C.skin,1.15,[.13,.47]);
       D.line([[.05,.9],[.25,.97]],.01,rgba('#8a8986',.7));D.line([[.3,.82],[.45,.7]],.01,rgba('#8a8986',.6));}}));   // носогубка, ухо, пряди
   [C.hair,C.hairH,C.brow]=keep;
@@ -279,7 +282,6 @@ function headDuh(R,pl,blink){const ch=R.ch,C=D.C,keep=[C.hair,C.hairH,C.brow];
 function headY(pl,blink){
   const S0=[[-.165,.065],[-.205,.085],[-.233,.115],[-.252,.15],[-.25,.175],[-.236,.193],[-.258,.208],[-.282,.222],[-.282,.238],[-.268,.246,true],[-.295,.254],[-.31,.268],[-.305,.282],[-.318,.29],[-.338,.312],[-.322,.34],[-.282,.43],[-.262,.50,true],[-.282,.585],[-.287,.72],[-.226,.86],[-.04,.95],[.2,.935],[.39,.83],[.455,.64],[.44,.45],[.38,.33],[.22,.265],[.13,.18],[.10,.14],[.065,.108],[0,.088],[-.08,.074],[-.14,.066]];
   D.cel(S0,pl.skin,.028,.012);
-  D.fill([[.06,.1],[.1,.14],[.13,.19],[.16,.22],[.14,.13],[.1,.09]],rgba(pl.skin[1],.35));
   D.fill([[-.284,.585],[-.22,.61],[-.158,.603],[-.152,.592],[-.22,.597],[-.278,.575]],pl.brow);
   const al=[[-.258,.502,true],[-.235,.521],[-.19,.519],[-.172,.505,true],[-.205,.49],[-.24,.492]];
   const P=D.fill(al,'#f2ece6');G2.save();G2.clip(P);D.ell(-.232,.505,.019,.028,'#3b2a20');G2.restore();
@@ -297,13 +299,17 @@ function headB(pl,blink){
   D.cel(S0,pl.skin,.028,.012);
   D.fill([[-.272,.548],[-.2,.565],[-.152,.56],[-.15,.55],[-.2,.552],[-.268,.538]],pl.brow);
   const al=[[-.252,.462,true],[-.228,.487],[-.175,.486],[-.157,.47,true],[-.19,.451],[-.232,.452]];
-  const P=D.fill(al,'#f3eee8');G2.save();G2.clip(P);D.ell(-.224,.469,.024,.033,'#3e2b1f');D.ell(-.231,.478,.006,.006,'rgba(255,255,255,.7)');G2.restore();
-  const lash=[[-.256,.46],[-.228,.493],[-.17,.49],[-.152,.474]];D.line(lash,.019,pl.feat);lid(al,lash,blink,pl.skin[0],pl.feat,.019);
-  D.fill([[-.224,.239],[-.25,.247],[-.262,.262],[-.25,.264],[-.226,.252]],rgba(pl.lip,.75));D.fill([[-.224,.237],[-.236,.226],[-.232,.212],[-.214,.22]],rgba(pl.lip,.6));
-  D.line([[-.224,.238],[-.2,.24]],.009,D.dark(pl.lip,.3));D.ell(-.268,.296,.015,.007,rgba(pl.skin[1],.9));
+  const P=D.fill(al,'#f3eee8');G2.save();G2.clip(P);D.ell(-.224,.469,.024,.033,'#3e2b1f');G2.restore();
+  const lash=[[-.252,.462],[-.228,.489],[-.175,.488],[-.158,.472]];D.line(lash,.012,pl.feat);lid(al,lash,blink,pl.skin[0],pl.feat,.012);
+  D.line([[-.236,.238],[-.214,.24],[-.196,.236]],.011,D.dark(pl.lip,.25));D.line([[-.232,.222],[-.214,.226]],.007,rgba(pl.skin[1],.8));D.ell(-.268,.296,.015,.007,rgba(pl.skin[1],.9));
   ear(pl.skin,.92,[.12,.39]);
-  const H=[[-.265,.70],[-.32,.82],[-.255,.97],[-.08,1.07],[.15,1.095],[.38,1.02],[.52,.86],[.565,.66],[.555,.44],[.53,.34],[.48,.28],[.42,.27],[.36,.31],[.30,.40],[.24,.52],[.19,.56],[.17,.49],[.13,.52],[.09,.60],[0,.66],[-.10,.615],[-.16,.66],[-.22,.635]];
-  D.cel(H,pl.hair,.035,.02);D.line([[-.18,.9],[0,1.0],[.2,1.0]],.014,pl.hairH);D.line([[-.2,.7],[-.12,.78],[-.02,.75]],.009,rgba(pl.hair[1],.8));}
+  const H=[[-.265,.70],[-.32,.82],[-.255,.97],[-.08,1.07],[.15,1.095],[.38,1.02],[.52,.86],[.565,.66],[.535,.44],[.48,.32],[.44,.23],[.41,.19,true],[.37,.21],[.31,.26],[.265,.34],[.24,.46],[.205,.56],[.17,.50],[.13,.52],[.09,.60],[0,.64],[-.10,.645],[-.19,.65],[-.25,.66]];
+  D.cel(H,pl.hair,.035,.02);D.line([[-.18,.9],[0,1.0],[.2,1.0]],.014,pl.hairH);D.line([[-.2,.67],[-.08,.68],[.04,.66]],.008,rgba(pl.hair[1],.6));}
+// тень под челюстью: одна плотная фигура-клин на шее (рисуется до головы — голова и волосы закрывают верх), обрезана по шее
+const JSH=[[-.06,.12],[.1,.2],[.22,.33],[.42,.36],[.44,.2],[.3,.125],[.15,.06],[.03,.018],[-.05,.03]];
+function jawShade(R,pl,NP){G2.save();G2.clip(D.path(NP));D.fill(JSH.map(p=>headPt(R,p)),mixc(pl.skin[0],pl.skin[1],.62));G2.restore();}
+const DUH8_S0=[[-.185,.052],[-.218,.074],[-.234,.11],[-.252,.15],[-.238,.185],[-.266,.222],[-.258,.262],[-.33,.266],[-.368,.284],[-.378,.314],[-.358,.35],[-.31,.45],[-.285,.52],[-.31,.60],[-.30,.74],[-.24,.88],[-.04,.965],[.22,.95],[.42,.84],[.49,.64],[.47,.44],[.40,.32],[.22,.27],[.12,.17],[.1,.125],[.07,.098],[.0,.078],[-.08,.062],[-.15,.05]],
+  DUH8_JC=[[-.02,.06],[.06,.08],[.1,.12],[.13,.2],[.22,.3],[.3,.3],[.2,.1],[.1,.04]],DUH8_JW=[[.02,.085],[.065,.14],[.095,.19],[.15,.25],[.24,.3],[.3,.3],[.2,.1],[.1,.06]];
 function drawHead(R,pl,blink){const ch=R.ch;
   if(ch.head==='duh8'||ch.head==='boss')return headDuh(R,pl,blink);
   rigid(ch.RA,R.JA,R.th4,()=>D.inLocal(ch.RH[0],ch.RH[1],ch.hs,()=>{if(ch.head==='yulia')headY(pl,blink);else headB(pl,blink);}));}
@@ -315,8 +321,8 @@ function drawArm(R,A,far,pl){const ch=R.ch;const w=ch.armW;const scol=ch.top==='
     for(const[dx,a]of[[.03,.13],[.015,.24]]){G2.save();G2.clip(M);G2.translate(dx*CAM.S,.012*CAM.S);G2.fillStyle=`rgba(8,10,16,${a})`;G2.fill(P);G2.restore();}}
   D.cel(lb.poly,far?DK(scol):[mixc(scol[0],'#ffffff',.035),mixc(scol[1],scol[0],.45)],.022,.012);
   folds(lb,far?'rgba(6,8,14,.5)':D.dark(scol[1],.38),16,3,ch.ak);
-  if(!far){G2.save();G2.strokeStyle='rgba(12,15,22,.8)';G2.lineWidth=.013*CAM.S;G2.lineJoin='round';G2.lineCap='round';
-    const fr=lb.n1[0]<0?lb.A:lb.B;G2.stroke(D.path(fr.slice(Math.round(fr.length*.3)),true));G2.restore();}
+  if(!far){G2.save();G2.strokeStyle='rgba(12,15,22,.5)';G2.lineWidth=.01*CAM.S;G2.lineJoin='round';G2.lineCap='round';
+    const fr=lb.n1[0]<0?lb.A:lb.B;G2.stroke(D.path(fr.slice(Math.round(fr.length*.52)),true));G2.restore();}
   const d=A.d2,n=V.perp(d),w0=A.Wr,we=w[2][2][1];
   if(ch.cuff==='shirt'){const w1=V.add(A.Wr,V.mul(d,.07));
     D.fill([[...V.add(w0,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,we*.9)),1],[...V.add(w1,V.mul(n,-we*.9)),1],[...V.add(w0,V.mul(n,-we*.94)),1]],far?D.dark(pl.shirt[1],.3):pl.shirt[0]);
