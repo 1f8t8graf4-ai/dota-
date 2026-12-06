@@ -1315,6 +1315,9 @@ function v13(T){const c=G2;let i=0;while(i<VL.length-2&&T>=VL[i+1][0])i++;const 
   if(tr==='flash'&&u<.25){c.save();reset(c);c.fillStyle='rgba(255,255,255,'+(1-u/.25)+')';c.fillRect(0,0,W,H);c.restore();}
   vig(c,.42);grain(c,Math.floor(T*30),.035);if(name!=='sign')vHud(c,i);c.letterSpacing='0px';const y0=VL[i][5];VL[i][5]=Y13[name]||y0;const chk=VCH.find(q=>q[0].a-.05<=T&&T<q[q.length-1].b+.1&&q[0].shot===i);if(!chk||chk.some(w=>/[A-Za-zА-Яа-яЁё0-9]/.test(w.t)))vSubs(c,T,i);VL[i][5]=y0;}
 
+// экспорт для ch15 (06.12): сцена v13 без HUD и субтитров
+window.D13={shot:(c,name,u,d,T)=>{G2=c;D.setG(c);D.mode('cel');vShot13(name,u,d,T);},VL};
+
 // ---------------- кадр ----------------
 CLIP.fonts=['900 40px Mont','800 40px Mont','700 40px Mont','700 40px Osw','700 40px Play','italic 700 40px Play','700 120px Man','600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man','800 64px Man','700 96px Cav','700 54px JBM'];
 CLIP.init=async()=>{await loadDuh();mkCity();};
