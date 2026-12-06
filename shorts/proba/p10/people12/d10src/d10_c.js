@@ -232,12 +232,13 @@ function handSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
 __FILM__
 __V12__
 // ---------------- кадр ----------------
-CLIP.fonts=['700 120px Man','600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man','800 64px Man','700 96px Cav','700 54px JBM'];
+CLIP.fonts=['900 40px Mont','800 40px Mont','700 40px Mont','700 40px Osw','700 40px Play','italic 700 40px Play','700 120px Man','600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man','800 64px Man','700 96px Cav','700 54px JBM'];
 CLIP.init=async()=>{await loadDuh();mkCity();};
 window.D10={CHS,build,handGeo};
 CLIP.draw=(c,t)=>{G2=c;D.setG(c);D.mode('cel');
   if(STY==='film')return film(t);
   if(STY==='v12')return v12(t);
+  if(STY==='v13')return v13(t);
   if(STY==='hands')return handSheet();
   if(STY==='line'){lineup(t);vig(c,.3);grain(c,Math.floor(t*30),.03);return;}
   if(STY==='cl'){closeup(t,Q.get('who'));vig(c,.3);return;}
