@@ -35,4 +35,9 @@ A young woman, 19 years old, a street activist. Slim, long straight dark hair do
 A boy about 9 years old, a patient of a children's hospital. Thin, fully bald head, big eyes, pale skin, kind shy smile. Yellow-brown checked flannel shirt, a light blue surgical mask pulled down under the chin around the neck.
 ```
 
+## 6. Аня (бывшая Макса — в сцене с краской, без имени в тексте)
+```
+A glamorous woman in her late 20s, the ex-girlfriend of a rich banker. Wavy platinum-blonde hair to the shoulders, full evening makeup, diamond earrings, expensive white fur coat, bored arrogant look.
+```
+
 Порядок, если всё сразу не успеть: Шеф, Миша, Вадим (они в первых 30 секундах), потом Юля и Лёша.
