@@ -71,10 +71,10 @@ DV.sc[43]=(c,u,S,tp)=>{if(u<1.6){const dk=c1io(c1cl((u-.85)/.55)),gap=lp(430,0,d
     c.fillStyle=`rgba(4,6,10,${.2+.2*k})`;c.fillRect(0,0,W,H);}};
 
 /* ---------- больница (К29–К39): коридор сбоку, Юля, клоун — Макс в гриме, дети и Лёша — из рига ---------- */
-// Лёша после химии: лысый, пижама в полоску
-FX16.lesha=()=>{if(!FX16._l){const L=PP16.ch('lesha');FX16._l=Object.assign({},L,{col:Object.assign({},L.col,{top:['#b9cfdf','#93acbf'],stripe:'#eef4f8',pants:['#b9cfdf','#93acbf'],hair:['#ecc7ab','#cfa287'],hairH:'#f3d3bb',brow:'#c9a088'})});}return FX16._l;};
+// Лёша после химии: лысый, маска под подбородком, жёлтая рубашка в клетку (как в фильме)
+FX16.lesha=()=>PP16.ch('lesha');   // 07.12: Лёша — голова с листа Gemini (лысый, маска под подбородком), жёлтая фланелевая рубашка в клетку, как в фильме
 FX16.kid=i=>{FX16._k=FX16._k||[];if(!FX16._k[i]){const L=PP16.ch('lesha'),T=[['#c84b4b','#9c3434'],['#e0b34a','#b38a2f'],['#5b86c8','#41679f'],['#7aa36b','#5b7f4f']][i%4],Hh=[['#3a2a1e','#22170f'],['#8a6236','#5f4122'],['#c99a5a','#9c733e'],['#2b211b','#18110c']][i%4];
-  FX16._k[i]=Object.assign({},L,{col:Object.assign({},L.col,{top:T,stripe:'rgba(0,0,0,0)',hair:Hh,hairH:Hh[0]})});}return FX16._k[i];};
+  FX16._k[i]=Object.assign({},L,{gm:undefined,plaid:0,top:'tee',col:Object.assign({},L.col,{top:T,stripe:'rgba(0,0,0,0)',hair:Hh,hairH:Hh[0]})});}return FX16._k[i];};   // другие дети — старая голова «boy», футболки
 // коридор сбоку: стена (кафель снизу), двери, лампы, линолеум с отражениями; sc — сдвиг (px), o.door — дверь «ДЕТСКОЕ ОТДЕЛЕНИЕ» в x
 FX16.hall=(c,tp,sc,o={})=>{const floor=1480;c.fillStyle='#e8ece8';c.fillRect(0,0,W,floor);
   c.fillStyle=lg(c,0,0,0,150,[[0,'#cfd6d4'],[1,'#e8ece8']]);c.fillRect(0,0,W,150);

@@ -166,11 +166,12 @@ function closeup(t,who){const c=G2,ch=CHS[who]||CHS.lesha,S=1500/ch.top_y,oy=172
 
 // ---------------- головы, шеи, плечи крупно — все четверо ----------------
 function heads(t){const c=G2;c.fillStyle='#1f2430';c.fillRect(0,0,W,H);
-  (Q.get('who')?Q.get('who').split(','):['max','boss','misha','vadim']).forEach((k,i)=>{const ch=CHS[k],S=Q.get('hs')?+Q.get('hs'):520,cx=270+(i%2)*540,cy=480+Math.floor(i/2)*960;
-    c.save();c.beginPath();c.rect(cx-270,cy-480,540,960);c.clip();
+  const WHO=Q.get('who')?Q.get('who').split(','):['max','boss','misha','vadim'],RW=Math.max(2,Math.ceil(WHO.length/2)),CH=1920/RW,SK=CH/960;
+  WHO.forEach((k,i)=>{const ch=CHS[k],S=(Q.get('hs')?+Q.get('hs'):520)*SK,cx=270+(i%2)*540,cy=CH/2+Math.floor(i/2)*CH;
+    c.save();c.beginPath();c.rect(cx-270,cy-CH/2,540,CH);c.clip();
     const P={hx:0,tl:1.5,hinge:.5,look:0,br:t*TAU/3.4,fn:[.14*ch.lk,ch.AH],ff:[-.12*ch.lk,ch.AH+FAR.gy],an:{a1:3,e:11},af:{a1:-4,e:13}};
-    const R=build(ch,P);const hy=R.JA[1]-.35,hx=R.JA[0]-.18;CAM={S,ox:cx-hx*S,oy:cy+hy*S+40,cx:0};setCam();drawPerson(R,{});c.restore();
-    txt(c,ch.nm,cx,cy+430,{font:'700 34px Man',fill:'rgba(240,240,245,.85)'});});}
+    const R=build(ch,P);const hy=R.JA[1]-.35,hx=R.JA[0]-.18;CAM={S,ox:cx-hx*S,oy:cy+hy*S+40*SK,cx:0};setCam();drawPerson(R,{});c.restore();
+    txt(c,ch.nm,cx,cy+CH/2-50*SK,{font:`700 ${Math.round(34*Math.max(.75,SK))}px Man`,fill:'rgba(240,240,245,.85)'});});}
 
 // ---------------- 8 поз сбоку, светлый фон, одинаковый масштаб (по суставам манекена) ----------------
 function tableLegs(x0,x1,one){for(const x of(one?[x0+.18]:[x0+.18,x1-.18]))D.fill([[x-.07,DESK.top-.15,1],[x+.07,DESK.top-.15,1],[x+.07,0,1],[x-.07,0,1]],WOOD.panel[1]);}
