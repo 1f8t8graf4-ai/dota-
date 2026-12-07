@@ -5,7 +5,7 @@
 Папка — VO=<папка> (по умолчанию ./vo). Ключ подставляет прокси."""
 import base64, json, os, subprocess, sys
 import numpy as np, requests, soundfile as sf
-API = 'https://api.elevenlabs.io'; H = {'xi-api-key': 'proxy-injected'}
+API = 'https://api.elevenlabs.io'; H = {'xi-api-key': os.environ.get('ELEVENLABS_API_KEY') or 'proxy-injected'}   # ключ — секрет окружения (прокси подставит) или переменная ELEVENLABS_API_KEY
 OUT = os.environ.get('VO', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vo'))
 V = {
  'dina': ('cPoqAvGWCPfCfyPMwe4z',  # Victor
