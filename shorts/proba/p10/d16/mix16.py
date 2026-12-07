@@ -227,7 +227,7 @@ def splash(d=.9, a=.4):
     t = T(d); x = lp(rng.standard_normal(len(t)), 3500) * np.exp(-t / .18) * np.minimum(1, t / .01)
     b = np.zeros(len(t))
     for k in range(9):
-        m = int(.05 * SR); f0 = 500 + 900 * rng.random(); s = np.sin(sweep(f0, f0 * 2.2, .05)) * np.exp(-np.arange(m) / (m / 3)); j = int(rng.random() * .6 * SR); b[j:j + m] += s * .4
+        m = int(.05 * SR); f0 = 500 + 900 * rng.random(); s = np.sin(sweep(f0, f0 * 2.2, .05)) * np.exp(-np.arange(m) / (m / 3)); j = int(rng.random() * max(1, min(.6 * SR, len(t) - m - 1))); b[j:j + m] += (s * .4)[:len(b[j:j + m])]
     return a * norm(x + b)
 def drips(d=1.2, n=5, a=.12):
     y = np.zeros(int(d * SR))
