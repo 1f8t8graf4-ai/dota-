@@ -179,3 +179,7 @@ DV.sc[68]=(c,u,S,tp)=>{const hz=1010;c.fillStyle=lg(c,0,0,0,hz,[[0,'#8fa1b4'],[.
   if(bl){c.save();c.globalCompositeOperation='screen';c.fillStyle=rg(c,130,420,0,130,420,420,[[0,'rgba(255,150,40,.6)'],[1,'rgba(0,0,0,0)']]);c.fillRect(0,0,700,900);c.fillStyle=rg(c,200,1700,0,200,1700,380,[[0,'rgba(255,150,40,.28)'],[1,'rgba(0,0,0,0)']]);c.fillRect(0,1350,800,570);c.restore();}
   c.save();c.globalCompositeOperation='screen';const r=rng(68);for(let i=0;i<9;i++){const q=((tp*.22+r())%1),x0=150+q*260+r()*80,y0=lp(1760,900,q),rad=lp(60,220,q);c.fillStyle=rg(c,x0,y0,0,x0,y0,rad,[[0,`rgba(235,235,240,${.16*(1-q)})`],[1,'rgba(235,235,240,0)']]);c.beginPath();c.arc(x0,y0,rad,0,TAU);c.fill();}c.restore();
   const ta=c1cl((u-.6)/.3);if(ta>0)txt(c,'МАКС АНДРЕЕВ',540,520,{font:'900 112px Mont',fill:'#ffffff',a:ta,sw:12,stroke:'rgba(20,22,26,.85)'});};
+
+/* ---------- К50 · клуб без маленькой кассы; субтитры над телефоном, а не на его кнопках (К3–К5, К55, К66–К67) ---------- */
+{const s50=DV.sc[50];DV.sc[50]=(c,u,S,tp)=>{FX16.noTill=1;try{s50(c,u,S,tp);}finally{FX16.noTill=0;}};}
+Object.assign(DV.sy,{3:330,4:330,5:420,55:400,66:400,67:400});
