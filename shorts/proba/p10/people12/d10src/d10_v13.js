@@ -223,3 +223,6 @@ function v13(T){const c=G2;let i=0;while(i<VL.length-2&&T>=VL[i+1][0])i++;const 
 
 // экспорт для ch15 (06.12): сцена v13 без HUD и субтитров
 window.D13={shot:(c,name,u,d,T)=>{G2=c;D.setG(c);D.mode('cel');vShot13(name,u,d,T);},VL};
+// для d16 (07.12): люди рига — кто угодно в любой позе на любом холсте (d16/ppl.js)
+window.D10P={CHS,build,drawPerson,poseP,shadowOf,onThighP,FAR,DESK,pal,
+  use:(c,cam)=>{G2=c;D.setG(c);D.mode('cel');CAM=cam;setCam();},D:()=>D,pix:p=>pix(p),headPt,V,mkRest};

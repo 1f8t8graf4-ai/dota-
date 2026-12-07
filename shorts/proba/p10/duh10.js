@@ -1317,6 +1317,9 @@ function v13(T){const c=G2;let i=0;while(i<VL.length-2&&T>=VL[i+1][0])i++;const 
 
 // экспорт для ch15 (06.12): сцена v13 без HUD и субтитров
 window.D13={shot:(c,name,u,d,T)=>{G2=c;D.setG(c);D.mode('cel');vShot13(name,u,d,T);},VL};
+// для d16 (07.12): люди рига — кто угодно в любой позе на любом холсте (d16/ppl.js)
+window.D10P={CHS,build,drawPerson,poseP,shadowOf,onThighP,FAR,DESK,pal,
+  use:(c,cam)=>{G2=c;D.setG(c);D.mode('cel');CAM=cam;setCam();},D:()=>D,pix:p=>pix(p),headPt,V,mkRest};
 
 // ---------------- кадр ----------------
 CLIP.fonts=['900 40px Mont','800 40px Mont','700 40px Mont','700 40px Osw','700 40px Play','italic 700 40px Play','700 120px Man','600 30px Man','700 40px Man','600 22px Man','600 28px Man','500 24px Man','800 64px Man','700 96px Cav','700 54px JBM'];
