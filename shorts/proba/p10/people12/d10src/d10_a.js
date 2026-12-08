@@ -20,13 +20,15 @@ const CHS={
   yulia:{nm:'Юля',lk:.93,ty:.93,tx:1,ak:.92,hs:.93,hk:.86,head:'yulia',gm:'yulia',eyeK:1.1,lipA:.85,tieC:0,top:'jacketW',shoe:'sneak',cuff:'band',
     legW:[[[0,.37],[.35,.33],[.72,.29]],.255,[[.3,.235],[.7,.215],[1,.205]]],
     armW:[[[0,.255],[.3,.245],[.72,.226]],.21,[[.35,.19],[.75,.172],[1,.165]]],
-    col:{top:['#4b5441','#333a2c'],pants:['#3a4d68','#27354c'],skin:['#efcbaf','#d2a488'],hair:['#3b2a21','#21160f'],hairH:'#5c4434',
-      sh:['#dcd8d0','#aaa59c'],sole:'#f3f1ec',lip:'#b06a5c',brow:'#3a2820',feat:'#33221c',shirt:['#8f9195','#6b6d71']}},
-  lesha:{nm:'Лёша',lk:.64,ty:.72,tx:.84,ak:.66,hs:.80,hk:.64,nd:.1,nx:.06,head:'boy',gm:'lesha',eyeK:1.16,lipA:.75,tieC:0,plaid:1,top:'shirt',shoe:'sneak',cuff:'band',
+    // цвета — с портрета Gemini v4 (08.12): оливковая парка, серая кофта, кожа и тень кожи, пряди, губы, линии
+    col:{top:['#73785c','#5f6450'],topD:'#555844',pants:['#3a4d68','#27354c'],skin:['#f1c4a6','#cf9478'],skinS:'#cd9277',hair:['#40302a','#33251e'],hairD:'#2e2018',hairH:'#5c4434',
+      sh:['#dcd8d0','#aaa59c'],sole:'#f3f1ec',lip:'#dc9f8a',mouth:'#9a6656',ln:'#986c5a',brow:'#33241b',feat:'#2a1c16',shirt:['#b7b9b6','#909090']}},
+  lesha:{nm:'Лёша',lk:.64,ty:.72,tx:.84,ak:.66,hs:.80,hk:.64,nd:.1,nx:.06,head:'boy',gm:'lesha',eyeK:1.3,lipA:0,maskC:['#afdfe9','#9cc2cd'],tieC:0,plaid:1,top:'shirt',shoe:'sneak',cuff:'band',
     legW:[[[0,.34],[.35,.32],[.72,.28]],.24,[[.3,.225],[.7,.21],[1,.195]]],
     armW:[[[0,.215],[.3,.205],[.72,.185]],.172,[[.35,.158],[.75,.143],[1,.133]]],
-    col:{top:['#e6c24f','#b8942f'],shirt:['#e6c24f','#b8942f'],plaid:'#6b4a26',stripe:'#d8dee0',pants:['#3d424c','#2a2e36'],skin:['#f1d0b6','#d6aa8f'],hair:['#7b5a3d','#573d27'],hairH:'#9a7652',
-      sh:['#2f3a58','#1e263c'],sole:'#eceae4',lip:'#c07f6e',brow:'#6a4c33',feat:'#3a2a22'}}};
+    // цвета — с портрета Gemini v4 (08.12): жёлто-коричневая клетка крупно, кожа ребёнка, бледная бровь, линии кожи
+    col:{top:['#d9a03e','#b8842f'],shirt:['#d9a03e','#b8842f'],plaid:'#4f3220',plaidA:.45,plaidS:.2,plaidW:.5,plaidL:'none',stripe:'#d8dee0',pants:['#3d424c','#2a2e36'],skin:['#f5d0b3','#d49a80'],skinS:'#d89f86',hair:['#7b5a3d','#573d27'],hairH:'#9a7652',
+      sh:['#2f3a58','#1e263c'],sole:'#eceae4',lip:'#e9ab95',mouth:'#ad6f5b',ln:'#ba7d64',brow:'#e1b99b',feat:'#3a2a22'}}};
 function mkRest(ch){const lk=ch.lk,ty=ch.ty,tx=ch.tx,hr=ch.hs/.975,hip=3.95*lk;
   Object.assign(ch,{LT:1.88*lk,LS:1.82*lk,AH:.25*lk,AU:1.40*ch.ak,AF:1.13*ch.ak,hip,
     R0:[0,hip],R1:[.15*tx,hip+.5*ty],R2:[.12*tx,hip+1.25*ty],R3:[.02*tx,hip+2.35*ty],RSH:[.06*tx,hip+1.99*ty]});
@@ -34,7 +36,7 @@ function mkRest(ch){const lk=ch.lk,ty=ch.ty,tx=ch.tx,hr=ch.hs/.975,hip=3.95*lk;
 for(const k in CHS)mkRest(CHS[k]);
 // цвета: у Макса — принятые duh8
 function pal(ch){const C=D.C,c=ch.col||{};return{suit:c.suit||C.suit,lapel:c.lapel||C.lapel,tie:c.tie||C.tie,pants:c.pants||C.pants,shirt:c.shirt||C.shirt,
-  skin:c.skin||C.skin,top:c.top,sh:c.sh||C.shoe,sole:c.sole||C.sole,seam:C.seam,stripe:c.stripe,hair:c.hair,hairH:c.hairH,lip:c.lip,brow:c.brow,feat:c.feat};}
+  skin:c.skin||C.skin,top:c.top,sh:c.sh||C.shoe,sole:c.sole||C.sole,seam:C.seam,stripe:c.stripe,hair:c.hair,hairH:c.hairH,lip:c.lip,brow:c.brow,feat:c.feat,skinS:c.skinS,ln:c.ln,mouth:c.mouth,hairD:c.hairD,topD:c.topD,plaid:c.plaid,plaidS:c.plaidS,plaidL:c.plaidL,plaidA:c.plaidA};}
 
 // ---------------- кисть: ладонь + 4 пальца + большой палец, между пальцами — настоящие просветы ----------------
 // (Андрей: «между пальцами пробелы, а у тебя прикреплены чёрточки», «что это за перчатка») — никаких линий-швов:
