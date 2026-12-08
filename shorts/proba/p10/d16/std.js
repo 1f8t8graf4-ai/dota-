@@ -147,9 +147,13 @@ K16.contract17=()=>K16.paperBuf('contract17',1000,1414,(x,w,h)=>{x.fillStyle='#f
   S.forEach(([a,b,cc],i)=>{const y=390+i*230;txt(x,a,80,y,{font:'700 30px Man',fill:'#2a3240',align:'left'});if(b)txt(x,b,80,y+44,{font:'500 26px Man',fill:'#4a5262',align:'left'});if(cc)txt(x,cc,80,y+80,{font:'500 26px Man',fill:'#4a5262',align:'left'});
     x.fillStyle='rgba(60,70,90,.3)';for(let j=0;j<3;j++)x.fillRect(80,y+(b?110:50)+j*34,w-160-(j===2?260:0),5);});
   txt(x,'Кредитный инспектор:',80,1130,{font:'600 24px Man',fill:'#5a6474',align:'left'});txt(x,'Заёмщик:',560,1130,{font:'600 24px Man',fill:'#5a6474',align:'left'});
-  x.fillStyle='#8c94a2';x.fillRect(80,1200,380,3);x.fillRect(560,1200,360,3);txt(x,'М. Андреев',80,1236,{font:'500 22px Man',fill:'#7a8292',align:'left'});
-  x.strokeStyle='#28408f';x.lineWidth=4;x.lineCap='round';x.beginPath();for(let i=0;i<=80;i++){const s=i/80,px=590+250*s+14*Math.sin(s*TAU*4),py=1180-22*Math.sin(s*TAU*2.6)*(.6+.4*Math.cos(s*9));i?x.lineTo(px,py):x.moveTo(px,py);}x.stroke();});
-const SIG=(s)=>[110+300*s+16*Math.sin(s*TAU*5.2),1182-30*Math.sin(s*TAU*3.1)*(.55+.45*Math.sin(s*7.3+1))-6*s];
+  x.fillStyle='#8c94a2';x.fillRect(80,1200,380,3);x.fillRect(560,1200,360,3);txt(x,'(подпись)',80,1234,{font:'500 20px Man',fill:'#9aa1ad',align:'left'});txt(x,'(подпись)',560,1234,{font:'500 20px Man',fill:'#9aa1ad',align:'left'});
+  x.strokeStyle='#28408f';x.lineWidth=3.5;x.lineCap='round';x.lineJoin='round';x.beginPath();SIGB.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();});
+// подпись — угловатая, деловая: заглавная «М» пиками, мелкий зигзаг, петля вверх, длинный росчерк; перо идёт с постоянной скоростью
+const SIGP=[[0,10],[13,-40],[24,6],[37,-36],[49,10],[58,-5],[66,5],[76,-13],[84,4],[96,-11],[106,4],[118,-34],[110,12],[128,-3],[144,-15],[154,3],[170,-13],[182,3],[200,-17],[211,1],[312,-26]].map(p=>[110+p[0],1182+p[1]]);
+const SIGL=[0];for(let i=1;i<SIGP.length;i++)SIGL.push(SIGL[i-1]+Math.hypot(SIGP[i][0]-SIGP[i-1][0],SIGP[i][1]-SIGP[i-1][1]));
+const SIG=(s)=>{const d=Math.max(0,Math.min(1,s))*SIGL[SIGL.length-1];let i=1;while(i<SIGL.length-1&&SIGL[i]<d)i++;const m=(d-SIGL[i-1])/(SIGL[i]-SIGL[i-1]||1);return[lp(SIGP[i-1][0],SIGP[i][0],m),lp(SIGP[i-1][1],SIGP[i][1],m)];};
+const SIGB=[[0,8],[10,-30],[20,4],[30,-26],[42,6],[56,-10],[70,4],[84,-22],[78,8],[98,-4],[118,-12],[130,2],[230,-18]].map(p=>[590+p[0],1180+p[1]]);
 const p13=(u)=>{if(u<.1){const k=sm(u/.1),e=SIG(0);return[lp(300,e[0],k),lp(1000,e[1],k),1-k];}
   if(u<.82){const e=SIG((u-.1)/.72);return[e[0],e[1],0];}
   if(u<.95){const k=(u-.82)/.13,e=SIG(1);return[lp(e[0]-280,e[0]+20,sm(k)),1204+3*Math.sin(k*6),0];}
@@ -163,12 +167,29 @@ const sc13=(c,u,S,tp)=>{const P=K16.contract17(),cl=cl1((u-.95)/.45);
     pen:{body:'#15161b',ring:'#c9a95a',tip:'#c5ccd6',L:560,w:26,a:-.85}});
   if(cl>0){c.save();c.globalAlpha=cl*.6;c.filter='blur(10px)';c.drawImage(c.canvas,0,0);c.restore();c3lids(c,1-c1io(cl));}};
 
-// К11 · календарь на тёмной стене кабинета под лампой
-const sc11=(c,u,S,tp)=>{c.fillStyle='#120d0a';c.fillRect(0,0,W,H);for(let i=0;i<7;i++){c.fillStyle=i%2?'#1a120d':'#160f0b';c.fillRect(i*160,0,160,H);c.fillStyle='rgba(0,0,0,.35)';c.fillRect(i*160,0,4,H);}
-  const P=K16.cal(),k=c1io(c1cl(u/1.6)),z=lp(1.1,1.4,k),tx=lp(380,335,k),ty=lp(410,520,k);c.save();c.translate(540,900);c.scale(z,z);c.translate(-tx,-ty);
-  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(24,36,760,820);c.drawImage(P,0,0);for(let i=0;i<14;i++){c.strokeStyle='#8d939b';c.lineWidth=5;c.beginPath();c.ellipse(40+i*52,0,12,20,0,Math.PI*.9,Math.PI*2.1);c.stroke();}
-  const ck=c1cl((u-.15)/.5),fl=.85+.15*Math.sin(u*14),xx=60,yy=750;c.strokeStyle=`rgba(208,38,42,${fl})`;c.lineWidth=7;c.lineCap='round';c.beginPath();c.ellipse(xx,yy,46,40,0,-1.4,-1.4+TAU*ck);c.stroke();
-  const pa=c1cl((u-.4)/.3);if(pa>0){c.save();c.translate(xx+190,yy-8);c.rotate(-.06);txt(c,'ПЕНСИЯ!',0,0,{font:'700 64px Cav',fill:'#c62026',a:pa});c.restore();}c.restore();
+// К11 · календарь на тёмной стене кабинета под лампой; последние 4 дня зачёркиваются маркером живьём, потом «30» в круге
+K16.cal17=()=>K16.paperBuf('cal17',760,820,(x,w,h)=>{x.fillStyle='#fbfaf6';x.fillRect(0,0,w,h);x.fillStyle='#c62026';x.fillRect(0,0,w,150);
+  txt(x,'АПРЕЛЬ',w/2,70,{font:'900 64px Mont',fill:'#fff'});txt(x,'МЕГАПОЛИС · 2012',w/2,124,{font:'700 24px Man',fill:'rgba(255,255,255,.85)',ls:4});
+  const D=['ПН','ВТ','СР','ЧТ','ПТ','СБ','ВС'];D.forEach((d,i)=>txt(x,d,60+i*100,190,{font:'800 24px Man',fill:i>4?'#c62026':'#56606e'}));
+  x.strokeStyle='rgba(60,70,90,.12)';x.lineWidth=2;for(let r=0;r<6;r++)for(let q=0;q<7;q++)x.strokeRect(12+q*100,206+r*100,96,96);
+  for(let d=1;d<=30;d++){const[xx,yy]=CX11(d);txt(x,String(d),xx,yy,{font:'700 40px Man',fill:(d+5)%7>4?'#c62026':'#20262e'});
+    if(d<16)crossD(x,xx,yy,1,d);}});
+const CX11=(d)=>{const p=d+5;return[60+(p%7)*100,250+Math.floor(p/7)*100];};
+const crossD=(x,xx,yy,k,d)=>{const j=Math.sin(d*12.9)*3;x.strokeStyle='rgba(28,28,30,.72)';x.lineWidth=5;x.lineCap='round';const a=Math.min(1,k*2),b=Math.max(0,k*2-1);
+  x.beginPath();x.moveTo(xx-24,yy-22+j);x.lineTo(xx-24+48*a,yy-22+j+44*a);if(b>0){x.moveTo(xx+24,yy-22-j);x.lineTo(xx+24-48*b,yy-22-j+44*b);}x.stroke();};
+let WALL11=null;const wall11=()=>{if(WALL11)return WALL11;WALL11=mk(W,H);const x=WALL11.getContext('2d'),r=rng(41);
+  x.fillStyle='#140d09';x.fillRect(0,0,W,H);for(let i=0;i<4;i++){const px=i*270;x.fillStyle=i%2?'#1b120c':'#180f0a';x.fillRect(px+6,0,258,H);
+    for(let k=0;k<26;k++){const gx=px+10+r()*248;x.strokeStyle=`rgba(${r()<.5?'8,5,3':'60,38,22'},${.18+r()*.2})`;x.lineWidth=1+r()*2.5;x.beginPath();x.moveTo(gx,0);for(let y=0;y<=H;y+=120)x.lineTo(gx+6*Math.sin(y*.004+k)+r()*2,y);x.stroke();}
+    x.fillStyle='rgba(255,210,160,.05)';x.fillRect(px+6,0,3,H);x.fillStyle='rgba(0,0,0,.45)';x.fillRect(px+261,0,9,H);}
+  return WALL11;};
+const sc11=(c,u,S,tp)=>{c.drawImage(wall11(),0,0);
+  const P=K16.cal17(),k=c1io(c1cl(u/1.6)),pn=.012*[0,1,2,3].reduce((a,j)=>a+bump(u,.06+j*.1,.13+j*.1,.03),0)+.02*bump(u,.5,.62,.05),
+    z=lp(1.12,1.42,k)*(1+pn),tx=lp(380,310,k),ty=lp(440,560,k);c.save();c.translate(540,900);c.scale(z,z);c.translate(-tx,-ty);
+  c.fillStyle='rgba(0,0,0,.55)';c.fillRect(24,36,760,820);c.drawImage(P,0,0);
+  c.fillStyle='#2b2e33';c.fillRect(30,-16,700,18);c.fillStyle='rgba(255,255,255,.18)';c.fillRect(30,-16,700,3);for(let i=0;i<8;i++){c.strokeStyle='#9aa0a8';c.lineWidth=4;c.beginPath();c.arc(70+i*88,-4,10,Math.PI*.95,Math.PI*2.05);c.stroke();}
+  for(let j=0;j<4;j++){const d=16+j,kk=c1cl((u-.04-j*.1)/.09);if(kk>0){const[xx,yy]=CX11(d);crossD(c,xx,yy,kk,d);}}
+  const[ox,oy]=CX11(30),ck=c1cl((u-.48)/.42),fl=.85+.15*Math.sin(u*14);c.strokeStyle=`rgba(208,38,42,${fl})`;c.lineWidth=7;c.lineCap='round';c.beginPath();c.ellipse(ox,oy,46,40,0,-1.4,-1.4+TAU*ck);c.stroke();
+  const pa=c1cl((u-.86)/.25);if(pa>0){c.save();c.translate(ox+190,oy-8);c.rotate(-.06);c.scale(.8+.2*c1out(pa),.8+.2*c1out(pa));txt(c,'ПЕНСИЯ!',0,0,{font:'700 64px Cav',fill:'#c62026',a:pa});c.restore();}c.restore();
   const lx=540+(380-tx)*z,ly=900+(380-ty)*z;STD.lamp(c,lx-60,ly+120,1150,{c2:'#0e0b0a',k:.4});};
 
 // К15 · Миша профилем, в руке стакан; спереди справа — тёмный силуэт Макса (зеркально К10)
