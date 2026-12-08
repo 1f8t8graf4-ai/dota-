@@ -12,13 +12,15 @@
    Пол под героем едет со скоростью PP16.floorV(кто) (единицы рига в секунду) — тогда стопа опоры не скользит. */
 {
 const G2={
-  max:  {T:1.05,s:1.00,tl:6, hinge:.55,A:24,Ab:15,e:14,ef:22,k0:4,kl:16,lift:.42,look:-1,lag:.05,dip:0.02},
-  clown:{T:1.18,s:.90, tl:4, hinge:.25,A:14,Ab:10,e:16,ef:18,k0:8,kl:16, lift:.34,look:6, lag:.07,dip:0.015},
-  boss: {T:1.15,s:.82, tl:1, hinge:.6, A:13,Ab:9, e:18,ef:22,k0:5,kl:14, lift:.32,look:0, lag:.06,dip:0.012},
-  misha:{T:1.0, s:1.0, tl:5, hinge:.55,A:22,Ab:14,e:16,ef:24,k0:4,kl:16,lift:.42,look:-2,lag:.05,dip:0.02},
-  vadim:{T:1.0, s:.98, tl:4, hinge:.55,A:20,Ab:13,e:16,ef:22,k0:4,kl:15,lift:.4, look:0, lag:.05,dip:0.018},
-  yulia:{T:.94, s:.94, tl:7, hinge:.6, A:20,Ab:13,e:20,ef:30,k0:4,kl:15, lift:.42,look:-2,lag:.05,dip:0.018},
-  lesha:{T:1.25,s:.62, tl:9, hinge:.1, A:7, Ab:5, e:22,ef:24,k0:12,kl:18, lift:.26,look:9, lag:.08,dip:0.008}};
+  // v3 (08.12, разбор Gemini: «оба колена согнуты — крадутся»): опорная нога почти прямая (k0 1–2°, на загрузке 8–10°), локоть на махе вперёд сильнее,
+  // Лёша сутулится спиной (hinge 0, tl больше), а не коленями
+  max:  {T:1.05,s:1.00,tl:6, hinge:.55,A:24,Ab:15,e:16,ef:34,k0:1.5,kl:9, lift:.42,look:-1,lag:.05,dip:0.012},
+  clown:{T:1.18,s:.90, tl:5, hinge:.3, A:14,Ab:10,e:18,ef:28,k0:2.5,kl:10,lift:.34,look:6, lag:.07,dip:0.01},
+  boss: {T:1.15,s:.82, tl:1, hinge:.6, A:13,Ab:9, e:18,ef:26,k0:2,kl:8,   lift:.32,look:0, lag:.06,dip:0.008},
+  misha:{T:1.0, s:1.0, tl:5, hinge:.55,A:22,Ab:14,e:16,ef:32,k0:1.5,kl:9, lift:.42,look:-2,lag:.05,dip:0.012},
+  vadim:{T:1.0, s:.98, tl:4, hinge:.55,A:20,Ab:13,e:16,ef:30,k0:1.5,kl:9, lift:.4, look:0, lag:.05,dip:0.011},
+  yulia:{T:.94, s:.94, tl:7, hinge:.6, A:20,Ab:13,e:20,ef:38,k0:1.5,kl:9, lift:.42,look:-2,lag:.05,dip:0.012},
+  lesha:{T:1.25,s:.62, tl:14,hinge:0,  A:7, Ab:5, e:24,ef:32,k0:3,kl:10,  lift:.26,look:12,lag:.08,dip:0.006}};
 PP16.G2=G2;
 const gp=(k,o)=>Object.assign({},G2[typeof k==='string'?k:'max']||G2.max,o||{});
 const STANCE=.6;
@@ -62,7 +64,7 @@ PP16.walk2=(k,ph,o={})=>{const ch=PP16.ch(k),g=gp(k,o.g),s=PP16.stride2(k,o.g),l
 // стойка: вес на дальней ноге, ближнее колено чуть согнуто и стопа чуть вперёд; таз и корпус медленно качаются
 const S2={max:{tl:1,hinge:.5,look:0,a:[4,-3],e:[14,12],k:3},clown:{tl:4,hinge:.2,look:7,a:[6,2],e:[16,14],k:5},boss:{tl:-2,hinge:.6,look:-1,a:[2,-2],e:[16,16],k:3},
   misha:{tl:1,hinge:.5,look:0,a:[4,-2],e:[14,12],k:3},vadim:{tl:1,hinge:.5,look:1,a:[3,-3],e:[14,12],k:3},yulia:{tl:2,hinge:.55,look:-1,a:[3,-3],e:[16,13],k:3},
-  lesha:{tl:9,hinge:.05,look:10,a:[7,4],e:[22,20],k:8}};
+  lesha:{tl:13,hinge:0,look:12,a:[7,4],e:[24,22],k:3}};
 PP16.stand2=(k,t,o={})=>{const ch=PP16.ch(k),c=Object.assign({},S2[typeof k==='string'?k:'max']||S2.max,o.s||{}),lk=ch.lk,ph=o.ph||0;
   const br=t*TAU/3.8+ph,sw=Math.sin(t*TAU/5.3+ph*1.7),x=(o.hx||0)+.012*lk*sw;
   const kn=(c.k||3)+1.2*(.5+.5*sw),a=kn*Math.PI/180,hy=ch.AH+Math.sqrt(ch.LT*ch.LT+ch.LS*ch.LS+2*ch.LT*ch.LS*Math.cos(a))*.9995;

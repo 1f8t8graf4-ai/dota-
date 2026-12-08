@@ -95,6 +95,40 @@ const HP={
     th:{c:[[.08,.03],[.18,.05],[.27,.055],[.33,.05]],w:[.03,.024]},
     f:[{c:[[.36,.135],[.52,.128],[.63,.09],[.68,.035]],w:[.042,.032]},{c:[[.38,.105],[.55,.098],[.665,.055],[.71,-.005]],w:[.043,.033]},
        {c:[[.37,.07],[.535,.06],[.645,.018],[.685,-.035]],w:[.041,.032]},{c:[[.355,.03],[.50,.018],[.595,-.02],[.63,-.052]],w:[.037,.029]}]}};
+// хваты (08.12; Андрей снял запрет 01.12 на кисти с предметами): та же кисть, тыльной стороной к нам, пальцы обхватывают предмет;
+// предмет рисуется ЗА кистью (GRIP_PROP), пальцы не шевелятся. h.grip: 'relax' | 'fist' | 'pen' | 'glass' | 'phone' | 'folder'
+{const PH=HP.hang.palm,WR=(a,b,c,d)=>[{c:a,w:[.047,.035]},{c:b,w:[.048,.036]},{c:c,w:[.046,.035]},{c:d,w:[.041,.031]}];
+HP.relax=HP.hang;
+HP.fist={palm:PH,th:{c:[[.06,.10],[.17,.152],[.27,.162],[.36,.13]],w:[.06,.042]},
+  f:[{c:[[.33,.068],[.43,.07],[.478,.05]],w:[.049,.046]},{c:[[.35,.016],[.455,.016],[.497,-.004]],w:[.05,.047]},
+     {c:[[.345,-.038],[.445,-.04],[.482,-.06]],w:[.048,.045]},{c:[[.33,-.086],[.42,-.09],[.452,-.108]],w:[.043,.041]}]};
+HP.glass={palm:PH,th:{c:[[.08,.10],[.2,.155],[.31,.178],[.40,.186]],w:[.058,.036]},
+  f:WR([[.34,.07],[.48,.075],[.57,.068],[.61,.05]],[[.36,.016],[.505,.018],[.6,.01],[.64,-.008]],[[.355,-.04],[.49,-.042],[.58,-.05],[.615,-.066]],[[.34,-.088],[.455,-.092],[.535,-.102],[.565,-.116]])};
+HP.phone={palm:PH,th:{c:[[.08,.10],[.2,.155],[.31,.175],[.39,.18]],w:[.058,.036]},
+  f:WR([[.34,.07],[.47,.074],[.55,.066],[.585,.048]],[[.36,.016],[.495,.018],[.575,.01],[.61,-.008]],[[.355,-.04],[.48,-.042],[.56,-.05],[.59,-.066]],[[.34,-.088],[.45,-.092],[.52,-.102],[.548,-.116]])};
+HP.pen={palm:PH,th:{c:[[.07,.10],[.2,.15],[.33,.152],[.46,.122]],w:[.058,.035]},
+  f:[{c:[[.34,.07],[.47,.08],[.56,.07],[.6,.05]],w:[.046,.034]},{c:[[.35,.016],[.47,.018],[.535,0],[.552,-.02]],w:[.049,.04]},
+     {c:[[.345,-.038],[.45,-.04],[.5,-.058]],w:[.047,.042]},{c:[[.33,-.086],[.43,-.09],[.466,-.106]],w:[.042,.038]}]};
+HP.folder={palm:PH,th:{c:[[.07,.10],[.2,.15],[.33,.16],[.43,.15]],w:[.058,.036]},
+  f:WR([[.34,.07],[.48,.074],[.56,.06],[.59,.04]],[[.36,.016],[.5,.018],[.585,.004],[.61,-.016]],[[.355,-.04],[.485,-.042],[.565,-.054],[.59,-.072]],[[.34,-.088],[.45,-.092],[.52,-.104],[.545,-.12]])};}
+const GRIP_PROP={
+  glass(W2,s,far){const dk=c=>far?D.dark(c,.25):c,Q=a=>a.map(p=>[...W2(p),1]);
+    const t=(u0,u1,v)=>[[u0,v],[u1,v]];
+    D.fill(Q([[.37,-.2],[.69,-.2],[.72,.24],[.34,.24]]),rgba(dk('#c9d3dc'),.32));            // стекло
+    D.fill(Q([[.375,-.17],[.685,-.17],[.7,.03],[.36,.03]]),rgba(dk('#c77a1e'),.82));            // виски
+    D.fill(Q([[.36,.03],[.7,.03],[.7,.05],[.36,.05]]),rgba(dk('#e9a640'),.85));                 // поверхность
+    D.fill(Q([[.37,-.2],[.69,-.2],[.69,-.165],[.37,-.165]]),rgba(dk('#e8eef3'),.5));            // толстое дно
+    D.fill(Q([[.655,-.15],[.675,-.15],[.705,.2],[.684,.2]]),rgba('#ffffff',far?.2:.55));        // блик
+    D.line(Q(t(.34,.72,.24)),.012,rgba('#ffffff',far?.25:.6));},
+  phone(W2,s,far){const Q=a=>a.map(p=>[...W2(p),1]);D.fill(Q([[.33,-.22],[.67,-.22],[.67,.42],[.33,.42]]),far?'#0c0d10':'#16181d');
+    D.fill(Q([[.345,-.205],[.655,-.205],[.655,.405],[.345,.405]]),far?'#121418':'#22252c');
+    D.fill(Q([[.6,.33],[.64,.33],[.64,.39],[.6,.39]]),'#08090b');D.line(Q([[.33,.42],[.67,.42]]),.008,'rgba(255,255,255,.18)');},
+  pen(W2,s,far){const Q=a=>a.map(W2),a=[.2,.205],b=[.86,.072];D.line(Q([a,b]),.026,far?'#0d0e12':'#17181d');
+    D.line(Q([[.21,.203],[.31,.183]]),.03,far?'#7d6a35':'#c9a95a');D.line(Q([[.8,.084],[.86,.072]]),.018,far?'#6c7078':'#c5ccd6');
+    D.line(Q([[.34,.176],[.78,.088]]),.006,'rgba(255,255,255,.22)');},
+  folder(W2,s,far){const Q=a=>a.map(p=>[...W2(p),1]);D.fill(Q([[.4,-.62],[1.78,-.62],[1.78,.42],[.4,.42]]),far?'#2a2016':'#4a3826');
+    D.fill(Q([[.44,.4],[1.74,.4],[1.74,.44],[.44,.44]]),far?'#7d7a72':'#e9e5dc');
+    D.fill(Q([[.4,-.62],[.46,-.62],[.46,.42],[.4,.42]]),far?'#1d160f':'#35281b');}};
 const HSIDE=[[0,-.065],[.10,-.07],[.24,-.065],[.37,-.04],[.36,-.018],[.24,-.04],[.10,-.044],[0,-.038]];
 // палец: плавная линия через суставы (Катмулл-Ром), к кончику тоньше, у основания — костяшка, кончик круглый
 function fingerPoly(c,w0,w1){const n=c.length,S=[];
@@ -108,7 +142,7 @@ function fingerPoly(c,w0,w1){const n=c.length,S=[];
   const dt=dir(m-1),a0=Math.atan2(dt[1],dt[0]),tip=[];for(let i=1;i<6;i++){const a=a0+Math.PI/2-Math.PI*i/6;tip.push([S[m-1][0]+Math.cos(a)*w1,S[m-1][1]+Math.sin(a)*w1]);}
   const db=dir(0),b0=Math.atan2(db[1],db[0]),base=[];for(let i=1;i<6;i++){const a=b0-Math.PI/2-Math.PI*i/6;base.push([S[0][0]+Math.cos(a)*w0,S[0][1]+Math.sin(a)*w0]);}
   const out=[...L,...tip,...Rr.slice().reverse(),...base];out.L=L;out.R=Rr;out.tip=tip;return out;}
-function handGeo(h){const k=ss(0,1,h.k),A=HP.hang,B=HP.flat,lp=(a,b)=>a.map((p,i)=>[mix(p[0],b[i][0],k),mix(p[1],b[i][1],k)]);
+function handGeo(h){const G=h.grip&&HP[h.grip],k=G?0:ss(0,1,h.k),A=G||HP.hang,B=G||HP.flat,lp=(a,b)=>a.map((p,i)=>[mix(p[0],b[i][0],k),mix(p[1],b[i][1],k)]);
   const f=h.lift||[0,0,0,0];   // кончики пальцев приподняты (указательный, средний, безымянный, мизинец)
   const fin=(a,b,li)=>{const c=lp(a.c,b.c);for(let j=1;j<c.length;j++)c[j][1]+=li*j/(c.length-1);return{c,w:[mix(a.w[0],b.w[0],k),mix(a.w[1],b.w[1],k)]};};
   const d=h.d,m=[d[1],-d[0]],s=h.s,W2=p=>[h.W[0]+(d[0]*p[0]+m[0]*p[1])*s,h.W[1]+(d[1]*p[0]+m[1]*p[1])*s];
@@ -116,6 +150,7 @@ function handGeo(h){const k=ss(0,1,h.k),A=HP.hang,B=HP.flat,lp=(a,b)=>a.map((p,i
   const fp=(q)=>{const P=fingerPoly(q.c,q.w[0],q.w[1]),o=P.map(W2);o.L=P.L.map(W2);o.R=P.R.map(W2);o.tip=P.tip.map(W2);return o;};
   return{palm:lp(A.palm,B.palm).map(W2),th:fp(T),f:F.map(fp),side:HSIDE.map(W2),W2,k};}
 function drawHand(h,col,far){const g=handGeo(h),sk=far?[D.dark(col[0],.2),D.dark(col[1],.2)]:col,o=.012*h.s;
+  if(h.grip&&GRIP_PROP[h.grip])GRIP_PROP[h.grip](g.W2,h.s,far,h);
   // вся кисть — один силуэт и одна тень; пальцы различаются выемками силуэта и короткой тенью от среднего сустава к кончику
   const U=new Path2D();U.addPath(D.path(g.palm));U.addPath(D.path(g.th));for(const f of g.f)U.addPath(D.path(f));
   G2.fillStyle=sk[1];G2.fill(U);G2.save();G2.clip(U);G2.translate(-o*1.2*CAM.S,o*.75*CAM.S);G2.fillStyle=sk[0];G2.fill(U);G2.restore();
@@ -167,7 +202,7 @@ function arm(ch,R,S,A,far){const lean=R.th[2];
   const El=V.add(S,V.mul(d1,ch.AU)),Wr=V.add(El,V.mul(d2,ch.AF));
   const k=A.k||0,ha=Math.atan2(d2[1],d2[0])+(A.dev||0)*DG,fa=(A.dir!=null?A.dir:180)*DG;
   let da=fa-ha;while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;const hd=ha+da*ss(0,1,k);
-  const hand={W:V.add(Wr,V.mul(d2,.02*ch.hk)),d:[Math.cos(hd),Math.sin(hd)],k,s:ch.hk,lift:A.lift};
+  const hand={W:V.add(Wr,V.mul(d2,.02*ch.hk)),d:[Math.cos(hd),Math.sin(hd)],k,s:ch.hk,lift:A.lift,grip:A.grip};
   return{S,El,Wr,d1,d2,hand};}
 
 // ---------------- рисование ----------------
@@ -679,6 +714,17 @@ function handSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
     if(ch.cuff==='shirt'){const w0=V.add(W0,V.mul(fo,-.02));D.fill([[...V.add(w0,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,-we*.94)),1],[...V.add(w0,V.mul(n,-we*.94)),1]],pl.shirt[0]);}
     txt(c,nm,cx,cy+235,{font:'600 30px Man',fill:'rgba(240,240,245,.85)'});});
   txt(c,'Кисть: один силуэт, пальцы согнуты',540,90,{font:'700 40px Man',fill:'#ffd23f'});}
+
+function gripSheet(){const c=G2;c.fillStyle='#1b202b';c.fillRect(0,0,W,H);
+  const items=[['расслабленная','relax',-90],['кулак','fist',-90],['ручка','pen',180],['стакан','glass',180],['телефон','phone',180],['папка','folder',-90]];
+  items.forEach(([nm,gr,deg],i)=>{const cx=270+(i%2)*540,cy=360+Math.floor(i/2)*560,S=420;CAM={ox:cx,oy:cy,S,cx:0};setCam();
+    const ch=CHS.max,pl=pal(ch),a=deg*DG,d=[Math.cos(a),Math.sin(a)],W0=deg===180?[.25,0]:[0,.3];
+    const fo=V.mul(d,-1),n=V.perp(fo),we=ch.armW[2][2][1],w1=V.add(W0,V.mul(fo,.05)),w2=V.add(W0,V.mul(fo,.5));
+    drawHand({W:V.add(W0,V.mul(fo,-.02)),d,k:0,s:ch.hk,grip:gr},pl.skin,false);
+    D.cel([[...V.add(w1,V.mul(n,we)),1],[...V.add(w2,V.mul(n,we*1.12)),1],[...V.add(w2,V.mul(n,-we*1.12)),1],[...V.add(w1,V.mul(n,-we)),1]],pl.suit,.02,.01);
+    const w0=V.add(W0,V.mul(fo,-.02));D.fill([[...V.add(w0,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,we*.94)),1],[...V.add(w1,V.mul(n,-we*.94)),1],[...V.add(w0,V.mul(n,-we*.94)),1]],pl.shirt[0]);
+    txt(c,nm,cx,cy+240,{font:'600 30px Man',fill:'rgba(240,240,245,.85)'});});
+  txt(c,'Хваты: кисть та же, предмет за пальцами',540,90,{font:'700 40px Man',fill:'#ffd23f'});}
 
 // ---------------- ролик 30 с: глава 01 «Все хотят» на новых героях (стиль film) ----------------
 // [начало, кадр, место, фраза (*ключевое*), переход В этот кадр, высота субтитра]
@@ -1352,6 +1398,7 @@ CLIP.draw=(c,t)=>{G2=c;D.setG(c);D.mode('cel');
   if(STY==='v12')return v12(t);
   if(STY==='v13')return v13(t);
   if(STY==='hands')return handSheet();
+  if(STY==='grips')return gripSheet();
   if(STY==='line'){lineup(t);vig(c,.3);grain(c,Math.floor(t*30),.03);return;}
   if(STY==='cl'){closeup(t,Q.get('who'));vig(c,.3);return;}
   if(STY==='heads')return heads(t);

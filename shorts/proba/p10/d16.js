@@ -22,7 +22,7 @@ DV.ph=(c,u,S)=>{c.fillStyle=lg(c,0,0,0,H,[[0,'#151a22'],[1,'#07090c']]);c.fillRe
 DV.shot=(x,i,tp,M)=>{const S=DV.shots[i];if(!S)return;reset(x);x.fillStyle='#000';x.fillRect(0,0,W,H);if(M)x.setTransform(M);
   const f=DV.sc[S.k]||DV.ph;x.save();try{f(x,tp-S.a,S,tp);}catch(e){console.error('К'+S.k+': '+(e&&e.stack||e));}x.restore();reset(x);};
 /* ---------- переходы: DV.tr[k]=[вид, аргумент] — переход В кадр k ---------- */
-const TW16={cut:[0,.22],hard:[0,0],lids:[.38,.45],whip:[.17,.17],whipv:[.17,.17],dive:[.32,.3],flash:[.1,.28],train:[.22,.22],fade:[.25,.25]};
+const TW16={portal:[.2,.2],cut:[0,.22],hard:[0,0],lids:[.38,.45],whip:[.17,.17],whipv:[.17,.17],dive:[.32,.3],flash:[.1,.28],train:[.22,.22],fade:[.25,.25]};
 function trDV(c,tp,i,tb,T){const A=i-1,B=i,[kind,arg]=T,w=TW16[kind],pre=tp<tb;
   if(kind==='cut'){const k=c1cl((tp-tb)/w[1]),z=1+.06*Math.pow(1-k,2),x=DV.buf(0);DV.shot(x,B,tp);const sh=6*(1-k)*Math.sin(tp*90);
     c.save();c.translate(540+sh,960);c.scale(z,z);c.translate(-540,-960);c.drawImage(x.canvas,0,0);c.restore();return;}
@@ -38,6 +38,10 @@ function trDV(c,tp,i,tb,T){const A=i-1,B=i,[kind,arg]=T,w=TW16[kind],pre=tp<tb;
       if(k>.15){c.save();c.globalAlpha=.26;for(const zz of [1.06,1.13]){c.save();c.translate(540,960);c.scale(zz,zz);c.translate(-540,-960);c.drawImage(x.canvas,0,0);c.restore();}c.restore();}return;}
     const k=c1cl((tp-tb)/w[1]),x=DV.buf(1);DV.shot(x,B,tp);const z=1+.3*Math.pow(1-k,2);c.save();c.translate(540,960);c.scale(z,z);c.translate(-540,-960);c.drawImage(x.canvas,0,0);c.restore();
     if(k<.6){c.save();c.globalAlpha=.22*(1-k/.6);c.translate(540,960);c.scale(z*1.08,z*1.08);c.translate(-540,-960);c.drawImage(x.canvas,0,0);c.restore();}return;}
+  if(kind==='portal'){const d=w[0],p=c1cl((tp-(tb-d))/(2*d)),e=eio(p),a=DV.buf(0),b=DV.buf(1);DV.shot(a,A,tp);DV.shot(b,B,tp);   // шторка из центра: кадр расходится створками
+    const z=lp(1.16,1,c1out(p));c.save();c.translate(540,960);c.scale(z,z);c.translate(-540,-960);c.drawImage(b.canvas,0,0);c.restore();const g=e*580;
+    c.save();c.beginPath();c.rect(0,0,Math.max(0,540-g),H);c.clip();c.drawImage(a.canvas,-g,0);c.restore();c.save();c.beginPath();c.rect(540+g,0,W,H);c.clip();c.drawImage(a.canvas,g,0);c.restore();
+    if(p>0&&p<1){c.save();c.globalCompositeOperation='screen';for(const x of [540-g,540+g]){c.fillStyle=lg(c,x-40,0,x+40,0,[[0,'rgba(0,0,0,0)'],[.5,`rgba(255,226,170,${.7*(1-p)})`],[1,'rgba(0,0,0,0)']]);c.fillRect(x-40,0,80,H);}c.restore();}return;}
   if(kind==='flash'){const x=DV.buf(0);DV.shot(x,pre?A:B,tp);c.drawImage(x.canvas,0,0);const k=pre?c1cl((tp-(tb-w[0]))/w[0]):1-c1cl((tp-tb)/w[1]);
     c.save();c.globalCompositeOperation='screen';c.globalAlpha=Math.pow(k,1.4);c.fillStyle=arg||'#3d6bff';c.fillRect(0,0,W,H);c.restore();return;}
   if(kind==='fade'){const a=DV.buf(0),b=DV.buf(1);DV.shot(a,A,tp);DV.shot(b,B,tp);const k=c1cl((tp-(tb-w[0]))/(w[0]+w[1]));c.drawImage(a.canvas,0,0);c.globalAlpha=eio(k);c.drawImage(b.canvas,0,0);c.globalAlpha=1;return;}

@@ -15,7 +15,7 @@ if(WK){
     txt(c,WK===1?'ШАГ':'СТОЙКА',540,70,{font:'900 46px Mont',fill:'#fff'});
     const rows=[['БЫЛО',900],['СТАЛО',1800]];
     rows.forEach(([lab,y],r)=>{txt(c,lab,40,y-H0-40,{font:'800 34px Mont',fill:r?'#ffd23f':'rgba(255,255,255,.6)',align:'left'});
-      HEROES.forEach((k,i)=>{const ch=PP16.ch(k),h=H0*top(k)/top('max'),S=h/ch.top_y,x=colW*(i+.5);let P,V=0;
+      HEROES.forEach((k,i)=>{const ch=PP16.ch(k),h=H0*top(k)/top('max'),S=h/ch.top_y,x=colW*(i+.5)+34;let P,V=0;
         if(WK===1){if(r===0){const T=PP16.period(k),s=1.75*ch.lk;P=PP16.walk(k,t/T);V=s/(.5*T);}
           else{const T=PP16.period(k);P=PP16.walk2(k,t/T);V=PP16.floorV(k);}}
         else P=r===0?PP16.stand(k,t):PP16.stand2(k,t,{ph:i*1.3});

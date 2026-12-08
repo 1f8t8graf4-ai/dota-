@@ -13,7 +13,7 @@ const PP16={};
 {
 const Z=()=>window.D10P;
 const BF=[];const bf=i=>{if(!BF[i])BF[i]=mk(W,H);const x=BF[i].getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.filter='none';x.clearRect(0,0,W,H);return x;};
-PP16.ch=k=>{const Q=Z();if(typeof k!=='string')return k;if(k==='clown'){if(!PP16._cl)PP16._cl=Object.assign({},Q.CHS.max,{nm:'Клоун',clown:1});return PP16._cl;}return Q.CHS[k];};
+PP16.ch=k=>{const Q=Z();if(typeof k!=='string')return k;if(k==='clown'){if(!PP16._cl)PP16._cl=Object.assign({},Q.CHS.max,{nm:'Клоун',clown:1,hk:.86});return PP16._cl;}return Q.CHS[k];};
 PP16.stand=(k,t,o={})=>{const ch=PP16.ch(k),br=t*TAU/3.6+(o.ph||0),x=o.hx||0;
   return Object.assign({hx:x,tl:o.tl!=null?o.tl:1.5,hinge:.5,look:o.look||0,br,fn:[x+.14*ch.lk,ch.AH],ff:[x-.12*ch.lk,ch.AH+Z().FAR.gy],
     an:Object.assign({a1:3+.9*Math.sin(br),e:11},o.an||{}),af:Object.assign({a1:-4+.9*Math.sin(br+.6),e:13},o.af||{})},o.P||{});};
@@ -38,7 +38,7 @@ function clownFace(g,Q,R,t){const P=a=>a.map(p=>Q.pix(Q.headPt(R,p)));const fill
   // красный нос и рот
   const[nq,nr]=dot([-.36,.31],.075,'#d3232b');g.beginPath();g.arc(nq[0]-nr*.3,nq[1]-nr*.35,nr*.32,0,TAU);g.fillStyle='rgba(255,220,220,.75)';g.fill();
   fill([[-.31,.215],[-.24,.2],[-.2,.225],[-.24,.23],[-.3,.235]],'#c8202a');}
-PP16.fig=(c,k,P,o={})=>{const Q=Z(),ch=PP16.ch(k),S=o.h/ch.top_y,dx=o.x-W/2,cam={S,ox:W/2-P.hx*S,oy:o.y,cx:0};
+PP16.fig=(c,k,P,o={})=>{const Q=Z(),ch=PP16.ch(k),S=o.h/ch.top_y,bx=o.bx??W/2,dx=o.x-bx,cam={S,ox:bx-P.hx*S,oy:o.y,cx:0};   // o.bx — где таз в буфере (рука вперёд не обрезается)
   const g=bf(0);Q.use(g,cam);const R=Q.build(ch,P);const rest=ch.clown?clownOn():null;
   try{if(o.shadow)Q.shadowOf(R,o.shadow);Q.drawPerson(R,{blink:o.blink||0});if(ch.clown)clownFace(g,Q,R,o.t||0);if(o.prop)o.prop(g,R,Q);}finally{if(rest)rest();}
   const fx=p=>{const X=p[0]+dx;return o.flip?[2*o.x-X,p[1]]:[X,p[1]];};R.scr={hn:fx(Q.pix(R.AN.hand.W)),hf:fx(Q.pix(R.AF.hand.W)),dn:R.AN.hand.d,df:R.AF.hand.d,head:fx(Q.pix(R.JA)),S,
