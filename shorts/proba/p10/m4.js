@@ -134,13 +134,16 @@ function headBack(c,e,lw){
 
 // ---------- кисть-блок ----------
 function hand(c,w,d,side,s,lw,kind,dk){const sk=dk?'#9a7462':M.skin,ss=dk?'#7a5849':M.skinSh;// w — запястье (экран), d — куда пальцы, side — с какой стороны большой палец (±1), s — px на метр
-  const L=.168*s,W=.08*s,a=Math.atan2(d[1],d[0]);c.save();c.translate(w[0],w[1]);c.rotate(a-Math.PI/2);c.scale(side||1,1);
-  const curl=kind==='fist'?.55:.82;
-  const palm=c2=>{c2.beginPath();c2.moveTo(-W*.48,-.01*s);c2.lineTo(-W*.52,L*.5);c2.quadraticCurveTo(-W*.5,L*curl,-W*.05,L*curl+W*.04);c2.quadraticCurveTo(W*.5,L*curl,W*.48,L*.56);c2.lineTo(W*.44,-.01*s);c2.closePath();};
-  const thumb=c2=>{c2.beginPath();c2.moveTo(W*.36,L*.12);c2.quadraticCurveTo(W*.72,L*.3,W*.5,L*.58);c2.quadraticCurveTo(W*.28,L*.6,W*.22,L*.42);c2.closePath();};
-  cel(c,palm,sk,ss,W*.22,lw);
-  line(c,[[-W*.38,L*.6],[W*.1,L*.64]],lw*.9,ss);
-  cel(c,thumb,sk,ss,W*.1,lw);
+  // v4.4: ладонь + четыре пальца (видны раздельно у кончиков) + отдельный большой палец, одной формой без швов
+  const L=.17*s,W=.074*s,a=Math.atan2(d[1],d[0]);c.save();c.translate(w[0],w[1]);c.rotate(a-Math.PI/2);c.scale(side||1,1);
+  const fist=kind==='fist',fx=[-.36,-.12,.12,.35],fl=fist?[.6,.64,.63,.58]:[.9,.98,.95,.84],fw=W*.27;
+  const sh=c2=>{c2.beginPath();c2.moveTo(-W*.4,0);c2.lineTo(W*.42,0);c2.quadraticCurveTo(W*.56,L*.25,W*.5,L*.46);c2.lineTo(-W*.5,L*.48);c2.quadraticCurveTo(-W*.52,L*.22,-W*.4,0);c2.closePath();
+    fx.forEach((x,i)=>{const cx=x*W*1.1,y0=L*.36,h=L*fl[i]-y0;c2.moveTo(cx+fw/2,y0);c2.roundRect(cx-fw/2,y0,fw,h,fw/2);});
+    const tx=W*(fist?.4:.5),ty=L*(fist?.32:.34),tr=fist?.5:.42,ra=L*(fist?.15:.2),rb=W*.14;c2.moveTo(tx+Math.cos(tr+Math.PI/2)*ra,ty+Math.sin(tr+Math.PI/2)*ra);c2.ellipse(tx,ty,rb,ra,tr,0,Math.PI*2);};
+  cel(c,sh,sk,ss,W*.16,lw);
+  // щели между пальцами — только у кончиков, ногтей нет
+  for(let i=0;i<3;i++){const x=(fx[i]+fx[i+1])/2*W*1.1;line(c,[[x,L*(fist?.5:.66)],[x,L*Math.min(fl[i],fl[i+1])-fw*.15]],lw*.75,ss);}
+  if(fist)line(c,[[-W*.5,L*.5],[W*.46,L*.48]],lw*.7,ss);
   c.restore();}
 
 // ---------- Макс целиком ----------
@@ -170,8 +173,8 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
   // нога: носок, туфля, брючина
   const drawLeg=(sd,dk)=>{const lb=dk?'#2f3444':M.suit,ls=dk?'#21252f':M.suitSh;const kn=J['knee'+sd],an=J['ankle'+sd],hp=J['hip'+sd];
     const bend=Math.acos(Math.max(-1,Math.min(1,dt(nr(v(kn,hp)),nr(v(an,kn))))))/DEG;
-    const hem=va(an,vm(nr(v(kn,an)),bend>55?.085:.012));
-    if(bend>55){const sk=ribbon([P2(C,an),P2(C,hem)].map(p=>p),[.07*s0,.072*s0]);cel(c,PL(sk),M.sock,'#060607',0,lw);}
+    const hem=va(an,vm(nr(v(kn,an)),bend>55?.035:.012));
+    if(bend>55){const sk=ribbon([P2(C,an),P2(C,hem)].map(p=>p),[.058*s0,.06*s0]);cel(c,PL(sk),M.sock,'#060607',0,lw);}
     const Ft=F['foot'+sd],T=F['toes'+sd],ah=MO.dims.ankleH,he=MO.dims.heel,tb=MO.dims.toe-MO.dims.ball;
     // туфля из двух частей — пятка с подъёмом и носок: на перекате носок лежит на полу, ботинок гнётся в подъёме (v4.2)
     const bz=MO.dims.ball,by=-ah*.85,sa=[],sb=[];for(const x of [-.045,.045]){sa.push(ap(Ft,[x,-ah-.002,-he+.006]),ap(Ft,[x*.9,-.035,-he+.004]),ap(Ft,[x,-.022,.035]),ap(Ft,[x*.9,-.012,-.02]),ap(Ft,[x*1.02,by-.013,bz-.01]),ap(Ft,[x*.8,by+.016,bz-.03]));
@@ -193,6 +196,7 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
   // --- порядок: дальняя рука, ноги, шея, пиджак, детали, голова, ближняя рука
   if(farA)drawArm(farA,false,!o.noDark);
   legs.forEach((sd,i)=>drawLeg(sd,i===0&&Math.abs(zH.L-zH.R)>.05&&!o.noDark));
+  if(facing>-.35){const cr=hull([...ell(F.neck,-.022,.058,.054,-.004,18),...ell(F.neck,.012,.054,.05,.0,18)].map(p=>P2(C,p)));cel(c,PL(cr),M.shirtSh,'#8e9098',0,lw);}
   const nk=hull([...ell(F.neck,0,.054,.05,-.004,16),...ell(F.neck,.05,.048,.046,.0,16),...ell(F.head,.018,.051,.048,-.012,16)].map(p=>P2(C,p)));cel(c,PL(nk),M.skin,M.skinSh,.035*s0,lw);
   // тень от подбородка на шее
   c.save();pth(c,nk);c.clip();const ch=P2(C,ap(F.head,[0,-.035,.03]));c.beginPath();c.ellipse(ch[0],ch[1],.07*s0,.035*s0,0,0,TAU);c.fillStyle=M.skinSh;c.fill();c.restore();
@@ -215,6 +219,12 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
     line(c,[A([sx*.05,.31,.07]),A([sx*.11,.2,.11]),A([sx*.04,.01,.135])],lw*.8);
     pth(c,[Pv([sx*.1,-.035,.128]),Pv([sx*.18,-.04,.06]),Pv([sx*.18,-.065,.06]),Pv([sx*.1,-.06,.128])]);c.fillStyle=M.suitSh;c.fill();}
   c.restore();
+  // v4.4: воротник рубашки обнимает шею — между подбородком и вырезом больше нет синей перемычки пиджака
+  if(facing>-.35){// передняя половина воротника — полоса поверх шеи (задняя нарисована до шеи)
+    const nC=nr(v(C.eye,ap(F.neck,[0,0,0]))),NA=36,fr=[];for(let k=0;k<NA;k++){const a=k/NA*TAU,nw=[F.neck.R[0]*Math.cos(a)+F.neck.R[2]*Math.sin(a),F.neck.R[3]*Math.cos(a)+F.neck.R[5]*Math.sin(a),F.neck.R[6]*Math.cos(a)+F.neck.R[8]*Math.sin(a)];fr.push(dt(nw,nC)>-.05);}
+    let st=fr.findIndex((f,k)=>f&&!fr[(k+NA-1)%NA]);if(st<0)st=0;const idx=[];for(let k=0;k<NA;k++){const j=(st+k)%NA;if(!fr[j])break;idx.push(j);}
+    const rp=(y,rx,rz,a)=>P2(C,ap(F.neck,[Math.cos(a)*rx,y,Math.sin(a)*rz])),band=[...idx.map(j=>rp(-.022,.058,.054,j/NA*TAU)),...idx.slice().reverse().map(j=>rp(.012,.054,.05,j/NA*TAU))];
+    if(band.length>4)cel(c,PL(band),M.shirt,M.shirtSh,.008*s0,lw);}
   // голова
   const Hd=F.head,hc=prj(C,ap(Hd,[0,.088,.012])),hs=hc[3],sd=col(Hd.R,0),up=col(Hd.R,1);
   // ракурс — по оси «ухо-ухо» (она не сбивается, когда голова кивает), наклон — по оси «шея-макушка»
@@ -231,13 +241,13 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
 const CH=mk(1080,1920),CHX=CH.getContext('2d'),RM=mk(1080,1920),RMX=RM.getContext('2d');
 function figure(c,pose,C,o,rim,rw){reset(CHX);CHX.clearRect(0,0,1080,1920);((o&&o.draw)||maxDraw)(CHX,pose,C,o||{});
   reset(RMX);RMX.clearRect(0,0,1080,1920);RMX.drawImage(CH,0,0);RMX.globalCompositeOperation='source-in';RMX.fillStyle=rim;RMX.fillRect(0,0,1080,1920);
-  RMX.globalCompositeOperation='destination-out';RMX.drawImage(CH,-rw,rw*.35);
+  RMX.globalCompositeOperation='destination-out';RMX.drawImage(CH,-rw*.55,rw*.2);
   // свет только сверху: голова, плечи, спина; к коленям гаснет, туфли и дальняя нога — без обводки
   const J=pose.J,yH=prj(C,J.head)[1],yP=prj(C,J.pelvis)[1],yK=(prj(C,J.kneeL)[1]+prj(C,J.kneeR)[1])/2,yA=Math.max(prj(C,J.ankleL)[1],prj(C,J.ankleR)[1]);
   const st=[[yH-200,1],[yP,.8],[yK,.14],[yA-10,0]],y0=st[0][0],y1=st[3][0];
   RMX.globalCompositeOperation='destination-in';RMX.fillStyle=lg(RMX,0,y0,0,y1,st.map(([y,a])=>[Math.max(0,Math.min(1,(y-y0)/(y1-y0))),`rgba(0,0,0,${a})`]));RMX.fillRect(0,0,1080,1920);
   RMX.globalCompositeOperation='source-over';
-  c.drawImage(CH,0,0);c.save();c.globalAlpha=.72;c.drawImage(RM,0,0);c.restore();}
+  c.drawImage(CH,0,0);c.save();c.globalAlpha=.5;c.drawImage(RM,0,0);c.restore();}
 function camFig(cx,floorY,figPx,yawCam,eyeH){const d=9,a=(yawCam||0)*DEG,eh=eyeH||1.0,C=cam([Math.sin(a)*d,eh,Math.cos(a)*d],[0,.92,0],figPx*d/1.78,cx,960);
   const y0=prj(C,[0,0,0])[1];C.cy+=floorY-y0;return C;}
 
