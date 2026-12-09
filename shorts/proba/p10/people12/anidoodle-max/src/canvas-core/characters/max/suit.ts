@@ -66,5 +66,7 @@ export const jacket = (r: Rig, spec: BodySpec, o: { role: string; inflate: numbe
   const hem = { c: mid, R: fromCols(sideA, dn, fwdA), r: [(0.62 + o.hemFlare + spread * 0.25) * hh, 0.05 * hh, (0.46 + o.hemFlare * 0.8 + spread * 0.18) * hh] as V3 };
   const pecs = SIDES.map((s) => blob(r, spec.torsoSided[0], s, o.inflate));
   const trap = SIDES.map((s) => blob(r, ["chest", [0.24, 1.13, -0.08], [0.25, 0.14, 0.17]], s, 0.012));
-  return { id: "coat", role: o.role, groups: [{ blobs: [...torso, hips[1], hem], mode: "chain" as const }, { blobs: [...pecs, ...trap], mode: "each" as const }], over: ["torso", "hips", "thighL", "thighR"], depthAt: r.joints.lumbar };
+  // the padded shoulder: one flat line from the collar out over the sleeve head
+  const pad = SIDES.map((s) => blob(r, ["chest", [0.6, 1.04, -0.03], [0.28, 0.12, 0.24]], s, 0.02));
+  return { id: "coat", role: o.role, groups: [{ blobs: [...torso, hips[1], hem], mode: "chain" as const }, { blobs: [...pecs, ...trap, ...pad], mode: "each" as const }], over: ["torso", "hips", "thighL", "thighR", ...(dn[1] > 0.75 ? ["legL", "legR"] : [])], depthAt: r.joints.lumbar };
 };

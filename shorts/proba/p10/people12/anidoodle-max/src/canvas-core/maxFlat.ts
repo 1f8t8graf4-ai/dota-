@@ -35,7 +35,7 @@ export const drawMaxFlat = (ctx: Ctx, _frame: number, env: Env) => {
   cell(120, 2300, 1000, 1180, () => { const p = holdCup(), r = rigFor(THEO_SPEC, p), t = mix3(r.joints.wristR, r.joints.head, 0.5), cam = camera(add(t, [-0.24, 0.06, 1.15]), t, 1250, 620, 2880); draw(withProps(max.toScene(p, cam), cam, mug(p))); });
   [[0, 0], [35, 0], [90, 0]].forEach(([yaw], i) => {
     const x = 1160 + i * 680;
-    cell(x, 2300, 640, 1180, () => { const p: Pose = { ...relaxed(0), joints: { ...relaxed(0).joints, headTurn: 0 }, expression: i === 1 ? { smile: 0.2 } : {} }, r = rigFor(THEO_SPEC, p), t = add(r.joints.head, [0, -0.04, 0]), a = (yaw * Math.PI) / 180, cam = camera(add(t, [Math.sin(a) * 1.4, 0, Math.cos(a) * 1.4]), t, 3000, x + 320, 2880); draw(only(max.toScene(p, cam), /^(head|nose|earL|earR|hair|neck|neckSkin|coat|torso|shirtFront|sleeveL|sleeveR|upperArmL|upperArmR)$/)); });
+    cell(x, 2300, 640, 1180, () => { const p: Pose = { ...relaxed(0), joints: { ...relaxed(0).joints, headTurn: 0 }, expression: i === 1 ? { smile: 0.2 } : {} }, r = rigFor(THEO_SPEC, p), t = add(r.joints.head, [0, -0.04, 0]), a = (yaw * Math.PI) / 180, cam = camera(add(t, [Math.sin(a) * 1.4, 0, Math.cos(a) * 1.4]), t, 3000, x + 320, 2880); draw(only(max.toScene(p, cam), /^(head|nose|lips|earL|earR|hair|neck|neckSkin|coat|torso|shirtFront|sleeveL|sleeveR|upperArmL|upperArmR)$/)); });
   });
 };
 export const maxFlat: Film = { meta: { title: "Max flat", W, H, fps: 30, bpm: 120, durationFrames: 1 }, assets: { images: {} }, shots: [{ id: "sheet", start: 0, end: 1, draw: drawMaxFlat }] };
