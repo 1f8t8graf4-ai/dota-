@@ -60,6 +60,7 @@ function doll(c,x,y,s,P,S){
     fs(c,P.hair,lw);c.restore();}
   // --- капюшон с мехом / воротник ---
   if(!mx){c.save();c.translate(0,S.br);fur(c,P,lw);c.restore();}
+  if(!S.noLegs){
   // --- ноги ---
   const LGc=mx?P.suit:P.jeans,LGs=mx?P.suitSh:P.jeansSh;
   for(const sx of [-1,1]){limb(c,[[sx*3.9,-47],[sx*3.5,-24],[sx*3.3,-3.2]],[mx?7.4:6.6,mx?6.0:5.0],LGc,lw);}
@@ -71,6 +72,7 @@ function doll(c,x,y,s,P,S){
     c.beginPath();c.moveTo(-3.2,.6);c.lineTo(3.2,.6);c.lineWidth=lw*.8;c.strokeStyle=mx?'#55525a':P.sole;c.stroke();
     if(!mx){c.beginPath();c.moveTo(-1.1,-2.2);c.lineTo(1.1,-2.2);c.moveTo(-1.3,-1.3);c.lineTo(1.3,-1.3);c.lineWidth=lw*.6;c.strokeStyle='#c9c2b6';c.stroke();}
     c.restore();}
+  }
   c.save();c.translate(0,S.br);
   // --- шея ---
   rr(c,-2.15,-81.5+hb,4.3,8,1);fs(c,P.skin,lw);
