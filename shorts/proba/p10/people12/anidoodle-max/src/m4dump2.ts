@@ -6,7 +6,8 @@ import { planWalk, walkAt } from "./canvas-core/character/human/walk";
 import { THEO_DIMS, relaxed, sit, contra } from "./canvas-core/characters/theo/poses";
 import { rigFor } from "./canvas-core/character/human/figure";
 import { THEO_SPEC } from "./canvas-core/characters/theo";
-import { stand, reach } from "./canvas-core/character/human/balance";
+import { stand, reach, centreOfMass } from "./canvas-core/character/human/balance";
+import { fk } from "./canvas-core/character/human/skeleton";
 import { dimsFromCanon } from "./canvas-core/character/human/skeleton";
 import { DEG, add, mul, type V3 } from "./canvas-core/character/math3";
 import type { Pose } from "./canvas-core/character/types";
@@ -22,20 +23,21 @@ const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
 const lv = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2], b[2], u)];
 const mixJ = (A: Record<string, number>, B: Record<string, number>, u: number) => { const o: Record<string, number> = {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) o[k] = lerp(A[k] ?? 0, B[k] ?? 0, u); return o; };
 const fwdOf = (yaw: number): V3 => [Math.sin(yaw * DEG), 0, Math.cos(yaw * DEG)], leftOf = (yaw: number): V3 => [Math.cos(yaw * DEG), 0, -Math.sin(yaw * DEG)];
-const LEAN = 2.5; // корпус вперёд в шаге, градусы
+const LEAN = 0; // корпус вперёд в шаге, градусы
 // ---------- шаг v4.2 (разбор Gemini 09.12): без «полуприседа» ----------
 // Таз больше не едет по прямой с поджатыми коленями: каждый кадр поднимаем его настолько, насколько дают ноги —
 // опорная почти прямая (колено KS°), в середине опоры корпус выше, в двойной опоре ниже (синусоида сама из геометрии).
 // Стопа: отрыв пятки не круче PUSH° (было 38°), мах рук сильнее, локоть сгибается у руки, что идёт вперёд.
-const KS = 9, WS = { armSwing: 30, push: 30, heel: 16, lift: 0.72 };
+const KS = 9, WS = { armSwing: 16, push: 28, heel: 14, lift: 0.7, twist: 8 };
 const legLen = (k: number) => Math.sqrt(D.thigh ** 2 + D.shin ** 2 + 2 * D.thigh * D.shin * Math.cos(k * DEG)), LMAX = legLen(KS);
-const PATH = { origin: [0, 0, 0] as V3, dir: [1, 0, 0] as V3 };
+const PATH = { origin: [0, 0, 0] as V3, dir: [1, 0, 0] as V3 }, PATHS = new Map<any, any>(); // у прогона своя дорожка — ближе к камере, стул позади
+const pathOf = (plan: any) => PATHS.get(plan) ?? PATH;
 const wBase = (): Pose => ({ ...relaxed(90), joints: { ...relaxed(90).joints, spineBend: LEAN, neckBend: -1 } });
 // перекат: пока стопа на носке, пальцы лежат на полу (ботинок гнётся в подъёме, а не стоит «кирпичом»); stand ставит на пол уже согнутую стопу
 const wAt = (plan: any, f: number, dy: number) => {
-  const w0 = walkAt(D, plan, f, wBase(), PATH, { ...WS, rootAdd: dy }), r0 = (rigFor(THEO_SPEC, w0.pose) as any).joints, toe: Record<string, number> = {};
+  const w0 = walkAt(D, plan, f, wBase(), pathOf(plan), { ...WS, rootAdd: dy }), r0 = (rigFor(THEO_SPEC, w0.pose) as any).joints, toe: Record<string, number> = {};
   for (const sd of ["L", "R"] as const) { const on = Math.max(0, Math.min(1, (0.095 - r0["ball" + sd][1]) / 0.045)); toe["toe" + sd] = Math.max(0, -w0.pitch[sd]) * on; }
-  const b = wBase(); return walkAt(D, plan, f, { ...b, joints: { ...b.joints, ...toe } }, PATH, { ...WS, rootAdd: dy }); };
+  const b = wBase(); return walkAt(D, plan, f, { ...b, joints: { ...b.joints, ...toe } }, pathOf(plan), { ...WS, rootAdd: dy }); };
 const DYM = new Map<any, Map<number, number>>();
 const dyRaw = (plan: any, f: number) => { let m = DYM.get(plan); if (!m) DYM.set(plan, (m = new Map())); if (m.has(f)) return m.get(f)!;
   // по настоящим суставам после stand (он ещё ставит фигуру на пол), 4 прохода
@@ -49,28 +51,29 @@ const dyAt = (plan: any, f: number) => (dyRaw(plan, f - 1) + 2 * dyRaw(plan, f) 
 const walkPose = (plan: any, f: number) => {
   const w = wAt(plan, f, dyAt(plan, f));
   const j = w.pose.joints, bob = 1.3 * Math.sin(4 * Math.PI * w.phase) * w.amp, c = Math.cos(2 * Math.PI * w.phase) * w.amp;
-  return { ...w.pose, joints: { ...j, headNod: (j.headNod ?? 0) + bob, elbowL: 14 + 30 * Math.max(0, -c), elbowR: 14 + 30 * Math.max(0, c) } } as Pose;
+  return { ...w.pose, joints: { ...j, headNod: (j.headNod ?? 0) + bob, elbowL: 12 + 16 * Math.max(0, -c), elbowR: 12 + 16 * Math.max(0, c) } } as Pose;
 };
-const PLAN = planWalk({ t0: 6, s0: 0, step: 0.6, cycle: 32, n: 12, first: "L", lateral: 0.08 });
+const PLAN = planWalk({ t0: 6, s0: 0, step: 0.52, cycle: 30, n: 12, first: "L", lateral: 0.08 });
 const walk = []; for (let f = 18; f < 18 + 120; f++) walk.push(dump(walkPose(PLAN, f)));
 // ---------- прогон 5 с ----------
 const SEQ: any[] = [], MARK: Record<string, number> = {};
-const P2 = planWalk({ t0: 6, s0: 0, step: 0.6, cycle: 32, n: 4, first: "L", lateral: 0.08 });
+const P2 = planWalk({ t0: 6, s0: 0, step: 0.52, cycle: 30, n: 4, first: "L", lateral: 0.08 });
+PATHS.set(P2, { origin: [0, 0, 0.32] as V3, dir: [1, 0, 0] as V3 });
 const W0 = 26, W1 = Math.ceil(P2.stopAt) + 2;
 let last: Pose = walkPose(P2, W0);
 for (let f = W0; f <= W1; f++) { last = walkPose(P2, f); SEQ.push(dump(last)); }
 MARK.walkEnd = SEQ.length;
 // поворот к камере в 3/4: правая нога шагает, левая доворачивается на месте
 const r0 = rigFor(THEO_SPEC, last) as any, fL0: V3 = r0.joints.ankleL, fR0: V3 = r0.joints.ankleR;
-const Y1 = 55, mid0: V3 = [(fL0[0] + fR0[0]) / 2, 0, (fL0[2] + fR0[2]) / 2];
+const Y1 = 32, mid0: V3 = [(fL0[0] + fR0[0]) / 2, 0, (fL0[2] + fR0[2]) / 2];
 const piv: V3 = [mid0[0] + 0.05, 0, mid0[2] + 0.02];
 const fL1: V3 = add(piv, add(mul(leftOf(Y1), 0.085), [0, AH, 0])), fR1: V3 = add(piv, add(mul(leftOf(Y1), -0.085), [0, AH, 0]));
-const relJ = relaxed(Y1).joints, NT = 16;
+const relJ = relaxed(Y1).joints, NT = 16, com0 = centreOfMass(fk(D, last)); // поворот начинается с того, где сейчас центр тяжести — без скачка
 for (let k = 1; k <= NT; k++) { const u = k / NT, e = ease(u), yaw = lerp(90, Y1, e);
   const uR = ease((u - 0.0) / 0.6), uL = ease((u - 0.45) / 0.55);
   const fR = lv(fR0, fR1, uR), fL = lv(fL0, fL1, uL); fR[1] = AH + 0.05 * Math.sin(Math.PI * Math.min(1, u / 0.6)); fL[1] = AH + 0.025 * Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.45) / 0.55)));
   let p: Pose = { ...relaxed(yaw), root: lv(last.root, [piv[0], D.root, piv[2]], e), joints: { ...mixJ(last.joints, relJ, e), headTurn: -8 * Math.sin(Math.PI * u) } };
-  p = stand(D, p, { L: fL, R: fR }, [lerp(mid0[0], piv[0], e), lerp(mid0[2], piv[2], e)], {}, 8);
+  p = stand(D, p, { L: fL, R: fR }, [lerp(com0[0], piv[0], e), lerp(com0[2], piv[2], e)], {}, 8);
   last = p; SEQ.push(dump(p)); }
 MARK.turnEnd = SEQ.length;
 // купюра на полу перед ним, чуть справа

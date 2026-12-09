@@ -33,8 +33,8 @@ function ell(F,y,rx,rz,z0,n){const o=[];for(let i=0;i<(n||14);i++){const a=i/(n|
 const LN='#1a1315';
 function rnd(s){let x=Math.sin(s*127.1+311.7)*43758.5453;return x-Math.floor(x);}
 const M={skin:'#e7bfa4',skinSh:'#bd8c75',nose:'#9c624f',mouth:'#6a3832',hair:'#1c1617',hairHi:'#3b3133',iris:'#5b7387',
-  suit:'#363c4e',suitSh:'#252a37',lapel:'#2c3142',shirt:'#e3e2de',shirtSh:'#b1b3ba',tie:'#6b1924',tieSh:'#4a0f19',
-  shoe:'#141216',shoeHi:'#43434e',sock:'#0e0e11',stub:'rgba(34,34,48,.13)'};
+  suit:'#363c4e',suitSh:'#252a37',sleeve:'#3d4458',sleeveSh:'#2a2f3d',lapel:'#2c3142',shirt:'#e3e2de',shirtSh:'#b1b3ba',tie:'#6b1924',tieSh:'#4a0f19',
+  shoe:'#141216',shoeHi:'#43434e',sock:'#0e0e11',stub:'rgba(34,34,48,.07)'};
 let LX=-.88,LY=-.42;// куда сдвинут свет на экране (ключ слева сверху) — тень ложится справа снизу
 let RIM='#8cc0ff';
 function pth(c,pts){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)c.lineTo(pts[i][0],pts[i][1]);c.closePath();}
@@ -52,11 +52,11 @@ function line(c,pts,w,colr){c.beginPath();c.moveTo(pts[0][0],pts[0][1]);for(let 
 function eyeF(c,ex,ey,w,look,blink,sx,lid,sq){lid=lid||0;sq=sq||0;// глаз: белок, радужка, толстое верхнее веко, складка
   const ic=[ex-sx*w*.48,ey+.18],oc=[ex+sx*w*.52,ey-.05];
   if(blink>.6){line(c,[ic,[ex,ey+.45],oc],.55);return;}
-  const top=ey-1.36*(1-blink)*(1-.38*lid),bot=ey+.95*(1-blink)*(1-.42*sq);
+  const top=ey-1.58*(1-blink)*(1-.38*lid),bot=ey+1.05*(1-blink)*(1-.42*sq);
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.quadraticCurveTo(ex,bot,ic[0],ic[1]);c.closePath();c.fillStyle='#ebe5dc';c.fill();
   c.save();c.clip();const ix=ex+look*w*.16;c.beginPath();c.arc(ix,ey+.05,.8,0,TAU);c.fillStyle=M.iris;c.fill();
   c.beginPath();c.arc(ix,ey+.05,.38,0,TAU);c.fillStyle='#0d0a0b';c.fill();
-  c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.lineTo(oc[0],top-1);c.lineTo(ic[0],top-1);c.closePath();c.fillStyle='rgba(90,50,45,.22)';c.translate(0,.32);c.fill();c.restore();
+  c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.lineTo(oc[0],top-1);c.lineTo(ic[0],top-1);c.closePath();c.fillStyle='rgba(90,50,45,.1)';c.translate(0,.22);c.fill();c.restore();
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.lineTo(oc[0]+sx*.25,oc[1]+.05);c.lineWidth=.55;c.strokeStyle=LN;c.lineCap='round';c.stroke();
   line(c,[[ex-sx*w*.35,ey-1.55],[ex+sx*w*.1,ey-1.75],[ex+sx*w*.46,ey-1.35]],.26,M.nose);}
 function brow(c,pts){pth(c,pts);c.fillStyle=M.hair;c.fill();}
@@ -67,7 +67,7 @@ function mouthE(c,x0,cx,x1,y,m){const L=M.mouth;
   if(m==='a'||m==='o'||m==='e'){const op=m==='a'?2.5:m==='o'?2.1:1.0,hw0=m==='o'?(cx-x0)*.5:(cx-x0)*(m==='e'?1.02:.82),hw1=m==='o'?(x1-cx)*.5:(x1-cx)*(m==='e'?1.02:.82);
     const sh=c2=>{c2.beginPath();c2.moveTo(cx-hw0,y+.05);c2.quadraticCurveTo(cx,y-.35-(m==='o'?.15:0),cx+hw1,y+.05);c2.quadraticCurveTo(cx,y+op*1.15,cx-hw0,y+.05);c2.closePath();};
     sh(c);c.fillStyle='#3a1a1b';c.fill();c.save();sh(c);c.clip();c.fillStyle='#e6dfd4';c.fillRect(cx-hw0,y-.6,hw0+hw1,.62+(m==='a'?.15:0));c.restore();sh(c);c.lineWidth=.42;c.strokeStyle=L;c.stroke();return;}
-  const sp={n:[.25,-.1,0],tired:[.42,-.05,0],cold:[.08,0,-.04],anger:[.75,-.06,0]}[m||'n'];
+  const sp={n:[.04,-.1,0],tired:[.42,-.05,0],cold:[.08,0,-.04],anger:[.75,-.06,0]}[m||'n'];
   if(m==='cold')line(c,[[x0+.25,y+.1],[cx,y+.06],[x1-.2,y-.02]],.42,L);
   else line(c,[[x0,y+sp[0]],[cx-(cx-x0)*.45,y+sp[1]],[cx,y],[cx+(x1-cx)*.45,y+sp[1]],[x1,y+sp[0]+.05]],.45,L);
   if(m==='anger'){line(c,[[cx-(cx-x0)*.5,y+1.25],[cx+(x1-cx)*.5,y+1.2]],.5,M.skinSh);}}
@@ -79,48 +79,48 @@ function headFront(c,e,lw){
   shadeIn(c,face,[[2.6,-12.5],[4,-5.6],[4.3,-2],[5.8,1.6],[4.8,5],[3.4,8.6],[1.2,12.6],[13,12.6],[13,-12.5]]);
   shadeIn(c,face,[[-7.8,3.4],[-3.2,4.4],[-1.6,4.5],[1.6,4.5],[3.2,4.4],[7.8,3.4],[7.8,12.6],[-7.8,12.6]],M.stub);
   for(const sx of [-1,1])eyeF(c,sx*3.5,-.6,3.5,e.look||0,e.blink||0,sx,e.lid,e.sq);
-  for(const sx of [-1,1])browE(c,[[sx*1.3,-3.25],[sx*1.4,-4.35],[sx*5.7,-4.65],[sx*5.8,-3.95]],e,true);
+  for(const sx of [-1,1])browE(c,[[sx*1.3,-3.6],[sx*1.4,-4.45],[sx*5.7,-4.8],[sx*5.8,-4.2]],e,true);
   if((e.bIn||0)>.4)for(const sx of [-1,1])line(c,[[sx*.55,-3.3],[sx*.8,-2.2]],.28,M.skinSh);
   line(c,[[.55,-2.6],[1.25,2.3],[.35,2.95]],.36,M.nose);
   pth(c,[[-1.4,2.9],[1.6,2.65],[1.05,3.55],[-.8,3.55]]);c.fillStyle=M.skinSh;c.fill();
   mouthE(c,-2.6,0,2.6,6.1,e.m);
   if(!'aoe'.includes(e.m||'x'))line(c,[[-1.1,7.35],[1.1,7.3]],.55,M.skinSh);
-  const hair=SH([[7.3,-5.4],[6.1,-7.6],[3.2,-8.6],[.4,-9],[-2.2,-8.6],[-4.8,-8],[-6.8,-6.6],[-7.5,-4.4],[-7.7,.6],[-8.4,.5],[-8.8,-3.6],[-9,-8.2],[-7.2,-12.2],[-3,-14.3],[2.5,-14.5],[6.8,-13],[9,-9],[8.7,-3.6],[8.3,.5],[7.6,.6]]);
+  const hair=SH([[7.3,-4.8],[6.1,-6.8],[3.2,-7.7],[.4,-8],[-2.2,-7.8],[-4.8,-7.2],[-6.8,-6],[-7.5,-4.4],[-7.7,.6],[-8.4,.5],[-8.8,-3.6],[-9,-8.2],[-7.2,-12.2],[-3,-14.3],[2.5,-14.5],[6.8,-13],[9,-9],[8.7,-3.6],[8.3,.5],[7.6,.6]]);
   cel(c,hair,M.hair,'#120e0f',0,lw);
   c.save();hair(c);c.clip();pth(c,[[-6.4,-11.4],[-2,-13.6],[2.6,-13.9],[-1.2,-12.3],[-5.2,-10.2]]);c.fillStyle=M.hairHi;c.fill();
   line(c,[[2.4,-13.4],[6.6,-10.6]],.3,M.hairHi);c.restore();
 }
 function head34(c,e,lw,lb){
-  const face=SH([[.5,-11.6],[-5.5,-10.6],[-7.3,-6.6],[-7.6,-1],[-7,4.4],[-5,8],[-1.6,10.6],[2.6,11.8],[4.8,11],[6.2,8.6],[6.9,5.4],[7.4,1.8],[6.8,-.8],[7.6,-3.4],[7,-7.8],[4.6,-10.8]]);
+  const face=SH([[.5,-11.6],[-5.5,-10.6],[-7.3,-6.6],[-7.5,-1],[-6.8,4],[-4.6,7.6],[-1.4,10.2],[2.2,11.3],[4.2,10.7],[5.6,8.6],[6.5,5.6],[7.2,2],[6.8,-.8],[7.5,-3.4],[7,-7.8],[4.6,-10.8]]);
   cel(c,face,M.skin,M.skinSh,0,lw);
   if(lb)shadeIn(c,face,[[3,-12.5],[3.6,-3.6],[5.5,2.2],[3.8,3.2],[4.2,5.5],[3.6,8.4],[2.6,12.6],[13,12.6],[13,-12.5]]);
   else shadeIn(c,face,[[-13,-12.5],[-4.6,-12.5],[-5.4,-4],[-5.8,1],[-4.4,6.4],[-1,12.6],[-13,12.6]]);
   shadeIn(c,face,[[-7.6,3.2],[-1,4.4],[2.4,4.5],[4.6,4.2],[7.6,3.2],[7.6,12.6],[-7.6,12.6]],M.stub);
   eyeF(c,-1.2,-.7,3.4,(e.look||0)+.35,e.blink||0,-1,e.lid,e.sq);eyeF(c,4.7,-.7,2.1,(e.look||0)+.35,e.blink||0,1,e.lid,e.sq);
-  browE(c,[[-4.6,-4.15],[-4.4,-4.9],[.2,-4.6],[.3,-3.6]],e,false);browE(c,[[3.1,-3.6],[3.2,-4.5],[6.5,-4.5],[6.6,-3.8]],e,true);
+  browE(c,[[-4.6,-4.4],[-4.4,-5.0],[.2,-4.75],[.3,-4.0]],e,false);browE(c,[[3.1,-4.0],[3.2,-4.7],[6.5,-4.6],[6.6,-4.05]],e,true);
   if((e.bIn||0)>.4)line(c,[[1.4,-3.4],[1.6,-2.3]],.28,M.skinSh);
   line(c,[[2.7,-2.2],[5.7,2.3],[4.4,3.2],[3.2,3]],.36,M.nose);
   c.beginPath();c.ellipse(4.1,2.95,.5,.25,0,0,TAU);c.fillStyle=M.nose;c.fill();
   mouthE(c,0,2.4,4.5,6.12,e.m);if(!'aoe'.includes(e.m||'x'))line(c,[[1.2,7.4],[3.4,7.3]],.55,M.skinSh);
   const ear=SH([[-5.4,-1.2],[-7.2,-1.7],[-7.8,1.4],[-7.2,4.4],[-5.8,4.2]]);cel(c,ear,M.skin,M.skinSh,0,lw);line(c,[[-6.0,-.4],[-6.9,.6],[-6.5,2.8]],.3,M.nose);
-  const hair=SH([[-5.4,-6.6],[-5.1,.2],[-6.3,.4],[-7.6,-1.8],[-8.2,-.6],[-8.9,2],[-9.7,-3.6],[-9.5,-8.6],[-7.4,-12.2],[-3,-14.4],[2.6,-14.2],[6.6,-12.4],[8.4,-8.8],[7.6,-6.6],[5.4,-8.4],[2.6,-9],[-.6,-8.8],[-3.4,-8.2]]);
+  const hair=SH([[-5.4,-5.8],[-5.1,.2],[-6.3,.4],[-7.6,-1.8],[-8.2,-.6],[-8.9,2],[-9.7,-3.6],[-9.5,-8.6],[-7.4,-12.2],[-3,-14.2],[2.6,-14],[6.6,-12.2],[8.4,-8.4],[7.6,-5.6],[6.4,-6.9],[4.8,-7.2],[2.4,-7.9],[-.6,-7.6],[-3.4,-7.1]]);
   cel(c,hair,M.hair,'#120e0f',0,lw);
   c.save();hair(c);c.clip();pth(c,[[-7.2,-10.8],[-2.6,-13.6],[2.4,-13.8],[-2,-12.2],[-6.2,-9.4]]);c.fillStyle=M.hairHi;c.fill();c.restore();
 }
 function headProf(c,e,lw,lb){
-  const face=PL([[.6,-11.8],[4.4,-10.4],[5.6,-7.2],[6.2,-4.4],[6.5,-3.4],[5.8,-1.9],[6.3,-.6],[8.8,2.6],[8.4,3.3],[6.6,3.6],[6.9,4.9],[6.3,5.9],[6.7,6.8],[5.8,8],[6.3,9.9],[5.4,11.4],[2.6,11.7],[-1.6,9.4],[-3.6,6.6],[-4.4,5.6],[-6.6,5.6],[-8.8,3.6],[-9.4,-1.4],[-8.6,-7.2],[-5.4,-10.8]]);
+  const face=SH([[.6,-11.8],[3.6,-10.8],[5.2,-8.4],[6.0,-5.6],[6.4,-3.4],[5.8,-1.9],[6.3,-.6],[8.6,2.5],[8.2,3.3],[6.6,3.6],[6.9,4.9],[6.3,5.9],[6.6,6.8],[5.8,8],[6.1,9.6],[4.9,11.1],[2.4,11.3],[-1.4,9.3],[-3.6,6.6],[-4.4,5.6],[-6.6,5.6],[-8.6,3.4],[-9.2,-1.4],[-8.5,-7.2],[-5.4,-10.8]]);
   cel(c,face,M.skin,M.skinSh,0,lw);
   if(lb)shadeIn(c,face,[[3.4,-12],[4.6,-7.2],[5,-4.4],[4.6,-2.2],[5,-.4],[6.6,2.4],[5.6,3.4],[5.2,6],[4.6,8],[4.8,10],[3.4,11.2],[1,11.4],[-1.6,9.2],[-2.6,9.6],[1,13],[14,13],[14,-12]]);
   else shadeIn(c,face,[[-13,-12],[-6.4,-11],[-7,-4],[-5.2,2],[-4.8,6.2],[-1,10.6],[-13,12]]);
   shadeIn(c,face,[[-3.6,5.2],[1.6,4.6],[6.2,4.2],[7.4,5],[7.4,12.6],[-3.6,12.6]],M.stub);
   // глаз в профиль — клин
-  if((e.blink||0)>.6)line(c,[[3.4,-.9],[5.2,-.8]],.55);
-  else{pth(c,[[3.5,-1],[5.3,-1.9],[5.4,-.3]]);c.fillStyle='#ebe5dc';c.fill();c.save();pth(c,[[3.5,-1],[5.3,-1.9],[5.4,-.3]]);c.clip();c.beginPath();c.arc(4.9,-1,.62,0,TAU);c.fillStyle=M.iris;c.fill();c.beginPath();c.arc(5.05,-1,.32,0,TAU);c.fillStyle='#0d0a0b';c.fill();c.restore();
-    line(c,[[3.3,-1.1],[5.45,-1.9]],.55);line(c,[[3.6,-2.2],[5.2,-2.6]],.26,M.nose);}
-  brow(c,[[2.6,-3.3],[6.1,-3.95],[6.2,-3.15],[2.8,-2.75]]);
+  if((e.blink||0)>.6)line(c,[[3.2,-.9],[5.4,-.7]],.55);
+  else{const ey=[[3.1,-.9],[4.6,-2.35],[5.55,-1.9],[5.65,-.15],[4.5,.1]],eyP=c2=>smoothC(c2,ey);eyP(c);c.fillStyle='#ebe5dc';c.fill();c.save();eyP(c);c.clip();c.beginPath();c.arc(5.0,-1.05,.82,0,TAU);c.fillStyle=M.iris;c.fill();c.beginPath();c.arc(5.2,-1.05,.4,0,TAU);c.fillStyle='#0d0a0b';c.fill();c.restore();
+    line(c,[[3.1,-.95],[4.5,-2.4],[5.6,-1.95]],.55);line(c,[[3.5,-2.75],[5.2,-3.0]],.24,M.nose);}
+  brow(c,[[2.6,-3.6],[6.1,-4.2],[6.2,-3.55],[2.8,-3.1]]);
   line(c,[[6.6,3.05],[7.5,2.55]],.32,M.nose);if('aoe'.includes(e.m||'x')){pth(c,[[6.5,5.8],[4.9,6.05],[6.2,6.9]]);c.fillStyle='#3a1a1b';c.fill();}else line(c,[[6.4,5.95],[4.9,e.m==='anger'?6.35:6.1]],.45,M.mouth);
   const ear=SH([[-1.2,-1.4],[-3.4,-1.8],[-4,1.4],[-3.2,4.4],[-1.6,4.2],[-.9,1.2]]);cel(c,ear,M.skin,M.skinSh,0,lw);line(c,[[-1.8,-.6],[-3,.4],[-2.6,2.8]],.3,M.nose);
-  const hair=SH([[4.2,-8.6],[2.6,-9.4],[.6,-9],[-1,-7.6],[-.8,-3],[-.2,.6],[-1.4,.9],[-2.6,-1.6],[-4.6,-.8],[-5.0,2.2],[-5.4,4.6],[-6.6,5.9],[-8.4,4.8],[-9.6,1.2],[-9.8,-1.4],[-9.6,-7.4],[-6.8,-12.4],[-2.2,-14.6],[3.2,-14],[5.8,-11.6],[5.7,-9.6]]);
+  const hair=SH([[4.6,-7.4],[2.8,-8.2],[.8,-8.1],[-1,-7],[-.8,-3],[-.2,.6],[-1.4,.9],[-2.6,-1.6],[-4.6,-.8],[-5.0,2.2],[-5.4,4.6],[-6.6,5.9],[-8.4,4.8],[-9.6,1.2],[-9.8,-1.4],[-9.6,-7.4],[-6.8,-12.4],[-2.2,-14.6],[3.2,-14],[5.6,-11.6],[5.9,-8.8]]);
   cel(c,hair,M.hair,'#120e0f',0,lw);
   c.save();hair(c);c.clip();pth(c,[[-6.6,-11.6],[-2.2,-13.8],[3,-13.4],[-1.6,-12.2],[-5.8,-9.8]]);c.fillStyle=M.hairHi;c.fill();c.restore();
 }
@@ -134,7 +134,7 @@ function headBack(c,e,lw){
 
 // ---------- кисть-блок ----------
 function hand(c,w,d,side,s,lw,kind,dk){const sk=dk?'#9a7462':M.skin,ss=dk?'#7a5849':M.skinSh;// w — запястье (экран), d — куда пальцы, side — с какой стороны большой палец (±1), s — px на метр
-  const L=.145*s,W=.07*s,a=Math.atan2(d[1],d[0]);c.save();c.translate(w[0],w[1]);c.rotate(a-Math.PI/2);c.scale(side||1,1);
+  const L=.168*s,W=.08*s,a=Math.atan2(d[1],d[0]);c.save();c.translate(w[0],w[1]);c.rotate(a-Math.PI/2);c.scale(side||1,1);
   const curl=kind==='fist'?.55:.82;
   const palm=c2=>{c2.beginPath();c2.moveTo(-W*.48,-.01*s);c2.lineTo(-W*.52,L*.5);c2.quadraticCurveTo(-W*.5,L*curl,-W*.05,L*curl+W*.04);c2.quadraticCurveTo(W*.5,L*curl,W*.48,L*.56);c2.lineTo(W*.44,-.01*s);c2.closePath();};
   const thumb=c2=>{c2.beginPath();c2.moveTo(W*.36,L*.12);c2.quadraticCurveTo(W*.72,L*.3,W*.5,L*.58);c2.quadraticCurveTo(W*.28,L*.6,W*.22,L*.42);c2.closePath();};
@@ -155,14 +155,16 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
   // рука
   const armShape=(sd)=>{const pts=[J['shoulder'+sd],J['elbow'+sd],J['wrist'+sd]].map(p=>prj(C,p));
     const ws=[.128,.112,.098].map((w,i)=>w*pts[i][3]);return ribbon(pts.map(p=>[p[0],p[1]]),ws);};
-  const drawArm=(sd,clipSh,dk)=>{const cb=dk?'#262b38':M.suit,cs=dk?'#1b1f29':M.suitSh;const sp=P2(C,J['shoulder'+sd]),shp=armShape(sd),k=.03*s0;
+  const drawArm=(sd,clipSh,dk)=>{const cb=dk?'#262b38':clipSh?M.sleeve:M.suit,cs=dk?'#1b1f29':clipSh?M.sleeveSh:M.suitSh;const sp=P2(C,J['shoulder'+sd]),shp=armShape(sd),k=.03*s0;
+    // v4.3: ближний рукав отбрасывает тень на пиджак — рука не сливается с корпусом
+    if(clipSh&&typeof torso!=='undefined'){c.save();pth(c,torso);c.clip();c.translate(.88*.022*s0,.42*.022*s0);pth(c,shp);c.fillStyle='rgba(10,12,20,.42)';c.fill();c.restore();}
     c.save();if(clipSh){c.beginPath();c.rect(-5000,-5000,10000,10000);c.arc(sp[0],sp[1],.1*s0,0,TAU,true);c.clip('evenodd');}
     cel(c,PL(shp),cb,cs,k,lw);c.restore();
     if(clipSh){c.save();c.beginPath();c.arc(sp[0],sp[1],.1*s0,0,TAU);c.clip();cel(c,PL(shp),cb,cs,k,0,true);c.restore();}
     // манжета и кисть
     const H=F['hand'+sd],dir=nr(vm(col(H.R,1),-1)),w0=J['wrist'+sd];
-    const cf=ribbon([P2(C,va(w0,vm(dir,-.012))),P2(C,va(w0,vm(dir,.012)))],[.084*s0,.084*s0]);cel(c,PL(cf),dk?'#8e9098':M.shirt,dk?'#6f727b':M.shirtSh,.008*s0,lw);
-    const w=P2(C,va(w0,vm(dir,.01))),tip=P2(C,va(w0,vm(dir,.1))),d2=[tip[0]-w[0],tip[1]-w[1]];
+    const cf=ribbon([P2(C,va(w0,vm(dir,-.006))),P2(C,va(w0,vm(dir,.026)))],[.08*s0,.082*s0]);cel(c,PL(cf),dk?'#8e9098':M.shirt,dk?'#6f727b':M.shirtSh,.008*s0,lw);
+    const w=P2(C,va(w0,vm(dir,.024))),tip=P2(C,va(w0,vm(dir,.12))),d2=[tip[0]-w[0],tip[1]-w[1]];
     const th=P2(C,va(va(w0,vm(dir,.04)),vm(col(H.R,2),.05))),side=((th[0]-w[0])*d2[1]-(th[1]-w[1])*d2[0])>0?-1:1;
     if(o.bill&&sd==='R')o.bill(c,H,s0,lw);hand(c,w,d2,side,s0,lw,o.fist,dk);};
   // нога: носок, туфля, брючина
@@ -172,11 +174,11 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
     if(bend>55){const sk=ribbon([P2(C,an),P2(C,hem)].map(p=>p),[.07*s0,.072*s0]);cel(c,PL(sk),M.sock,'#060607',0,lw);}
     const Ft=F['foot'+sd],T=F['toes'+sd],ah=MO.dims.ankleH,he=MO.dims.heel,tb=MO.dims.toe-MO.dims.ball;
     // туфля из двух частей — пятка с подъёмом и носок: на перекате носок лежит на полу, ботинок гнётся в подъёме (v4.2)
-    const bz=MO.dims.ball,by=-ah*.85,sa=[],sb=[];for(const x of [-.045,.045]){sa.push(ap(Ft,[x,-ah-.004,-he-.012]),ap(Ft,[x*.9,-.02,-he-.01]),ap(Ft,[x,.0,.04]),ap(Ft,[x*.9,.012,-.03]),ap(Ft,[x*1.02,by-.016,bz]),ap(Ft,[x*.8,by+.03,bz-.01]));
-      sb.push(ap(T,[x*1.02,-.016,-.012]),ap(T,[x*.85,-.014,tb+.012]),ap(T,[x*.6,.022,tb-.01]),ap(T,[x*.8,.03,-.012]));}
+    const bz=MO.dims.ball,by=-ah*.85,sa=[],sb=[];for(const x of [-.045,.045]){sa.push(ap(Ft,[x,-ah-.002,-he+.006]),ap(Ft,[x*.9,-.035,-he+.004]),ap(Ft,[x,-.022,.035]),ap(Ft,[x*.9,-.012,-.02]),ap(Ft,[x*1.02,by-.013,bz-.01]),ap(Ft,[x*.8,by+.016,bz-.03]));
+      sb.push(ap(T,[x*1.02,-.013,-.02]),ap(T,[x*.7,-.012,tb-.025]),ap(T,[x*.5,.0,tb-.035]),ap(T,[x*.8,.014,-.02]));}
     const hA=hull(sa.map(p=>P2(C,p))),hB=hull(sb.map(p=>P2(C,p)));
     cel(c,cc=>{cc.beginPath();for(const H of [hA,hB]){cc.moveTo(H[0][0],H[0][1]);for(let q=1;q<H.length;q++)cc.lineTo(H[q][0],H[q][1]);cc.closePath();}},M.shoe,'#0b0a0c',.0,lw);
-    const hi=[ap(T,[0,.03,.02]),ap(T,[0,.022,tb-.03])].map(p=>P2(C,p));line(c,hi,.012*s0,M.shoeHi);
+    const hi=[ap(T,[0,.012,.0]),ap(T,[0,.006,tb-.05])].map(p=>P2(C,p));line(c,hi,.012*s0,M.shoeHi);
     const pts=[hp,kn,hem].map(p=>P2(C,p));const ws=[.172,.134,.128].map(w=>w*s0);
     cel(c,PL(ribbon(pts,ws)),lb,ls,.03*s0,lw);
     // стрелка брюк
@@ -191,7 +193,7 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
   // --- порядок: дальняя рука, ноги, шея, пиджак, детали, голова, ближняя рука
   if(farA)drawArm(farA,false,!o.noDark);
   legs.forEach((sd,i)=>drawLeg(sd,i===0&&Math.abs(zH.L-zH.R)>.05&&!o.noDark));
-  const nk=hull([...ell(F.neck,0,.06,.055,-.004,16),...ell(F.neck,.05,.054,.05,.0,16),...ell(F.head,.018,.051,.048,-.012,16)].map(p=>P2(C,p)));cel(c,PL(nk),M.skin,M.skinSh,.035*s0,lw);
+  const nk=hull([...ell(F.neck,0,.054,.05,-.004,16),...ell(F.neck,.05,.048,.046,.0,16),...ell(F.head,.018,.051,.048,-.012,16)].map(p=>P2(C,p)));cel(c,PL(nk),M.skin,M.skinSh,.035*s0,lw);
   // тень от подбородка на шее
   c.save();pth(c,nk);c.clip();const ch=P2(C,ap(F.head,[0,-.035,.03]));c.beginPath();c.ellipse(ch[0],ch[1],.07*s0,.035*s0,0,0,TAU);c.fillStyle=M.skinSh;c.fill();c.restore();
   cel(c,PL(torso),M.suit,M.suitSh,.045*s0,lw);
@@ -219,7 +221,7 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
   const yaw=Math.atan2(dt(sd,C.fw),dt(sd,C.rt))/DEG,rot=Math.atan2(dt(up,C.rt),dt(up,C.up)),fs=Math.max(.82,Math.min(1,Math.hypot(dt(up,C.rt),dt(up,C.up))));
   const u=.3*hs/24,mir=yaw<0?-1:1,ay=Math.abs(yaw),lb=mir>0;// свет слева: лицо смотрит вправо — свет из-за спины
   c.save();c.translate(hc[0],hc[1]);c.rotate(rot);c.scale(mir*u,u*fs);const hlw=lw/u,e=Object.assign({blink:o.blink||0,look:o.look||0},o.emo||{});
-  let vw=ay<24?0:ay<64?1:ay<128?2:3;if(vw===1&&Math.abs(rot)>34*DEG)vw=2;// сильно нагнулся в 3/4 — читается профилем
+  let vw=ay<24?0:ay<64?1:ay<128?2:3;if(vw===1&&Math.abs(rot)>22*DEG)vw=2;// сильно нагнулся в 3/4 — читается профилем
   if(vw===0)headFront(c,e,hlw);else if(vw===1)head34(c,e,hlw,lb);else if(vw===2)headProf(c,e,hlw,lb);else headBack(c,e,hlw);
   c.restore();
   if(nearA)drawArm(nearA,true);else{drawArm('L',true);drawArm('R',true);}
@@ -249,7 +251,7 @@ function chair(c,C){const Q=p=>P2(C,p),dk='#2a2024',lt='#3c3036';
   const seat=hull([[-.24,.5,-.21],[.2,.5,-.21],[.2,.5,.21],[-.24,.5,.21],[-.24,.45,-.21],[.2,.45,-.21],[.2,.45,.21],[-.24,.45,.21]].map(Q));cel(c,PL(seat),lt,dk,4,2);}
 function sheet(c){
   c.fillStyle=lg(c,0,0,0,1920,[[0,'#0d111c'],[.55,'#121726'],[1,'#0a0c13']]);c.fillRect(0,0,1080,1920);
-  txt(c,'МАКС v4.1 · скелет anidoodle, своя плоская «шкура»',540,64,{font:'800 36px Rub',fill:'#e9e4dc'});
+  txt(c,'МАКС v4.3 · скелет anidoodle, своя плоская «шкура»',540,64,{font:'800 36px Rub',fill:'#e9e4dc'});
   txt(c,'≈6 голов · одна жёсткая тень · 4 готовые головы · пиджак одной формой · контровой свет',540,108,{font:'600 22px Rub',fill:'#8f96a8'});
   const row=[['front',0,'АНФАС',190],['q34',0,'3/4',540],['side',0,'ПРОФИЛЬ',890]];
   for(const [k,yc,lab,x] of row){spot(c,x,540,320,'rgba(120,150,210,.16)');floorSh(c,x,880,150);
@@ -387,7 +389,7 @@ function yuDraw0(c,pose,C,o){const J=pose.J,F={};for(const k in pose.F)F[k]=FR(p
   // голова: ракурс по оси «ухо-ухо»
   const Hd=F.head,hc=prj(C,ap(Hd,[0,.082,.011])),hs=hc[3],sd=col(Hd.R,0),up=col(Hd.R,1);
   const yaw=Math.atan2(dt(sd,C.fw),dt(sd,C.rt))/DEG,rot=Math.atan2(dt(up,C.rt),dt(up,C.up)),u=.28*hs/24,mir=yaw<0?-1:1,ay=Math.abs(yaw),lb=mir>0;
-  let vw=ay<24?0:ay<64?1:ay<128?2:3;if(vw===1&&Math.abs(rot)>34*DEG)vw=2;
+  let vw=ay<24?0:ay<64?1:ay<128?2:3;if(vw===1&&Math.abs(rot)>22*DEG)vw=2;
   const hlw=lw/u,e=Object.assign({blink:o.blink||0,look:o.look||0},o.emo||{});
   const head=(part)=>{c.save();c.translate(hc[0],hc[1]);c.rotate(rot);c.scale(mir*u,u);
     if(vw===0)yHeadFront(c,e,hlw,part);else if(vw===1)yHead34(c,e,hlw,lb,part);else if(vw===2)yHeadProf(c,e,hlw,lb,part);else yHeadBack(c,e,hlw,part);c.restore();};
@@ -480,7 +482,7 @@ function yuSheet(c){
 }
 function emoSheet(c){
   c.fillStyle=lg(c,0,0,0,1920,[[0,'#0d111c'],[.55,'#121726'],[1,'#0a0c13']]);c.fillRect(0,0,1080,1920);
-  txt(c,'МАКС v4.1 · эмоции',540,62,{font:'800 36px Rub',fill:'#e9e4dc'});
+  txt(c,'МАКС v4.3 · эмоции',540,62,{font:'800 36px Rub',fill:'#e9e4dc'});
   txt(c,'те же 4 готовые головы — меняются веко, прищур, брови, рот; без бликов в глазах',540,104,{font:'600 21px Rub',fill:'#8f96a8'});
   const rows=[['tired','УСТАЛЫЙ НЕЙТРАЛ'],['cold','ХОЛОД'],['anger','ЗЛОСТЬ']];
   rows.forEach(([k,n],r)=>{const y=134+r*392;
@@ -521,7 +523,7 @@ function seqFrame(c,i){
   figure(c,pose,C,o,RIM,4);
   c.fillStyle=rg(c,540,960,520,540,960,1250,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']]);c.fillRect(0,0,1080,1920);
   const ph=k<mk.walkEnd?0:k<mk.turnEnd?1:k<mk.upEnd+6?2:3;
-  txt(c,'МАКС v4.2 · тест движения',540,1700,{font:'800 30px Rub',fill:'rgba(233,228,220,.55)'});
+  txt(c,'МАКС v4.3 · тест движения',540,1700,{font:'800 30px Rub',fill:'rgba(233,228,220,.55)'});
   txt(c,SQL[ph],540,1750,{font:'600 24px Rub',fill:'rgba(170,178,198,.7)'});
 }
 CLIP.draw=(c,t,i)=>{if(STY==='sheet')return sheet(c);if(STY==='emo')return emoSheet(c);if(STY==='yu')return yuSheet(c);if(STY==='seq')return seqFrame(c,i);walkFrame(c,i);};
