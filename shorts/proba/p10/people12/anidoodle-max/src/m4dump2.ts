@@ -1,4 +1,5 @@
 // Выгрузка скелета anidoodle для Макса v4.1 и Юли v4 (рисуем поверх своим кодом в shorts/proba/p10/m4.js).
+// v4.2 (09.12, разбор Gemini): шаг без полуприседа — таз по длине ног, стопа катится, мах рук 30° с локтем.
 // v4.1 (09.12, ТЗ Gemini): шаг с живым махом рук (было 0,8°), корпус чуть вперёд, голова качается в такт;
 // прогон 5 с: шаг в профиль → поворот в 3/4 → наклон за купюрой → садится. Стопы стоят: каждый кадр — IK ног.
 import { planWalk, walkAt } from "./canvas-core/character/human/walk";
@@ -22,11 +23,33 @@ const lv = (a: V3, b: V3, u: number): V3 => [lerp(a[0], b[0], u), lerp(a[1], b[1
 const mixJ = (A: Record<string, number>, B: Record<string, number>, u: number) => { const o: Record<string, number> = {}; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) o[k] = lerp(A[k] ?? 0, B[k] ?? 0, u); return o; };
 const fwdOf = (yaw: number): V3 => [Math.sin(yaw * DEG), 0, Math.cos(yaw * DEG)], leftOf = (yaw: number): V3 => [Math.cos(yaw * DEG), 0, -Math.sin(yaw * DEG)];
 const LEAN = 2.5; // корпус вперёд в шаге, градусы
-// ---------- шаг ----------
-const walkPose = (plan: any, f: number, swing = 20) => {
-  const w = walkAt(D, plan, f, { ...relaxed(90), joints: { ...relaxed(90).joints, spineBend: LEAN, neckBend: -1 } }, { origin: [0, 0, 0], dir: [1, 0, 0] }, { armSwing: swing });
-  const j = w.pose.joints, bob = 1.3 * Math.sin(4 * Math.PI * w.phase) * w.amp;
-  return { ...w.pose, joints: { ...j, headNod: (j.headNod ?? 0) + bob, elbowL: Math.max(j.elbowL ?? 0, 14), elbowR: Math.max(j.elbowR ?? 0, 14) } } as Pose;
+// ---------- шаг v4.2 (разбор Gemini 09.12): без «полуприседа» ----------
+// Таз больше не едет по прямой с поджатыми коленями: каждый кадр поднимаем его настолько, насколько дают ноги —
+// опорная почти прямая (колено KS°), в середине опоры корпус выше, в двойной опоре ниже (синусоида сама из геометрии).
+// Стопа: отрыв пятки не круче PUSH° (было 38°), мах рук сильнее, локоть сгибается у руки, что идёт вперёд.
+const KS = 9, WS = { armSwing: 30, push: 30, heel: 16, lift: 0.72 };
+const legLen = (k: number) => Math.sqrt(D.thigh ** 2 + D.shin ** 2 + 2 * D.thigh * D.shin * Math.cos(k * DEG)), LMAX = legLen(KS);
+const PATH = { origin: [0, 0, 0] as V3, dir: [1, 0, 0] as V3 };
+const wBase = (): Pose => ({ ...relaxed(90), joints: { ...relaxed(90).joints, spineBend: LEAN, neckBend: -1 } });
+// перекат: пока стопа на носке, пальцы лежат на полу (ботинок гнётся в подъёме, а не стоит «кирпичом»); stand ставит на пол уже согнутую стопу
+const wAt = (plan: any, f: number, dy: number) => {
+  const w0 = walkAt(D, plan, f, wBase(), PATH, { ...WS, rootAdd: dy }), r0 = (rigFor(THEO_SPEC, w0.pose) as any).joints, toe: Record<string, number> = {};
+  for (const sd of ["L", "R"] as const) { const on = Math.max(0, Math.min(1, (0.095 - r0["ball" + sd][1]) / 0.045)); toe["toe" + sd] = Math.max(0, -w0.pitch[sd]) * on; }
+  const b = wBase(); return walkAt(D, plan, f, { ...b, joints: { ...b.joints, ...toe } }, PATH, { ...WS, rootAdd: dy }); };
+const DYM = new Map<any, Map<number, number>>();
+const dyRaw = (plan: any, f: number) => { let m = DYM.get(plan); if (!m) DYM.set(plan, (m = new Map())); if (m.has(f)) return m.get(f)!;
+  // по настоящим суставам после stand (он ещё ставит фигуру на пол), 4 прохода
+  let dy = 0; for (let it = 0; it < 4; it++) {
+    const w = wAt(plan, f, dy), r = (rigFor(THEO_SPEC, w.pose) as any).joints; let need = Infinity;
+    for (const sd of ["L", "R"] as const) { const H = r["hip" + sd], A = r["ankle" + sd], h = Math.hypot(H[0] - A[0], H[2] - A[2]), v = H[1] - A[1];
+      need = Math.min(need, Math.sqrt(Math.max(0, LMAX * LMAX - h * h)) - v); }
+    dy += need; if (Math.abs(need) < 0.001) break; }
+  m.set(f, dy); return dy; };
+const dyAt = (plan: any, f: number) => (dyRaw(plan, f - 1) + 2 * dyRaw(plan, f) + dyRaw(plan, f + 1)) / 4; // двойную опору (ноги не дотягиваются) добирает сам stand: опускает таз ровно на сколько надо
+const walkPose = (plan: any, f: number) => {
+  const w = wAt(plan, f, dyAt(plan, f));
+  const j = w.pose.joints, bob = 1.3 * Math.sin(4 * Math.PI * w.phase) * w.amp, c = Math.cos(2 * Math.PI * w.phase) * w.amp;
+  return { ...w.pose, joints: { ...j, headNod: (j.headNod ?? 0) + bob, elbowL: 14 + 30 * Math.max(0, -c), elbowR: 14 + 30 * Math.max(0, c) } } as Pose;
 };
 const PLAN = planWalk({ t0: 6, s0: 0, step: 0.6, cycle: 32, n: 12, first: "L", lateral: 0.08 });
 const walk = []; for (let f = 18; f < 18 + 120; f++) walk.push(dump(walkPose(PLAN, f)));

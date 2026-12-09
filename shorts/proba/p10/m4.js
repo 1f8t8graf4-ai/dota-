@@ -171,8 +171,11 @@ function maxDraw(c,pose,C,o){o=o||{};const J=pose.J,F={};for(const k in pose.F)F
     const hem=va(an,vm(nr(v(kn,an)),bend>55?.085:.012));
     if(bend>55){const sk=ribbon([P2(C,an),P2(C,hem)].map(p=>p),[.07*s0,.072*s0]);cel(c,PL(sk),M.sock,'#060607',0,lw);}
     const Ft=F['foot'+sd],T=F['toes'+sd],ah=MO.dims.ankleH,he=MO.dims.heel,tb=MO.dims.toe-MO.dims.ball;
-    const sp=[];for(const x of [-.045,.045]){sp.push(ap(Ft,[x,-ah-.004,-he-.012]),ap(Ft,[x*.9,-.02,-he-.01]),ap(Ft,[x,.0,.04]),ap(Ft,[x*.9,.012,-.03]),ap(T,[x*1.02,-.016,0]),ap(T,[x*.85,-.014,tb+.012]),ap(T,[x*.6,.022,tb-.01]),ap(T,[x*.8,.03,.0]));}
-    const shoe=hull(sp.map(p=>P2(C,p)));cel(c,PL(shoe),M.shoe,'#0b0a0c',.0,lw);
+    // туфля из двух частей — пятка с подъёмом и носок: на перекате носок лежит на полу, ботинок гнётся в подъёме (v4.2)
+    const bz=MO.dims.ball,by=-ah*.85,sa=[],sb=[];for(const x of [-.045,.045]){sa.push(ap(Ft,[x,-ah-.004,-he-.012]),ap(Ft,[x*.9,-.02,-he-.01]),ap(Ft,[x,.0,.04]),ap(Ft,[x*.9,.012,-.03]),ap(Ft,[x*1.02,by-.016,bz]),ap(Ft,[x*.8,by+.03,bz-.01]));
+      sb.push(ap(T,[x*1.02,-.016,-.012]),ap(T,[x*.85,-.014,tb+.012]),ap(T,[x*.6,.022,tb-.01]),ap(T,[x*.8,.03,-.012]));}
+    const hA=hull(sa.map(p=>P2(C,p))),hB=hull(sb.map(p=>P2(C,p)));
+    cel(c,cc=>{cc.beginPath();for(const H of [hA,hB]){cc.moveTo(H[0][0],H[0][1]);for(let q=1;q<H.length;q++)cc.lineTo(H[q][0],H[q][1]);cc.closePath();}},M.shoe,'#0b0a0c',.0,lw);
     const hi=[ap(T,[0,.03,.02]),ap(T,[0,.022,tb-.03])].map(p=>P2(C,p));line(c,hi,.012*s0,M.shoeHi);
     const pts=[hp,kn,hem].map(p=>P2(C,p));const ws=[.172,.134,.128].map(w=>w*s0);
     cel(c,PL(ribbon(pts,ws)),lb,ls,.03*s0,lw);
@@ -518,7 +521,7 @@ function seqFrame(c,i){
   figure(c,pose,C,o,RIM,4);
   c.fillStyle=rg(c,540,960,520,540,960,1250,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']]);c.fillRect(0,0,1080,1920);
   const ph=k<mk.walkEnd?0:k<mk.turnEnd?1:k<mk.upEnd+6?2:3;
-  txt(c,'МАКС v4.1 · тест движения',540,1700,{font:'800 30px Rub',fill:'rgba(233,228,220,.55)'});
+  txt(c,'МАКС v4.2 · тест движения',540,1700,{font:'800 30px Rub',fill:'rgba(233,228,220,.55)'});
   txt(c,SQL[ph],540,1750,{font:'600 24px Rub',fill:'rgba(170,178,198,.7)'});
 }
 CLIP.draw=(c,t,i)=>{if(STY==='sheet')return sheet(c);if(STY==='emo')return emoSheet(c);if(STY==='yu')return yuSheet(c);if(STY==='seq')return seqFrame(c,i);walkFrame(c,i);};
