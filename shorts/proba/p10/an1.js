@@ -30,7 +30,7 @@ const MX={f:0,skin:'#ecc4a8',skinSh:'#d29f86',skinLn:'#a8735e',hair:'#2b2220',ha
 // лицо в единицах: линия глаз y=0, подбородок y≈62, ширина у скул ±34
 function faceShape(P){
   const f=P.f;
-  return f?[[0,-58],[20,-56],[32,-46],[36,-28],[36,-8],[34,12],[29,32],[20,49],[9,60],[0,63],[-9,60],[-20,49],[-29,32],[-34,12],[-36,-8],[-36,-30],[-32,-50],[-20,-61]]
+  return f?[[0,-58],[20,-56],[31,-46],[34,-28],[34,-8],[33,12],[29,30],[22,45],[11,55],[0,58],[-11,55],[-22,45],[-29,30],[-33,12],[-34,-8],[-34,-28],[-31,-46],[-20,-56]]
           :[[0,-64],[22,-61],[34,-50],[38,-28],[38,-6],[37,14],[34,32],[26,47],[14,57],[0,61],[-14,57],[-26,47],[-34,32],[-37,14],[-38,-6],[-38,-28],[-34,-50],[-22,-61]];
 }
 
@@ -62,12 +62,12 @@ function person(c,P,S,x,y,s){// x,y — центр лица (линия глаз
   c.save();c.rotate(S.tilt);
   const F=faceShape(P);
   if(!P.f){// уши
-    for(const sx of [-1,1]){sm(c,[[sx*36,-12],[sx*44,-15],[sx*46,-2],[sx*42,14],[sx*35,16]],true);c.fillStyle=P.skin;c.fill();c.lineWidth=lw*.8;c.strokeStyle=P.skinLn;c.stroke();
-      c.beginPath();c.moveTo(sx*41,-8);c.quadraticCurveTo(sx*44,0,sx*40,8);c.lineWidth=lw*.6;c.stroke();}}
+    for(const sx of [-1,1]){sm(c,[[sx*36,-10],[sx*42,-12],[sx*43,-1],[sx*40,12],[sx*35,13]],true);c.fillStyle=P.skin;c.fill();c.lineWidth=lw*.8;c.strokeStyle=P.skinLn;c.stroke();
+      c.beginPath();c.moveTo(sx*39.5,-6);c.quadraticCurveTo(sx*41.5,0,sx*39,7);c.lineWidth=lw*.6;c.stroke();}}
   sm(c,F,true);c.fillStyle=P.skin;c.fill();c.lineWidth=lw*.9;c.strokeStyle=P.skinLn;c.stroke();
   // одна мягкая тень: правая сторона лица и под скулой
   c.save();sm(c,F,true);c.clip();
-  c.beginPath();c.moveTo(22,-60);c.quadraticCurveTo(30,-20,27,12);c.quadraticCurveTo(22,40,4,62);c.lineTo(40,64);c.lineTo(40,-64);c.closePath();c.fillStyle=P.skinSh;c.globalAlpha=.55;c.fill();c.globalAlpha=1;
+  c.lineWidth=7;c.strokeStyle=P.skinSh;c.globalAlpha=.35;sm(c,faceShape(P),true);c.stroke();c.globalAlpha=1;
   if(!P.f){// щетина
     c.beginPath();c.moveTo(-30,24);c.quadraticCurveTo(-24,48,0,60);c.quadraticCurveTo(24,48,30,24);c.quadraticCurveTo(20,40,10,36);c.quadraticCurveTo(0,30,-10,36);c.quadraticCurveTo(-20,40,-30,24);c.closePath();
     c.fillStyle='rgba(60,48,52,.08)';c.fill();
@@ -78,11 +78,10 @@ function person(c,P,S,x,y,s){// x,y — центр лица (линия глаз
   // глаза и брови
   for(const sx of [-1,1])eye(c,P,S,sx,lw);
   for(const sx of [-1,1])brow(c,P,S,sx);
-  // нос: светлая спинка, тень сбоку, крылья
-  c.beginPath();c.moveTo(-1,-6);c.quadraticCurveTo(-3.6,8,-5.5,18);c.lineWidth=lw*.8;c.strokeStyle=P.skinLn;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;
-  c.beginPath();c.moveTo(1.5,-4);c.quadraticCurveTo(4,10,6.5,19);c.quadraticCurveTo(3,24,0,23.5);c.quadraticCurveTo(3,18,1.5,-4);c.closePath();c.fillStyle=P.skinSh;c.globalAlpha=.6;c.fill();c.globalAlpha=1;
-  c.beginPath();c.moveTo(-6.5,20);c.quadraticCurveTo(-4.5,24.5,-1.5,23);c.moveTo(6.5,20);c.quadraticCurveTo(4.5,24.5,1.5,23);c.lineWidth=lw*.8;c.strokeStyle=P.skinLn;c.stroke();
-  c.beginPath();c.moveTo(-1.2,-4);c.lineTo(-1.6,16);c.lineWidth=lw*1.2;c.strokeStyle='rgba(255,240,228,.55)';c.stroke();
+  // нос — почти нет: светлая полоска и маленький кончик
+  c.beginPath();c.moveTo(0,-2);c.lineTo(0,14);c.lineWidth=3;c.strokeStyle='rgba(255,240,228,.35)';c.stroke();
+  c.beginPath();c.ellipse(0,20,4.5,2.4,0,0,TAU);c.fillStyle=P.skinSh;c.globalAlpha=.45;c.fill();c.globalAlpha=1;
+  c.beginPath();c.moveTo(-4,21);c.quadraticCurveTo(-2,23.5,0,22.5);c.quadraticCurveTo(2,23.5,4,21);c.lineWidth=lw*.7;c.strokeStyle=P.skinLn;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;
   // рот (форма — g3.js, масштаб ×8)
   mouth(c,P,S,lw);
   // волосы спереди
@@ -92,25 +91,25 @@ function person(c,P,S,x,y,s){// x,y — центр лица (линия глаз
 }
 
 function eye(c,P,S,sx,lw){
-  const f=P.f,ex=sx*16,ey=0,w=f?12.5:10.5,op=1-cl(S.blink,0,1);
+  const f=P.f,ex=sx*15,ey=2,w=f?9.5:9,op=1-cl(S.blink,0,1);
   const ic=[ex-sx*w*.85,ey+1.2],oc=[ex+sx*w,ey-1.4];
-  const lid=f?7:5.6,low=f?4.2:3.6;
+  const lid=f?5.4:4.6,low=f?3.4:3.0;
   const top=ey-lid*op,bot=ey+low*op;
   if(op<.15){c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,ey+2.2,oc[0],oc[1]);c.lineWidth=lw*1.8;c.strokeStyle='#1e1412';c.stroke();return;}
   // белок
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex+sx*.5,top-1.2,oc[0],oc[1]);c.quadraticCurveTo(ex,bot+1.4,ic[0],ic[1]);c.closePath();c.fillStyle='#f6f0ea';c.fill();
   c.save();c.clip();
-  const ix=ex+S.look*4.6,iy=ey+.7+S.lookY*1.8,ir=f?5.4:4.7;
+  const ix=ex+S.look*3.6,iy=ey+.4+S.lookY*1.4,ir=f?4.4:4.0;
   c.beginPath();c.arc(ix,iy,ir,0,TAU);c.fillStyle=P.iris;c.fill();
   c.beginPath();c.arc(ix,iy+1,ir*.9,Math.PI*1.05,Math.PI*1.95,true);c.fillStyle='rgba(255,255,255,.12)';c.fill();
   c.beginPath();c.arc(ix,iy,ir*.46,0,TAU);c.fillStyle='#110a08';c.fill();
   c.beginPath();c.arc(ix-ir*.38,iy-ir*.4,ir*.22,0,TAU);c.fillStyle='rgba(255,255,255,.9)';c.fill();
   // тяжёлое веко — тень сверху на белок и радужку
-  c.beginPath();c.moveTo(ic[0]-2,top-6);c.lineTo(oc[0]+2,top-6);c.lineTo(oc[0]+2,oc[1]);c.quadraticCurveTo(ex+sx*.5,top+1.6,ic[0],ic[1]);c.closePath();c.fillStyle='rgba(90,50,40,.28)';c.fill();
+  c.beginPath();c.moveTo(ic[0]-2,top-6);c.lineTo(oc[0]+2,top-6);c.lineTo(oc[0]+2,oc[1]);c.quadraticCurveTo(ex+sx*.5,top+1.6,ic[0],ic[1]);c.closePath();c.fillStyle='rgba(90,50,40,.10)';c.fill();
   c.restore();
   // верхняя линия века — толстая, у Юли со стрелкой
-  c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex+sx*.5,top-1.2,oc[0],oc[1]);c.lineWidth=lw*(f?2.6:2.0);c.strokeStyle='#1e1412';c.stroke();
-  if(f){c.beginPath();c.moveTo(oc[0]-sx*2.5,oc[1]-.6);c.quadraticCurveTo(oc[0]+sx*2.5,oc[1]-1.2,oc[0]+sx*4.6,oc[1]-3.4);c.quadraticCurveTo(oc[0]+sx*1.8,oc[1]+.6,oc[0]-sx*1,oc[1]+.9);c.closePath();c.fillStyle='#1e1412';c.fill();}
+  c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex+sx*.5,top-1.2,oc[0],oc[1]);c.lineWidth=lw*(f?2.0:1.7);c.strokeStyle='#2a1a16';c.stroke();
+  if(f){for(let i=0;i<3;i++){const u=.55+i*.2,px=lerp(ic[0],oc[0],u),py=lerp(ic[1],oc[1],u)-lid*(1-Math.abs(u-.5)*1.6)*.9;c.beginPath();c.moveTo(px,py);c.lineTo(px+sx*(1.2+i*.6),py-2.2-i*.3);c.lineWidth=lw*.9;c.stroke();}}
   // складка века
   c.beginPath();c.moveTo(ex-sx*w*.55,top-3.2);c.quadraticCurveTo(ex+sx*1,top-5,ex+sx*w*.95,oc[1]-2.6);c.lineWidth=lw*.7;c.strokeStyle=P.skinLn;c.stroke();
   // нижнее веко тонко
@@ -118,15 +117,14 @@ function eye(c,P,S,sx,lw){
 }
 
 function brow(c,P,S,sx){
-  const f=P.f,b=S.brow;// b>0 — нахмурены (внутренние концы ниже), b<0 — подняты
-  const y0=f?-15:-13;
-  const ix=sx*5,iy=y0+(f?2:1)+b*2.4,px=sx*(f?19:18),py=y0-(f?6:3)-b*.4+(b<0?b*2:0),ox=sx*(f?28:29),oy=y0+(f?-1:0);
-  const th=f?2.4:3.8;
-  c.beginPath();c.moveTo(ix,iy);c.quadraticCurveTo(px,py-th,ox,oy);c.quadraticCurveTo(px,py+th*.2,ix,iy+th);c.closePath();c.fillStyle=P.brow;c.fill();
+  const f=P.f,b=S.brow;// b>0 — сведены, b<0 — подняты
+  const y0=f?-16:-13;
+  const ix=sx*(f?7:6),iy=y0+(f?1:-1)+b*1.6,px=sx*17,py=y0-(f?7:4)-b*.3,ox=sx*(f?26:27),oy=y0-(f?2:1);
+  const th=f?1.5:3.0;
+  c.beginPath();c.moveTo(ix,iy);c.quadraticCurveTo(px,py-th,ox,oy);c.quadraticCurveTo(px,py+th*.4,ix,iy+th);c.closePath();c.fillStyle=P.brow;c.fill();
 }
-
 function mouth(c,P,S,lw){
-  const my=36,o=S.mouth,smi=S.smile,k=P.f?8:7.4;
+  const my=36,o=S.mouth,smi=S.smile,k=P.f?9.6:7.6;
   c.save();c.translate(0,my);c.scale(k,k);const L=lw/k;
   if(o<.15){
     c.beginPath();c.moveTo(-1.25,-.1*smi);c.quadraticCurveTo(-.6,-.55,0,-.32);c.quadraticCurveTo(.6,-.55,1.25,-.1*smi);
@@ -243,9 +241,9 @@ function blinkAt(t,ts){let b=0;for(const x of ts){const d=Math.abs(t-x);if(d<.09
 // ---------- лист ----------
 function sheet(){
   c.fillStyle='#0e0e14';c.fillRect(0,0,W,H);
-  const cells=[[YU,{look:-.3,mouth:0,brow:.2},'Юля · молчит'],[YU,{mouth:1.6,brow:.9,look:0},'Юля · «Слабый!»'],[MX,{look:.35,brow:.1},'Макс · молчит'],[MX,{mouth:1,brow:-.6,lookY:-.4},'Макс · «Я всего добился сам»']];
+  const cells=[[YU,{look:-.15,mouth:0,brow:0},'Юля · молчит'],[YU,{mouth:1.4,brow:.5,look:0},'Юля · «Слабый!»'],[MX,{look:.35,brow:.1},'Макс · молчит'],[MX,{mouth:1,brow:-.6,lookY:-.4},'Макс · «Я всего добился сам»']];
   cells.forEach(([P,S,lab],i)=>{const cw=W/2,ch=H/2,ox=(i%2)*cw,oy=Math.floor(i/2)*ch;
-    c.save();c.beginPath();c.rect(ox,oy,cw,ch);c.clip();c.translate(ox,oy);c.scale(.5,.5);bg(c,P,0,W/2);person(c,P,S,W/2,780,7.2);vig(c,.5);c.restore();
+    c.save();c.beginPath();c.rect(ox,oy,cw,ch);c.clip();c.translate(ox,oy);c.scale(.5,.5);bg(c,P,0,W/2);person(c,P,S,W/2,760,6.3);vig(c,.5);c.restore();
     c.save();c.font='800 30px Unb';c.fillStyle='#fff';c.fillText(lab,ox+22,oy+ch-26);c.restore();});
 }
 
@@ -256,7 +254,7 @@ function scene(t){
   if(t<3.9){// Юля: медленный наезд, ближний план размыт (плечо Макса)
     const k=ez(ramp(t,0,3.9)),s=lerp(6.6,7.6,k),y=lerp(800,760,k);
     bg(c,YU,t,W/2+Math.sin(t*.5)*30);
-    const S={br:Math.sin(t*2.2),sway:Math.sin(t*1.6)*2,blink:blinkAt(t,[.2,3.1]),look:-.15,brow:.9,
+    const S={br:Math.sin(t*2.2),sway:Math.sin(t*1.6)*2,blink:blinkAt(t,[.2,3.1]),look:-.15,brow:.45,
       mouth:Math.max(talk(t,.45,1.15,14),talk(t,1.35,2.0,14),talk(t,2.25,3.2,13)),tilt:Math.sin(t*.9)*.02+(t>2.25&&t<2.6?.03:0)};
     person(c,YU,S,W/2,y,s);
     // размытое плечо Макса спереди
