@@ -18,8 +18,8 @@ const m6h=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);
    источник: ['c15', № кадра v14, его время от, до] · ['dv', № кадра v16, u от, до] · ['dv2', …] — версия правки 08.12 (std2) ·
    ['fn', имя новой сцены, опции]. Камера: z — масштаб, fo — точка, которую держим (по умолчанию центр). */
 const M6S=[
-  {a:0,b:2.23,s:['c15',0,0,1.96],z:[1,1.1]},
-  {a:2.23,b:3.78,s:['c15',1,1.96,3.15],z:[1.02,1.15]},
+  {a:0,b:2.23,s:['c15',1,1.96,2.9],z:[1,1.1],open:1},                    // сразу в мусоре: веки открываются за 0,4 с
+  {a:2.23,b:3.78,s:['c15',0,.9,1.96],z:[1.02,1.15]},                       // взгляд вверх — пресс
   {a:3.78,b:4.88,s:['c15',2,4.09,5.4],z:[1,1.1]},
   {a:4.88,b:6.94,s:['c15',3,5.92,7.9],z:[1,1.14]},
   {a:6.94,b:9.32,s:['c15',1,3.15,4.05],z:[1.1,1.3],fo:[540,760]},          // «Дышите глубже» — а пресс всё ближе
@@ -34,7 +34,7 @@ const M6S=[
   {a:23.1,b:24.73,s:['dv2',12,0,2.2],z:[1,1.1],tr:['dive']},
   {a:24.73,b:26.19,s:['dv',13,0,1.6],z:[1,1.12],end:['lids']},             // веки закрываются на «не глядя»
   {a:26.19,b:27.9,s:['c15',13,26.92,28.26],z:[1.22,1.34],fo:[540,700],tr:['lids']},
-  {a:27.9,b:29.2,s:['c15',14,28.26,29.6],z:[1,1.12],tr:['whipv',1]},
+  {a:27.9,b:29.2,s:['fn','club'],z:[1,1.12],tr:['whipv',1]},                 // зал + табло «30 дней» на «месяц»
   {a:29.2,b:31.35,s:['c15',15,29.6,31.12],z:[1,1.12]},
   {a:31.35,b:33.29,s:['c15',16,31.12,33.39],z:[1.22,1.34],fo:[580,700],tr:['whip',1]},
   {a:33.29,b:35.13,s:['c15',17,33.39,35.84],z:[1,1.12]},
@@ -44,8 +44,10 @@ const M6S=[
   {a:38.19,b:40.37,s:['fn','yu',{bg:'street',look:'away'}],z:[1,1.1],tr:['whip',1]},
   {a:40.37,b:41.39,s:['fn','yu',{bg:'street',num:1}],z:[1.18,1.28],fo:[540,820]},
   {a:41.39,b:43.31,s:['fn','resto'],z:[1,1.1],tr:['whip',-1]},
-  {a:43.31,b:45.33,s:['fn','yu',{bg:'bar',turn:1}],z:[1,1.1]},
-  {a:45.33,b:48.84,s:['fn','yu',{bg:'bar',talk:1}],z:[1.06,1.12],punch:1},
+  {a:43.31,b:45.33,s:['fn','yu',{bg:'bar',turn:1,s:16,cy:1250}],z:[1,1.1]},
+  {a:45.33,b:46.45,s:['fn','yu',{bg:'bar',talk:1,s:24,cy:1110}],z:[1,1.08]},
+  {a:46.45,b:47.6,s:['fn','yu',{bg:'bar',talk:1,s:33,cy:1210}],z:[1,1.07]},
+  {a:47.6,b:48.84,s:['fn','yu',{bg:'bar',talk:1,arrog:1,s:21,cy:1080}],z:[1,1.1]},
   {a:48.84,b:50.18,s:['fn','walk'],z:[1,1.12],tr:['whip',1]},
   {a:50.18,b:51.27,s:['dv',30,0,1.5],z:[1,1.12]},
   {a:51.27,b:52.6,s:['dv',31,0,1],z:[1,1.1],tr:['dive']},
@@ -54,7 +56,8 @@ const M6S=[
   {a:56.32,b:58.29,s:['dv',34,0,1.2],z:[1.04,1.14],kick:56.92},
   {a:58.29,b:60.46,s:['fn','wc'],z:[1,1.12],tr:['whip',-1]},
   {a:60.46,b:62.2,s:['fn','le',{}],z:[1,1.08]},
-  {a:62.2,b:64.91,s:['fn','le',{close:1}],z:[1.14,1.24],fo:[540,860]},
+  {a:62.2,b:63.3,s:['fn','wc',{react:1}],z:[1.75,1.88],fo:[465,740]},          // ответный план: Макс в зеркале слушает
+  {a:63.3,b:64.91,s:['fn','le',{close:1}],z:[1.14,1.24],fo:[540,860]},
   {a:64.91,b:65.96,s:['dv',38,0,1.2],z:[1,1.1],tr:['flash','#ffffff']},
   {a:65.96,b:67.6,s:['dv',39,0,1.9],z:[1,1.1]},
   {a:67.6,b:69.4,s:['fn','end'],z:[1,1]}];
@@ -74,7 +77,7 @@ function m6s15(c,i,t){const [t0,t1,kind,name,o0,rate]=S15[i];
   raiDraw(c,t-t0,t);}
 /* ---------- камера: всегда едет; удар на склейке; рука ---------- */
 function m6cam(i,t){const S=M6S[i],d=S.b-S.a,lt=t-S.a,k=m6c(lt/d),z0=S.z[0],z1=S.z[1];
-  let z=m6l(z0,z1,1-Math.pow(1-k,1.35));                                          // скорость почти ровная, к концу чуть тише
+  let z=m6l(z0,z0+(z1-z0)*1.7,k);                                                  // ровно и быстрее: у Династии 6–13 %/с
   if(S.punch){const P=m6punch(S);for(const p of P)if(lt>=p)z*=1.055;}                 // «слабый · жадный · высокомерный» — три удара
   const pk=i>0?Math.exp(-lt*13):0;z*=1+.055*pk;                                      // удар на склейке
   const fo=S.fo||[540,960];let fx=fo[0],fy=fo[1];
@@ -111,9 +114,20 @@ function m6inTr(t,i){const S=M6S[i],nx=M6S[i+1];
 /* ---------- субтитры: по 1–3 слова, сказанное — белым, ключевое — жёлтым, реплики героев — курсивом своим цветом ---------- */
 const M6KEY=/^(мусоровоза|пресс|работы|друга|денег|недавно|хотят|двадцать|девять|нулей|евро|подпись|пенсией|«?рай|миллионеров|глядя|миша|деньги|месяц|шестьсот|долларов|вадима|триста|платишь|юле|ничего|девятнадцать|краской|мехах|клоуном|больницу|сто|миллионер|сотней|пинок|детей|лысый|химии|лёша|осталось)/i;
 const M6WHO={'Макс':['#ffffff',1],'диспетчер':['#9fd8ff',1],'Юля':['#ff9fcb',1],'Лёша':['#a8e1ff',1]};
-const M6W=[];{for(const w of M6V.words){if(!w.who){M6W.push({...w,k:M6KEY.test(w.w.replace(/[«»"]/g,''))});continue;}
-    const ws=w.w.replace(/[«»"]/g,'').split(/\s+/).filter(Boolean),syl=s=>Math.max(1,(s.match(/[аеёиоуыэюя]/gi)||[]).length)+.5,T=ws.reduce((x,s)=>x+syl(s),0);
-    let acc=0;ws.forEach((s,j)=>{const a=w.a+(w.b-w.a)*acc/T;acc+=syl(s);M6W.push({a,b:w.a+(w.b-w.a)*acc/T,w:s,who:w.who,first:j===0,last:j===ws.length-1});});}}
+// реплики героев: слова — по паузам в самом голосе (громкость VO60.env): кусков столько же, сколько слов — слово на кусок;
+// столько же, сколько предложений — предложение на кусок, внутри — по слогам; иначе — по слогам на всю реплику
+const M6ENV={'Юля':'yu','Лёша':'le','Макс':'mx','диспетчер':'ds'};
+function m6segs(w){const E=M6V.env[M6ENV[w.who]];if(!E||Math.abs(E.a-w.a)>.08)return null;const on=E.e.map(x=>x>.25),R=[];let i=0;
+  while(i<on.length){if(!on[i]){i++;continue;}let j=i;while(j<on.length&&(on[j]||(j+5<on.length&&on.slice(j,j+5).some(Boolean))))j++;if(j-i>=4)R.push([E.a+i/30,E.a+j/30]);i=j;}return R;}
+function m6fit(R,n){if(!R||R.length<n)return null;R=R.slice();while(R.length>n){let bi=0,bg=1e9;for(let i=0;i<R.length-1;i++){const g=R[i+1][0]-R[i][1];if(g<bg){bg=g;bi=i;}}R.splice(bi,2,[R[bi][0],R[bi+1][1]]);}return R;}
+const M6W=[];{const syl=s=>Math.max(1,(s.match(/[аеёиоуыэюя]/gi)||[]).length)+.5;
+  const spread=(ws,a,b,w,j0,n)=>{const T=ws.reduce((x,s)=>x+syl(s),0);let acc=0;ws.forEach((s,j)=>{const wa=a+(b-a)*acc/T;acc+=syl(s);M6W.push({a:wa,b:a+(b-a)*acc/T,w:s,who:w.who,first:j0+j===0,last:j0+j===n-1});});};
+  for(const w of M6V.words){if(!w.who){M6W.push({...w,k:M6KEY.test(w.w.replace(/[«»"]/g,''))});continue;}
+    const txt0=w.w.replace(/[«»"]/g,''),ws=txt0.split(/\s+/).filter(Boolean),sent=txt0.split(/(?<=[.!?…])\s+/).filter(Boolean),R=m6segs(w);
+    const RW=m6fit(R,ws.length),RS=sent.length>1?m6fit(R,sent.length):null;
+    if(RW)ws.forEach((s,j)=>M6W.push({a:RW[j][0],b:RW[j][1],w:s,who:w.who,first:j===0,last:j===ws.length-1}));
+    else if(RS){let j0=0;sent.forEach((st,q)=>{const sw=st.split(/\s+/).filter(Boolean);spread(sw,RS[q][0],RS[q][1],w,j0,ws.length);j0+=sw.length;});}
+    else spread(ws,w.a,w.b,w,0,ws.length);}}
 const M6G=[];{const STOP=/^(и|а|в|во|на|по|за|с|со|к|у|о|от|до|из|не|ни|что|как|перед|под|же|то|ты|вы|все|всё|его|её|ему|тебе|тебя|ведь|ещё|там|ей|она)$/i;let cur=[];
   const fl=()=>{if(cur.length){M6G.push({ids:cur.slice(),a:M6W[cur[0]].a,b:M6W[cur[cur.length-1]].b});cur=[];}};
   M6W.forEach((w,i)=>{if(cur.length&&(M6W[cur[0]].who||'')!==(w.who||''))fl();cur.push(i);const cl=w.w.replace(/[«»"]/g,''),len=cur.map(j=>M6W[j].w).join(' ').length,end=/[.,:—–!?…]$/.test(cl);
@@ -137,6 +151,7 @@ function m6shoe(c){c.fillStyle='#c81f2c';c.beginPath();c.moveTo(-170,-40);c.bezi
 const M6I=CLIP.init;CLIP.init=async()=>{if(M6I)await M6I();};   // init прежних (duh10 грузит модель Макса)
 CLIP.draw=(c,t)=>{const i=m6idx(t),S=M6S[i];reset(c);const ti=m6inTr(t,i);
   if(ti>=0)m6tr(c,t,ti);else{const x=m6buf(0);m6shot(x,i,t);c.drawImage(x.canvas,0,0);}
+  if(S.open&&t<.45)c3lids(c,m6o(t/.45));
   if(S.end&&S.end[0]==='lids'){const k=m6c((t-(S.b-.42))/.42);if(k>0)c3lids(c,1-m6io(k));}
   reset(c);if(S.s[1]!=='end'){bloom16(c,.22);vig(c,.45,.3);}grain(c,Math.floor(t*30),.03);
   reset(c);if(S.s[1]!=='end')m6sub(c,t,S.sy||1440);};

@@ -26,6 +26,7 @@ F6.yu=(c,lt,dur,t,o)=>{const bar=o.bg==='bar';
   if(o.look==='away'){const k=io((lt-1.25)/.45);dx=L(-1.3,.1,k);look=L(-.62,0,k);}
   if(o.turn){const k=io((lt-.9)/.5);dx=L(1.6,0,k);look=L(.6,.05,k);}
   if(o.talk){talk=env('yu',t)*.95;mouth='smirk';browUp=1;dx=.25*Math.sin(t*2.1);tilt=.03*Math.sin(t*1.9)-.02;}
+  if(o.arrog){tilt=-.06+.01*Math.sin(t*2);open=.36*blink(t,.4);look=-.1;}
   if(o.num){open=.5*blink(t,.2);}
   const s=o.s||22.5,cx=540,cy=o.cy||1080;
   person(c,MP.yulia,cx,cy,s,{dx,look,tilt,browUp,mouth,talk,open,ty:46});
@@ -123,7 +124,7 @@ F6.walk=(c,lt,dur,t)=>{c.fillStyle='#0b0e14';c.fillRect(0,0,W,H);const vx=540,vy
   walker(c,410,1820,s,ph,'yu');walker(c,690,1830,s*1.02,ph+Math.PI,'cl');
   c.fillStyle='#07080c';c.save();c.translate(550,1820-520*s);c.beginPath();c.ellipse(0,0,34*s,22*s,0,0,TAU);c.fill();c.restore();};
 /* ---------- туалет детской больницы: зеркало — Макс-клоун, за ним Лёша ---------- */
-F6.wc=(c,lt,dur,t)=>{const fl=(Math.sin(t*37)>.92&&lt<.5)?.82:1;
+F6.wc=(c,lt,dur,t,o)=>{const fl=(Math.sin(t*37)>.92&&lt<.5)?.82:1;
   c.fillStyle=LG(c,0,0,0,H,[[0,'#b8cdc6'],[1,'#8ea49d']]);c.fillRect(0,0,W,H);
   c.strokeStyle='rgba(90,112,106,.55)';c.lineWidth=3;for(let x=0;x<W;x+=96){c.beginPath();c.moveTo(x,0);c.lineTo(x,H);c.stroke();}for(let y=0;y<H;y+=96){c.beginPath();c.moveTo(0,y);c.lineTo(W,y);c.stroke();}
   const mx=130,my=210,mw=820,mh=960;c.fillStyle='#5c6268';c.fillRect(mx-16,my-16,mw+32,mh+32);
@@ -135,9 +136,9 @@ F6.wc=(c,lt,dur,t)=>{const fl=(Math.sin(t*37)>.92&&lt<.5)?.82:1;
   c.fillStyle='rgba(240,250,255,.92)';c.fillRect(mx+560,my+120,200,420);lit(c,mx+660,my+330,520,'#f2fbff',.45);
   c.strokeStyle='#8a979c';c.lineWidth=6;c.strokeRect(mx+560,my+120,200,420);c.beginPath();c.moveTo(mx+660,my+120);c.lineTo(mx+660,my+540);c.stroke();
   // Лёша у окна (мелко): выходит из-за кабинки на «лысый»
-  {const k=eo((lt-.5)/.45),x=L(mx+720,mx+640,k);c.save();c.globalAlpha=cl(k*1.6);person(c,MP.lesha,x,my+640,6.2,{dx:-.6,look:-.4,talk:0,smile:.3,open:.5,ty:26});c.restore();}
+  {const k=o.react?1:eo((lt-.5)/.45),x=L(mx+720,mx+640,k);c.save();c.globalAlpha=cl(k*1.6);person(c,MP.lesha,x,my+640,6.2,{dx:-.6,look:-.4,talk:0,smile:.3,open:.5,ty:26});c.restore();}
   // Макс-клоун: смотрит вниз, на «говорит» поднимает глаза
-  {const up=eo((lt-1.5)/.4);person(c,MP.maxClown,mx+330,my+700,15.5,{dx:.4,look:L(-.1,.25,up),open:L(.16,.34,up),tilt:L(.05,0,up),ty:30});}
+  {const up=o.react?eo(lt/.35):eo((lt-1.5)/.4);person(c,MP.maxClown,mx+330,my+700,15.5,{dx:.4,look:L(-.1,.25,up),open:L(.16,.34,up),tilt:L(.05,0,up),ty:30});}
   c.fillStyle='rgba(255,255,255,.07)';c.beginPath();c.moveTo(mx,my+300);c.lineTo(mx+300,my);c.lineTo(mx+420,my);c.lineTo(mx,my+420);c.fill();
   c.restore();
   // раковина и кран, капля
@@ -145,6 +146,14 @@ F6.wc=(c,lt,dur,t)=>{const fl=(Math.sin(t*37)>.92&&lt<.5)?.82:1;
   c.fillStyle='#c7d0d4';c.fillRect(160,1248,760,24);c.fillStyle='#9aa5aa';c.fillRect(510,1160,60,100);c.fillRect(470,1150,140,26);
   {const k=(t*1.6)%1;c.fillStyle='rgba(190,220,235,.9)';c.beginPath();c.ellipse(540,1290+k*150,6,10,0,0,TAU);c.fill();}
   c.fillStyle=`rgba(0,0,0,${1-fl})`;c.fillRect(0,0,W,H);};
+/* ---------- клуб Миши: зал v14 (без кассы) и табло «до открытия — 30 дней» на слове «месяц» ---------- */
+F6.club=(c,lt,dur,t)=>{FX16.noTill=1;try{c.save();m6s15(c,14,L(28.26,29.6,lt/dur));c.restore();}finally{FX16.noTill=0;}
+  const k=cl((lt-.72)/.3);if(k<=0)return;const e=eo(k),b=1+.08*Math.sin(Math.min(1,k)*Math.PI);
+  c.save();c.translate(540,780);c.scale(b,e*b);c.fillStyle='rgba(12,9,6,.92)';c.beginPath();c.roundRect(-300,-190,600,380,26);c.fill();
+  c.strokeStyle='#d8b05a';c.lineWidth=5;c.stroke();c.strokeStyle='rgba(216,176,90,.35)';c.lineWidth=2;c.beginPath();c.moveTo(-270,8);c.lineTo(270,8);c.stroke();
+  txt(c,'ДО ОТКРЫТИЯ',0,-130,{font:'800 44px Mont',fill:'#f3d9a0',ls:6});
+  txt(c,'30',0,10,{font:'900 230px Mont',fill:'#ffd23f',shadow:'rgba(255,190,60,.6)',sb:40});
+  txt(c,'ДНЕЙ',0,140,{font:'800 56px Mont',fill:'#fff3d0',ls:10});c.restore();};
 /* ---------- финал: темнота, линия монитора, «продолжение следует» ---------- */
 F6.end=(c,lt)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);const y=900,beats=[.18,.98];
   c.save();c.strokeStyle='rgba(120,255,170,.9)';c.lineWidth=5;c.shadowColor='rgba(120,255,170,.8)';c.shadowBlur=18;c.beginPath();
