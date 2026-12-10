@@ -18,22 +18,8 @@ const m6h=i=>{const x=Math.sin(i*127.1+311.7)*43758.5453;return x-Math.floor(x);
    источник: ['c15', № кадра v14, его время от, до] · ['dv', № кадра v16, u от, до] · ['dv2', …] — версия правки 08.12 (std2) ·
    ['fn', имя новой сцены, опции]. Камера: z — масштаб, fo — точка, которую держим (по умолчанию центр). */
 const M6S=[
-  {a:0,b:2.23,s:['c15',1,1.96,2.9],z:[1,1.1],open:1},                    // сразу в мусоре: веки открываются за 0,4 с
-  {a:2.23,b:3.78,s:['c15',0,.9,1.96],z:[1.02,1.15]},                       // взгляд вверх — пресс
-  {a:3.78,b:4.88,s:['c15',2,4.09,5.4],z:[1,1.1]},
-  {a:4.88,b:6.94,s:['c15',3,5.92,7.9],z:[1,1.14]},
-  {a:6.94,b:9.32,s:['c15',1,3.15,4.05],z:[1.1,1.3],fo:[540,760]},          // «Дышите глубже» — а пресс всё ближе
-  {a:9.32,b:12.01,s:['c15',4,7.93,10.49],z:[1,1.12]},
-  {a:12.01,b:13.94,s:['c15',5,10.49,12.4],z:[1,1.06]},
-  {a:13.94,b:15.86,s:['c15',6,12.5,14.6],z:[1.55,1.66],fo:[540,640],tr:['lids']},
-  {a:15.86,b:17.39,s:['dv',8,0,1.5],z:[1,1.13]},
-  {a:17.39,b:18.55,s:['dv',9,0,1.2],z:[1,1.1],tr:['whip',1]},
-  {a:18.55,b:20.22,s:['dv',9,1.2,2.6],z:[1.05,1.18]},
-  {a:20.22,b:21.57,s:['dv2',10,0,1.2],z:[1,1.12],tr:['whip',-1]},
-  {a:21.57,b:23.1,s:['dv2',11,0,1.6],z:[1,1.12]},
-  {a:23.1,b:24.73,s:['dv2',12,0,2.2],z:[1,1.1],tr:['dive']},
-  {a:24.73,b:26.19,s:['dv',13,0,1.6],z:[1,1.12],end:['lids']},             // веки закрываются на «не глядя»
-  {a:26.19,b:27.9,s:['c15',13,26.92,28.26],z:[1.22,1.34],fo:[540,700],tr:['lids']},
+  {a:13.94,b:17.39,s:['dv',8,0,2],z:[1,1.13],open:1},                       // «Ты открываешь глаза — а все вокруг уже чего-то от тебя хотят»
+  {a:17.39,b:27.9,s:['pl'],z:[1,1],cam:0},                                   // тест A/B v2 08.12 целиком: К9–К15 одним миром (QX ab=g — Gemini, ab=c — Claude)
   {a:27.9,b:29.2,s:['fn','club'],z:[1,1.12],tr:['whipv',1]},                 // зал + табло «30 дней» на «месяц»
   {a:29.2,b:31.35,s:['c15',15,29.6,31.12],z:[1,1.12]},
   {a:31.35,b:33.29,s:['c15',16,31.12,33.39],z:[1.22,1.34],fo:[580,700],tr:['whip',1]},
@@ -68,7 +54,16 @@ function m6src(c,i,t){const S=M6S[i],s=S.s,k=m6c((t-S.a)/(S.b-S.a));
   if(s[0]==='c15'){const tt=m6l(s[2],s[3],k),nt=s[1]===14||s[1]===15;if(nt)FX16.noTill=1;try{m6s15(c,s[1],tt);}finally{if(nt)FX16.noTill=0;}return;}   // стройка без кассы (fix2)
   if(s[0]==='dv'||s[0]==='dv2'){const j=DV.byK(s[1]),P=DV.shots[j],u=m6l(s[2],s[3],k),f=(s[0]==='dv2'?window.SC2:DV.sc)[s[1]];
     f(c,u,P,P.a+u);return;}
+  if(s[0]==='pl'){m6plan(c,m6tp(t));return;}
   if(s[0]==='fn'){const f=M6F[s[1]];if(f)f(c,t-S.a,S.b-S.a,t,s[2]||{});else{c.fillStyle='#14161c';c.fillRect(0,0,W,H);txt(c,s[1],540,900,{font:'900 120px Mont',fill:'#ffd23f'});}}}
+/* ---------- тест A/B v2 (08.12): кадры К9–К15 во времени плана d16 — со своими переходами и камерой, как в тесте ---------- */
+const M6PK=[[17.39,16.4],[20.22,19.0],[21.57,20.2],[23.1,21.8],[24.73,24.0],[26.19,25.6],[26.77,26.6],[27.9,27.4]];   // голос 10.5 → время плана
+function m6tp(t){const K=M6PK;if(t<=K[0][0])return K[0][1];for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[a,p]=K[i-1],[b,q]=K[i];return p+(q-p)*(t-a)/(b-a);}
+  return Math.min(K[K.length-1][1]-.01,K[K.length-1][1]+(t-K[K.length-1][0])*.9);}
+function m6plan(c,tp){const i=DV.idx(tp),S=DV.shots[i],nx=DV.shots[i+1],TA=DV.tr[S.k]||['cut'],TB=nx&&(DV.tr[nx.k]||['cut']);
+  if(TB&&nx.k<=15&&TW16[TB[0]]&&tp>nx.a-TW16[TB[0]][0])trDV(c,tp,i+1,nx.a,TB);
+  else if(TA&&S.k>9&&TW16[TA[0]]&&tp<S.a+TW16[TA[0]][1])trDV(c,tp,i,S.a,TA);
+  else{const x=DV.buf(0);DV.shot(x,i,tp);c.drawImage(x.canvas,0,0);}}
 // кадр v14 как в ch15 — мимо подмен ch16 (там свой мусоровоз, звонок и касса — их Андрей браковал); сцены главы 01 — версии v14 (C2A15)
 function m6s15(c,i,t){const [t0,t1,kind,name,o0,rate]=S15[i];
   if(kind==='c'){const keep={};for(const n in window.C2A15){keep[n]=C2A[n];C2A[n]=window.C2A15[n];}
@@ -76,7 +71,7 @@ function m6s15(c,i,t){const [t0,t1,kind,name,o0,rate]=S15[i];
   if(kind==='v'){let u=Math.max(0,Math.min(t-t0,t1-t0-.001));if(name==='rewind')u=Math.min(u,1.49);c.save();window.D13.shot(c,name,u,t1-t0,t);c.restore();return;}
   raiDraw(c,t-t0,t);}
 /* ---------- камера: всегда едет; удар на склейке; рука ---------- */
-function m6cam(i,t){const S=M6S[i],d=S.b-S.a,lt=t-S.a,k=m6c(lt/d),z0=S.z[0],z1=S.z[1];
+function m6cam(i,t){if(M6S[i].cam===0)return new DOMMatrix();const S=M6S[i],d=S.b-S.a,lt=t-S.a,k=m6c(lt/d),z0=S.z[0],z1=S.z[1];
   let z=m6l(z0,z0+(z1-z0)*1.7,k);                                                  // ровно и быстрее: у Династии 6–13 %/с
   if(S.punch){const P=m6punch(S);for(const p of P)if(lt>=p)z*=1.055;}                 // «слабый · жадный · высокомерный» — три удара
   const pk=i>0?Math.exp(-lt*13):0;z*=1+.055*pk;                                      // удар на склейке
@@ -149,10 +144,11 @@ function m6shoe(c){c.fillStyle='#c81f2c';c.beginPath();c.moveTo(-170,-40);c.bezi
   c.fillStyle='#1c1418';c.fillRect(-220,-80,90,60);}
 /* ---------- кадр ---------- */
 const M6I=CLIP.init;CLIP.init=async()=>{if(M6I)await M6I();};   // init прежних (duh10 грузит модель Макса)
-CLIP.draw=(c,t)=>{const i=m6idx(t),S=M6S[i];reset(c);const ti=m6inTr(t,i);
+const M6OFF=13.94;   // мусоровоз и звонок вырезаны (Андрей 10.12: «первая сцена под утиль»): ролик с «Ты открываешь глаза»
+CLIP.draw=(c,t)=>{t+=M6OFF;const i=m6idx(t),S=M6S[i];reset(c);const ti=m6inTr(t,i);
   if(ti>=0)m6tr(c,t,ti);else{const x=m6buf(0);m6shot(x,i,t);c.drawImage(x.canvas,0,0);}
-  if(S.open&&t<.45)c3lids(c,m6o(t/.45));
+  if(S.open&&t-S.a<.45)c3lids(c,m6o((t-S.a)/.45));
   if(S.end&&S.end[0]==='lids'){const k=m6c((t-(S.b-.42))/.42);if(k>0)c3lids(c,1-m6io(k));}
   reset(c);if(S.s[1]!=='end'){bloom16(c,.22);vig(c,.45,.3);}grain(c,Math.floor(t*30),.03);
-  reset(c);if(S.s[1]!=='end')m6sub(c,t,S.sy||1440);};
+  reset(c);if(S.s[1]!=='end')m6sub(c,t,S.s[0]==='pl'&&m6tp(t)<19?1700:S.sy||1440);};   // на «Личном деле» — ниже анкеты
 function m6punch(S){if(S._p)return S._p;const P=[];const L=M6W.filter(w=>w.who==='Юля'&&w.a>=S.a-.1&&w.a<S.b);L.forEach(w=>P.push(w.a-S.a));S._p=P;return P;}
