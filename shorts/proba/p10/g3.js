@@ -86,7 +86,7 @@ function doll(c,x,y,s,P,S){
   if(S.bucketR){const tb=Object.assign({},S,{bucket:S.bucketR});bucket(c,tb,aR,lw);S.mouth3=tb.mouth3;}
   S.out={aL,aR};
   // --- голова ---
-  c.translate(0,hb);head(c,P,S,lw);
+  if(!S.noHead){c.translate(0,hb);head(c,P,S,lw);}
   c.restore();c.restore();
   return S.out;
 }
@@ -183,7 +183,8 @@ function head(c,P,S,lw){
 
 function eye(c,P,S,sx,lw){
   const ex=sx*2.85,ey=-87.55,k=P.eye,op=1-cl(S.blink,0,1);
-  const oc=[ex+sx*1.7*k,ey-.2],ic=[ex-sx*1.45*k,ey+.25],top=ey-1.75*k*op,bot=ey+1.15*k*op;
+  const hf=P.hf===undefined?1:P.hf,hl=P.hl===undefined?1:P.hl,wg=P.wing===undefined?1:P.wing;// hf, hl, wing — для листа «сколько аниме» (hyb.js), по умолчанию как было
+  const oc=[ex+sx*1.7*k,ey-.2],ic=[ex-sx*1.45*k,ey+.25],top=ey-1.75*k*op*hf,bot=ey+1.15*k*op*hf;
   if(op<.15){c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,ey+.9,oc[0],oc[1]);c.lineWidth=lw*1.6;c.strokeStyle=LN;c.stroke();
     if(P.lash){c.beginPath();c.moveTo(oc[0],oc[1]);c.lineTo(oc[0]+sx*.7,oc[1]-.55);c.lineWidth=lw*1.2;c.stroke();}return;}
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.quadraticCurveTo(ex,bot,ic[0],ic[1]);c.closePath();c.fillStyle='#fbf7f1';c.fill();
@@ -192,14 +193,15 @@ function eye(c,P,S,sx,lw){
   c.beginPath();c.arc(ix,iy,1.05*k,0,TAU);c.fillStyle=P.iris;c.fill();c.lineWidth=lw*.6;c.strokeStyle='#2c170f';c.stroke();
   c.beginPath();c.arc(ix,iy+.15,.62*k,0,TAU);c.fillStyle='rgba(0,0,0,.18)';c.fill();
   c.beginPath();c.arc(ix,iy,.47*k,0,TAU);c.fillStyle='#120a08';c.fill();
-  c.beginPath();c.arc(ix-.34*k,iy-.36*k,.27*k,0,TAU);c.fillStyle='#fff';c.fill();
-  c.beginPath();c.arc(ix+.3*k,iy+.4*k,.12*k,0,TAU);c.fill();
+  if(hl>0){c.beginPath();c.arc(ix-.34*k,iy-.36*k,.27*k*(hl>.8?1:.7),0,TAU);c.fillStyle=`rgba(255,255,255,${hl})`;c.fill();}
+  if(hl>.8){c.beginPath();c.arc(ix+.3*k,iy+.4*k,.12*k,0,TAU);c.fill();}
   // тень века сверху
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.lineTo(oc[0],top-1);c.lineTo(ic[0],top-1);c.closePath();c.fillStyle='rgba(120,70,60,.18)';c.translate(0,.35);c.fill();
   c.restore();
   // верхняя линия века — толстая, у Юли со стрелкой и ресницами
   c.beginPath();c.moveTo(ic[0],ic[1]);c.quadraticCurveTo(ex,top,oc[0],oc[1]);c.lineWidth=lw*(P.lash?2.1:1.5);c.strokeStyle=LN;c.stroke();
-  if(P.lash){c.beginPath();c.moveTo(oc[0]-sx*.5,oc[1]-.35);c.quadraticCurveTo(oc[0]+sx*.5,oc[1]-.3,oc[0]+sx*.95,oc[1]-.95);c.quadraticCurveTo(oc[0]+sx*.35,oc[1]+.1,oc[0]-sx*.2,oc[1]+.15);c.closePath();c.fillStyle=LN;c.fill();}
+  if(P.crease){c.beginPath();c.moveTo(ex-sx*.9*k,top-.5);c.quadraticCurveTo(ex,top-1.05,ex+sx*1.3*k,top-.2);c.lineWidth=lw*.55;c.strokeStyle='rgba(120,70,60,.6)';c.stroke();}
+  if(P.lash&&wg>0){c.beginPath();c.moveTo(oc[0]-sx*.5,oc[1]-.35);c.quadraticCurveTo(oc[0]+sx*.5*wg,oc[1]-.3*wg,oc[0]+sx*.95*wg,oc[1]-.95*wg);c.quadraticCurveTo(oc[0]+sx*.35,oc[1]+.1,oc[0]-sx*.2,oc[1]+.15);c.closePath();c.fillStyle=LN;c.fill();}
   // нижнее веко — тонко, только снаружи
   c.beginPath();c.moveTo(ex,bot-.05);c.quadraticCurveTo(ex+sx*1.2*k,bot-.15,oc[0]-sx*.1,oc[1]+.1);c.lineWidth=lw*.55;c.strokeStyle='#7a4a3f';c.stroke();
 }
