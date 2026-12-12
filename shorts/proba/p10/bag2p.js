@@ -4,7 +4,7 @@
    o.who: 'vadim' | 'max'; o.v: 'f' (анфас/три четверти, o.t −0.7…0.7 — поворот к правому краю экрана) | 'b' (спиной) | 's' (профиль, o.dir +1 — смотрит вправо)
    o.lh, o.rh — кисти [x,y] в метрах от ступней (экранные оси, y вверх), o.lb/o.rb — куда гнётся локоть (±1), o.lhand/o.rhand — вид кисти ('relax' | 'point' | 'grip' | 'ear')
    o.fl/o.fr — сдвиг ступней по x, o.walk — фаза шага (профиль), o.ls — сторона света (−1 слева / +1 справа), o.amb — общий свет, o.rimA — сила контрового края, o.mo/o.ang/o.look — лицо */
-const PEO={vadim:{jk:[.16,.18,.25],tr:[.12,.13,.17],sh:[.88,.88,.86],tie:[.45,.1,.12],skin:[.8,.6,.49],coat:0},
+const PEO={vadim:{jk:[.16,.18,.25],tr:[.12,.13,.17],sh:[.68,.75,.86],tie:[.13,.15,.29],skin:[.84,.66,.56],coat:0},
   max:{jk:[.1,.1,.11],tr:[.07,.07,.08],sh:[.84,.84,.84],tie:[.12,.12,.14],skin:[.76,.57,.47],coat:1}};
 function crPath(c,P,closed){// плавная кривая через точки (Catmull–Rom → Безье)
   const n=P.length,g=i=>closed?P[(i+n)%n]:P[Math.max(0,Math.min(n-1,i))];c.beginPath();c.moveTo(P[0][0],P[0][1]);
@@ -58,7 +58,9 @@ function man2(c,x,y,k,o){const P0=PEO[o.who],v=o.v||'f',t=clamp(o.t||0,-.75,.75)
       c.strokeStyle=css(mul(col,.55),.7);c.lineWidth=Math.max(1,k*.006);c.beginPath();const e=pts[1];c.arc(e[0],e[1],k*.035,0,Math.PI*.8);c.stroke();
       const dx=pts[2][0]-pts[1][0],dy=pts[2][1]-pts[1][1],a=Math.atan2(dy,dx),cuff=[pts[2][0]+Math.cos(a)*k*.006,pts[2][1]+Math.sin(a)*k*.006];
       c.save();c.translate(cuff[0],cuff[1]);c.rotate(a);c.fillStyle=css(mul(P0.sh,amb*.95));c.fillRect(-k*.004,-k*.045,k*.016,k*.09);c.restore();
-      const hp=[pts[2][0]+Math.cos(a)*k*.014,pts[2][1]+Math.sin(a)*k*.014];hand2(c,hp,htype==='ear'?a+Math.PI*.95:a,k,htype||'relax',mul(sk,far?.8:1),{mirror:(s>0)!==(htype==='point')&&false});return hp;};
+      const hp=[pts[2][0]+Math.cos(a)*k*.014,pts[2][1]+Math.sin(a)*k*.014];hand2(c,hp,htype==='ear'?a+Math.PI*.95:a,k,htype||'relax',mul(sk,far?.8:1),{mirror:(s>0)!==(htype==='point')&&false});
+      if(htype==='ear'){c.save();c.translate(hp[0],hp[1]);c.rotate(a+Math.PI*.95);c.fillStyle='#0a0b0f';rr(c,k*.035,-k*.06,k*.075,k*.13,k*.012);c.fill();c.fillStyle='rgba(150,180,235,.5)';c.fillRect(k*.036,-k*.058,k*.006,k*.124);c.restore();}
+      return hp;};
   // порядок: дальняя рука, ноги, туловище, голова, ближние руки
   if(side)drawArm(-dir,o.farH||[-.04,.9],o.farB===undefined?dir:o.farB,'relax',true);
   if(back&&o.behind)for(const s of o.behind)drawArm(s,s<0?o.lh:o.rh,s<0?(o.lb||-1):(o.rb||1),'relax',true);

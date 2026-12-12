@@ -117,7 +117,8 @@ function entrance(c,C){// подъезд: ниша, дверь со светом
   fill3(c,C,[[FX-.01,1.3,z1+.25],[FX-.01,1.3,z1+.45],[FX-.01,1.62,z1+.45],[FX-.01,1.62,z1+.25]],css([.18,.18,.2]));
   const ld=P(C,[FX-.02,1.56,z1+.35]);if(ld[2]>NEAR)glow(c,ld[0],ld[1],Math.max(4,kpx(C,[FX,1.5,z1])*.06),[1,.2,.2],.9);
   const a=P(C,[FX-.02,3.75,ENT+2.1]),b=P(C,[FX-.02,3.75,ENT+2.9]),d=P(C,[FX-.02,3.35,ENT+2.1]);
-  if(a[2]>NEAR&&b[2]>NEAR){c.save();c.setTransform((b[0]-a[0])/200,(b[1]-a[1])/200,(d[0]-a[0])/100,(d[1]-a[1])/100,a[0],a[1]);c.fillStyle='#1d4f9a';c.fillRect(0,0,200,100);c.strokeStyle='#e9eef7';c.lineWidth=6;c.strokeRect(6,6,188,88);
+  const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],sn=Math.abs(ux*vy-uy*vx)/(Math.hypot(ux,uy)*Math.hypot(vx,vy)||1);
+  if(a[2]>NEAR&&b[2]>NEAR&&d[2]>NEAR&&sn>.45){c.save();c.setTransform((b[0]-a[0])/200,(b[1]-a[1])/200,(d[0]-a[0])/100,(d[1]-a[1])/100,a[0],a[1]);c.fillStyle='#1d4f9a';c.fillRect(0,0,200,100);c.strokeStyle='#e9eef7';c.lineWidth=6;c.strokeRect(6,6,188,88);
     c.font='800 62px Mont';c.fillStyle='#f2f5fa';c.textAlign='center';c.textBaseline='middle';c.fillText('12',100,54);c.restore();}
   // козырёк: низ светится от лампы
   const y0=2.95,y1=3.17,xa=2.55,za=ENT-1.55,zb=ENT+1.55;
@@ -360,7 +361,7 @@ function street(c,C,t,o){o=o||{};// весь мир улицы с камеры C
   bigWall(c,C,1);facadeWindows(c,C,1);shopFront(c,C);ground(c,C,t);bigWall(c,C,0);facadeWindows(c,C,0);lightsOnGround(c,C);entrance(c,C);
   reflections(c,C,o.refl);
   const objs=[];for(const L of LAMPS){const q=tc(C,L.base);objs.push({d:q[2],f:()=>lamps(c,C,[L])});}
-  for(const pc of PARK){const pp=Object.assign({lit:0},pc);objs.push({d:tc(C,[pc.x,.6,pc.z])[2],f:()=>carDraw(c,C,pp)});}
+  for(const pc of PARK){if(o.skipPark&&o.skipPark(pc))continue;const pp=Object.assign({lit:0},pc);objs.push({d:tc(C,[pc.x,.6,pc.z])[2],f:()=>carDraw(c,C,pp)});}
   for(const ob of o.objs||[])objs.push(ob);objs.sort((a,b)=>b.d-a.d);for(const ob of objs)if(ob.d>-1)ob.f();
   cones(c,C);glows(c,C);if(o.rain!==false){splashes(c,C,t);rainFX(c,C,t,o.rainO);}}
 function grade(c,i,o){o=o||{};vig(c,o.vig||.55,.32);grain(c,i,.06);}
@@ -461,6 +462,7 @@ SC.mirror=(c,lt,d,t)=>{const car={x:-1.7,z:15+lt*3.2,yaw:0};const C=CAM(inC([-.3
   c.fillStyle=lg(c,-mw/2,-mh/2,mw/2,mh/2,[[0,'rgba(255,255,255,.12)'],[.4,'rgba(255,255,255,0)']]);c.fillRect(-mw/2,-mh/2,mw,mh);c.restore();
   c.fillStyle='#070708';c.fillRect(m[0]-10,m[1]-mh/2-160,20,150);
   const k2=inv(26.9-25.6,27.6-25.6,lt);if(k2>0){c.fillStyle=`rgba(0,0,0,${.3*k2})`;c.fillRect(0,0,W,H);}};
+if(typeof SC2!=='undefined')Object.assign(SC,SC2);
 const SH=[['seat',0,4.3],['call',4.3,7.6],['wind',7.6,10.6],['yell',10.6,15.2],['shake',15.2,18.2],['grip',18.2,21.6],['drive',21.6,25.6],['mirror',25.6,30.2]];
 CLIP.init=async()=>{};
 CLIP.draw=(c,t,i)=>{let k=SH.findIndex(s=>t>=s[1]&&t<s[2]);if(k<0)k=SH.length-1;const [nm,a,b]=SH[k],lt=t-a;
