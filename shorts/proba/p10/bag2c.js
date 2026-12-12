@@ -91,7 +91,7 @@ SC2.seat=(c,lt,d,t)=>{const car={x:-1.8,z:40+lt*9,yaw:0},C=CAM(inC([0,1.25,.02],
     if(pp.tag==='c-0.45'||pp.tag==='c0.45'){for(const u of [-.42,-.14,.14,.42]){const pts=[];for(let k=0;k<10;k++)pts.push(r.W3([u*r.b.a,r.b.h+.002,lerp(-.85,.7,k/9)*r.b.d]));const S=pts.map(w=>{const q=tc(C,w);return q[2]>NEAR?sc(C,q):null;});
       if(!S.some(s=>!s)){const k=C.f/tc(C,pts[5])[2];c.save();strokeP(c,S,Math.max(1.5,k*.009),'rgba(0,0,0,.55)');strokeP(c,S.map(s=>[s[0]+1.5,s[1]]),Math.max(.8,k*.003),'rgba(255,226,196,.14)');c.restore();}}}}
   // ремни и замки
-  for(const s of [-1,1]){const belt=[[s*.57,1.07,-1.25],[s*.61,1.09,-1.12],[s*.64,.98,-1.05],[s*.65,.76,-.99],[s*.67,.56,-.92]].map(p=>{const q=tc(C,inC(p,car));return q[2]>NEAR?sc(C,q):null;});
+  for(const s of [-1,1]){const belt=[[s*.6,1.04,-1.17],[s*.625,.93,-1.09],[s*.645,.76,-1.0],[s*.67,.56,-.92]].map(p=>{const q=tc(C,inC(p,car));return q[2]>NEAR?sc(C,q):null;});
     if(!belt.some(s2=>!s2)){const k=C.f/tc(C,inC([s*.62,.8,-1],car))[2];c.save();c.lineCap='round';c.lineJoin='round';crPath(c,belt,false);c.strokeStyle='#121316';c.lineWidth=k*.045;c.stroke();crPath(c,belt.map(p=>[p[0]-k*.006,p[1]]),false);c.strokeStyle='rgba(140,145,155,.2)';c.lineWidth=k*.01;c.stroke();c.restore();}
     for(const bx of [s*.205]){const bk=polyC(c,C,car,[[bx-.028,.5,-.86],[bx+.028,.5,-.86],[bx+.024,.6,-.875],[bx-.024,.6,-.875]]);if(bk){c.fillStyle='#0b0b0d';roundPoly(c,bk,.3);c.fill();
       const rb=polyC(c,C,car,[[bx-.017,.58,-.872],[bx+.017,.58,-.872],[bx+.015,.6,-.876],[bx-.015,.6,-.876]]);if(rb){c.fillStyle='#c22a22';roundPoly(c,rb,.4);c.fill();}}}}
@@ -167,7 +167,7 @@ SC2.mirror=(c,lt,d,t)=>{const car={x:-3.3,z:25.5+lt*1.8+lt*lt*.3,yaw:0},C=CAM(in
   c.drawImage(TMP,0,0);
   // зеркало заднего вида: корпус, ножка, отражение
   const mc=[0,1.27,.6],nF=nrm3([-.36,-.1,-.6]),mA=c2AxV([0,1,0],nF);
-  const stem=[P(C,inC([0,1.3,.6],car)),P(C,inC([0,1.35,.66],car))];c.save();c.lineCap='round';c.strokeStyle='#0b0b0d';c.lineWidth=22;c.beginPath();c.moveTo(stem[0][0],stem[0][1]);c.lineTo(stem[1][0],stem[1][1]);c.stroke();c.restore();
+  {const s0=[0,1.3,.6],s1=[0,1.41,.5],sd=nrm3(v3(s1,s0));soft3(c,C,car,{c:[0,1.355,.55],a:.016,h:.075,d:.013,p:3,ax:c2AxV(sd,nF),nu:20,nv:12,m:C2M.plastic},lo);soft3(c,C,car,{c:[0,1.405,.5],a:.05,h:.012,d:.035,p:4,ax:c2AxV([0,1,0],[0,0,-1]),nu:24,nv:10,m:C2M.plastic},lo);}
   soft3(c,C,car,{c:mc,a:.135,h:.042,d:.022,p:4,ax:mA,nu:40,nv:16,m:C2M.plastic},lo);
   const fc=(u,v)=>inC([mc[0]+mA.U[0]*u+mA.V[0]*v+mA.N[0]*.024,mc[1]+mA.U[1]*u+mA.V[1]*v+mA.N[1]*.024,mc[2]+mA.U[2]*u+mA.V[2]*v+mA.N[2]*.024],car);
   const ms=[fc(-.124,.032),fc(.124,.032),fc(.124,-.032),fc(-.124,-.032)].map(p=>P(C,p));

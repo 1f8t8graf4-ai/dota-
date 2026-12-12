@@ -78,9 +78,60 @@ function vadimProf(c,ox,oy,s,o){o=o||{};const dir=o.dir||1,mo=clamp(o.mo||0),ang
   return {head:T(HD([.03,.2])),hand:T(R(.14,.028))};}
 
 /* ---------- 4 · Вадим кричит: профиль средним планом, за спиной светится дверь подъезда ---------- */
-SC2.yell=(c,lt,d,t)=>{const z0=1+.04*E.ioC(lt/d),C=CAM([-.3,1.64,9.96],90,-4,5600*z0);street(c,C,t,{rain:false});c.save();c.filter='blur(9px)';c.drawImage(c.canvas,0,0);c.restore();
-  const lp=P(C,ELAMP);glow(c,lp[0],lp[1],900,[1,.72,.42],.3);
-  const nb=P(C,[VADP[0],1.46,VADP[2]]),s=C.f/nb[2];const pt=E.outC(inv(.6,1.0,lt)),jab=Math.sin(lt*9)*.5+.5,mo=.35+.65*Math.abs(Math.sin(lt*6.2)*.7+Math.sin(lt*3.7)*.3);
-  vadimProf(c,nb[0],nb[1],s,{dir:1,mo,ang:1,pt:0,tilt:.1+Math.sin(lt*6.2)*.035,lean:.05+Math.max(0,Math.sin(lt*6.2))*.025,blink:(lt%2.6)<.1?1:0});
-  c.save();c.globalCompositeOperation='screen';for(let i=0;i<120;i++){const x=hsh(i*3.7)*W,sp=1300+hsh(i*2.3)*700,y=((hsh(i*5.9)*H+lt*sp)%(H+200))-100,l=80+hsh(i*7.1)*110,a=.1+.3*Math.max(0,1-Math.hypot(x-lp[0],y-lp[1])/1000);
-    c.strokeStyle=`rgba(255,220,180,${a})`;c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.lineTo(x-l*.08,y+l);c.stroke();}c.restore();};
+/* SC2.yell v3 (12.12, разбор Андрея и Gemini: профиль крупно — «страшный») — средний план через твоё правое плечо:
+   Вадим во весь рост у подъезда, злость — позой и жестом, свет общий с улицей (контровой от лампы подъезда), лицо небольшое. */
+const YLC=mk(W,H),YLX=YLC.getContext('2d');
+SC2.yell=(c,lt,d,t)=>{const u=lt/d,dv=[.881,.474],lf=[-.474,.881],back=.95-.08*E.ioC(u),side=.78;
+  const E0=[MAXP[0]-dv[0]*back-lf[0]*side,1.66,MAXP[2]-dv[1]*back-lf[1]*side],C=CAM(E0,41+1.2*E.ioC(u),-3,1300);
+  street(c,C,t,{rain:false});c.save();c.filter='blur(3px)';c.drawImage(c.canvas,0,0);c.restore();
+  const lp=P(C,ELAMP);glow(c,lp[0],lp[1],700,[1,.72,.42],.22);
+  // Вадим: тянется к тебе, тычет пальцем, рот открывается в такт крику
+  const vp=P(C,VADP),vk=C.f/vp[2],ph=lt*6.2,jab=Math.max(0,Math.sin(ph))*.07,mo=clamp(.25+.75*Math.abs(Math.sin(lt*5.3)*.75+Math.sin(lt*3.1)*.25),0,1);
+  man2(c,vp[0],vp[1],vk,{who:'vadim',v:'f',t:-.3,ls:1,rimA:.85,amb:.72,mo,ang:1,look:[-.6,0],
+    lh:[-.68-jab,1.36+jab*.2],lb:1,lhand:'point',rh:[.3,1.0+.06*Math.sin(ph+1.3)],rb:1,rhand:'relax',fl:-.03,fr:.04});
+  // капли дождя в свете лампы — перед ним
+  c.save();c.globalCompositeOperation='screen';for(let i=0;i<140;i++){const x=hsh(i*3.7)*W,sp=1500+hsh(i*2.3)*700,y=((hsh(i*5.9)*H+lt*sp)%(H+200))-100,l=60+hsh(i*7.1)*90,a=.06+.32*Math.max(0,1-Math.hypot(x-lp[0],y-lp[1])/900);
+    c.strokeStyle=`rgba(255,222,185,${a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x-l*.08,y+l);c.stroke();}c.restore();
+  // твоё плечо и затылок — спиной, в размытии на переднем плане
+  YLX.setTransform(1,0,0,1,0,0);YLX.clearRect(0,0,W,H);const mp=P(C,[MAXP[0],0,MAXP[2]]),mk2=C.f/mp[2];
+  man2(YLX,mp[0],mp[1],mk2,{who:'max',v:'b',t:.25,ls:1,rimA:.7,amb:.3});YLX.globalCompositeOperation='source-atop';YLX.fillStyle='rgba(9,9,12,.88)';YLX.fillRect(0,0,W,H);YLX.globalCompositeOperation='source-over';
+  c.save();c.filter='blur(16px)';c.drawImage(YLC,0,0);c.restore();};
+/* SC2.shake v3 — «Ты молча встряхиваешь сумкой»: та же камера через твоё плечо, рука-силуэт поднимает сумку с деньгами,
+   Вадим замолкает. SC2.grip v3 — «и посреди его крика решаешь: не сейчас»: сумка крупно на уровне пояса, Вадим кричит
+   в размытии, сумку отдёргивают вверх из кадра. Кисть крупно не показываем (разбор Gemini). */
+const DV3=[.881,.474],RV3=[.474,-.881],BL3=[{d:[.5,.8,.4],col:[1,.82,.6],I:.9},{d:[-.6,.4,-.5],col:[.55,.66,1],I:.45},{d:[.88,.3,.47],col:[1,.78,.5],I:.5}],BA3=[.46,.5,.64];
+function yCam(u,yo,fo){const back=.95-.08*E.ioC(u),side=.78,E0=[MAXP[0]-DV3[0]*back+.474*side,1.66,MAXP[2]-DV3[1]*back-.881*side];return CAM(E0,41+(yo||0),-3,fo||1300);}
+function shakeOf(lt,ks){return ks.reduce((a,k)=>a+(lt>k?Math.exp(-(lt-k)*6)*Math.sin((lt-k)*30):0),0);}
+SC2.shake=(c,lt,d,t)=>{const u=lt/d,C=yCam(1,1.2+.8*E.ioC(u),1300+120*E.ioC(u));street(c,C,t,{rain:false});c.save();c.filter='blur(3px)';c.drawImage(c.canvas,0,0);c.restore();
+  const lp=P(C,ELAMP);glow(c,lp[0],lp[1],700,[1,.72,.42],.22);
+  const lift=E.outC(inv(.0,.5,lt)),sh=shakeOf(lt,[.75,1.35,1.95]),quiet=E.ioC(inv(.7,1.2,lt));
+  const vp=P(C,VADP),vk=C.f/vp[2],mo=(1-quiet)*clamp(.3+.7*Math.abs(Math.sin(lt*5.3)),0,1);
+  man2(c,vp[0],vp[1],vk,{who:'vadim',v:'f',t:-.3,ls:1,rimA:.85,amb:.72,mo,ang:1-quiet*.6,look:[-.7,.5*quiet],lh:[-.3+.1*quiet,1.0-.05*quiet],lb:-1,rh:[.3,1.0],rb:1});
+  const H3=[MAXP[0]+DV3[0]*.5+RV3[0]*.12,1.1+.42*lift+sh*.035,MAXP[2]+DV3[1]*.44+RV3[1]*.16];
+  duffel3(c,C,{pos:[H3[0],H3[1]-.31+sh*.01,H3[2]],yaw:C.yaw+180+sh*7,roll:sh*10,tilt:sh*4,grip:H3,L:BL3,amb:BA3,wet:.4,open:1});
+  for(let i=0;i<150;i++){const x=hsh(i*3.7)*W,sp=1500+hsh(i*2.3)*700,y=((hsh(i*5.9)*H+lt*sp)%(H+200))-100,l=60+hsh(i*7.1)*90,a=.05+.3*Math.max(0,1-Math.hypot(x-lp[0],y-lp[1])/900);
+    c.strokeStyle=`rgba(255,222,185,${a})`;c.lineWidth=1.6;c.beginPath();c.moveTo(x,y);c.lineTo(x-l*.08,y+l);c.stroke();}
+  const fp=P(C,[MAXP[0],0,MAXP[2]]),mk2=C.f/fp[2],Hs=P(C,H3),kh=C.f/tc(C,H3)[2];
+  YLX.setTransform(1,0,0,1,0,0);YLX.clearRect(0,0,W,H);man2(YLX,fp[0],fp[1],mk2,{who:'max',v:'b',t:.25,ls:1,rimA:.7,amb:.3,behind:[1],rh:[.12,1.15],lh:[-.24,.9]});
+  {const S0=[fp[0]+mk2*.98*.19*1.11,fp[1]-mk2*1.43],Em=[lerp(S0[0],Hs[0],.55)+mk2*.05,lerp(S0[1],Hs[1],.55)+mk2*.07],pts=[S0,Em,[Hs[0]-kh*.02,Hs[1]-kh*.01]];
+   const [Lf,Rt]=offs(pts,[mk2*.12,mk2*.1,kh*.095]);YLX.fillStyle='#0b0b0e';crPath(YLX,Lf.concat(Rt.slice().reverse()),true);YLX.fill();
+   YLX.save();YLX.translate(Hs[0],Hs[1]-kh*.015);YLX.rotate(.35);rr(YLX,-kh*.055,-kh*.05,kh*.11,kh*.085,kh*.032);YLX.fill();for(let j=0;j<4;j++){rr(YLX,-kh*.05+j*kh*.026,kh*.022,kh*.024,kh*.03,kh*.011);YLX.fill();}YLX.restore();}
+  YLX.globalCompositeOperation='source-atop';YLX.fillStyle='rgba(9,9,12,.9)';YLX.fillRect(0,0,W,H);YLX.globalCompositeOperation='source-over';
+  c.save();c.filter='blur(7px)';c.drawImage(YLC,0,0);c.restore();};
+SC2.grip=(c,lt,d,t)=>{const G6=[MAXP[0]+DV3[0]*.44+RV3[0]*.16,1.36,MAXP[2]+DV3[1]*.44+RV3[1]*.16],E6=[G6[0]-DV3[0]*.8+RV3[0]*.06,1.0,G6[2]-DV3[1]*.8+RV3[1]*.06];
+  const yw=Math.atan2(VADP[0]-E6[0],VADP[2]-E6[2])/DG+3,u=lt/d,C=CAM(E6,yw+1.5*E.ioC(u),7,1250+90*E.ioC(u));
+  const vp=P(C,VADP),vk=C.f/vp[2],ph=lt*6.2,mo=clamp(.3+.7*Math.abs(Math.sin(lt*5.6)*.75+Math.sin(lt*3.3)*.25),0,1);
+  street(c,C,t,{rain:false,objs:[{d:tc(C,VADP)[2],f:()=>man2(c,vp[0],vp[1],vk,{who:'vadim',v:'f',t:-.15,ls:1,rimA:.85,amb:.72,mo,ang:1,look:[-.2,.6],lh:[-.66,1.33+.05*Math.sin(ph)],lb:1,lhand:'point',rh:[.3,1.0],rb:1})}]});
+  c.save();c.filter='blur(7px)';c.drawImage(c.canvas,0,0);c.restore();const lp=P(C,ELAMP);glow(c,lp[0],lp[1],600,[1,.72,.42],.2);
+  const pull=E.inC(inv(1.85,2.75,lt)),sw=Math.sin(lt*2.1)*.6*(1-pull);
+  const G=[G6[0]-DV3[0]*.42*pull,G6[1]+.62*pull,G6[2]-DV3[1]*.42*pull];
+  duffel3(c,C,{pos:[G[0],G[1]-.31,G[2]],yaw:C.yaw+180+sw*3,roll:sw*3+pull*14,tilt:-pull*10,grip:G,L:BL3,amb:BA3,wet:.5,open:1});
+  {// твоя рука — тёмный силуэт в перчатке, рукав уходит за левый верхний край; свет лампы — только по краю
+   const g=P(C,G),k=C.f/tc(C,G)[2],X2=YLX;X2.setTransform(1,0,0,1,0,0);X2.clearRect(0,0,W,H);const sl=[[g[0]-k*.62,g[1]-k*.78],[g[0]-k*.24,g[1]-k*.3],[g[0]-k*.03,g[1]-k*.06]];
+   const [Lf,Rt]=offs(sl,[k*.15,k*.12,k*.1]);X2.fillStyle='#0b0b0e';crPath(X2,Lf.concat(Rt.slice().reverse()),true);X2.fill();
+   X2.save();X2.translate(g[0],g[1]-k*.015);X2.rotate(.5);X2.fillStyle='#0d0d10';rr(X2,-k*.055,-k*.05,k*.11,k*.085,k*.032);X2.fill();
+   X2.fillStyle='#121217';for(let j=0;j<4;j++){rr(X2,-k*.05+j*k*.026,k*.022,k*.024,k*.03,k*.011);X2.fill();}X2.restore();
+   X2.globalCompositeOperation='source-atop';const gr=X2.createLinearGradient(g[0]+k*.2,g[1]-k*.25,g[0]-k*.05,g[1]);gr.addColorStop(0,'rgba(255,200,140,.35)');gr.addColorStop(.25,'rgba(255,200,140,0)');X2.fillStyle=gr;X2.fillRect(0,0,W,H);X2.globalCompositeOperation='source-over';
+   c.save();c.filter='blur(2px)';c.drawImage(YLC,0,0);c.restore();}
+  for(let i=0;i<120;i++){const x=hsh(i*3.1)*W,sp=1700+hsh(i*2.9)*700,y=((hsh(i*6.1)*H+lt*sp)%(H+200))-100,l=70+hsh(i*7.3)*100,a=.05+.28*Math.max(0,1-Math.hypot(x-lp[0],y-lp[1])/900);
+    c.strokeStyle=`rgba(255,222,185,${a})`;c.lineWidth=1.8;c.beginPath();c.moveTo(x,y);c.lineTo(x-l*.08,y+l);c.stroke();}};

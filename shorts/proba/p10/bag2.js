@@ -116,10 +116,6 @@ function entrance(c,C){// подъезд: ниша, дверь со светом
   // домофон и табличка с номером дома
   fill3(c,C,[[FX-.01,1.3,z1+.25],[FX-.01,1.3,z1+.45],[FX-.01,1.62,z1+.45],[FX-.01,1.62,z1+.25]],css([.18,.18,.2]));
   const ld=P(C,[FX-.02,1.56,z1+.35]);if(ld[2]>NEAR)glow(c,ld[0],ld[1],Math.max(4,kpx(C,[FX,1.5,z1])*.06),[1,.2,.2],.9);
-  const a=P(C,[FX-.02,3.75,ENT+2.1]),b=P(C,[FX-.02,3.75,ENT+2.9]),d=P(C,[FX-.02,3.35,ENT+2.1]);
-  const ux=b[0]-a[0],uy=b[1]-a[1],vx=d[0]-a[0],vy=d[1]-a[1],sn=Math.abs(ux*vy-uy*vx)/(Math.hypot(ux,uy)*Math.hypot(vx,vy)||1);
-  if(a[2]>NEAR&&b[2]>NEAR&&d[2]>NEAR&&sn>.45){c.save();c.setTransform((b[0]-a[0])/200,(b[1]-a[1])/200,(d[0]-a[0])/100,(d[1]-a[1])/100,a[0],a[1]);c.fillStyle='#1d4f9a';c.fillRect(0,0,200,100);c.strokeStyle='#e9eef7';c.lineWidth=6;c.strokeRect(6,6,188,88);
-    c.font='800 62px Mont';c.fillStyle='#f2f5fa';c.textAlign='center';c.textBaseline='middle';c.fillText('12',100,54);c.restore();}
   // козырёк: низ светится от лампы
   const y0=2.95,y1=3.17,xa=2.55,za=ENT-1.55,zb=ENT+1.55;
   if(C.E[1]<y0){const S=path3(c,C,[[xa,y0,za],[FX,y0,za],[FX,y0,zb],[xa,y0,zb]]);if(S){c.fillStyle=css([.24,.2,.17]);c.fill();c.save();c.clip();pool(c,C,[3.3,y0-.01,ENT],[1,0,0],[0,0,1],1.6,WARM,.8);c.restore();}}
@@ -252,7 +248,7 @@ function headDraw(c,x,y,hp,o){// голова: (x,y) — середина, hp �
     const ag=o.ang||0;c.fillStyle=css(o.who==='vadim'?mul(hairD,1.2):hairD);c.beginPath();c.moveTo(cx+sd*w*1.15,ey-.085);c.quadraticCurveTo(cx,ey-.12+ag*.01,cx-sd*w*.9,ey-.085+ag*.045);c.lineTo(cx-sd*w*.9,ey-.06+ag*.045);c.quadraticCurveTo(cx,ey-.095,cx+sd*w*1.15,ey-.065);c.closePath();c.fill();}
   // нос и рот
   c.fillStyle=css(skinD,.8);c.beginPath();c.moveTo(fx+.01,-.06);c.quadraticCurveTo(fx+.06+t*.04,.07,fx+.05+t*.03,.12);c.lineTo(fx-.04+t*.03,.13);c.quadraticCurveTo(fx-.01,.1,fx+.01,-.06);c.closePath();c.fill();
-  const mo=o.mo||0;c.save();c.translate(fx*1.05,.25);if(mo>.08){c.fillStyle='#2a0f10';c.beginPath();c.ellipse(0,.02,.075+mo*.02,.02+mo*.06,0,0,TAU);c.fill();c.fillStyle='rgba(235,228,218,.9)';c.fillRect(-.055,-.015,.11,.022);}
+  const mo=o.mo||0;c.save();c.translate(fx*1.05,.25);if(mo>.08){c.fillStyle='#2a0f10';c.beginPath();c.ellipse(0,.02,.075+mo*.02,.02+mo*.06,0,0,TAU);c.fill();}
   else{c.strokeStyle='rgba(70,30,28,.9)';c.lineWidth=.022;c.beginPath();c.moveTo(-.07,.005);c.quadraticCurveTo(0,-.012+(o.ang||0)*.02,.07,.005);c.stroke();}c.restore();
   // волосы
   if(o.who==='vadim'){c.fillStyle=css(hair);c.beginPath();c.moveTo(-.37,-.08);c.bezierCurveTo(-.42,-.42,-.18,-.62,.06,-.6);c.bezierCurveTo(.3,-.58,.42,-.38,.37,-.1);c.bezierCurveTo(.33,-.3,.22,-.4,.08,-.42);
