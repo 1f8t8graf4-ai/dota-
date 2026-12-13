@@ -62,6 +62,10 @@ window.D8=window.D8||{};
     if(kind==='fade'){const a=D.buf(0),b=D.buf(1);D.shot(a,A,t);D.shot(b,Bi,t);const k=clamp((t-(tb-w[0]))/(w[0]+w[1]));c.drawImage(a.canvas,0,0);c.globalAlpha=E.ioS(k);c.drawImage(b.canvas,0,0);c.globalAlpha=1;return;}
     const x=D.buf(0);D.shot(x,pre?A:Bi,t);c.drawImage(x.canvas,0,0);}
   const trOf=i=>{const s=S[i];return D.tr[s.id]||[s.tr];};
+  /* ---------- мост: готовые кадры старого движка (d18/bridge.js, d18/bridge.sh) ---------- */
+  if(window.BR18){D.br={};const ids=Object.keys(window.BR18);
+    window.PRE=async i=>{const t=i/30,f=t.toFixed(2);for(const id of ids){const s=D.byId(id);D.br[id]=(!s||t<s.a-.41||t>s.b+.41)?null:await loadImg(`/a/br/${id}/d18x---${f}.jpg`);}};
+    for(const id of ids)D.sc[id]=(c,lt,d,t,s)=>{const im=D.br[id];if(im)c.drawImage(im,0,0,W,H);else D.ph(c,lt,d,t,s);};}
   /* ---------- кадр целиком ---------- */
   CLIP.init=async()=>{if(D.init)await D.init();};
   CLIP.draw=(c,t,fi)=>{t=Math.min(t,D.T-1/30);const i=D.idx(t),s=S[i],nx=S[i+1];reset(c);

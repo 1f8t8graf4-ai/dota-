@@ -71,3 +71,36 @@ window.D8=window.D8||{};
     L.forEach(([s,k],i)=>{x.font=k===2?`800 62px JBM`:k===1?`500 26px JBM`:`700 30px JBM`;x.fillStyle=k===2?'#b3121f':'#2b2b2b';x.fillText(s,210,70+i*62);});
     x.fillStyle='rgba(0,0,0,.08)';for(let i=0;i<10;i++)x.fillRect(0,hsh(i*3)*760,420,2+hsh(i)*5);return x.canvas;};
 })();
+/* ---------- экраны главы 2: блокировка с уведомлениями, банк-приложение, перевод, терминал ---------- */
+(()=>{const D=window.D8,U=D.u,SF='Mont',PW=760,PH=1600;
+  const wall=(x,a,b)=>{x.fillStyle=lg(x,0,0,0,PH,[[0,a],[1,b]]);x.fillRect(0,0,PW,PH);for(let i=0;i<60;i++){x.fillStyle=`rgba(255,${180+hsh(i)*60|0},120,${(.15+hsh(i*3)*.5).toFixed(2)})`;x.fillRect(hsh(i*7)*PW,PH*.55+hsh(i*5)*PH*.4,3+hsh(i*9)*6,3+hsh(i*2)*8);}};
+  /* блокировка: o.n — сколько уведомлений видно (дробное — последнее въезжает), o.list */
+  U.lock=(o)=>{const x=U.c('scr',PW,PH);wall(x,'#0b1424','#1d1a2e');U.status(x,{bat:.62,bars:4});x.textAlign='center';x.textBaseline='middle';x.fillStyle='rgba(255,255,255,.9)';
+    x.font=`600 34px ${SF}`;x.fillText(o.date||'вторник, 3 апреля',PW/2,220);x.font=`700 210px ${SF}`;x.fillText(o.time||'9:41',PW/2,370);
+    const L=o.list||[],n=o.n??L.length;for(let i=0;i<Math.ceil(n);i++){const it=L[i];if(!it)break;const k=Math.min(1,n-i),y=560+i*196-(1-E.outC(k))*120,a=E.outC(k);
+      x.save();x.globalAlpha=a;x.fillStyle='rgba(60,62,78,.72)';rr(x,36,y,PW-72,176,44);x.fill();x.fillStyle=it.col||'#34c759';rr(x,66,y+38,74,74,18);x.fill();
+      x.fillStyle='#fff';x.font=`700 30px ${SF}`;x.textAlign='center';x.fillText(it.ic||'✉',103,y+76);x.textAlign='left';x.font=`700 33px ${SF}`;x.fillText(it.who,166,y+56);
+      x.fillStyle='rgba(255,255,255,.55)';x.font=`500 26px ${SF}`;x.textAlign='right';x.fillText(it.t||'сейчас',PW-70,y+56);x.textAlign='left';x.fillStyle='rgba(255,255,255,.92)';x.font=`500 31px ${SF}`;x.fillText(it.txt,166,y+108);x.restore();}
+    return x;};
+  /* банк: баланс счёта (число), строка операции */
+  U.bank=(o)=>{const x=U.c('scr',PW,PH);x.fillStyle='#f2f3f7';x.fillRect(0,0,PW,PH);U.status(x,{ink:'#111',bat:.5,bars:4});x.textAlign='left';x.textBaseline='middle';
+    x.fillStyle='#123f8c';x.font=`800 40px ${SF}`;x.fillText('Мегаполис',56,170);x.fillStyle='#8a8f9a';x.font=`500 28px ${SF}`;x.fillText('Бизнес · онлайн',56,214);
+    x.fillStyle='#fff';rr(x,36,270,PW-72,360,40);x.fill();x.fillStyle='#5b6170';x.font=`600 30px ${SF}`;x.fillText(o.acc||'Счёт ООО «Миша клаб»',76,330);
+    x.fillStyle=o.red?'#d0101f':'#111';x.font=`800 92px ${SF}`;x.fillText('$ '+fmt(o.bal),76,450);x.fillStyle='#8a8f9a';x.font=`500 26px ${SF}`;x.fillText('доступно',76,520);
+    x.fillStyle='#5b6170';x.font=`700 30px ${SF}`;x.fillText('Сегодня',56,700);
+    (o.ops||[]).forEach((op,i)=>{const y=750+i*150,k=op.k??1;x.save();x.globalAlpha=k;x.fillStyle='#fff';rr(x,36,y,PW-72,130,30);x.fill();x.fillStyle=op.col||'#d0101f';x.beginPath();x.arc(100,y+65,34,0,TAU);x.fill();
+      x.fillStyle='#fff';x.font=`800 34px ${SF}`;x.textAlign='center';x.fillText(op.ic||'↓',100,y+66);x.textAlign='left';x.fillStyle='#111';x.font=`700 30px ${SF}`;x.fillText(op.t,156,y+50);x.fillStyle='#8a8f9a';x.font=`500 25px ${SF}`;x.fillText(op.s,156,y+90);
+      x.textAlign='right';x.fillStyle=op.col||'#d0101f';x.font=`800 34px ${SF}`;x.fillText(op.v,PW-70,y+66);x.restore();});return x;};
+  /* перевод выполнен: o.k — 0…1 появление галочки */
+  U.sent=(o)=>{const x=U.c('scr',PW,PH);x.fillStyle='#f2f3f7';x.fillRect(0,0,PW,PH);U.status(x,{ink:'#111',bat:.7,bars:4});x.textAlign='center';x.textBaseline='middle';
+    const k=o.k??1,r=120*E.outB(clamp(k*1.4));x.fillStyle='#21b35b';x.beginPath();x.arc(PW/2,520,Math.max(0,r),0,TAU);x.fill();
+    if(k>.35){const q=clamp((k-.35)/.4);x.strokeStyle='#fff';x.lineWidth=22;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(PW/2-52,522);const p1=[PW/2-12,566],p2=[PW/2+62,474];
+      if(q<.4){const u=q/.4;x.lineTo(lerp(PW/2-52,p1[0],u),lerp(522,p1[1],u));}else{x.lineTo(p1[0],p1[1]);const u=(q-.4)/.6;x.lineTo(lerp(p1[0],p2[0],u),lerp(p1[1],p2[1],u));}x.stroke();}
+    x.fillStyle='#111';x.font=`800 50px ${SF}`;x.fillText('Перевод выполнен',PW/2,760);x.font=`800 104px ${SF}`;x.fillStyle='#d0101f';x.fillText('−300 000 $',PW/2,900);
+    x.fillStyle='#5b6170';x.font=`600 32px ${SF}`;x.fillText(o.to||'ООО «Миша клаб»',PW/2,1010);x.fillText('доля в клубе',PW/2,1060);x.fillStyle='#8a8f9a';x.font=`500 28px ${SF}`;x.fillText(o.from||'со счёта •• 0029',PW/2,1160);return x;};
+  /* экран терминала: «ОПЛАЧЕНО» */
+  U.term=(o)=>{const x=U.c('term',520,380);x.fillStyle=o.ok?'#0d2a19':'#101418';x.fillRect(0,0,520,380);x.textAlign='center';x.textBaseline='middle';
+    if(o.ok){x.fillStyle='#2ee07a';x.beginPath();x.arc(260,130,56,0,TAU);x.fill();x.strokeStyle='#0d2a19';x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(232,130);x.lineTo(252,152);x.lineTo(292,108);x.stroke();
+      x.fillStyle='#e8fff1';x.font=`800 54px ${SF}`;x.fillText('ОПЛАЧЕНО',260,240);x.font=`600 34px ${SF}`;x.fillStyle='#9fe8bd';x.fillText(o.sum||'',260,305);}
+    else{x.fillStyle='#cfd6df';x.font=`700 40px ${SF}`;x.fillText('ПРИЛОЖИТЕ КАРТУ',260,150);x.font=`800 60px ${SF}`;x.fillText(o.sum||'',260,240);}return x.canvas;};
+})();
