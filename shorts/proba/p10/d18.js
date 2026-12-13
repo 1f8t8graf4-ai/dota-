@@ -23,6 +23,9 @@ window.D8=window.D8||{};
   D.subs=(c,t,y0)=>{const g=G.find(g=>t>=g.a-.03&&t<g.e);if(!g)return;const lt=t-g.a,hero=WD[g.ids[0]].who!=='васян';
     const ws=g.ids.map(i=>({i,s:WD[i].w.replace(/[«»"]/g,'').replace(/[,;:.!?…]+$/,'').replace('Духлесс','Духless').toLowerCase()})),fs=70,lh=fs*1.12,sc0=1+.06*Math.exp(-lt*18);
     c.save();reset(c);c.font=(hero?'italic 800 ':'900 ')+fs+'px Mont';c.textBaseline='middle';const LN=subLines(c,ws.map(w=>w.s),900),sp=c.measureText(' ').width;
+    {/* светлый фон под строкой — мягкая тёмная подложка, иначе серые слова не читаются */const yy=y0||1500,hh=LN.length*lh+70,P8=D._lp||(D._lp=mk(60,12)),px=P8.getContext('2d',{willReadFrequently:true});px.clearRect(0,0,60,12);px.drawImage(c.canvas,0,yy-hh/2,W,hh,0,0,60,12);
+      const dd=px.getImageData(0,0,60,12).data;let L=0;for(let i=0;i<dd.length;i+=4)L+=.2126*dd[i]+.7152*dd[i+1]+.0722*dd[i+2];L/=dd.length/4*255;
+      if(L>.4){const a=clamp((L-.4)/.3)*.62;c.save();c.translate(540,yy);c.scale(1,hh/900);c.fillStyle=rg(c,0,0,30,0,0,560,[[0,`rgba(8,8,10,${a.toFixed(3)})`],[.6,`rgba(8,8,10,${(a*.55).toFixed(3)})`],[1,'rgba(8,8,10,0)']]);c.fillRect(-560,-560,1120,1120);c.restore();}}
     c.translate(540,y0||1500);c.scale(sc0,sc0);
     LN.forEach(([a,b],li)=>{const part=ws.slice(a,b),w=part.reduce((x,y)=>x+c.measureText(y.s).width,0)+sp*(part.length-1);let x=-w/2;const y=(li-(LN.length-1)/2)*lh;
       part.forEach(o=>{const W0=WD[o.i],on=t>=W0.a-.03,ww=c.measureText(o.s).width;c.textAlign='left';c.lineJoin='round';c.lineWidth=10;c.strokeStyle='rgba(0,0,0,.55)';c.strokeText(o.s,x,y);
@@ -35,7 +38,7 @@ window.D8=window.D8||{};
     for(const w of ws){if(c.measureText(line+' '+w).width>860){c.fillText(line,540,y);y+=54;line=w;}else line=line?line+' '+w:w;}if(line)c.fillText(line,540,y);c.restore();
     c.fillStyle='rgba(255,210,63,.6)';c.fillRect(140,y+60,800*clamp(lt/d),6);};
   D.shot=(x,i,t,M)=>{const s=S[i];if(!s)return;reset(x);x.fillStyle='#000';x.fillRect(0,0,W,H);if(M)x.setTransform(M);
-    const f=D.sc[s.id]||D.ph;x.save();try{f(x,t-s.a,s.b-s.a,t,s);}catch(e){console.error('К'+s.k+' '+s.id+': '+(e&&e.stack||e));}x.restore();reset(x);};
+    const f=D.sc[s.id]||D.ph;x.save();try{f(x,t-s.a,s.b-s.a,t,s);if(D.after&&D.after[s.id]){reset(x);if(M)x.setTransform(M);D.after[s.id](x,t-s.a,s.b-s.a,t,s);}}catch(e){console.error('К'+s.k+' '+s.id+': '+(e&&e.stack||e));}x.restore();reset(x);};
   /* ---------- переходы В кадр: s.tr из плана, D.tr[id] — замена ---------- */
   const TW={cut:[0,.2],hard:[0,0],lids:[.34,.42],whip:[.16,.16],whipv:[.16,.16],dive:[.3,.28],flash:[.08,.26],fade:[.25,.25]};
   function lids(c,k){if(k<=0)return;const h=H*.5*k;c.save();c.fillStyle='#000';const a=h+110;
@@ -65,7 +68,8 @@ window.D8=window.D8||{};
   /* ---------- мост: готовые кадры старого движка (d18/bridge.js, d18/bridge.sh) ---------- */
   if(window.BR18){D.br={};const ids=Object.keys(window.BR18);
     window.PRE=async i=>{const t=i/30,f=t.toFixed(2);for(const id of ids){const s=D.byId(id);D.br[id]=(!s||t<s.a-.41||t>s.b+.41)?null:await loadImg(`/a/br/${id}/d18x---${f}.jpg`);}};
-    for(const id of ids)D.sc[id]=(c,lt,d,t,s)=>{const im=D.br[id];if(im)c.drawImage(im,0,0,W,H);else D.ph(c,lt,d,t,s);};}
+    for(const id of ids)D.sc[id]=(c,lt,d,t,s)=>{const im=D.br[id];if(!im){D.ph(c,lt,d,t,s);return;}const zm=window.BR18[id][4];
+      if(zm){/* наезд внутри готового кадра: [зум в начале, в конце, x, y центра] */const z=lerp(zm[0],zm[1],E.ioS(clamp(lt/d)));c.save();c.translate(540,960);c.scale(z,z);c.translate(-zm[2],-zm[3]);c.drawImage(im,0,0,W,H);c.restore();}else c.drawImage(im,0,0,W,H);};}
   /* ---------- кадр целиком ---------- */
   CLIP.init=async()=>{if(D.init)await D.init();};
   CLIP.draw=(c,t,fi)=>{t=Math.min(t,D.T-1/30);const i=D.idx(t),s=S[i],nx=S[i+1];reset(c);
