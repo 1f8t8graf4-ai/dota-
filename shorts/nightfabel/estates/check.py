@@ -4,6 +4,8 @@ from pathlib import Path
 import cv2, numpy as np, subprocess, sys
 
 for p in sorted(Path(sys.argv[1]).glob("*.mp4")):
+    if p.name.startswith("Podpis-Choice-"):
+        continue
     if not p.name.startswith(("Podpis-", "Sumka-Departure")):
         continue
     video = cv2.VideoCapture(str(p))

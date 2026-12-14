@@ -299,7 +299,43 @@ def quay(x, y, a, t):
             cone("73513f", 0.34 * side, -0.89 * j, 0, 0.041, 0.199, 6, 0.041)
 
 
-def build():
+def grove(x, y, height, when, seed):
+    # Broken rings and clustered leaves keep the edge irregular during the dive.
+    r = random.Random(int(x * 707 + y * 29))
+    group(x, y, 0, seed * 1.35, when, 0.53, "tree")
+    h = height
+    cone("59402f", 0, 0, 0, 0.048, h * 0.76, 6, 0.021)
+    if seed % 4 == 0:
+        for i in range(5):
+            phi = i * 2.4
+            xx = h * 0.127 * cos(phi)
+            yy = h * 0.127 * sin(phi)
+            z = h * (0.25 + 0.072 * i)
+            c = ["375448", "4c6750", "456b56", "6c814c", "87914d"][i]
+            cone(c, xx, yy, z, h * 0.095, h * 0.184, 7, h * 0.17)
+            cone(c, xx, yy, z + 0.184 * h, h * 0.17, h * 0.21, 7, 0.011, 0.04)
+        return
+    for j in range(5):
+        a = h * (0.135 + j * 0.139)
+        rad = h * (0.225 - j * 0.027)
+        az = j * 1.83
+        pts = []
+        for k in range(12):
+            b = az + k * pi / 6
+            rr = rad * r.uniform(0.76, 1.15)
+            pts.append((rr * cos(b), rr * sin(b), a + h * r.uniform(-0.041, 0.07)))
+        for k in range(12):
+            c = ["193d37", "204b40", "315c49", "4b7151", "73844e"][j]
+            face(
+                tint(c, r.uniform(0.81, 1.08)),
+                pts[k - 1],
+                pts[k],
+                (0.019 * j, -0.015 * j, a + 0.35 * h),
+            )
+
+
+def build(landscaping=False):
+    tree = grove if landscaping else pine
     global models
     models = []
     rnd = random.Random(606)
@@ -332,7 +368,7 @@ def build():
                     if k < 6
                     else rnd.uniform(-2.16, 2.16)
                 )
-                pine(xx, yy, rnd.uniform(1, 2.57), t + 0.075 + k * 0.031, k + i)
+                tree(xx, yy, rnd.uniform(1, 2.57), t + 0.075 + k * 0.031, k + i)
         else:
             quay(0, 8.92, 0, t + 0.41)
             group(0, 0, 0, 0, t + 0.1, 0.44)
@@ -340,7 +376,7 @@ def build():
                 box("b99772", 0, 8.91 + k * 0.066, 0.01, 1.09, 0.064, 0.035)
             for s in [-1, 1]:
                 for k in range(18):
-                    pine(
+                    tree(
                         s * rnd.uniform(2.92, 7.8),
                         rnd.uniform(9.27, 13.2),
                         rnd.uniform(1.33, 3.27),

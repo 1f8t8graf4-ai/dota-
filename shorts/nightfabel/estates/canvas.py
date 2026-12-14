@@ -15,9 +15,9 @@ def raster():
 
 
 @lru_cache(None)
-def prepare():
+def prepare(sunset=False):
     all = []
-    for info, v, faces, cols in build():
+    for info, v, faces, cols in build(sunset):
         tr = []
         c = []
         for f, col in zip(faces, cols):
@@ -31,6 +31,16 @@ def prepare():
         n /= np.maximum(1e-8, np.linalg.norm(n, axis=1)[:, None])
         shade = (n @ V([-0.52, -0.65, 0.55])).clip(0, 1)
         C = V(c) * ([0.53, 0.61, 0.68] + shade[:, None] * [0.63, 0.515, 0.38])
+        if sunset:
+            direct = (n @ V([0.26, 0.86, 0.436])).clip(0, 1)
+            ambient = (n @ V([-0.56, -0.44, 0.70])).clip(0, 1)
+            C = V(c) * (
+                [0.57, 0.607, 0.708]
+                + direct[:, None] * [0.74, 0.47, 0.21]
+                + ambient[:, None] * [0.34, 0.26, 0.196]
+            )
+            lit = (V(c)[:, 0] > 228) & (V(c)[:, 2] < 150)
+            C[lit] = V(c)[lit]
         C = C @ [[0.94, 0.03, 0.008], [0.09, 0.98, 0.08], [-0.03, 0.024, 0.91]] + [
             4,
             3,
@@ -46,8 +56,8 @@ def prepare():
     return all, raster()
 
 
-def art(cam, t):
-    models, lib = prepare()
+def art(cam, t, sunset=False):
+    models, lib = prepare(sunset)
     buf = np.zeros((H * 2, W * 2, 4), "uint8")
     geo = []
     colors = []

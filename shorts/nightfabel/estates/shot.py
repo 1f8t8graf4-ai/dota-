@@ -57,7 +57,8 @@ def ground(cam, t):
     return m, x, y, dz
 
 
-def shade(cam, t):
+def shade(cam, t, sunset=False):
+    lx, ly = (-0.40, -1.13) if sunset else (0.68, 0.74)
     S = np.zeros((H // 2, W // 2), "uint8")
     D = S.copy()
     for info, vtx, faces, color in mdls:
@@ -69,13 +70,13 @@ def shade(cam, t):
         if info[-1] == "tree" and len(vtx) > 36:
             w = 0.23 * s
             h = vtx[-1][2] * p
-            pts = V([[-w, -w], [w, -w], [h * 0.68, h * 0.74], [-w, w]])
+            pts = V([[-w, -w], [w, -w], [h * lx, h * ly], [-w, w]])
         else:
             local = np.array(vtx)
             local = local[:: max(1, len(local) // 150)]
             pts = (
                 local[:, :2] @ V([[cos(a), sin(a)], [-sin(a), cos(a)]]) * s
-                + local[:, 2:] * [0.68, 0.74] * p
+                + local[:, 2:] * [lx, ly] * p
             )
         q = pts + [x, y]
         xy, d = project(cam, np.column_stack([q, np.zeros(len(q))]), W // 2)
@@ -158,7 +159,7 @@ def sky(cam, t, style):
     ] * F(68, 44, 13)
 
 
-def backdrop(g, cam, t, style, shadow):
+def backdrop(g, cam, t, style, shadow, live=None):
     m, x, y, dist = g
     im = m.astype("f")
     into = smooth(t, 4.52, 5.64)
@@ -206,6 +207,8 @@ def backdrop(g, cam, t, style, shadow):
     # sun path and short, broken ripples
     amt = smooth(t, 2.24, 4.46)
     if amt:
+        if live is not None:
+            t = live
         q = x[water]
         r = y[water]
         wind = (
@@ -253,6 +256,26 @@ def backdrop(g, cam, t, style, shadow):
     if shadow is not None:
         s, d = shadow
         im *= 1 - (s + d * 0.58)[:, :, None] * F(0.44, 0.364, 0.26)
+    if live is not None and into > 0.04:
+        e, rot, l = cam
+        refl = art((e * [1, 1, -1], rot * [1, 1, -1], l), 7, True)
+        rows, cols = np.where(water)
+        sample = cv2.remap(
+            refl,
+            (X + np.sin(0.71 * Y + live * 5 + X * 0.025) * 3.2).astype("f"),
+            (
+                Y
+                + np.sin(0.156 * Y + np.sin(X * 0.031 + Y * 0.1) + live * 3.2) * 6.8
+                + noise * 2.3
+            ).astype("f"),
+            cv2.INTER_LINEAR,
+        )
+        m = sample[rows, cols]
+        a = m[:, 3:] / np.float32(255)
+        im[rows, cols] = (
+            im[rows, cols] * (1 - a * 0.47 * into)
+            + (m[:, :3] * F(0.72, 0.72, 0.84) + a * F(5, 9, 16)) * 0.47 * into
+        )
     return clip(im)
 
 
