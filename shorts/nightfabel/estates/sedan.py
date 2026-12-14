@@ -218,8 +218,9 @@ def proj(points):
     return np.stack((219 + 440 * x / y, 415 + 440 * (1.60 - z) / y, y), axis=-1)
 
 
-def run(t):
+def run(t, lane=0):
     x, y, a, d = pose(t)
+    x += lane
     r = V([[cos(a), -sin(a), 0], [sin(a), cos(a), 0], [0, 0, 1]])
     raw, c, tags, lib = geom()
     xyz = raw.copy()

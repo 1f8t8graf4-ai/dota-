@@ -533,9 +533,9 @@ def drizzle(t, amount=865):
         )
 
 
-def shoot(t, scene):
+def shoot(t, scene, player=actor, lane=0):
     base, r, x, y, g0 = scene
-    car, pts, brake = sedan.run(t)
+    car, pts, brake = sedan.run(t, lane)
     im = base.astype("f")
     u, v, z = pts[5]
     k = 3.22 / z
@@ -639,7 +639,7 @@ def shoot(t, scene):
         if k > 0.38:
             text("А 712 МА", nx - 8 * k, ny + 3 * k, 9.3 * k, "181923")
             text("77", nx + 27 * k, ny + 2 * k, 8.1 * k, "181923")
-    actor(t)
+    player(t)
     drizzle(t, 1180)
     im = C.output()
     b = cv2.resize(im, (W // 4, H // 4))
