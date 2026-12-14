@@ -45,7 +45,11 @@ def hom(cam):
 def ground(cam, t):
     mat = hom(cam)
     m = cv2.warpPerspective(
-        src, mat, (W, H), borderMode=cv2.BORDER_CONSTANT, borderValue=(22, 51, 49)
+        src,
+        mat,
+        (W, H),
+        borderMode=cv2.BORDER_CONSTANT,
+        borderValue=(20, 36, 34) if os.environ.get("DAYLIGHT") == "1" else (22, 51, 49),
     )
     eye, R, l = cam
     rayx = u / l
@@ -112,14 +116,21 @@ def sky(cam, t, style):
     eye, R, l = cam
     r = random.Random(582)
     top, bot, far, mid, near = {
+        "day": ("4e7fa8", "efe6d5", "96aab2", "6a8391", "26433a"),
         "a": ("619699", "ffe1a1", "abb9a2", "678d81", "345c53"),
         "b": ("578cae", "fff2cb", "abc1bc", "648479", "294943"),
         "c": ("4a5b84", "ffc07c", "ba7b6d", "78566a", "303954"),
     }[style]
     frac = np.clip((Y / H + 0.1) / 0.49, 0, 1)[:, :, None]
+    if style == "day":
+        frac = (
+            np.clip(Y / H / max(0.10, 0.51 + R[2, 2] * 0.59), 0, 1)[:, :, None] ** 1.25
+        )
     im = clip(F(*rgb(top)) + (F(*rgb(bot)) - F(*rgb(top))) * frac)
     sx = W * (0.586 + (R[0, 1] + 0.31) * 1.12)
     sy = H * (0.4 + R[2, 2] * 0.59)
+    if style == "day":
+        sx, sy = project(cam, eye + V([0.49, 1, 0.155]))[0]
     for k in range(34):
         y = int(sy - r.uniform(0.012, 0.33) * H)
         x = r.uniform(-0.26, 1.22) * W
@@ -134,7 +145,12 @@ def sky(cam, t, style):
             cv2.LINE_AA,
         )
     cv2.circle(
-        im, (int(sx), int(sy)), round(0.056 * W), (255, 246, 201), -1, cv2.LINE_AA
+        im,
+        (int(sx), int(sy)),
+        round(0.056 * W),
+        (255, 253, 237) if style == "day" else (255, 246, 201),
+        -1,
+        cv2.LINE_AA,
     )
     for j, c in enumerate([far, mid, near]):
         pts = [(-1, H)]
@@ -154,6 +170,10 @@ def sky(cam, t, style):
                 pts.extend([(x + 2, h - z), (x + 3, h)])
         pts.append((W, H))
         cv2.fillPoly(im, [np.int32(pts)], rgb(c), cv2.LINE_AA)
+    if style == "day":
+        dist = ((X - sx) ** 2 + (Y - sy) ** 2) / W**2
+        halo = np.exp(-dist * 55) * 0.34 + np.exp(-dist * 139) * 0.52
+        return blend(im.astype("f"), F(255, 250, 230), halo)
     return im.astype("f") + np.exp(-7 * ((X - sx) ** 2 + (Y - sy) ** 2) / W**2)[
         :, :, None
     ] * F(68, 44, 13)
@@ -171,6 +191,12 @@ def backdrop(g, cam, t, style, shadow, live=None):
             + 0.09 * np.clip((y + 6) * 0.079, 0, 1)
         )
         d -= 0.185 * np.exp(-(((x + 11.36) / 0.53) ** 2))
+        if style == "day":
+            edge = np.maximum(
+                np.abs(y) / 16, np.minimum(np.abs(x + 22.72), np.abs(x)) / 10.98
+            )
+            fold = np.exp(-(((x + 11.36) / 0.68) ** 2))
+            d = 1 - 0.116 * np.minimum(1, edge**5) - 0.16 * fold
         im *= ((1 - into) * d + into)[:, :, None]
     if t < 2.1:
         return clip(im)
@@ -189,9 +215,12 @@ def backdrop(g, cam, t, style, shadow, live=None):
         x * x / 7.9 + ((y + 9.75) / 1.7) ** 2 < 1
     )
     if into:
-        grass = {"a": F(135, 159, 102), "b": F(132, 157, 92), "c": F(128, 123, 71)}[
-            style
-        ]
+        grass = {
+            "day": F(119, 149, 109),
+            "a": F(135, 159, 102),
+            "b": F(132, 157, 92),
+            "c": F(128, 123, 71),
+        }[style]
         ground = (
             grass + ((9 * np.sin(x * 5 + 0.05 * y) + 3 * np.sin(3 * y))[:, :, None])
         )
@@ -199,6 +228,13 @@ def backdrop(g, cam, t, style, shadow, live=None):
         im = blend(
             im, ground, into * np.maximum(mask, np.clip((np.abs(x) - 3.4) * 1.25, 0, 1))
         )
+        if style == "day":
+            bank = np.abs(x) - (
+                3.05 + 0.22 * np.sin(y * 0.91) + 0.09 * np.sin(y * 1.75)
+            )
+            rim = np.clip((0.18 - bank) * 16, 0, 1) * np.clip((7.97 - y) * 3, 0, 1)
+            rocky = blend(ground, F(229, 227, 216), rim)
+            im = blend(im, rocky, smooth(t, 4.52, 5.48))
         if t > 4.86:
             sk = sky(cam, t, style)
             im = blend(
@@ -230,6 +266,7 @@ def backdrop(g, cam, t, style, shadow, live=None):
         )
         far = np.clip((r + 4) * 0.08, 0, 1)
         colors = {
+            "day": (F(35, 70, 102), F(59, 110, 145)),
             "a": (F(30, 112, 118), F(117, 182, 156)),
             "b": (F(23, 110, 128), F(99, 178, 180)),
             "c": (F(26, 69, 94), F(148, 130, 131)),
@@ -252,26 +289,59 @@ def backdrop(g, cam, t, style, shadow, live=None):
             )[:, None]
         )
         surface += F(49, 62, 47) * np.maximum(0, np.abs(q) - 2.15)[:, None]
+        if style == "day":
+            depth = far * (1 - into) + np.clip((r - cam[0][1]) / 10, 0, 1) * into
+            base = colors[0] + (colors[1] - colors[0]) * depth[:, None]
+            surface = base + (a * 0.9 + ripple * 0.42 - 0.36)[:, None] * F(10, 14, 16)
+            shore = np.clip((np.abs(q) - 2.38) * 1.6, 0, 1)
+            surface += shore[:, None] * F(16, 26, 23)
+            # Specular highlights follow the azimuth of the sun as the camera turns.
+            axis = cam[0][0] + 0.49 * (r - cam[0][1])
+            delta = (q - axis) * into + (q + 0.63) * (1 - into)
+            path = np.exp(-(((delta + 0.16 * wind) / (0.59 + 0.14 * depth)) ** 2))
+            sparkle = np.minimum(1, 1.52 * crest * path)
+            surface += crest[:, None] * F(14, 22, 25)
+            surface += (F(255, 250, 231) - surface) * sparkle[:, None]
         im[water] = blend(im[water], surface, amt)
     if shadow is not None:
         s, d = shadow
         im *= 1 - (s + d * 0.58)[:, :, None] * F(0.44, 0.364, 0.26)
     if live is not None and into > 0.04:
         e, rot, l = cam
-        refl = art((e * [1, 1, -1], rot * [1, 1, -1], l), 7, True)
-        rows, cols = np.where(water)
-        sample = cv2.remap(
-            refl,
-            (X + np.sin(0.71 * Y + live * 5 + X * 0.025) * 3.2).astype("f"),
-            (
-                Y
-                + np.sin(0.156 * Y + np.sin(X * 0.031 + Y * 0.1) + live * 3.2) * 6.8
-                + noise * 2.3
-            ).astype("f"),
-            cv2.INTER_LINEAR,
+        refl = art(
+            (e * [1, 1, -1], rot * [1, 1, -1], l), 7, "day" if style == "day" else True
         )
+        if style == "day":
+            refl = cv2.GaussianBlur(refl, (5, 5), 0.88)
+        rows, cols = np.where(water)
+        if style != "day":
+            sample = cv2.remap(
+                refl,
+                (X + np.sin(0.71 * Y + live * 5 + X * 0.025) * 3.2).astype("f"),
+                (
+                    Y
+                    + np.sin(0.156 * Y + np.sin(X * 0.031 + Y * 0.1) + live * 3.2) * 6.8
+                    + noise * 2.3
+                ).astype("f"),
+                cv2.INTER_LINEAR,
+            )
+        else:
+            ripple_y = np.sin(Y * 0.19 + live * 3.1 + np.sin(0.04 * X + Y * 0.1))
+            ripple_y += 0.42 * np.sin(0.57 * Y - 0.015 * X - live * 2)
+            sample = cv2.remap(
+                refl,
+                X + np.sin(0.27 * Y + live * 4 + 0.012 * X) * 1.7,
+                Y + 3.1 * ripple_y,
+                cv2.INTER_LINEAR,
+            )
         m = sample[rows, cols]
         a = m[:, 3:] / np.float32(255)
+        if style == "day":
+            # Reflection is already premultiplied. Preserve the glitter above it.
+            gain = into * 0.52 * (1 - 0.82 * sparkle[:, None])
+            reflected = m[:, :3] * F(0.62, 0.74, 0.84) + a * F(2, 7, 17)
+            im[rows, cols] = im[rows, cols] * (1 - gain * a) + reflected * gain
+            return clip(im)
         im[rows, cols] = (
             im[rows, cols] * (1 - a * 0.47 * into)
             + (m[:, :3] * F(0.72, 0.72, 0.84) + a * F(5, 9, 16)) * 0.47 * into
@@ -346,6 +416,8 @@ def final(img, cam, t, style, obj):
                 1.9,
             )
     im = C.output().astype("f")
+    if style == "day":
+        return clip(im + noise[:, :, None] * 1.05)
     if style == "a":
         im = cv2.transform(
             im,

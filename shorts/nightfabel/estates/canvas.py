@@ -46,6 +46,10 @@ def prepare(sunset=False):
             3,
             4,
         ]
+        if sunset == "day":
+            from daylight import materials
+
+            C = materials(info, V(c), n)
         all.append(
             (
                 info,

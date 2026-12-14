@@ -205,6 +205,22 @@ def villa(i, x, y, phi, t):
     box("9a8b72", 0, 0, 0, w + 0.57, 2.95, 0.11)
     box("d6c6a9", 0, -0.17, 0.11, w + 0.38, 3.01, 0.09)
     box(walls, 0, 0, 0.2, w, 2.25, 1.58)
+    if os.environ.get("DAYLIGHT") == "1":
+        # Cool recess under the eaves and a band of reflected sky on each pane.
+        box("9aa9bc", 0, -1.126, 1.56, w, 0.002, 0.14)
+        box("9aa9bc", 0, -1.126, 0.872, w, 0.002, 0.068)
+        for floor in range(2):
+            for j in range(5):
+                mid = (j - 2) * w * 0.19
+                box(
+                    "6a8391",
+                    mid,
+                    -1.177,
+                    0.275 + 0.774 * floor + 0.491,
+                    w * 0.155 - 0.075,
+                    0.002,
+                    0.085,
+                )
     box("bb9371", 0, 0, 0.2, w + 0.03, 2.27, 0.079)
     box("e7d1ad", 0, 0, 0.94, w + 0.14, 2.36, 0.097)
     for sign in [-1, 1]:

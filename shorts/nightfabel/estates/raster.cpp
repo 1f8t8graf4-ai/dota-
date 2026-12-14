@@ -4,7 +4,8 @@
 #include <algorithm>
 #include <vector>
 struct Point {float x,y,z;};
-extern "C" void draw(int w, int h, int n, Point *v, uint32_t *col, uint32_t *pixels) {
+template<bool smooth>
+void render(int w, int h, int n, Point *v, uint32_t *col, uint32_t *pixels) {
     std::vector<float> z(w*h,0);
     for(int k=0;k<n;k++,v+=3){
         Point a=v[0], b=v[1], c=v[2];
@@ -22,7 +23,25 @@ extern "C" void draw(int w, int h, int n, Point *v, uint32_t *col, uint32_t *pix
             if(u<-.00001||vv<-.00001||u+vv>1.00001) continue;
             float depth=(1-u-vv)/a.z+u/b.z+vv/c.z;
             int pos=y*w+x;
-            if(depth>z[pos]){z[pos]=depth;pixels[pos]=col[k];}
+            if(depth<=z[pos]) continue;
+            z[pos]=depth;
+            if(!smooth){
+                pixels[pos]=col[k];
+                continue;
+            }
+            // Interpolate the artist's lighting ramp at the projected vertices.
+            const uint8_t *rgb=reinterpret_cast<const uint8_t *>(col+3*k);
+            uint8_t *out=reinterpret_cast<uint8_t *>(pixels+pos);
+            for(int j=0;j<3;j++)
+                out[j]=uint8_t((1-u-vv)*rgb[j]+u*rgb[j+4]+vv*rgb[j+8]+.5f);
+            out[3]=255;
         }
     }
+}
+
+extern "C" void draw(int w, int h, int n, Point *v, uint32_t *col, uint32_t *pixels) {
+    render<false>(w,h,n,v,col,pixels);
+}
+extern "C" void portrait(int w, int h, int n, Point *v, uint32_t *col, uint32_t *pixels) {
+    render<true>(w,h,n,v,col,pixels);
 }

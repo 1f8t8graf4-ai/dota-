@@ -208,4 +208,9 @@ def sheet():
 
 
 if __name__ == "__main__":
-    cv2.imwrite(root + "/plan.png", sheet()[:, :, ::-1])
+    image = sheet()
+    if os.environ.get("DAYLIGHT") == "1":
+        from daylight import stationery
+
+        image = stationery(image)
+    cv2.imwrite(root + "/plan.png", image[:, :, ::-1])
