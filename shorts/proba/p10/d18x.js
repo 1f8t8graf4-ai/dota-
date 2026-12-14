@@ -1,7 +1,8 @@
 "use strict";
 /* d18x — мост: рисует кадр старого движка d16 для одного кадра v18 (id в адресе: QX='&ab=c&id=file_29').
    Время ролика v18 → время плана d16 по BR18; сам кадр d16 — без переходов, свечения и субтитров (их даёт d18). */
-(()=>{const P=window.PLAN18,id=Q.get('id'),S=P.shots.find(s=>s.id===id),m=window.BR18[id];
+(()=>{if(Q.get('k')){CLIP.draw=(c,t)=>{const j=DV.byK(+Q.get('k'));DV.shot(c,j,DV.shots[j].a+t);};return;}
+  const P=window.PLAN18,id=Q.get('id'),S=P.shots.find(s=>s.id===id),m=window.BR18[id];
   const TB=[mk(W,H),mk(W,H),mk(W,H)];
   CLIP.draw=(c,t)=>{c.fillStyle='#000';c.fillRect(0,0,W,H);if(!S||!m)return;
     if(m[0]==='tri'){// три полосы: каждая — свой кадр d16, середина кадра; полосы въезжают по очереди
