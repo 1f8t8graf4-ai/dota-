@@ -223,12 +223,13 @@ def lamp(x, y, z):
     return le, top, y
 
 
-def street():
+def street(wide_lane=False):
     begin(np.zeros((H, W, 3), np.uint8))
     far()
     rect(grad(442, 960, "64505a", "35343e", "202332", "101623"), 0, 442, 540, 960)
     # curb, drain and pavement joints
-    cur = lambda q: VAN + q * 0.339
+    slope = 0.99 if wide_lane else 0.339
+    cur = lambda q: VAN + q * slope
     draw(
         grad(440, 960, "62535c", "3d3843", "1c1c2a"),
         (cur(34), 449),
@@ -237,7 +238,7 @@ def street():
         (cur(545), 960),
     )
     for k in range(11):
-        seg("7f1a1822", VAN + 12 + k * 5, 450, cur(545) + k * 74, 960, 0.8)
+        seg("7f1a1822", VAN + (34 if wide_lane else 12) + k * 5, 450, cur(545) + k * 74, 960, 0.8)
     for i in range(2, 34):
         d = 1190 / (i + 0.52)
         seg("931c1925", cur(d), BASE + d, 540, BASE + d, 0.89)
@@ -306,6 +307,8 @@ def street():
         glow(x, 429 + j, 12, "ffad66", 76)
     glow(220, 409, 163, "a699aa", 49)
     for x, y, z in [(144, 470, 1), (282, 487, -1), (67, 526, 1), (308, 608, -1)]:
+        if wide_lane and z < 0:
+            x = VAN + (y - BASE) * 1.10
         sources.append(lamp(x, y, z))
     for x in [136, 276]:
         seg("1a1b29", x, 461, x, 402, 2.2)
@@ -328,9 +331,9 @@ def street():
 sources = []
 
 
-def scene():
+def scene(wide_lane=False):
     sources.clear()
-    base = street()
+    base = street(wide_lane)
     b, r, x, y, g0 = wet(base)
     begin(b)
     for x0, y0, k in [(104, 485, 0.245), (43, 519, 0.384), (-36, 579, 0.61)]:
@@ -533,7 +536,7 @@ def drizzle(t, amount=865):
         )
 
 
-def shoot(t, scene, player=actor, lane=0):
+def shoot(t, scene, player=actor, lane=0, rain_clock=None):
     base, r, x, y, g0 = scene
     car, pts, brake = sedan.run(t, lane)
     im = base.astype("f")
@@ -640,7 +643,7 @@ def shoot(t, scene, player=actor, lane=0):
             text("А 712 МА", nx - 8 * k, ny + 3 * k, 9.3 * k, "181923")
             text("77", nx + 27 * k, ny + 2 * k, 8.1 * k, "181923")
     player(t)
-    drizzle(t, 1180)
+    drizzle(t if rain_clock is None else rain_clock, 1180)
     im = C.output()
     b = cv2.resize(im, (W // 4, H // 4))
     lit = cv2.GaussianBlur(cv2.subtract(b, (160, 160, 160, 0)), (0, 0), 3.7)

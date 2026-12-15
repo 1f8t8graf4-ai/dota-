@@ -49,6 +49,10 @@ engine = (
 )
 tyres = env(2.3, 3.8) * (1 - far) * (0.052 * band(240, 2600) + 0.025 * band(2700, 6300))
 steps = np.zeros_like(t)
+if "--run" in sys.argv:
+    from stride import marks
+
+    plants = [(f / 30, heel) for f, _, heel, _, _ in marks[1:]]
 for i, (x, _) in enumerate(plants[1:]):
     power = [0.75, 1, 1.1, 1.2, 1.2, 1.1, 1, 0.83, 0.57][i]
     steps += power * (
