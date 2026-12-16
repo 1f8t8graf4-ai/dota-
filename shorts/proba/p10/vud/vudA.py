@@ -34,7 +34,9 @@ def _patch(s, a, b):
     return s.replace(a, b)
 
 
-EN.fs = _patch(EN.fs, 'uniform float time,haze;', 'uniform float time,haze,emk,envk,sc0,sc1;\nuniform vec3 sdir;')
+EN.fs = _patch(EN.fs, 'uniform float time,haze;', 'uniform float time,haze,emk,envk,sc0,sc1,fspec;\nuniform vec3 sdir;')
+EN.fs = _patch(EN.fs, 'if(K==8){base*=1.+grain.r*.18+cloud*.19;spec=.028;rim=.045;}',
+               'if(K==8){base*=1.+grain.r*.18+cloud*(.19+fspec*.4);spec=.028+fspec;hard=18.+fspec*160.;rim=.045;}')
 EN.fs = _patch(EN.fs, 'vec3 lit=light*sh*fall;', 'vec3 lit=light*sh*fall*smoothstep(sc0,sc1,dot(normalize(P-key),sdir));')
 EN.fs = _patch(EN.fs, ' if(K==3||K==5||K==7){', ' if((K==3||K==5||K==7)&&envk>0.){')
 EN.fs = _patch(EN.fs, ' if(K>=10)c=base*(float(K)-9.)*.87;', ' if(K>=10)c=base*(float(K)-9.)*.87*emk;')
@@ -96,7 +98,7 @@ class Eng(EN.Engine):
         s.cfb.use(); s.cfb.clear(0, 0, 0, 1.)
         U = dict(eye=tuple(s.eye), key=tuple(key), light=tuple(np.asarray(ps['light'], float)), fill=tuple(ps.get('fill', (0, 0, 0))),
                  tint=tuple(ps.get('tint', (0, 0, 0))), time=float(t), mode=0, air=(0., 0., 0.), haze=0., envk=float(ps.get('envk', 0)),
-                 sdir=tuple(sdir), sc0=float(ps.get('sc0', -2.)), sc1=float(ps.get('sc1', -1.9)))
+                 sdir=tuple(sdir), sc0=float(ps.get('sc0', -2.)), sc1=float(ps.get('sc1', -1.9)), fspec=float(ps.get('fspec', 0.)))
         for k, v in U.items():
             if k in p: p[k].value = v
         p['vp'].write(s.vp.T.astype('f4').tobytes()); p['sp'].write(sp.T.astype('f4').tobytes())
@@ -270,10 +272,11 @@ def post(st, C, G, Cr, vp, fi):
         Rb = cv2.GaussianBlur(Cr, (0, 0), sigmaX=2.2, sigmaY=8)
         C = C + (fl * gl * F * 1.25)[..., None] * Rb
     else:
+        # лужи — мокрые пятна с отражением; затемнение слабое, иначе на полу «грязь»
         pud = ssm(.56, .64, sample(NZ, P[..., 0] * .045 + .3, P[..., 2] * .028))
-        gl = .05 + .9 * pud
+        gl = .12 + .85 * pud
         Rb = cv2.GaussianBlur(Cr, (0, 0), sigmaX=1.0, sigmaY=3.5)
-        C = C * (1 - (fl * pud * .35)[..., None]) + (fl * gl * F * 1.4)[..., None] * Rb
+        C = C * (1 - (fl * pud * .16)[..., None]) + (fl * gl * F * 1.5)[..., None] * Rb
     # дымка по глубине
     Tr = np.exp(-fog['sigma'] * np.minimum(dist, 60))
     C = C * Tr[..., None] + fog['col'][None, None].astype(np.float32) * (1 - Tr)[..., None]

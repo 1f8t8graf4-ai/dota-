@@ -58,6 +58,13 @@ def _noise(rng, n, k):
     return np.asarray(Image.fromarray((a * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC), np.float32) / 255
 
 
+def _pnoise(rng, n, k):
+    """Тот же шум, но бесшовный: плитки пола стыкуются без видимых квадратов."""
+    a = np.tile(rng.random((k, k)).astype(np.float32), (3, 3))
+    big = np.asarray(Image.fromarray(a, 'F').resize((3 * n, 3 * n), Image.BICUBIC), np.float32)
+    return big[n:2 * n, n:2 * n]
+
+
 def atlas_img():
     rng = np.random.default_rng(5)
     pic = Image.new('RGB', (2048, 2048), (128, 128, 128))
@@ -106,10 +113,10 @@ def atlas_img():
 
     # 5 — бетонный пол: пятна, затирка, трещины
     a = np.ones((512, 512, 3), np.float32) * (.6, .585, .56)
-    a *= (.78 + .3 * _noise(rng, 512, 5) + .1 * _noise(rng, 512, 33))[..., None]
+    a *= (.78 + .3 * _pnoise(rng, 512, 4) + .1 * _pnoise(rng, 512, 32))[..., None]
     im = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(im)
-    for k in range(5):
-        p = [(rng.integers(0, 512), rng.integers(0, 512))]
+    for k in range(3):
+        p = [(rng.integers(150, 362), rng.integers(150, 362))]
         for q in range(7): p.append((p[-1][0] + rng.integers(-40, 40), p[-1][1] + rng.integers(-40, 40)))
         d.line(p, fill=(70, 66, 62), width=2)
     put(5, im)
@@ -648,6 +655,7 @@ def state(t):
         amb = .25 + .25 * sum(on) / 4 + .5 * fl + .25 * (fo[0] + fo[1]) / 2
         passes.insert(0, dict(key=key, focus=FL_AIM, cone=74, sdir=d, sc0=cos(radians(34)), sc1=cos(radians(19)),
                               light=FLOOD * 30 * fl, tint=c3(.045, .05, .06) * amb, fill=c3(.03, .036, .046) * amb, emk=1, envk=1))
+        for ps in passes: ps['fspec'] = .085
         vol.append(dict(pos=key, dir=d, c0=cos(radians(34)), c1=cos(radians(19)), col=FLOOD * 30 * fl, k=.25))
         fog = dict(sigma=.028, col=c3(.028, .032, .038) * amb, dust=1., exp=1.)
     return dict(eye=eye, tgt=tgt, fov=fov, roll=roll, full=full, parts=parts, passes=passes, vol=vol, fog=fog, t=t, dark=False)
