@@ -304,7 +304,7 @@ def rear_pos(pt, lateral):
     )
 
 
-def rear_actor(f):
+def rear_actor(f, contact=None):
     v.C = district.C
     v.c = v.C.c
     v.E = v.C.oval
@@ -314,7 +314,7 @@ def rear_actor(f):
     scale = 440 / (x - ORIGIN)
     sway = 5 * p.twist - 10 * S(f, 169, 184)
     base = rear_pos((x, 0), sway)
-    for i in range(50):
+    for i in range(50 if contact is None else 0):
         E(
             "18090e1e",
             base[0] + sin(i) * 4,
@@ -322,7 +322,10 @@ def rear_actor(f):
             scale * (42 - 0.58 * i),
             1.2,
         )
-    E("860d121f", *base, scale * 64, scale * 8)
+    if contact is None:
+        E("860d121f", *base, scale * 64, scale * 8)
+    else:
+        contact(p, f)
     for s, leg in p.legs.items():
         ankle = rear_pos(leg.shoe.ankle, s * 21)
         st = rear_pos((leg.shoe.x, 0), s * 21)
@@ -407,6 +410,25 @@ def rear_actor(f):
     )
     L("ffe197", 2, (32, 1), (36, -34, 5, -49, -20, -32))
     L("c28952", 1.6, (-26, -17), (1, -41, 24, -19))
+    if contact is not None:
+        P(
+            "744036",
+            (-30, 7),
+            (-13, 15, 14, 24, 28, 5),
+            (21, 26),
+            (14, 30),
+            (8, 27),
+            (-14, 28),
+            (-21, 24),
+        )
+        for j in range(4):
+            L(
+                "83965839",
+                1.3,
+                (-30, -9 + j * 5),
+                (-8, -31 + j * 9, 13, -13 + j * 7, 30, -15 + j * 6),
+            )
+        L("ffd994", 1.5, (-29, -13), (-21, -37, 14, -45, 27, -19))
     L("8e5238", 1.5, (-22, 21), (-11, 27, 21, 24))
     pop()
     for s, a in p.arms.items():
@@ -446,7 +468,7 @@ def junction():
     return district.scene(wide_lane=True)
 
 
-def rear(f):
+def rear(f, scene=None, contact=None):
     # Match the side view's longitudinal distance exactly up to the bend, then
     # continue on the tangent defined by sedan.pose at its cornering speed.
     z = (drive(f) - 496 - ORIGIN) / 200
@@ -456,7 +478,11 @@ def rear(f):
     else:
         clock = 2.74 + (f - bend_f) / 30
     return district.shoot(
-        clock, junction(), lambda _: rear_actor(f), lane=1.04, rain_clock=f / 30
+        clock,
+        junction() if scene is None else scene,
+        lambda _: rear_actor(f, contact),
+        lane=1.04,
+        rain_clock=f / 30,
     )
 
 
