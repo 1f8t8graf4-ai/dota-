@@ -3,7 +3,7 @@
 from room import *
 
 
-def tabletop(c, view):
+def tabletop(c, view, fixed_shadow=True):
     office = hasattr(c, "turn")
     if office:
         plane = c.table
@@ -186,13 +186,14 @@ def tabletop(c, view):
     # Large soft shadow on the paper from his fingers.
     px, py = c.p(0, 302, 0)
     c.flat(0, 302, 0)
-    glow(-29, 354, 143, 41, "3b2530", 141)
-    glow(-45, 344, 104, 23, "260f1b", 152)
+    if fixed_shadow:
+        glow(-29, 354, 143, 41, "3b2530", 141)
+        glow(-45, 344, 104, 23, "260f1b", 152)
     glow(140, 322, 92, 17, "08091b", 208)
     back()
 
 
-def hand(c, n):
+def hand(c, n, hands=None):
     c.flat(0, 302, 0)
     pull = S(n, 52, 84) - 0.65 * S(n, 142, 181)
     tap = F.beat(n, 37, 5) + F.beat(n, 127, 7)
@@ -222,7 +223,10 @@ def hand(c, n):
     )
     from gesture import reading_hand
 
-    reading_hand(n, pull, tap, hasattr(c, "turn"))
+    if hands is None:
+        reading_hand(n, pull, tap, hasattr(c, "turn"))
+    else:
+        hands.paper(n, pull)
     back()
     back()
 

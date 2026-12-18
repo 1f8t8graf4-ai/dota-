@@ -46,7 +46,7 @@ def eye(s, down, side, worry, blink):
 from gesture import hold
 
 
-def body(n, b=None):
+def body(n, b=None, hands=None):
     t = n / 30
     down = (
         S(n, 12, 35)
@@ -220,7 +220,7 @@ def body(n, b=None):
     tr(x, y, 0.974, 1 - 0.051 * down, r=a)
     if fresh:
         face(n, b, down, side, worry, blink, eye)
-        wrist = receive(n, grip, a, b)
+        wrist = (receive if hands is None else hands.receive)(n, grip, a, b)
         back()
         return x, y, a, down, wrist
     with F.performance(n - 44, F.words_phone, 0, worry, blink):
@@ -268,14 +268,15 @@ def body(n, b=None):
     return x, y, a, down, wrist
 
 
-def support(pose, b=0):
+def support(pose, b=0, slim=False):
     x, y, a, down, wrist = pose
     angle = a * pi / 180
     u, q = wrist
     xx = x + 0.974 * u * cos(angle) - (1 - 0.051 * down) * q * sin(angle)
     yy = y + 0.974 * u * sin(angle) + (1 - 0.051 * down) * q * cos(angle)
-    tr(xx, yy)
-    dx = 145 - 19 * b - xx
+    z = 0.84 if slim else 1
+    tr(xx, yy, z, 1)
+    dx = (145 - 19 * b - xx) / z
     dy = 307 + 17 * b - yy
     seg(
         linear(-20, -2, 24, 0, "ffdfbb", "cedce2", "8597b2"),

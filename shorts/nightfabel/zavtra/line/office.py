@@ -56,25 +56,27 @@ class Lens(Camera):
         return self.p(*[self.world(x, 18)[0], 0, self.world(x, 18)[1]])
 
 
-def render(n, b):
-    c = Lens(n, b)
+def render(n, b, hands=None):
+    c = Lens(n if hands is None else hands.camera(n), b)
     d.start()
     c.window()
     c.chair()
     c.flat(0, 302, 0)
     v.c = v.C.c = d.g
-    pose = actor.body(n, b)
+    pose = actor.body(n, b, hands)
     back()
-    tabletop(c, snapshot())
+    tabletop(c, snapshot(), fixed_shadow=hands is None)
     c.flat(0, 302, 0)
-    actor.support(pose, b)
+    actor.support(pose, b, hands is not None)
     back()
-    desk.hand(c, n)
+    desk.hand(c, n, hands)
     x, y = c.p(0, 302, 0)
     glow(x - 192, y + 187, 290, 271, "ffac60", 29)
     box(0, 0, 540, 960, grad(630, 990, "00050925", "13050925", "88060d25"))
     desk.lamp(c)
     box(0, 0, 540, 960, ring(274, 435, 632, "00081124", "000c1026", "65040922"))
+    if hands is not None:
+        hands.caption(n)
     return d.out()
 
 
