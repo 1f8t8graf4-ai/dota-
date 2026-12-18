@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Завтра · Первая минута</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101217;color:#f8ecd8;font:15px/1.45 'Segoe UI',sans-serif}
+main{max-width:1180px;margin:auto;padding:20px 24px}header,.row,.track{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}strong{font-size:12px;color:#edc78d;letter-spacing:.18em}small{color:#b6b7c1}
+h1{font-size:30px;letter-spacing:-.03em;margin:4px 0 0}section{display:grid;grid-template-columns:1fr minmax(200px,29%);gap:30px}
+#films{display:flex;gap:12px;justify-content:center}figure{position:relative;width:min(50%,37vh);margin:0}video{display:block;width:100%;aspect-ratio:9/16;background:#06090c;border-radius:10px}
+figcaption{position:absolute;top:8px;left:8px;padding:4px 8px;background:#07080ae6;color:#ffdfaf;font-weight:600;border-radius:4px;font-size:12px}
+button{color:#e5e1dc;background:#242934;border-radius:7px;border:0;padding:10px 14px;cursor:pointer;font:inherit}
+button:hover{background:#363e4b}button[aria-pressed=true],#go{background:#f6cb86;color:#241e19;font-weight:600}
+nav button{display:flex;width:100%;text-align:left;gap:18px;margin:6px 0;background:#1a1e26}time{font-variant-numeric:tabular-nums}
+input{flex:1;accent-color:#f5c074;min-width:80px}.track{margin:11px 0}.row{gap:7px}aside small{display:block;margin-top:12px}#msg{color:#f2c579;min-height:22px;margin-top:8px}
+.solo figure:first-child{display:none}.solo figure{width:min(100%,37vh)}
+@media(max-width:730px){main{padding:10px}section{display:block}figure{width:min(49%,29vh)}#films{gap:5px}button{padding:8px;font-size:13px}h1{font-size:22px}aside{margin-top:10px}.solo figure{width:min(90%,33vh)}figcaption{font-size:10px}nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}nav button{margin:0;gap:7px}}
+</style>
+<main><header><div><strong>NIGHTFABEL　 /　 ДУХLESS</strong><h1>Завтра <small>· Первая минута</small></h1></div>
+<button id="mode" aria-pressed="false">Сравнить с прошлой</button></header>
+<section><div>
+<div id="films" class="solo"><figure><video id="old" muted playsinline preload="auto" src="../line/Zavtra-Receiver.mp4"></video><figcaption>Было · Receiver</figcaption></figure>
+<figure><video id="now" playsinline preload="auto" src="Zavtra-Tableau.mp4"></video><figcaption>Стало · Tableau</figcaption></figure></div>
+<div class="track"><time id="clock">00:00</time><input id="pos" type="range" min="0" max="60" step="0.033333" value="0" aria-label="Время"><time>01:00</time></div>
+<div class="row"><button id="go">▶ Смотреть</button><button id="again">↺ Эпизод</button><button id="slow" aria-pressed="false">½×</button><button id="full">На весь экран</button></div><div id="msg"></div>
+</div><aside><nav></nav><small>Звук новой версии. Между 00:34,8 и 00:36,8 добавлена реплика про вложения. В сравнении первый плеер делает паузу, затем пропускает старый пролёт в клуб.</small></aside></section></main>
+<script>
+const $=id=>document.getElementById(id), v=$('now'), a=$('old')
+const scenes=[[0,'У стекла'],[2.38,'Сумка'],[5.6,'Погоня'],[10.9,'Банк'],[15.27,'Два кабинета'],[21.87,'Подпись'],[27.5,'Миша'],[31.7,'Клуб'],[36.5,'Договор'],[42.3,'Звонок'],[49.3,'Участок'],[54.47,'Увольнение']]
+let both=false,active=-1
+function tc(t){return '00:'+String(Math.floor(t)).padStart(2,'0')}
+function sync(force=false){
+ const t=v.currentTime,hold=t>=34.8&&t<36.8,ref=t<34.8||t>=49.57?t:hold?34.79:t-2
+ a.playbackRate=v.playbackRate
+ if(both&&a.readyState>0&&!a.seeking&&(force||Math.abs(a.currentTime-ref)>.12))a.currentTime=ref
+ if(!both||hold||v.paused||v.ended)a.pause()
+ else if(a.paused&&!a.ended)a.play().catch(()=>{})
+ $('clock').textContent=t>=59.99?'01:00':tc(t)
+ $('pos').value=t
+ let j=scenes.findLastIndex(([s])=>t>=s-.01)
+ if(j!==active){active=j;document.querySelectorAll('nav button').forEach((el,k)=>el.setAttribute('aria-pressed',j===k))}
+ $('go').textContent=v.paused?'▶ Смотреть':'Ⅱ Пауза'
+}
+function play(){v.play().catch(()=>{$('msg').textContent='Открой Compare.html в Edge из папки с MP4.'})}
+function jump(t){v.currentTime=t;play();sync(true)}
+$('mode').onclick=()=>{both=!both;$('films').classList.toggle('solo',!both);$('mode').setAttribute('aria-pressed',both);$('mode').textContent=both?'Только новая версия':'Сравнить с прошлой';sync(true)}
+$('go').onclick=v.onclick=()=>v.paused?play():v.pause()
+$('again').onclick=()=>jump(scenes[Math.max(0,active)][0])
+$('slow').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:1;$('slow').setAttribute('aria-pressed',v.playbackRate===.5);sync(true)}
+$('pos').oninput=e=>{v.currentTime=+e.target.value;sync(true)}
+$('full').onclick=()=>{v.controls=true;if(v.requestFullscreen)v.requestFullscreen();else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen()}
+document.onfullscreenchange=()=>{v.controls=!!document.fullscreenElement}
+scenes.forEach(([t,s])=>{let b=document.createElement('button');b.innerHTML='<time>'+tc(t)+'</time>'+s;b.onclick=()=>jump(t);document.querySelector('nav').append(b)})
+v.onpause=v.onplay=v.onseeked=()=>sync(true)
+v.onerror=()=>{$('msg').textContent='Видео недоступно. Открой страницу в Edge из папки с MP4.'}
+setInterval(sync,90);sync()
+</script></html>
