@@ -46,7 +46,7 @@ def eye(s, down, side, worry, blink):
 from gesture import hold
 
 
-def body(n):
+def body(n, b=None):
     t = n / 30
     down = (
         S(n, 12, 35)
@@ -70,6 +70,15 @@ def body(n):
     a = 4 - 10 * lean + 2 * sin(2.1 * t) + 4 * S(n, 144, 191)
     blink = sum(F.beat(n, m, 1.78) for m in [17, 61, 119, 172])
     worry = 0.12 + 0.35 * grip + 0.35 * S(n, 106, 123)
+    fresh = b is not None
+    if fresh:
+        from call_pose import skin, face, receive
+
+        x -= 12 * b
+        y -= 8
+        a *= 0.69
+        tr(-15 * b, 0, 1 - 0.08 * b, 1)
+        d.g.skew(0.046 * b, 0.034 * b)
     # Coat, turned lapels, rolled shoulder and separate sleeve head.
     tr(-5 * lean, 3 * sin(t * 2.9) + 3 * lean)
     seg(
@@ -84,7 +93,11 @@ def body(n):
     )
     seg("122038", 0, (-176, 310), (-144, 194), (-140, 320))
     seg(
-        grad(60, 144, "693347", "a35249", "c47a61"),
+        (
+            grad(60, 144, skin(0), skin(1), skin(3))
+            if fresh
+            else grad(60, 144, "693347", "a35249", "c47a61")
+        ),
         0,
         (-44, 32),
         (39, 38),
@@ -154,7 +167,12 @@ def body(n):
         seg("6f8dabc4", 0.85, (129, 155), (17 - 11 * s, 298))
         back()
     seg("ffc483", 2.2, (-195, 169), (-190, 138, -176, 130, -150, 119), (-63, 83))
-    seg("96bdea", 1.4, (111, 96), (164, 112, 191, 119, 199, 164))
+    seg(
+        "859bc2" if fresh else "96bdea",
+        1.15 if fresh else 1.4,
+        (111, 96),
+        (164, 112, 191, 119, 199, 164),
+    )
     seg(
         linear(-200, 217, -122, 267, "78504a", "363b53", "19283e"),
         0,
@@ -186,7 +204,25 @@ def body(n):
     seg("66788a", 1, (-107, 134), (-82, 147))
     seg("5e1b1524", 0, (-44, 193), (-24, 175), (-20, 181), (-43, 201))
     seg("65486385", 1.1, (-28, 194), (-62, 222))
+    if fresh:
+        seg(
+            grad(83, 125, "68351a2c", "00342024"),
+            0,
+            (-38, 98),
+            (-31, 87),
+            (-10, 90),
+            (38, 60),
+            (38, 96),
+            (15, 124, -25, 118, -38, 98),
+        )
+        seg("75fbba80", 1.1, (-116, 107), (-69, 88))
+        back()
     tr(x, y, 0.974, 1 - 0.051 * down, r=a)
+    if fresh:
+        face(n, b, down, side, worry, blink, eye)
+        wrist = receive(n, grip, a, b)
+        back()
+        return x, y, a, down, wrist
     with F.performance(n - 44, F.words_phone, 0, worry, blink):
         v.eye = lambda t, s, *args: eye(s, down, side, worry, blink)
         v.face(1.63, "A")
@@ -232,15 +268,15 @@ def body(n):
     return x, y, a, down, wrist
 
 
-def support(pose):
+def support(pose, b=0):
     x, y, a, down, wrist = pose
     angle = a * pi / 180
     u, q = wrist
     xx = x + 0.974 * u * cos(angle) - (1 - 0.051 * down) * q * sin(angle)
     yy = y + 0.974 * u * sin(angle) + (1 - 0.051 * down) * q * cos(angle)
     tr(xx, yy)
-    dx = 145 - xx
-    dy = 307 - yy
+    dx = 145 - 19 * b - xx
+    dy = 307 + 17 * b - yy
     seg(
         linear(-20, -2, 24, 0, "ffdfbb", "cedce2", "8597b2"),
         0,
