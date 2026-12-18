@@ -231,6 +231,17 @@ void main(){
    }
  }
  col+=spec*(vec3(.84,.72,.56)*pow(max(0.,dot(n,normalize(v+l))),48.)+fres*.33);
+ // Negative material ids are reserved for the optional miniature character pass.
+ if(M<-.5){
+   float edge=pow(1.-clamp(dot(n,v),0.,1.),2.);
+   float sunward=max(dot(n,normalize(vec3(-.6,.59,.56))),0.);
+   float kicker=max(dot(n,normalize(vec3(.86,.43,-.5))),0.);
+   vec3 tint=vec3(1.,.72,.45);
+   col=mix(col,albedo*(vec3(.69,.694,.784)+vec3(.48,.37,.295)*sunward),.39);
+   col+=edge*(.5*kicker*vec3(.57,.74,1.)+tint*sunward*.46);
+   col+=tint*.19*pow(kicker,5.);
+   if(M< -1.5)col+=vec3(.12,.063,.029)*pow(max(0.,dot(n,normalize(v+l))),18.);
+ }
  if(M>=5.)col=albedo*(M-4.)*(M>5.6?mix(.42,.91,ignite):mix(.83,1.,ignite));
  outColor=vec4(col,1./gl_FragCoord.w);
 }""",
