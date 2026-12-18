@@ -1,0 +1,321 @@
+from design import *
+import design as D
+
+rows = """4 МАКС!
+18
+23 ЭТО ТВОЙ
+40 ЛУЧШИЙ ДРУГ.
+68
+71 ЕГО ПОСЛЕДНИЕ
+94 ТРИСТА ТЫСЯЧ
+115 ДОЛЛАРОВ
+131 ЛЕЖАТ У ТЕБЯ
+152 ЗА СПИНОЙ.
+179 ТАК ПОЧЕМУ
+196 ТЫ ЖМЁШЬ
+210 НА ГАЗ?
+227
+259 МОСКВА.
+278 ДВЕ ТЫСЯЧИ
+296 ДВЕНАДЦАТЫЙ ГОД.
+328 ТЕБЕ 29.
+363 ТЫ ВИЦЕ-ПРЕЗИДЕНТ
+393 КРУПНОГО БАНКА.
+416 ПОЛМИЛЛИОНА ЕВРО
+441 В ГОД.
+459 ИЗ ТВОЕГО КАБИНЕТА
+487 ВИДНО ПОЛ-МОСКВЫ.
+513 ИЗ КАБИНЕТА ШЕФА
+539 ВТОРУЮ ПОЛОВИНУ.
+566 ШЕФ НА ПЕНСИЮ.
+591 ТЫ
+598 В ЕГО КРЕСЛО.
+616 ПО КРАЙНЕЙ МЕРЕ,
+634 ТЫ ТАК ДУМАЕШЬ.
+656 ШЕФ ПОРУЧАЕТ ТЕБЕ
+682 «РАЙ МИЛЛИОНЕРОВ».
+711 ТЫ ПОДПИСЫВАЕШЬ
+732 КРЕДИТ НА
+747 24 МИЛЛИОНА ЕВРО.
+787 В ЗАЛОГ
+802 БЕРЁШЬ ЗЕМЛЮ.
+825 А ЭТО
+836 МИША ВУДУ.
+860 ЕГО УЖЕ ТОШНИТ
+879 ОТ НОЧНЫХ КЛУБОВ.
+904 ПОЭТОМУ ОН
+922 ОТКРЫВАЕТ ЕЩЁ ОДИН.
+952 ЗДЕСЬ, В МОСКВЕ.
+979 МЕБЕЛЬ ИЗ ИТАЛИИ.
+1012 ДИЗАЙНЕР — ЯПОНЕЦ.
+1046 В КЛУБ ВЛОЖИЛИ
+1070 БОЛЬШЕ ДВУХ МИЛЛИОНОВ.
+1104 ЗА МЕСЯЦ
+1118 ДО ОТКРЫТИЯ
+1136 ПАРТНЁР ЗАБРАЛ
+1156 600 000 $
+1187 МИША ПРЕДЛАГАЕТ
+1208 ТЕБЕ ЕГО ДОЛЮ.
+1234 ПОЛОВИНА
+1250 У ТЕБЯ ЕСТЬ.
+1269 ЗА ВТОРОЙ
+1283 ЗВОНИШЬ ВАДИМУ.
+1314 МАКС, У МЕНЯ…
+1339
+1351 ВСЕГО ТРИСТА.
+1383 СЛЫШИШЬ?
+1403 «ВСЕГО».
+1426 А ТЫ УСЛЫШАЛ
+1449 ТОЛЬКО «ТРИСТА».
+1475
+1487 ПОМНИШЬ ЗЕМЛЮ,
+1509 КОТОРУЮ ТЫ ВЗЯЛ
+1531 В ЗАЛОГ?
+1548 ТАМ БЫЛ ПОЛИГОН
+1570 ХИМИЧЕСКОГО ОРУЖИЯ.
+1601 СТРОИТЬ ТАМ
+1620 НЕЛЬЗЯ.
+1635 А ЗАСТРОЙЩИК
+1655 И НЕ СОБИРАЛСЯ.
+1678 ОН ДАЖЕ ПРОЕКТ
+1699 НЕ ЗАКАЗАЛ.
+1722 А ПОДПИСЬ
+1737 ПОД КРЕДИТОМ
+1755 ЧЬЯ?
+1764 ЗАЯВЛЕНИЕ
+1781 ОБ УВОЛЬНЕНИИ.""".splitlines()
+cues = [(0, "")] + [(int(a.split()[0]), a.partition(" ")[2]) for a in rows]
+headers = [
+    (0, "СЕЙЧАС   /   НОЧЬ"),
+    (240, "МОСКВА   /   НАБЕРЕЖНАЯ"),
+    (320, "2012   /   БАНК"),
+    (455, "МОСКВА   /   30 ЭТАЖ"),
+    (511, "МОСКВА   /   31 ЭТАЖ"),
+    (649, "БАНК   /   КРЕДИТ"),
+    (765, "ПРОЕКТ   /   УЧАСТОК 07"),
+    (825, "МОСКВА   /   НОЧНОЙ КЛУБ"),
+    (902, "2012   /   КЛУБ VOODOO"),
+    (1100, "VOODOO   /   ОТКРЫТИЕ"),
+    (1136, "−30 ДНЕЙ ДО ОТКРЫТИЯ"),
+    (1266, "МОСКВА   /   ЗВОНОК"),
+    (1350, "ВАДИМ   /   ЛИЧНЫЙ СЧЁТ"),
+    (1487, "ЗАЛОГ   /   УЧАСТОК 07"),
+    (1545, "АРХИВ   /   ХИМПОЛИГОН"),
+    (1635, "ПРОВЕРКА   /   ПРОЕКТ"),
+    (1715, "БАНК   /   ДОГОВОР"),
+]
+noise = np.random.default_rng(59).normal(0, 2.4, (1080, 620)).astype("int16")
+
+
+def frame(i):
+    if i < 325:
+        from road import drive
+
+        drive(i)
+    elif i < 649:
+        from office import bank
+
+        bank(i)
+    elif 765 <= i < 825 or 1487 <= i < 1635:
+        from estate import land
+
+        land(i)
+    elif 825 <= i < 1136:
+        from nightlife import club
+
+        club(i)
+    elif 1136 <= i < 1187 or 1227 <= i < 1487 or 1635 <= i < 1661:
+        from call import phone
+
+        phone(i)
+    else:
+        from legal import paper
+
+        paper(i)
+    im = out()
+    for j, v in [
+        (54, 0),
+        (174, 1),
+        (203, 0),
+        (211, 0),
+        (240, 0),
+        (325, 1),
+        (455, 1),
+        (511, 0),
+        (649, 1),
+        (765, 0),
+        (902, 1),
+        (1187, 1),
+        (1661, 0),
+        (1720, 1),
+    ]:
+        if abs(i - j) < 5:
+            t = (1 - abs(i - j) / 5) ** 2
+            s = round(140 * t) * (1 if i < j else -1)
+            im = cv2.warpAffine(
+                im,
+                np.float32([[1, 0, s * (1 - v)], [0, 1, s * v]]),
+                (W, H),
+                borderMode=cv2.BORDER_REPLICATE,
+            )
+            im = cv2.blur(im, (1 + abs(s) * (1 - v), 1 + abs(s) * v))
+            break
+    shake = sum(hit(i, j, 2.2) for j in [14, 23, 195, 743, 799, 1139, 1487, 1599, 1675, 1766])
+    z = 1.018 + 0.016 * shake + 0.004 * sin(i * 0.157)
+    if 1487 < i < 1635:
+        z = 1.015 + 0.002 * sin(i * 0.18)
+    m = cv2.getRotationMatrix2D((540, 950), 0.15 * sin(i * 0.09), z)
+    m[:, 2] += [
+        3 * sin(i * 0.17) + 6 * shake * cos(i * 2),
+        3 * cos(i * 0.28) + 14 * shake * sin(2 * i),
+    ]
+    bg(cv2.warpAffine(im, m, (W, H), borderMode=cv2.BORDER_REPLICATE))
+    for j, k in [
+        (202, ice),
+        (241, "ffd1a1"),
+        (455, gold),
+        (765, gold),
+        (825, "ff9a49"),
+        (945, ice),
+        (1487, red),
+    ]:
+        if abs(j - i) < 7:
+            glow(265, 420, 890, k, 0.92 * hit(i, j, 2.8))
+    rect(0, 0, 540, 200, gr(0, 0, 0, 200, "db020812", "00010915"))
+    rect(0, 673, 540, 290, gr(0, 673, 0, 940, "00050911", "b3050911", "f0050911"))
+    a, s = next(x for x in headers[::-1] if i >= x[0])
+    accent = red if i < 240 or 1100 <= i < 1266 or i >= 1545 else gold
+    el(34, 66, 4, 4, accent)
+    glow(34, 66, 22, accent, 0.5 + 0.28 * sin(0.24 * i))
+    txt(s, 49, 66, 12.4, white, 295, 0)
+    right = f"{i//1800:02}:{i//30%60:02}:{i%30:02}"
+    if i < 240:
+        right = f"02:14:{3+i//30:02}" if i < 225 else str(round(2026 - 14 * E(i, 225, 239)))
+    elif i < 325:
+        right = "2012"
+    elif 825 <= i < 902:
+        right = "МИША ВУДУ"
+    elif 1136 <= i < 1266:
+        right = "ДОЛЯ   600 000 $"
+    txt(right, 506, 66, 14, accent, 150, 1, 1)
+    ln("44ffffff", 0.65, (31, 85), (507, 85))
+    ln(accent, 1.3, (31, 85), (31 + 476 * i / 1800, 85))
+    a, s = next(x for x in cues[::-1] if i >= x[0])
+    if s:
+        u = i - a
+        tr(260, 765 + 8 * hit(u, 0, 2), 1 + 0.055 * hit(u, 2, 1.6) - 0.09 * hit(u, 0, 1))
+        k = (
+            red
+            if a in (860, 1136, 1156, 1403, 1570, 1620, 1699, 1755, 1781)
+            else ice if a in (4, 836, 1314, 1351, 1383) else gold
+        )
+        txt(s, 0, 2, 31, "c3060911", 442, b=6)
+        txt(
+            s,
+            0,
+            0,
+            31,
+            (
+                k
+                if a
+                in (
+                    4,
+                    40,
+                    94,
+                    152,
+                    210,
+                    328,
+                    416,
+                    487,
+                    539,
+                    598,
+                    682,
+                    747,
+                    787,
+                    836,
+                    860,
+                    979,
+                    1012,
+                    1070,
+                    1156,
+                    1234,
+                    1283,
+                    1314,
+                    1351,
+                    1403,
+                    1449,
+                    1570,
+                    1620,
+                    1699,
+                    1755,
+                    1781,
+                )
+                else white
+            ),
+            442,
+        )
+        pop()
+    im = out()
+    n = cv2.resize(noise[i % 118 : i % 118 + 960, i % 78 : i % 78 + 540], (W, H))
+    cv2.add(im, cv2.merge([n] * 3), im, dtype=cv2.CV_8U)
+    if i >= 1794:
+        im = cv2.convertScaleAbs(im, alpha=1 - 0.97 * E(i, 1794, 1800))
+    return im
+
+
+bounds = [0, 325, 649, 765, 825, 1136, 1266, 1487, 1635, 1800]
+
+
+def part(k):
+    lo, hi = bounds[k : k + 2]
+    cmd = "ffmpeg -v error -y -f rawvideo -s 1080x1920 -r 30 -pix_fmt bgr24 -i - -an -filter_threads 1 -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -preset veryfast -crf 15 -maxrate 8300k -bufsize 10400k -profile:v high -level 4.1 -tune zerolatency -threads 2 -g 60".split()
+    with sp.Popen(cmd + [str(cache / f"pulse{k}.mp4")], stdin=sp.PIPE) as w:
+        for i in range(lo, hi):
+            if i % 60 == 0:
+                print(i, flush=True)
+            w.stdin.write(frame(i).tobytes())
+        w.stdin.close()
+        assert w.wait() == 0
+
+
+def assemble():
+    # A partial export must not shift the narration of the following chapters.
+    for k, (lo, hi) in enumerate(zip(bounds, bounds[1:])):
+        path = cache / f"pulse{k}.mp4"
+        count = sp.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v",
+                "-show_entries",
+                "stream=nb_frames",
+                "-of",
+                "csv=p=0",
+                path,
+            ]
+        )
+        if int(count) != hi - lo:
+            raise ValueError(f"{path}: expected {hi-lo} frames, found {int(count)}")
+
+    (cache / "pulse.txt").write_text(
+        "".join(
+            f"file 'pulse{k}.mp4'\nduration {(bounds[k+1]-bounds[k])/30:.9f}\n"
+            for k in range(len(bounds) - 1)
+        )
+    )
+    sp.run(
+        "ffmpeg -y -v error -f concat -safe 0 -i pulse.txt -i mixPulse.wav -af loudnorm=I=-14:TP=-1.6:LRA=7 -ar 48000 -c:v copy -c:a aac -b:a 192k -movflags +faststart".split()
+        + [here / "Zavtra-Pulse.mp4"],
+        cwd=cache,
+        check=True,
+    )
+
+
+if __name__ == "__main__":
+    for arg in sys.argv[1:]:
+        if arg == "finish":
+            assemble()
+        else:
+            part(int(arg))
