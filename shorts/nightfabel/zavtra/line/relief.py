@@ -103,7 +103,7 @@ def camera(table, level, spin=0):
     return axis(1, 41 + spin + level * 5) @ axis(0, -4)
 
 
-def draw(table, level, spin=0, scale=3, cradle=False):
+def draw(table, level, spin=0, scale=3, cradle=False, phone_only=False):
     ctx, sh = gpu()
     crop = (-39, -61, 199, 125) if table else (-66, -52, 161, 190)
     if spin:
@@ -118,7 +118,7 @@ def draw(table, level, spin=0, scale=3, cradle=False):
     sh["turn"].write(M.T.astype("f").tobytes())
     sh["desk"].value = int(table)
     sh["graphic"].value = int(cradle == 2)
-    v, f = get_model(table, level, cradle)
+    v, f = handset() if phone_only else get_model(table, level, cradle)
     vb = ctx.buffer(v)
     ib = ctx.buffer(f)
     vao = ctx.vertex_array(sh, [(vb, "3f 3f 1f", "pos", "norm", "material")], ib)

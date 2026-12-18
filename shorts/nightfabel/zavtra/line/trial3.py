@@ -8,8 +8,10 @@ CRADLE = False
 
 
 @lru_cache(12)
-def layer(desk, level, cradle=False):
-    im, crop, M = relief.draw(desk, level, scale=4, cradle=cradle)
+def layer(desk, level, cradle=False, phone_only=False):
+    im, crop, M = relief.draw(
+        desk, level, scale=4, cradle=cradle, phone_only=phone_only
+    )
     im = cv2.resize(im, None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
     im = sk.Image.fromarray(
         im,
@@ -66,9 +68,11 @@ def shadow(level, pose=False):
     )
 
 
-def paper(n, pull):
+def paper(n, pull, cradle=None):
+    if cradle is None:
+        cradle = CRADLE
     level = S(n, 65, 84) - S(n, 86, 94)
-    im, crop, M = layer(1, level, CRADLE)
+    im, crop, M = layer(1, level, cradle)
     tr()
     path = sk.Path()
     path.moveTo(-95, 285)
@@ -80,7 +84,7 @@ def paper(n, pull):
     path.close()
     d.g.clipPath(path, doAntiAlias=True)
     tr(-98 - 3 * pull, 330, 0.98)
-    show(shadow(level, CRADLE), -40, -50, 205, 100)
+    show(shadow(level, cradle), -40, -50, 205, 100)
     show(im, *crop)
     back()
     back()
@@ -115,7 +119,7 @@ def preview():
     )
 
 
-def encode():
+def encode(render_frame=frame, output=None):
     cmd = [
         "ffmpeg",
         "-loglevel",
@@ -177,7 +181,8 @@ def encode():
         "afade=t=in:st=0:d=0.024,afade=t=out:st=2.345:d=0.055",
         "-movflags",
         "+faststart",
-        (
+        output
+        or (
             "Vadim-Quiet.mp4"
             if CRADLE == 2
             else "Vadim-Cradle.mp4" if CRADLE else "Vadim-Grip.mp4"
@@ -185,7 +190,7 @@ def encode():
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as w:
         for n in range(42, 114):
-            w.stdin.write(frame(n).tobytes())
+            w.stdin.write(render_frame(n).tobytes())
             if n % 12 == 0:
                 print(n, flush=True)
         w.stdin.close()

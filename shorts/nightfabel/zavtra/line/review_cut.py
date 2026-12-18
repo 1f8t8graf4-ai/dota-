@@ -60,8 +60,7 @@ def audio(path):
     )
 
 
-def validate():
-    path = base / "Zavtra-Quiet.mp4"
+def validate(path=base / "Zavtra-Quiet.mp4"):
     assert audio(path) == audio(base.parent / "signal" / "Zavtra-Signal.mp4")
     c = cv2.VideoCapture(str(path))
     assert (c.get(3), c.get(4), c.get(5), c.get(7)) == (1080, 1920, 30, 1800)
