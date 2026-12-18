@@ -27,6 +27,8 @@ def receive(n, grip, head, b):
     level = S(n, 62, 75) - 0.55 * S(n, 79, 98)
     t = 15 - 0.58 * head - 5 * level
     x, y, z = 66, 6 - 3 * level, 0.96
+    if CRADLE == 2:
+        x, y, t = 63, 5 - 2 * level, 13 - 0.55 * head - 3 * level
     im, crop, M = layer(0, level, CRADLE)
     tr(x, y, z, r=t)
     seg("73301a34", 0, (-14, -29), (-25, 7), (-25, 58), (-12, 76), (13, 72), (20, -15))
@@ -38,10 +40,10 @@ def receive(n, grip, head, b):
 
 
 @lru_cache(6)
-def shadow(level):
+def shadow(level, pose=False):
     # Project the actual hand onto y=0 along the lamp rays. Broaden with height.
     M = relief.camera(1, level)
-    v = relief.get_model(1, level)[0][:, :3].copy()
+    v = relief.get_model(1, level, pose)[0][:, :3].copy()
     h = -v[:, 1].copy()
     v[:, 0] += h * 0.64
     v[:, 2] -= h * 0.32
@@ -66,7 +68,7 @@ def shadow(level):
 
 def paper(n, pull):
     level = S(n, 65, 84) - S(n, 86, 94)
-    im, crop, M = layer(1, level)
+    im, crop, M = layer(1, level, CRADLE)
     tr()
     path = sk.Path()
     path.moveTo(-95, 285)
@@ -78,7 +80,7 @@ def paper(n, pull):
     path.close()
     d.g.clipPath(path, doAntiAlias=True)
     tr(-98 - 3 * pull, 330, 0.98)
-    show(shadow(level), -40, -50, 205, 100)
+    show(shadow(level, CRADLE), -40, -50, 205, 100)
     show(im, *crop)
     back()
     back()
@@ -100,7 +102,7 @@ def frame(n):
 
 def preview():
     init()
-    fs = [frame(n) for n in (42, 84, 95)]
+    fs = [frame(n) for n in (57, 65, 87, 96)]
     cv2.imwrite(
         "/tmp/try.jpg",
         np.hstack(
@@ -109,7 +111,7 @@ def preview():
         [1, 97],
     )
     cv2.imwrite(
-        "/tmp/zoom.jpg", np.hstack([f[528:1390, 368:862] for f in fs[:2]]), [1, 98]
+        "/tmp/zoom.jpg", np.hstack([f[528:1390, 368:862] for f in fs[1:3]]), [1, 98]
     )
 
 
@@ -175,7 +177,11 @@ def encode():
         "afade=t=in:st=0:d=0.024,afade=t=out:st=2.345:d=0.055",
         "-movflags",
         "+faststart",
-        "Vadim-Cradle.mp4" if CRADLE else "Vadim-Grip.mp4",
+        (
+            "Vadim-Quiet.mp4"
+            if CRADLE == 2
+            else "Vadim-Cradle.mp4" if CRADLE else "Vadim-Grip.mp4"
+        ),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as w:
         for n in range(42, 114):
@@ -187,7 +193,7 @@ def encode():
 
 
 if __name__ == "__main__":
-    CRADLE = "cradle" in sys.argv
+    CRADLE = 2 if "quiet" in sys.argv else "cradle" in sys.argv
     if "preview" in sys.argv:
         preview()
     else:

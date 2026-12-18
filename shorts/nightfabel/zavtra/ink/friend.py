@@ -92,7 +92,7 @@ callout = [
 ]
 
 
-def knock(f):
+def knock(f, wide=False):
     t = f / 30
     push = S(f, 0, 14)
     close = S(f, 23, 58)
@@ -105,6 +105,9 @@ def knock(f):
     v.c.translate(-270, -345)
     x = 318 + 57 * (1 - push) - 26 * close
     y = 324 + 31 * (1 - push) + 7 * sin(f * 0.14) - 19 * away
+    if wide:
+        v.tr(270, 385, 0.81)
+        v.c.translate(-270, -340)
     tr(x, y, 1.65 + 0.14 * push + 0.03 * snap, -3 + 5 * (1 - push))
     with performance(
         f,
@@ -140,6 +143,8 @@ def knock(f):
     L("84939f", 1.4, (-43, 80), (31, 91))
     pop()
     pop()
+    if wide:
+        pop()
     # Rain between lens and hand. A sparse highlight, independent of the skin layer.
     R("22162d4a", 0, 0, 540, 960)
     v.drizzle(t, 114, 694)

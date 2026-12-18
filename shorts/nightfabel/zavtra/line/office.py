@@ -67,7 +67,7 @@ def render(n, b, hands=None):
     back()
     tabletop(c, snapshot(), fixed_shadow=hands is None)
     c.flat(0, 302, 0)
-    actor.support(pose, b, hands is not None)
+    actor.support(pose, b, hands is not None, getattr(hands, "CRADLE", 0) == 2)
     back()
     desk.hand(c, n, hands)
     x, y = c.p(0, 302, 0)

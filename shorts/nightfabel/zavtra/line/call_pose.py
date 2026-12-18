@@ -10,11 +10,11 @@ def skin(i):
     return SKIN[i]
 
 
-def face(n, b, down, side, worry, blink, eye):
+def face(n, b, down, side, worry, blink, eye, quiet=False):
     opening, width, teeth = [
         v.ramp(n - 44, [(p[0], p[j]) for p in F.words_phone]) for j in (1, 2, 3)
     ]
-    jaw = opening * 8
+    jaw = opening * (4.8 if quiet else 8)
     # Ear on the receding side disappears behind the temple on the turn.
     if not b:
         seg(
@@ -114,7 +114,34 @@ def face(n, b, down, side, worry, blink, eye):
     # Moving jaw and mouth aligned to the actor's two phrases only.
     tr(q - 1, 53 + jaw * 0.27 + down * 2, width * (1 - 0.12 * b), 1)
     h = opening * 20
-    if h < 2.8:
+    if quiet:
+        h = 1.4 + 10.1 * opening
+        seg(
+            grad(-1, 6, "93483e", "a5594a"),
+            0,
+            (-19, 3),
+            (-8, -2, 6, -2, 19, 3),
+            (4, 1, -7, 1, -19, 3),
+        )
+        seg(
+            grad(0, h + 1, "3c202c", "6b3233"),
+            0,
+            (-19, 3),
+            (-11, 0.5, 4, -0.5, 19, 2),
+            (13, 1 + h, 1, h + 1, -9, h),
+            (-14, h, -17, 4, -19, 3),
+        )
+        if teeth > 0.1 and h > 3:
+            seg(
+                f"{int(167*teeth):02x}c4a59a",
+                0,
+                (-12, 1.7),
+                (-7, 1, 6, 0.45, 13, 1.5),
+                (9, 2.9, 0, 2.8, -10, 2.8),
+            )
+        seg("ae654f", 1.3, (-10, h + 1), (-6, h + 2, 6, h + 2.6, 11, h))
+        seg("9de09876", 1.1, (-7, h + 2.4), (-4, h + 3, 1, h + 3, 4, h + 2.5))
+    elif h < 2.8:
         seg("582832", 2.45, (-20, 3), (-7, -3, 10, -3, 21, 3))
     else:
         seg(

@@ -264,6 +264,39 @@ def grip(s, cradle=False):
                 (0, 0),
             ),
         ]
+    if cradle == 2:
+        # Hinge in depth at the rail. The distal segments lie along the back
+        # of the handset, slightly staggered, with no curl in the image plane.
+        fingers = [
+            (
+                "index",
+                [[36, 34, 13], [15, 25, 12], [-3, 21.5, 9.9], [-16, 19, 9.15]],
+                (6.6, 6.35, 5.55, 5.14),
+                [0, 0, 1],
+                (1, -0.8),
+            ),
+            (
+                "middle",
+                [[30, 45, 19], [8, 37, 12], [-11, 33, 9.95], [-24, 30, 9.3]],
+                (7.2, 6.45, 5.8, 5.25),
+                [0, 0, 1],
+                (0, 0),
+            ),
+            (
+                "ring",
+                [[22, 56, 20], [5, 49, 12], [-10, 46, 9.8], [-22, 43.5, 9.05]],
+                (6.7, 6.05, 5.45, 5.01),
+                [0, 0, 1],
+                (0, 0),
+            ),
+            (
+                "little",
+                [[11, 65, 17], [-1, 59, 12], [-9, 57.8, 9.2], [-15, 56.9, 8.35]],
+                (5.55, 5.2, 4.7, 4.31),
+                [0, 0, 1],
+                (0, 0),
+            ),
+        ]
     for name, points, rr, tilt, bend in fingers:
         root = np.array(points[0])
         p.bone([23, 84, 17], root, 11, rr[0] + 0.18, 4.3)
@@ -271,7 +304,7 @@ def grip(s, cradle=False):
     return p
 
 
-def desk_hand(tap):
+def desk_hand(tap, relaxed=False):
     p = Pose()
     # y=0 is the plane of the top sheet. Fingers bend over the writing surface.
     p.bone([-19, -23, -4], [20, -21, 0], 14, 13, 4)
@@ -313,6 +346,20 @@ def desk_hand(tap):
             0,
         ),
     ]:
+        if relaxed:
+            points = {
+                "index": [
+                    [63, -26, -13],
+                    [85, -20, -9],
+                    [101, -10, -6],
+                    [114, -4.95, -3],
+                ],
+                "middle": [[64, -24, 0], [84, -20, 4], [97, -12, 7], [102, -5.32, 8]],
+                "ring": [[60, -22, 13], [78, -18, 17], [91, -11, 18], [95, -5, 18.5]],
+                "little": [[54, -17, 23], [67, -15, 28], [78, -10, 28], [84, -4.3, 28]],
+            }[name]
+            if deg:
+                deg = -10
         p.bone([23, -20, 1], points[0], 11, rr[0], 4.6)
         p.chain(name, points, rr, nail, tap * deg, tap * 1.6 if deg else 0)
     return p

@@ -70,6 +70,7 @@ def body(n, b=None, hands=None):
     a = 4 - 10 * lean + 2 * sin(2.1 * t) + 4 * S(n, 144, 191)
     blink = sum(F.beat(n, m, 1.78) for m in [17, 61, 119, 172])
     worry = 0.12 + 0.35 * grip + 0.35 * S(n, 106, 123)
+    quiet = getattr(hands, "CRADLE", 0) == 2
     fresh = b is not None
     if fresh:
         from call_pose import skin, face, receive
@@ -163,12 +164,32 @@ def body(n, b=None, hands=None):
             (132, 153),
             (-14 * s, 336),
         )
-        seg("8595a5", 1, (65, 84), (130, 111), (106, 134))
-        seg("6f8dabc4", 0.85, (129, 155), (17 - 11 * s, 298))
+        if quiet:
+            seg(
+                grad(80, 140, "47547490" if s > 0 else "68eab183", "0014253e"),
+                0,
+                (61, 81),
+                (132, 111),
+                (106, 134),
+                (122, 112),
+            )
+        else:
+            seg("8595a5", 1, (65, 84), (130, 111), (106, 134))
+        seg("24517484" if quiet else "6f8dabc4", 0.85, (129, 155), (17 - 11 * s, 298))
         back()
-    seg("ffc483", 2.2, (-195, 169), (-190, 138, -176, 130, -150, 119), (-63, 83))
     seg(
-        "859bc2" if fresh else "96bdea",
+        (
+            linear(-195, 160, -63, 83, "80fba762", "cfefb16a", "65abc5dd")
+            if quiet
+            else "ffc483"
+        ),
+        2.2,
+        (-195, 169),
+        (-190, 138, -176, 130, -150, 119),
+        (-63, 83),
+    )
+    seg(
+        "35314962" if quiet else "859bc2" if fresh else "96bdea",
         1.15 if fresh else 1.4,
         (111, 96),
         (164, 112, 191, 119, 199, 164),
@@ -201,9 +222,9 @@ def body(n, b=None, hands=None):
         (-141, 203, -158, 177),
         (-149, 203),
     )
-    seg("66788a", 1, (-107, 134), (-82, 147))
+    seg("4066788a" if quiet else "66788a", 1, (-107, 134), (-82, 147))
     seg("5e1b1524", 0, (-44, 193), (-24, 175), (-20, 181), (-43, 201))
-    seg("65486385", 1.1, (-28, 194), (-62, 222))
+    seg("28486385" if quiet else "65486385", 1.1, (-28, 194), (-62, 222))
     if fresh:
         seg(
             grad(83, 125, "68351a2c", "00342024"),
@@ -219,7 +240,7 @@ def body(n, b=None, hands=None):
         back()
     tr(x, y, 0.974, 1 - 0.051 * down, r=a)
     if fresh:
-        face(n, b, down, side, worry, blink, eye)
+        face(n, b, down, side, worry, blink, eye, quiet)
         wrist = (receive if hands is None else hands.receive)(n, grip, a, b)
         back()
         return x, y, a, down, wrist
@@ -268,7 +289,7 @@ def body(n, b=None, hands=None):
     return x, y, a, down, wrist
 
 
-def support(pose, b=0, slim=False):
+def support(pose, b=0, slim=False, quiet=False):
     x, y, a, down, wrist = pose
     angle = a * pi / 180
     u, q = wrist
@@ -298,13 +319,13 @@ def support(pose, b=0, slim=False):
         (dx - 69, dy - 29, -25, 54, -30, 13),
     )
     seg(
-        "a7bbce",
+        grad(0, dy, "686b819d", "1f344660", "0a12223a") if quiet else "a7bbce",
         1.4,
         (-29, 13),
         (33, 0),
         (dx + 9, dy * 0.24, dx + 46, dy - 55, dx + 52, dy - 13),
     )
-    seg("576681", 1, (-27, 19), (-13, 94, dx - 58, dy - 10))
+    seg("33576681" if quiet else "576681", 1, (-27, 19), (-13, 94, dx - 58, dy - 10))
     for i in range(3):
         el(23 + 4 * i, 15 + 12 * i, 3.8, 4.3, "0e1a31")
         seg(

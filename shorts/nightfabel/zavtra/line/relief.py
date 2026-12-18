@@ -25,6 +25,7 @@ in vec3 n;
 flat in int kind;
 out vec4 outColor;
 uniform int desk;
+uniform int graphic;
 float saturate(float x){return clamp(x,0.,1.);}
 void main(){
  vec3 normal=normalize(n);
@@ -42,6 +43,19 @@ void main(){
   else c=mix(c,vec3(107,58,66),.3*smoothstep(21.,83.,local.y));
   c=mix(c,vec3(255,226,164),.7*smoothstep(.78,.97,dot(normal,normalize(vec3(-.8,-.52,.05)))));
   c=mix(c,vec3(162,185,208),.51*smoothstep(.90,1.,dot(normal,normalize(vec3(.94,-.35,.025)))));
+
+  if(graphic==1){
+   // Broad costume-colour planes. The fingertip shade breaks only on its underside.
+   float along=desk==1 ? (local.x*.41+local.y*1.6+local.z*.54+38.)/110.
+                        : (local.x*.62+local.y*.47+5.)/84.;
+   float key=desk==1 ? .26-normal.y*.73-normal.x*.28 : .23-normal.x*.61-normal.y*.64;
+   float fold=desk==1 ? smoothstep(-.40,-.31,key) : smoothstep(-.42,-.33,key);
+   float band=desk==1 ? smoothstep(0.,.09,key) : smoothstep(-.02,.08,key);
+   vec3 base=mix(vec3(247,188,132),vec3(190,109,84),clamp(along,.0,1.));
+   c=base - (1.-band)*vec3(28,32,18) - (1.-fold)*vec3(12,14,7);
+   c+=vec3(5,8,7)*smoothstep(.70,.94,key);
+   if(desk==1)c-=vec3(20,21,13)*smoothstep(-6.,0.,local.y);
+  }
  }else if(kind==2){
   c=mix(vec3(12,21,38),vec3(37,54,76),smoothstep(-66.,36.,-local.y));
   if(local.y< -19.0||local.y>55.)c*=.6;
@@ -76,7 +90,9 @@ def target(w, h):
 
 @lru_cache(10)
 def get_model(table, level, cradle=False):
-    p = desk_hand(level) if table else grip(level, cradle)
+    p = desk_hand(level, cradle == 2) if table else grip(level, cradle)
+    if cradle == 2:
+        p.detail.clear()
     data = p.surface(0.79)
     return data if table else merged([data, handset()])
 
@@ -97,10 +113,11 @@ def draw(table, level, spin=0, scale=3, cradle=False):
     fb, depth = target(w, h)
     fb.use()
     fb.clear()
-    M = camera(table, level, spin)
+    M = camera(table, level, spin + (8 - level if not table and cradle == 2 else 0))
     sh["crop"].value = (X, Y, W, H)
     sh["turn"].write(M.T.astype("f").tobytes())
     sh["desk"].value = int(table)
+    sh["graphic"].value = int(cradle == 2)
     v, f = get_model(table, level, cradle)
     vb = ctx.buffer(v)
     ib = ctx.buffer(f)
@@ -126,6 +143,8 @@ def draw(table, level, spin=0, scale=3, cradle=False):
         q = np.roll(z, (j * scale * 2, i * scale * 2), (0, 1)) - z
         contact += np.clip((q - 2) * 0.24, 0, 1)
     dark = cv2.GaussianBlur(shadow * 0.24 + contact * 0.11, (0, 0), 0.55 * scale)
+    if cradle == 2:
+        dark[im[:, :, 0] > 110] *= 0.24
     im[:, :, :3] = (
         (im[:, :, :3] * (1 - dark[:, :, None] * [0.74, 0.94, 0.87]))
         .clip(0, 255)
