@@ -187,7 +187,7 @@ def handset():
     return merged(pieces)
 
 
-def grip(s):
+def grip(s, cradle=False):
     p = Pose()
     # Wrist and carpal arch, viewed from the back of the left hand.
     p.bone([37, 121, 13], [25, 83, 17], 16, 14, 5)
@@ -200,7 +200,7 @@ def grip(s):
         (9, 8, 6.9, 5.7),
         [1, -0.2, -0.8],
     )
-    for name, points, rr, tilt, bend in [
+    fingers = [
         (
             "index",
             [[33, 41, 17], [18, 18, 14], [-1, 10, 10.4], [-14, 7, 8.94]],
@@ -229,7 +229,42 @@ def grip(s):
             [-0.75, 0, 0.75],
             (0, 0),
         ),
-    ]:
+    ]
+    if cradle:
+        p.pad([12, 64, 18], [17, 17, 9], axis(2, -23), 5)
+        # Keep the index free. Middle and ring fingers sit close together.
+        # The little finger cradles the bottom, so the wrist takes the weight.
+        fingers = [
+            (
+                "index",
+                [[35, 40, 17], [15, 27, 15], [0, 26, 10.4], [-14, 27, 8.94]],
+                (6.7, 6.2, 5.35, 4.9),
+                [0.28, -0.05, 1],
+                (4, -2),
+            ),
+            (
+                "middle",
+                [[25, 52, 21], [4, 41, 16], [-11, 40, 11], [-24, 41, 9.06]],
+                (7.1, 6.35, 5.6, 5.1),
+                [0.05, -0.2, 1],
+                (0, 0),
+            ),
+            (
+                "ring",
+                [[18, 63, 21], [1, 54, 15], [-11, 54, 10.8], [-19, 57, 8.65]],
+                (6.45, 5.9, 5.16, 4.65),
+                [-0.25, 0, 1],
+                (0, 0),
+            ),
+            (
+                "little",
+                [[11, 72, 16], [1, 73, 11], [-5, 78.8, 4], [-8, 77.5, -4]],
+                (5.43, 5.0, 4.38, 4.06),
+                [-0.1, 1, 0.28],
+                (0, 0),
+            ),
+        ]
+    for name, points, rr, tilt, bend in fingers:
         root = np.array(points[0])
         p.bone([23, 84, 17], root, 11, rr[0] + 0.18, 4.3)
         p.chain(name, points, rr, tilt, s * bend[0], s * bend[1])

@@ -4,10 +4,12 @@ from office import render, init
 from room import *
 import relief
 
+CRADLE = False
+
 
 @lru_cache(12)
-def layer(desk, level):
-    im, crop, M = relief.draw(desk, level, scale=4)
+def layer(desk, level, cradle=False):
+    im, crop, M = relief.draw(desk, level, scale=4, cradle=cradle)
     im = cv2.resize(im, None, fx=0.75, fy=0.75, interpolation=cv2.INTER_AREA)
     im = sk.Image.fromarray(
         im,
@@ -25,7 +27,7 @@ def receive(n, grip, head, b):
     level = S(n, 62, 75) - 0.55 * S(n, 79, 98)
     t = 15 - 0.58 * head - 5 * level
     x, y, z = 66, 6 - 3 * level, 0.96
-    im, crop, M = layer(0, level)
+    im, crop, M = layer(0, level, CRADLE)
     tr(x, y, z, r=t)
     seg("73301a34", 0, (-14, -29), (-25, 7), (-25, 58), (-12, 76), (13, 72), (20, -15))
     show(im, *crop)
@@ -173,7 +175,7 @@ def encode():
         "afade=t=in:st=0:d=0.024,afade=t=out:st=2.345:d=0.055",
         "-movflags",
         "+faststart",
-        "Vadim-Grip.mp4",
+        "Vadim-Cradle.mp4" if CRADLE else "Vadim-Grip.mp4",
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as w:
         for n in range(42, 114):
@@ -185,6 +187,7 @@ def encode():
 
 
 if __name__ == "__main__":
+    CRADLE = "cradle" in sys.argv
     if "preview" in sys.argv:
         preview()
     else:

@@ -75,8 +75,8 @@ def target(w, h):
 
 
 @lru_cache(10)
-def get_model(table, level):
-    p = (desk_hand if table else grip)(level)
+def get_model(table, level, cradle=False):
+    p = desk_hand(level) if table else grip(level, cradle)
     data = p.surface(0.79)
     return data if table else merged([data, handset()])
 
@@ -87,7 +87,7 @@ def camera(table, level, spin=0):
     return axis(1, 41 + spin + level * 5) @ axis(0, -4)
 
 
-def draw(table, level, spin=0, scale=3):
+def draw(table, level, spin=0, scale=3, cradle=False):
     ctx, sh = gpu()
     crop = (-39, -61, 199, 125) if table else (-66, -52, 161, 190)
     if spin:
@@ -101,7 +101,7 @@ def draw(table, level, spin=0, scale=3):
     sh["crop"].value = (X, Y, W, H)
     sh["turn"].write(M.T.astype("f").tobytes())
     sh["desk"].value = int(table)
-    v, f = get_model(table, level)
+    v, f = get_model(table, level, cradle)
     vb = ctx.buffer(v)
     ib = ctx.buffer(f)
     vao = ctx.vertex_array(sh, [(vb, "3f 3f 1f", "pos", "norm", "material")], ib)
