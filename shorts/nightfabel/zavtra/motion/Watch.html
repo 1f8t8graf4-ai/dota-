@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Завтра · Motion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1218;color:#f5ebd6;font:16px system-ui}main{display:flex;align-items:center;justify-content:center;gap:4vw;min-height:100svh;padding:16px}
+video{width:min(50svh,97vw);max-height:92svh;border-radius:12px;background:black}
+aside{display:grid;gap:8px;max-width:390px}h1{font-size:32px;margin:0}p{color:#c6bbab;margin:0 0 16px}
+button{color:inherit;background:#18222c;padding:14px 18px;font:inherit;border:0;text-align:left;border-radius:9px;cursor:pointer}
+button:hover,button:focus-visible,button.on{background:#324558}b{color:#ffc56e;font-variant-numeric:tabular-nums;margin-right:12px}
+a{color:#f3c688;text-underline-offset:5px;margin:10px 0}
+@media(max-width:720px){main{flex-direction:column;justify-content:start}video{position:sticky;top:8px;max-height:66svh;width:min(37svh,94vw)}aside{width:100%}h1{font-size:22px}}
+</style>
+<main><video src="Zavtra-Motion.mp4" controls playsinline preload="auto"></video>
+<aside><h1>Завтра · Motion</h1><p>Пробная минута · 30 кадров/с</p>
+<button data-t="0"><b>00:00</b>Вадим и сумка</button>
+<button data-t="15.27"><b>00:15</b>Два кабинета</button>
+<button data-t="21.87"><b>00:22</b>Подпись и посёлок</button>
+<button data-t="30"><b>00:30</b>Через клуб к картине</button>
+<button data-t="37.2"><b>00:37</b>Доля партнёра</button>
+<button data-t="49.57"><b>00:50</b>Что было на участке № 07</button>
+<button data-t="54.5"><b>00:54</b>Проект и заявление</button>
+<a href="Zavtra-Motion.mp4" download>Сохранить MP4</a>
+</aside></main>
+<script>
+const v=document.querySelector('video'), chapters=[...document.querySelectorAll('button')];
+for(const b of chapters)b.onclick=()=>{v.currentTime=+b.dataset.t;v.play()};
+v.ontimeupdate=()=>{let current=chapters.filter(b=>v.currentTime>=+b.dataset.t).pop();for(const b of chapters)b.classList.toggle('on',b===current)};
+</script></html>
