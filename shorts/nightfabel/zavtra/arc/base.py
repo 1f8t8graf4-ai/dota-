@@ -6,6 +6,8 @@ cache = Path(os.environ["DUET"]).resolve()
 sys.path.insert(0, str(root.parent / "line"))
 from room import *
 
+sys.path.insert(0, str(root))
+
 master = root.parent / "line" / "Zavtra-Receiver.mp4"
 
 

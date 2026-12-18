@@ -5,14 +5,20 @@ from room import *
 
 def fountain(c):
     x, z = 134, -238 - 14 * c.turn
+    thin = 0.54 if getattr(c, "arc", False) else 1
     a = 0.032
     c.table(x, 2, z, a)
+    d.g.scale(thin, 0.84 if thin < 1 else 1)
     glow(7, -3, 25, 130, "090718", 212)
     box(-3, -93, 15, 184, "81080a17", 6)
     box(-4, -91, 10, 181, "be090715", 4)
     back()
 
     def pt(t, h, r):
+        h *= thin
+        r *= thin
+        if thin < 1:
+            t *= 0.84
         X = x + t * sin(a) + r * cos(a)
         Z = z + t * cos(a) - r * sin(a)
         X, Z = c.world(X, Z)
@@ -109,8 +115,21 @@ def humidor(c):
     box(-88, -61, 176, 122, linear(-90, 0, 85, 0, "905037", "5b2f26", "472635"), 4)
     box(-84, -57, 168, 114, "cea670", 3, 1)
     box(-78, -51, 156, 102, "170e19", 3)
+    cedar = getattr(c, "arc", False)
+    if cedar:
+        for j in range(21):
+            line(-77, j * 4.8 - 49, 77, j * 4.8 - 48, "63452622", 1)
     for i in range(5):
-        tr([0, 2, -1, 4, 1][i], 39 - 19 * i, r=[-0.4, 0, 0.4, -0.25, 0][i])
+        if cedar:
+            tr(
+                [-6, 7, -4, 4, -2][i],
+                37 - 18 * i,
+                [0.89, 0.9, 0.95, 0.9, 0.98][i],
+                0.85,
+                r=[1, -1.7, 0, 1.3, -1][i],
+            )
+        else:
+            tr([0, 2, -1, 4, 1][i], 39 - 19 * i, r=[-0.4, 0, 0.4, -0.25, 0][i])
         box(
             -72,
             -8.6,
@@ -122,8 +141,29 @@ def humidor(c):
         for j in range(12):
             x = j * 10 - 63
             line(x, -6, x + 6, 5, "49432123", 0.6)
+        if cedar:
+            rng = random.Random(i)
+            for k in range(46):
+                cx, cy = rng.uniform(-65, 59), rng.uniform(-7, 6)
+                line(
+                    cx,
+                    cy,
+                    cx + rng.uniform(1, 6),
+                    cy + 1,
+                    "66815437" if k % 2 else "598c4826",
+                    0.65,
+                )
+            el(-68, 0, 3.8, 7.3, "371e1e")
+            d.g.translate(3 * i, 0)
         box(-47, -8.8, 20, 17.6, grad(-9, 9, "533332", "ffdc83", "a56238", "462329"), 1)
-        box(-44, -8.8, 14, 17.6, grad(-9, 9, "4f2030", "ad3932", "5e2031"), 1)
+        box(
+            -44,
+            -8.8,
+            14,
+            17.6,
+            grad(-9, 9, "4f2030", "7c5134" if cedar else "ad3932", "5e2031"),
+            1,
+        )
         el(-37, 2, 5, 4, "ebbe73")
         el(-37, 2, 3, 2, "651e27")
         back()

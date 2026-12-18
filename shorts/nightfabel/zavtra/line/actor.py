@@ -63,6 +63,9 @@ def body(n, b=None, hands=None):
         - 5 * S(n, 104, 108)
         + 3 * S(n, 166, 171)
     )
+    if getattr(hands, "ARC", False):
+        down += 0.89 * S(n, 117, 138)
+        side += 5 * S(n, 119, 124)
     grip = S(n, 48, 78) - S(n, 127, 173)
     lean = S(n, 19, 70) - S(n, 106, 166)
     x = -2 - 10 * lean + 2 * sin(2 * t)

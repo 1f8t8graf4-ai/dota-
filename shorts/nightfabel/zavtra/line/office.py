@@ -58,6 +58,7 @@ class Lens(Camera):
 
 def render(n, b, hands=None):
     c = Lens(n if hands is None else hands.camera(n), b)
+    c.arc = getattr(hands, "ARC", False)
     d.start()
     c.window()
     c.chair()
@@ -74,6 +75,8 @@ def render(n, b, hands=None):
     glow(x - 192, y + 187, 290, 271, "ffac60", 29)
     box(0, 0, 540, 960, grad(630, 990, "00050925", "13050925", "88060d25"))
     desk.lamp(c)
+    if c.arc:
+        hands.foreground(c)
     box(0, 0, 540, 960, ring(274, 435, 632, "00081124", "000c1026", "65040922"))
     if hands is not None:
         hands.caption(n)

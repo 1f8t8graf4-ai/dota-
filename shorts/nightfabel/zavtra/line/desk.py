@@ -4,6 +4,7 @@ from room import *
 
 
 def tabletop(c, view, fixed_shadow=True):
+    arc = getattr(c, "arc", False)
     office = hasattr(c, "turn")
     if office:
         plane = c.table
@@ -80,7 +81,7 @@ def tabletop(c, view, fixed_shadow=True):
     if office:
         plane(6 + 3 * c.turn, 3, -259 + 40 * c.turn, -0.085 + 0.08 * c.turn)
         tr(0, 0, -1, 1)
-        for o in (12, 8, 4, 0):
+        for o in ((1.7, 0) if arc else (12, 8, 4, 0)):
             tr(-o * 0.39, o * 0.35, r=o * 0.48)
             box(-108, -154, 212, 296, "75100917", 2)
             box(-103, -148, 206, 293, "654b42", 1)
@@ -99,6 +100,8 @@ def tabletop(c, view, fixed_shadow=True):
             line(-102, -145, 102, -145, "fff3cc", 1.3)
             back()
         # A lifted outer corner, soft edge shadow and bright underside.
+        tr(103, -145, 0.38 if arc else 1)
+        d.g.translate(-103, 145)
         seg("6852322a", 0, (57, -144), (103, -152), (103, -102), (78, -124))
         seg(
             linear(69, -125, 103, -144, "ecd1a3", "fff0be", "a87754"),
@@ -109,6 +112,7 @@ def tabletop(c, view, fixed_shadow=True):
             (101, -148, 82, -157, 51, -145),
         )
         seg("fff0c8", 1.2, (51, -145), (73, -154, 99, -149, 103, -119))
+        back()
     else:
         c.plane(3, 3, -260, -0.14)
         tr(0, 0, -1, 1)
@@ -133,7 +137,22 @@ def tabletop(c, view, fixed_shadow=True):
     text("МОСКВА    /    2012", -60, -116, 5.4, ink, 600)
     line(-84, -100, 84, -100, ink, 0.8)
     text("ВЫПИСКА ПО СЧЁТУ", 29, -81, 8, ink, 680)
-    for j in range(9):
+    if arc:
+        for j, (day, entry, amount) in enumerate(
+            [
+                ("01", "Валюта счёта", "USD"),
+                ("02", "Тип счёта", "Текущий"),
+                ("03", "Доступно", "300 000,00"),
+            ]
+        ):
+            Y = -48 + 19 * j
+            line(-84, Y - 9, 84, Y - 9, "875d504c", 0.62)
+            for tx, cx in [(day, -70), (entry, -14), (amount, 57)]:
+                text(tx, cx, Y, 6, ink, 570)
+        line(-84, 6, 84, 6, ink, 0.85)
+        text("ОСТАТОК НА СЧЁТЕ", 0, 23, 7, ink, 660, sp=1)
+        text("300 000 $", 0, 48, 18, ink, 730)
+    for j in range(0 if arc else 9):
         Y = -54 + j * 14
         box(-84, Y - 2, 168, 12, "190d1f39" if j % 2 == 0 else "14e9cfa6")
         for x, w in [(-76, 23), (-31, 46), (54, 22)]:
@@ -306,7 +325,17 @@ def lamp(c):
     # Inner diffuser is visible below the enamel skirt.
     k = 920 / (c.z + z)
     X, Y = c.p(x, 186, z)
-    el(X, Y, 96 * k, abs(186 - c.y) * 96 * k / (c.z + z), "ffe790")
+    el(
+        X,
+        Y,
+        96 * k,
+        abs(186 - c.y) * 96 * k / (c.z + z),
+        (
+            ring(X, Y, 100 * k, "ffe9af", "ed933b", "713535")
+            if getattr(c, "arc", False)
+            else "ffe790"
+        ),
+    )
     turn([(184, 99), (188, 99), (192, 98)], ["ffd887", "fff7b6", "f98637", "ffdc83"])
     turn(
         [

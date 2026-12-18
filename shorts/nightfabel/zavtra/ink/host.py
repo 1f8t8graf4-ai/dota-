@@ -213,7 +213,7 @@ def features(n, opening, grin, down):
             L("4dcd8461", 1, (x, y), (x + s * 1.6, y - 3))
 
 
-def host(n, lean, down):
+def host(n, lean, down, expression=None):
     x = 309 - 69 * lean
     y = 293 + 29 * lean
     z = 1.19 + 0.129 * lean
@@ -257,7 +257,7 @@ def host(n, lean, down):
     features(
         n,
         (0.36 + 0.24 * cos(n * 0.65) + 0.17 * sin(n * 0.49)) * (1 - S(n, 27, 42)),
-        S(n, 3, 18) - 0.8 * S(n, 26, 38),
+        S(n, 3, 18) - 0.8 * S(n, 26, 38) if expression is None else expression,
         down,
     )
     pop()
@@ -336,7 +336,7 @@ def steady(x, y):
     pop()
 
 
-def point_at(x, y, shoulder, hit):
+def point_at(x, y, shoulder, hit, round_sleeve=False):
     # Measured in wrist space. The end of the pointing finger is (126, 87).
     wx = x - 126
     wy = y - 87 + hit * 2
@@ -352,6 +352,8 @@ def point_at(x, y, shoulder, hit):
         (-43, -58),
         (sx + 43, sy + 120, sx + 36, sy + 41),
     ]
+    if round_sleeve:
+        arm.append((sx + 41, sy + 8, sx + 27, sy - 11, sx + 6, sy - 2))
     P([-124, -111, -56, -19, ["332333", "242133", "111623", "1d2030"]], *arm)
     L("b06b4d", 1.65, *arm[:2])
     L("14101d", 3, (sx + 36, sy + 41), (sx + 43, sy + 111, -43, -58))
