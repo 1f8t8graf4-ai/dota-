@@ -1,0 +1,9 @@
+{
+  "name": "zavtra-prism-player",
+  "private": true,
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "build": "tsc -p tsconfig.json && python build_player.py"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}
