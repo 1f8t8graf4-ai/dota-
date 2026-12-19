@@ -517,7 +517,11 @@ def mortar_scale():
             fix(u, 'Оценка', 'У миномётов «Сила залпа» и «Дальность» считались по шкале гаубиц, все были 1 из 5. Поставил шкалу внутри миномётов.')
     return qp, qr
 
+# ---------- шаг «база мода» (dbstage.py, данные dbfacts.json) ----------
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dbstage.py'), encoding='utf-8').read())
+
 # ---------- общий ход ----------
+db_pre()
 for u in UNITS:
     if u['k'] == 'v':
         do_veh_pre(u)
@@ -528,6 +532,7 @@ for u in UNITS:
         fix(u, 'Категория', f'Перенёс из «{u["g"]}» в «{u["cat"]}». Цены считались ещё в старой группе.')
 for u in UNITS:
     {'i': do_inf, 'v': do_veh, 'a': do_art}[u['k']](u)
+db_post()
 QP, QR = mortar_scale()
 
 # ---------- «С кем сравнивал»: строки соседей из их карточек ----------
@@ -650,6 +655,8 @@ for u in UNITS:
                                 per=round(pts / tot, 1) if pts and tot else None))
         break
 
+db_msl(MSL)
+
 # ---------- журнал правок ----------
 FIXK = collections.Counter(k for v in FIX.values() for k, _ in v)
 
@@ -688,3 +695,4 @@ print('units', len(UNITS), 'fix units', len(FIX), 'fixes', sum(len(v) for v in F
 print(FIXK.most_common())
 print('cats', collections.Counter((u['k'], u['cat']) for u in UNITS))
 print('size KB', len(js.encode()) // 1024)
+print('база мода:', dict(DB_DONE) if DBF else 'нет dbfacts.json')
