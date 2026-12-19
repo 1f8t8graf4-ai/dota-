@@ -3,7 +3,7 @@ import io, contextlib
 from verdict import price_all
 def run(f):
     V = pickle.load(open(f, 'rb'))['V']
-    with contextlib.redirect_stdout(io.StringIO()): price_all(V)
+    with contextlib.redirect_stdout(io.StringIO()): price_all(V, quiet=True)
     return {x['key']: x for x in V}
 base = run('power.pkl')
 for f in sorted(glob.glob('power_*.pkl')):

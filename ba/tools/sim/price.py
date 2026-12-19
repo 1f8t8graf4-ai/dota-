@@ -41,7 +41,7 @@ def load():
                 except Exception as e: print('нет профиля', key, e); continue
                 V.append(dict(key=key, id=u['id'], ci=ci, name=u['name'] + (' · ' + c['cn'] if c['cn'] else ''), side=c['side'],
                               cls=c['type'], price=c['now'], deck=c.get('deck'), main=c.get('main'), old_need=c.get('need'),
-                              old_v=c.get('verdict'), prof=pr, smoke=pr['smoke'], speed=pr['speed'], aps=pr['aps'][0]))
+                              old_v=c.get('verdict'), prof=pr, smoke=pr['smoke'], speed=pr['speed'], aps=pr['aps'][0], optics=pr['optics'], stealth=pr['stealth'], seats=pr['seats']))
         elif u['k'] == 'i' and u['g'] in INF_G + ('Расчёты ПТУР',):
             c = u['comps'][0]
             try: pr = inf_profile(db, int(u['id'][1:]))
@@ -63,20 +63,30 @@ def fair_vs(X, B, ds, fronts=(True, False)):
             tx = kt(X['prof'], B['prof'], d, fr)
             tb = kt(B['prof'], X['prof'], d, fr)
             if tx >= CAP and tb >= CAP: continue
-            out.append((math.log(B['price']) + 0.5 * math.log(tb / tx), W_FR[fr] if len(fronts) > 1 else 1.0))
+            out.append((math.log(B['price']) + 0.5 * math.log(tb / tx), W_FR[fr] if len(fronts) > 1 else 1.0, tx >= CAP, tb >= CAP))
     return out
 
 def power(X, V, I, A):
     other = lambda L: [b for b in L if b['side'] != X['side']]
     parts = {}
     ev = [b for b in other(V) if b['main']]
+    vs = {}    # по каждой машине врага: (средний лог честной цены, доля выигранных боёв за те же очки)
     for nm, L, ds, fr in (('veh', ev, DV, (True, False)), ('inf', other(I), DI, (True,)), ('atgm', other(A), DA, (True,))):
-        acc = [f for b in L for f in fair_vs(X, b, ds, fr)]
+        acc = []
+        for b in L:
+            f = fair_vs(X, b, ds, fr)
+            acc += f
+            if nm == 'veh' and f:
+                # за те же очки: не пробиваешь — проиграл; тебя не пробивают — выиграл; иначе Ланчестер
+                lp = math.log(X['price'])
+                def sc(x): return -1.0 if x[2] else 1.0 if x[3] else max(-1.0, min(1.0, x[0] - lp))
+                w = sum(x[1] for x in f)
+                vs[b['key']] = (sum(sc(x) * x[1] for x in f) / w, sum(x[1] for x in f if sc(x) > 1e-9) / w)
         if acc:
             w = sum(x[1] for x in acc)
             parts[nm] = sum(x[0] * x[1] for x in acc) / w
     tw = sum(W_PART[k] for k in parts)
-    return sum(parts[k] * W_PART[k] for k in parts) / tw if tw else None, parts
+    return sum(parts[k] * W_PART[k] for k in parts) / tw if tw else None, parts, vs
 
 def _job(args):
     i, = args
@@ -95,8 +105,8 @@ if __name__ == '__main__':
     print('техника', len(VV), 'пехота', len(II), 'ПТУР', len(AA))
     with mp.Pool(4) as pool:
         res = dict(pool.map(_job, [(i,) for i in range(len(VV))], chunksize=4))
-    for i, (pw, parts) in res.items():
-        VV[i]['pow'] = pw; VV[i]['parts'] = parts
+    for i, (pw, parts, vs) in res.items():
+        VV[i]['pow'] = pw; VV[i]['parts'] = parts; VV[i]['vs'] = vs
     for x in VV: x.pop('prof')
     for x in II + AA: x.pop('prof')
     pickle.dump(dict(V=VV, I=II, A=AA, P=dict(P)), open(os.path.join(HERE, f'power{tag}.pkl'), 'wb'))

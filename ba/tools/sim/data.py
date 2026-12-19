@@ -17,7 +17,7 @@ def ammo_dict(q, a):
                 kin=a['ArmorTargeted'] == 1, tt=a['TargetType'], top=bool(a['TopArmorAttack'] or a.get('IsTopArmorArmorAttack')),
                 guided=bool(a['Seeker'] or a['LaserGuided']), missile=a['Name'].startswith(('Missile', 'Rocket', 'InfRocket', 'MLRS')),
                 speed=a['MaxSpeed'] or a['MuzzleVelocity'] or 300, sup=a['SupplyCost'], crit=a['CriticMultiplier'],
-                icpt=bool(a['CanBeIntercepted']), inf=bool(a['TargetType'] & INF_BIT), veh=bool(a['TargetType'] & VEH_BIT), smoke=bool(a['GenerateSmoke']))
+                icpt=bool(a['CanBeIntercepted']), hudm=a.get('HUDMultiplier') or 1, inf=bool(a['TargetType'] & INF_BIT), veh=bool(a['TargetType'] & VEH_BIT), smoke=bool(a['GenerateSmoke']))
 
 def weapon_dict(db, uid, w, n=1):
     am = [ammo_dict(q, a) for q, a in ammo_of(db, uid, w['Id'])]

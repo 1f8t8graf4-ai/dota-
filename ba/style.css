@@ -224,3 +224,5 @@ a.chip:hover{border-color:var(--acc);text-decoration:none}
 /* база мода */
 .bd.db{background:#4fb8a01c;border-color:#4fb8a0} .bd.db b{color:#7fd6bf}
 .rt .tag.db{color:#7fd6bf;border-color:#4fb8a0}
+
+.bd.was{background:#a3abae14;border-color:var(--line2)} .bd.was b{color:var(--ink)}

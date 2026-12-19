@@ -15,32 +15,46 @@ def verdict(now, need):
 
 def r5(x): return int(5 * round(x / 5))
 
-def price_all(V, w_pow=0.6):
-    """Регрессия цены на силу внутри класса, смесь 60/40, скорость и дым."""
-    by = collections.defaultdict(list)
-    for x in V:
-        if x['pow'] is not None: by[x['cls']].append(x)
-    for cls, L in by.items():
-        sp = statistics.mean(x['speed'] for x in L)
-        for x in L:
-            x['bonus'] = (1 + 0.02 * (x['speed'] - sp) / 10) * (1.1 if x['smoke'] else 1.0)
-        smoke_share = statistics.mean(1.1 if x['smoke'] else 1.0 for x in L)
-        for x in L: x['bonus'] /= smoke_share          # +10% за дым относительно среднего по классу
-        X = np.array([x['pow'] for x in L]); Y = np.array([math.log(x['price']) - math.log(x['bonus']) for x in L])
-        b, a = np.polyfit(X, Y, 1)
-        b = max(b, 0.3)                                  # сила должна дорожать
-        a = float(np.mean(Y - b * X))
-        for x in L:
-            pred = math.exp(a + b * x['pow']) * x['bonus']
-            need = math.exp(w_pow * math.log(pred) + (1 - w_pow) * math.log(x['price']))
-            if x.get('deck') and isinstance(x['deck'], int) and x['deck'] <= 3 and need > x['price']:
-                need = max(x['price'], need / 1.07)      # редкая в колоде: прощаем 5–10%
-            x['pred'] = pred; x['need_raw'] = need
-            n5 = r5(need)
-            x['need'] = n5 if abs(n5 - x['price']) >= 5 else x['price']
-            x['v'] = verdict(x['price'], need)
-            if x['v'] == 'Норма': x['need'] = x['price']
-        print(f'{cls:15s} n={len(L):3d}  наклон {b:.2f}')
+FEAT = ('оптика', 'скрытность', 'места', 'скорость', 'дым')
+
+def _feats(x, sp):
+    return [math.log(max(x.get('optics') or 1000, 500) / 1000), 1 - (x.get('stealth') or 1), (x.get('seats') or 0) / 8,
+            (x['speed'] - sp) / 100, 1.0 if x['smoke'] else 0.0]
+
+def price_all(V, w_pow=0.6, quiet=False):
+    """Сила → цена: регрессия цены на силу внутри класса + надбавки, которые берёт сам мод
+    (оптика, скрытность, места, скорость, дым — общие для всех классов). Потом 60% силы / 40% цены."""
+    L = [x for x in V if x['pow'] is not None]
+    cls = sorted(set(x['cls'] for x in L)); ci = {c: i for i, c in enumerate(cls)}
+    sp = {c: statistics.mean(x['speed'] for x in L if x['cls'] == c) for c in cls}
+    nf = len(FEAT)
+    A = np.zeros((len(L), 2 * len(cls) + nf)); Y = np.zeros(len(L))
+    for r, x in enumerate(L):
+        k = ci[x['cls']]
+        A[r, 2 * k] = 1; A[r, 2 * k + 1] = x['pow']
+        A[r, 2 * len(cls):] = _feats(x, sp[x['cls']])
+        Y[r] = math.log(x['price'])
+    coef, *_ = np.linalg.lstsq(A, Y, rcond=None)
+    if not quiet:
+        for c in cls: print(f'{c:15s} n={sum(1 for x in L if x["cls"] == c):3d}  наклон {coef[2 * ci[c] + 1]:.2f}')
+        print('надбавки:', ', '.join(f'{n} {v:+.2f}' for n, v in zip(FEAT, coef[2 * len(cls):])))
+    nc = 2 * len(cls)
+    fm = {c: np.mean([A[r, nc:] for r, x in enumerate(L) if x['cls'] == c], axis=0) for c in cls}
+    for r, x in enumerate(L):
+        k = ci[x['cls']]
+        # разбор: цена по боям для машины класса со средними надбавками × надбавки этой машины
+        x['pp'] = math.exp(coef[2 * k] + coef[2 * k + 1] * x['pow'] + float(fm[x['cls']] @ coef[nc:]))
+        x['mult'] = {n: math.exp(coef[nc + i] * (A[r, nc + i] - fm[x['cls']][i])) for i, n in enumerate(FEAT)}
+        pred = math.exp(float(A[r] @ coef))
+        need = math.exp(w_pow * math.log(pred) + (1 - w_pow) * math.log(x['price']))
+        if x.get('deck') and isinstance(x['deck'], int) and x['deck'] <= 3 and need > x['price']:
+            need = max(x['price'], need / 1.07)      # редкая в колоде: прощаем 5–10%
+        x['pred'] = pred; x['need_raw'] = need
+        n5 = r5(need)
+        x['need'] = n5 if abs(n5 - x['price']) >= 5 else x['price']
+        x['v'] = verdict(x['price'], need)
+        if x['v'] == 'Норма': x['need'] = x['price']
+    return dict(zip(FEAT, [float(v) for v in coef[2 * len(cls):]]))
 
 if __name__ == '__main__':
     R = pickle.load(open(os.path.join(HERE, sys.argv[1] if len(sys.argv) > 1 else 'power.pkl'), 'rb'))

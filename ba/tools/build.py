@@ -519,9 +519,12 @@ def mortar_scale():
 
 # ---------- шаг «база мода» (dbstage.py, данные dbfacts.json) ----------
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'dbstage.py'), encoding='utf-8').read())
+# ---------- шаг «новый расчёт» (simstage.py, данные simveh.json) ----------
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'simstage.py'), encoding='utf-8').read())
 
 # ---------- общий ход ----------
 db_pre()
+sim_pre()
 for u in UNITS:
     if u['k'] == 'v':
         do_veh_pre(u)
@@ -536,10 +539,12 @@ db_post()
 QP, QR = mortar_scale()
 
 # ---------- «С кем сравнивал»: строки соседей из их карточек ----------
-def own_row(uid, head):
+def own_row(uid, head, price=None):
     v = UID.get(uid)
     if not v: return None
-    for c in v['comps']:
+    pm = re.match(r'\s*(\d+)', price or '')
+    cs = [c for c in v['comps'] if pm and c.get('now') == int(pm.group(1))] + v['comps']
+    for c in cs:
         t = table(sec(c, 'С кем сравнивал'))
         if not t: continue
         for r in t['rows']:
@@ -561,7 +566,7 @@ for u in UNITS:
             nm = nm.strip().rstrip('.')
             uid = lookup(nm)
             if not uid: continue
-            r = own_row(uid, t['head'])
+            r = own_row(uid, t['head'], price)
             if r:
                 r = list(r); r[0] = r[0].replace(' ← этот юнит', '')
                 t['rows'].append(r + [uid]); added += 1
@@ -594,6 +599,8 @@ for u in UNITS:
                 else:
                     G.append(dict(l='', x=b['x']))
         s['g'] = G
+
+sim_post()
 
 # ---------- цена: компоненты ----------
 for u in UNITS:
@@ -696,3 +703,4 @@ print(FIXK.most_common())
 print('cats', collections.Counter((u['k'], u['cat']) for u in UNITS))
 print('size KB', len(js.encode()) // 1024)
 print('база мода:', dict(DB_DONE) if DBF else 'нет dbfacts.json')
+print('новый расчёт:', dict(SIM_DONE) if SIMV else 'нет simveh.json')
