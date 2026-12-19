@@ -41,6 +41,16 @@ python3 db/diff.py      # что в оружии комплектаций не �
 - Безоружные машины убраны из «Кого бьёт».
 - Плашки «Спорный по ваниле» и «Дорогое пополнение» (от 1000 снабжения).
 
+## Файл для Gemini
+
+Полная текстовая копия сайта в формате старого файла (части 1–8 из `src/spravochnik-full.txt` с новым брифом, часть 8а — что поменял, части 9–11 — карточки из `data.js`) и куски по ~245 КБ:
+
+```
+cd ba
+node -e "var s=require('fs').readFileSync('app.js','utf8'),a=s.indexOf('var STATIC = {'),b=s.indexOf('};',a)+2;eval(s.slice(a,b).replace('var STATIC','global.STATIC'));require('fs').writeFileSync('/tmp/static.json',JSON.stringify(STATIC))"
+python3 tools/gemini_export.py tools/src/spravochnik-full.txt data.js /tmp/static.json <папка выхода>
+```
+
 ## Что сделано по базе мода (68 правок)
 
 База — та же версия, что у старого сайта: цены всех комплектаций пехоты и техники совпали с ценами опций.
