@@ -11,6 +11,9 @@
 
 blender -b --python opening.py -- stills <папка> [масштаб=0.5] [сэмплы=16]
 blender -b --python opening.py -- anim <папка> [масштаб=0.6] [сэмплы=16] [кадр_от] [кадр_до]
+blender -b --python opening.py -- anim <папка> 0.6 12 1,67,139        (отдельные кадры)
+  Готовые кадры пропускает. Можно запустить 2 процесса на один отрезок: кадр, который рисует
+  один, второй пропускает (файл .lock). Убили процесс — удалить его .lock, иначе кадр пропадёт.
 """
 
 import sys, os, time, random, math
@@ -223,12 +226,13 @@ rim_l = car.street_glow(hero, root, (-2.6, -0.3, 1.2), (-1.1, 0.1, 0.75), energy
 
 
 def only_in(light, t_on, t_off, e):
-    """Свет салона горит только в своём кадре: снаружи машина не светится изнутри."""
-    for t, v in ((0.0, 0), (t_on - 0.01, 0), (t_on, e), (t_off - 0.01, e), (t_off, 0)):
-        if t < 0:
+    """Свет горит только в своём кадре: включается и гаснет ровно на склейке, без плавного угасания."""
+    f_on, f_off = F(t_on), F(t_off)
+    for f, v in ((f_on - 1, 0.0), (f_on, e), (f_off - 1, e), (f_off, 0.0)):
+        if f < 1:
             continue
         light.data.energy = v
-        light.data.keyframe_insert("energy", frame=F(t))
+        light.data.keyframe_insert("energy", frame=f)
 
 
 shop_l = car.street_glow(hero, root, (2.5, -3.3, 2.0), (0.4, 1.2, 1.45), energy=0, col=vol.k2rgb(3600), size=1.6,
@@ -246,14 +250,10 @@ for t, x, e in ((2.75, -2.6, 0), (3.6, -2.6, 0), (3.75, -2.2, 140), (4.45, -0.2,
     pass_l.data.energy = e
     pass_l.data.keyframe_insert("energy", frame=F(t))
 face_l = car.street_glow(hero, root, (1.15, -0.25, 1.62), (-0.12, 0.37, 1.16), energy=0, name="Фонарь на лице")
-for t, e in ((0.0, 0), (10.78, 0), (10.8, 70)):
-    face_l.data.energy = e
-    face_l.data.keyframe_insert("energy", frame=F(t))
+only_in(face_l, 10.8, T_END + 1.0, 70)
 glow_v = car.street_glow(hero, root, (0.05, 0.25, 1.22), (0.3, 1.45, 1.4), energy=0, col=(0.55, 0.7, 1.0), size=0.25,
                          name="Экран на Вадима")
-for t, e in ((0.0, 9), (1.24, 9), (1.25, 0)):
-    glow_v.data.energy = e
-    glow_v.data.keyframe_insert("energy", frame=F(t))
+only_in(glow_v, 0.0, 1.25, 9)
 sweep = car.street_glow(hero, root, (1.6, -0.9, 1.0), (-0.15, 0.37, 1.15), energy=0, col=(0.85, 0.9, 1.0),
                         name="Встречные фары")
 for t, e in ((10.8, 0), (11.2, 0), (11.55, 160), (11.9, 0), (12.25, 0), (12.45, 120), (12.6, 40)):
@@ -267,13 +267,16 @@ for k in range(2):
     bands.append(bl)
     period, t = 0.95, 10.8 + k * 0.47
     while t < T_END + period:
-        for tt, x, e in ((t, 2.6, 0.0), (t + 0.12, 1.9, 220.0), (t + period - 0.12, -1.9, 220.0), (t + period - 0.01, -2.6, 0.0)):
-            if tt < 10.8 or tt > T_END + 0.5:
+        fa, fb = F(t), F(t + period)
+        # полоса проходит спереди назад и гаснет за 2 кадра до следующей: ключи не попадают в один кадр,
+        # иначе свет на долю секунды метался назад по лицу
+        for f, x, e in ((fa, 2.6, 0.0), (fa + 3, 1.9, 220.0), (fb - 4, -1.9, 220.0), (fb - 2, -2.6, 0.0)):
+            if f < F(10.8) or f > F(T_END) + 12:
                 continue
             bl.location.x = x
-            bl.keyframe_insert("location", frame=F(tt))
+            bl.keyframe_insert("location", frame=f)
             bl.data.energy = e
-            bl.data.keyframe_insert("energy", frame=F(tt))
+            bl.data.keyframe_insert("energy", frame=f)
         t += period
 
 # ---------------------------------------------------------------- дождь вокруг машины
@@ -317,14 +320,14 @@ for t, d in ((2.75, 0.62), (5.75, 0.45)):
     c3.data.dof.keyframe_insert("focus_distance", frame=F(t))
 C["s3_bag"] = c3
 # 4а · заднее колесо водителя срывается
-c4 = vol.camera("4 Колесо", cams, (X0 - 2.7, Y0 - 2.6, 0.32), (X0 - 0.8, Y0 - 1.4, 0.38), lens=30, dof=2.4, fstop=2.8)
-cam_keys(c4, [(5.75, (X0 - 2.7, Y0 - 2.6, 0.32), (X0 - 0.8, Y0 - 1.3, 0.38)),
-              (6.35, (X0 - 2.6, Y0 - 2.2, 0.34), (X0 - 0.8, Y0 + 0.2, 0.4))])
+c4 = vol.camera("4 Колесо", cams, (X0 - 1.8, Y0 - 2.6, 0.32), (X0 - 0.8, Y0 - 1.4, 0.38), lens=26, dof=1.7, fstop=2.8)
+cam_keys(c4, [(5.75, (X0 - 1.8, Y0 - 2.6, 0.32), (X0 - 0.8, Y0 - 1.3, 0.38)),
+              (6.35, (X0 - 1.75, Y0 - 2.2, 0.34), (X0 - 0.8, Y0 + 0.2, 0.4))])
 C["s4_wheel"] = c4
 # 4б · машина уходит, Вадим остаётся
-c5 = vol.camera("4 Уходит", cams, (X0 - 3.6, Y0 - 7.5, 1.05), (X0 - 0.8, Y0 + 6.0, 1.2), lens=28, dof=6.5, fstop=4.0)
-cam_keys(c5, [(6.35, (X0 - 3.6, Y0 - 7.5, 1.05), (X0 - 0.8, Y0 + 6.0, 1.25)),
-              (7.5, (X0 - 3.4, Y0 - 6.6, 1.15), (X0 - 1.0, Y0 + 14.0, 1.6))])
+c5 = vol.camera("4 Уходит", cams, (X0 - 1.9, Y0 - 7.5, 1.05), (X0 - 0.8, Y0 + 6.0, 1.2), lens=28, dof=6.5, fstop=4.0)
+cam_keys(c5, [(6.35, (X0 - 1.9, Y0 - 7.5, 1.05), (X0 - 0.8, Y0 + 6.0, 1.25)),
+              (7.5, (X0 - 1.8, Y0 - 6.6, 1.15), (X0 - 1.0, Y0 + 14.0, 1.6))])
 C["s4_away"] = c5
 # 5 · кран: от машины вверх над проспектом к высотке
 c6 = vol.camera("5 Москва", cams, (0, 0, 0), (0, 1, 0), lens=24)
@@ -378,11 +381,19 @@ if MODE == "stills":
         bpy.ops.render.render(write_still=True)
         print("STILL", name, f, round(time.time() - t1, 1), "s")
 else:
-    f0 = int(argv[4]) if len(argv) > 4 else sc.frame_start
-    f1 = int(argv[5]) if len(argv) > 5 else sc.frame_end
-    for f in range(f0, f1 + 1):
+    if len(argv) > 4 and "," in argv[4]:  # отдельные кадры через запятую: 1,67,139
+        frames = [int(x) for x in argv[4].split(",")]
+    else:
+        f0 = int(argv[4]) if len(argv) > 4 else sc.frame_start
+        f1 = int(argv[5]) if len(argv) > 5 else sc.frame_end
+        frames = range(f0, f1 + 1)
+    for f in frames:
         p = os.path.join(OUT, f"{f:04d}.png")
         if os.path.exists(p):
+            continue
+        try:  # кадр уже рисует другой процесс: несколько процессов делят один отрезок
+            os.close(os.open(p + ".lock", os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
             continue
         sc.frame_set(f)
         cur = [n for n, a, b in SHOTS if F(a) <= f]
@@ -390,4 +401,5 @@ else:
         sc.render.filepath = p
         t1 = time.time()
         bpy.ops.render.render(write_still=True)
+        os.remove(p + ".lock")
         print("FRAME", f, round(time.time() - t1, 1), "s", flush=True)
