@@ -281,7 +281,7 @@ def white_shirt():
             oval(x + a * 1.8 - 1, y - 1, 1, 1, "75939c")
 
 
-def misha():
+def misha(draw=None):
     start()
     silver()
     # Draw from the speaking angle of the booth scene, facing Max on the left.
@@ -321,6 +321,15 @@ def misha():
         (185, 323, 179, 291, 174, 257),
         (169, 248, 172, 221, 168, 207),
     ]
+    (draw or misha_original)(skull)
+    pop()
+    pop()
+    pool(144, 120, 285, 354, "28678b", 52)
+    pool(500, 234, 258, 358, "b4f1ef", 39)
+    return finish()
+
+
+def misha_original(skull):
     P(gr(156, 171, 432, 208, "dea27c", "f4c18e", "efb488", "cb836a", "94535a"), *skull)
     clip(skull)
     pool(244, 84, 151, 160, "ffe5b6", 174, -8)
@@ -573,11 +582,6 @@ def misha():
     L("ec9f81", 1.8, (310, 337), (317, 340, 336, 340, 347, 336))
     L("9c5145", 1.62, (301, 348), (316, 354, 340, 354, 351, 349))
     L("45ffd599", 2, (319, 364), (329, 361, 341, 359, 349, 362))
-    pop()
-    pop()
-    pool(144, 120, 285, 354, "28678b", 52)
-    pool(500, 234, 258, 358, "b4f1ef", 39)
-    return finish()
 
 
 def suit():
@@ -821,7 +825,7 @@ def grain():
         L("64332623", 0.69, (x, y), (x - 0.72, y + 1.6))
 
 
-def max_face():
+def max_face(draw=None):
     start()
     skyline()
     tr(286, 301, 1.39)
@@ -863,6 +867,16 @@ def max_face():
         (132, 239, 125, 215, 119, 183),
         (107, 154),
     ]
+    (draw or max_face_original)(contour)
+    hair()
+    pop()
+    pop()
+    pool(32, 278, 278, 235, "ffb86b", 35)
+    pool(546, 225, 222, 343, "426ba4", 38)
+    return finish()
+
+
+def max_face_original(contour):
     P(
         gr(110, 141, 326, 180, "c7795d", "ffd095", "efaf78", "b86b55", "8a4c48"),
         *contour
@@ -1083,12 +1097,6 @@ def max_face():
     L("b0ffc886", 2.3, (120, 186), (132, 245, 145, 260, 184, 280))
     L("883a2834", 1.3, (156, 268), (202, 295, 239, 311, 277, 294))
     L("9476a0ad", 1.25, (335, 111), (342, 169, 330, 178, 329, 210))
-    hair()
-    pop()
-    pop()
-    pool(32, 278, 278, 235, "ffb86b", 35)
-    pool(546, 225, 222, 343, "426ba4", 38)
-    return finish()
 
 
 if __name__ == "__main__":
