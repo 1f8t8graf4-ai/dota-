@@ -348,23 +348,26 @@ words_phone = [
 ]
 
 
-def answer(f):
+def answer(f, office=None):
     n = f - 1254
     drift = S(n, 0, 111)
     hesitation = S(n, 15, 34) - S(n, 37, 64)
     sink = S(n, 67, 103)
     grip = S(n, 28, 40) - S(n, 63, 90)
-    bg = cv2.resize(apartment(), (1280, 1920))
-    offset = round(37 + drift * 106)
-    v.start(bg[:, offset : offset + 1080])
-    for j in range(61):
-        y = 207 + (j * 34) % 309
-        x = (j * 257.7) % 658 - 56 * drift
-        if abs(x - (153 - offset / 2)) < 24 or abs(x - (512 - offset / 2)) < 24:
-            continue
-        r = 2 + 2.83 * (j % 6)
-        E("54ffc88b" if j % 3 else "6f93ddee", x, y, r, r)
-        glow(x, y, r * 3.1, "ffad64", 60)
+    if office is None:
+        bg = cv2.resize(apartment(), (1280, 1920))
+        offset = round(37 + drift * 106)
+        v.start(bg[:, offset : offset + 1080])
+        for j in range(61):
+            y = 207 + (j * 34) % 309
+            x = (j * 257.7) % 658 - 56 * drift
+            if abs(x - (153 - offset / 2)) < 24 or abs(x - (512 - offset / 2)) < 24:
+                continue
+            r = 2 + 2.83 * (j % 6)
+            E("54ffc88b" if j % 3 else "6f93ddee", x, y, r, r)
+            glow(x, y, r * 3.1, "ffad64", 60)
+    else:
+        v.start(office)
     R("2301173d", 0, 0, 540, 960)
     glow(39, 251, 277, "ffc477", 98)
     tr(
