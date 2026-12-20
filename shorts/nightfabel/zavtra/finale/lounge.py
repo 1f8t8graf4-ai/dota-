@@ -6,7 +6,7 @@ from cast import wash, ear, lid
 from clubart import print_image
 
 
-def portrait(i, bow, deal):
+def portrait(i, bow, deal, grin=0):
     tired = E(i, 877, 894) if not deal else 0.7
     blink = max(hit(i, 846, 2.1), hit(i, 892, 3.8), hit(i, 1143, 2.6))
     gaze = (
@@ -82,21 +82,24 @@ def portrait(i, bow, deal):
             (s * 6, 25, s * 4, 28),
         )
     wash(1, 43, 23, 10, "88393b", 0.36)
-    q = 2.5 * tired
+    q = 2.5 * tired - 1.65 * grin
+    right = q - 5.2 * grin
     a = 1.7 * hit(i, 865, 7) + 2.4 * hit(i, 901, 8) + hit(i, 1158, 6)
     path(
         "a75847",
         (-22, 45 + q),
         (-10, 41, -5, 40, 0, 42),
-        (6, 40, 14, 42, 22, 45 + q),
+        (6, 40, 14, 42 + (right - q) * 0.43, 22, 45 + right),
         (5, 53 + a, -9, 53 + a, -22, 45 + q),
     )
     path(
         "532631",
         (-23, 46 + q),
-        (-11, 43, 13, 43, 23, 46 + q),
+        (-11, 43, 13, 43 + (right - q) * 0.48, 23, 46 + right),
         (8, 45 + a, -9, 46 + a, -23, 46 + q),
     )
+    if grin > 0:
+        ln(tint("7d3b31", grin * 0.72), 1.3, (20, 35), (24, 37, 26, 43))
     ln("f3b384", 1.6, (-8, 48 + a), (1, 50 + a, 8, 48 + a))
     ln("ab684038", 1.7, (-9, 55 + a), (-1, 53 + a, 9, 55 + a))
     wash(3, 62, 18, 6, "ffd89e", 0.52)
