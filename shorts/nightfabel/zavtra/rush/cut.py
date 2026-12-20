@@ -193,11 +193,11 @@ def sweep(i, im):
     return im
 
 
-def frame(i):
-    im = sweep(i, raw(i))
+def frame(i, stop_at_city=False, city_zoom=0.32):
+    im = raw(i) if stop_at_city and i>=268 else sweep(i, raw(i))
     if 232 <= i < 274:
         u = ease((i - 232) / 42)
-        z = 1 + 0.32 * u**2
+        z = 1 + city_zoom * u**2
         im = cv2.warpAffine(im, cv2.getRotationMatrix2D((525, 530), 0, z), (1080, 1920))
     if 176 <= i <= 202:
         # Keep road spray below the lens.
@@ -224,7 +224,7 @@ def frame(i):
         99,
         143,
         176,
-        274,
+        -100 if stop_at_city else 274,
         404,
         460,
         598,
@@ -281,11 +281,11 @@ shade = cv2.merge(
 )
 
 
-def build(start=0, end=1800, target=dest):
+def build(start=0, end=1800, target=dest, stop_at_city=False, city_zoom=0.32):
     cmd = "ffmpeg -v error -y -f rawvideo -s 1080x1920 -r 30 -pix_fmt bgr24 -i - -an -filter_threads 2 -vf scale=out_color_matrix=bt709:out_range=tv,format=yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v h264_nvenc -preset p5 -rc vbr -cq 17 -b:v 8300k -maxrate 12300k -bufsize 18M -pix_fmt yuv420p -g 60 -movflags +faststart".split()
     with sp.Popen(cmd + [target], stdin=sp.PIPE) as w:
         for i in range(start, end):
-            w.stdin.write(frame(i).tobytes())
+            w.stdin.write(frame(i, stop_at_city, city_zoom).tobytes())
             if i % 150 == 0:
                 print(i, flush=True)
         w.stdin.close()

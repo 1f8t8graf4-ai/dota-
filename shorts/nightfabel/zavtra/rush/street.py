@@ -40,9 +40,10 @@ def tag(num=0):
 
 
 class Scene:
-    def __init__(self, width=1080):
+    def __init__(self, width=1080, district=None, height=None):
+        self.district = district
         self.w = width
-        self.h = round(width * 16 / 9)
+        self.h = round(width * 16 / 9) if height is None else height
         self.dim = (self.w, self.h)
         self.g = g = gl.create_standalone_context()
         self.fb = g.simple_framebuffer(self.dim, components=4, samples=4)
@@ -50,8 +51,8 @@ class Scene:
         sm = (self.w // 2, self.h // 2)
         self.mirr = g.texture(sm, 3)
         self.rfb = g.framebuffer([self.mirr], g.depth_renderbuffer(sm))
-        p = self.city = g.program(vertex_shader=light.V, fragment_shader=light.F)
-        geo, self.points = avenue.avenue()
+        p = self.city = g.program(vertex_shader=district.vertex(light.V) if district else light.V, fragment_shader=district.facade(light.F) if district else light.F)
+        geo, self.points = avenue.avenue(district)
         self.va = g.vertex_array(p, [(g.buffer(geo), "3f 3f 1f 2f", "p", "c", "k", "uv")])
 
         def tex(img):
@@ -68,7 +69,7 @@ class Scene:
             road[: road.index(" for(int j=0;j<2;j++)")]
             + road[road.index(" c+=vec3(.21,.15,.082)") :]
         )
-        self.road = g.program(vertex_shader=light.S, fragment_shader=road)
+        self.road = g.program(vertex_shader=light.S, fragment_shader=district.surface(road) if district else road)
         self.quad = g.vertex_array(self.road, [])
         self.lamp = g.program(vertex_shader=light.LV, fragment_shader=light.LF)
         self.glow = g.buffer(reserve=2048 * 28, dynamic=True)
@@ -89,8 +90,8 @@ class Scene:
         col=vec4(mix(clamp(c*contact,.005,1.),vec3(.26,.39,.57),haze),1.);
         """,
         )
-        self.p = p = g.program(vertex_shader=m.vert, fragment_shader=frag)
-        self.fleet = traffic.fleet(g, p)
+        self.p = p = g.program(vertex_shader=district.car_shader(m.vert) if district else m.vert, fragment_shader=frag)
+        self.fleet = (district or traffic).fleet(g, p)
         model = tmp / "slip-car.npy"
         if model.exists():
             mesh = np.load(model)
@@ -101,7 +102,7 @@ class Scene:
         self.car = g.vertex_array(
             p, [(g.buffer(mesh), "3f 3f 1f 1f", "pos", "nor", "material", "axle")]
         )
-        self.traffic = traffic.flow()
+        self.traffic = (district or traffic).flow()
 
     def frame(self, f):
         if f < 202:
@@ -123,9 +124,9 @@ class Scene:
             im = (soft * amount + im * (1 - amount)).astype("u1")
         else:
             im, P, run = self.sample(f)
-        return weather(im, P, f, run)
+        return weather(im, P, f, run, self.district)
 
-    def sample(self, f):
+    def sample(self, f, rear=None):
         t = (f - 169) / 30
         run = t * (6.4 + 3.45 * t)
         if f < 202:
@@ -156,6 +157,8 @@ class Scene:
         eye = np.array(eye) + shift
         look = np.array(look) + shift
         eye[2] += 0.009 * sin(t * 24)
+        if rear is not None:
+            eye,look,fov,roll,t,run=rear
         eye, P = m.cam(eye, look, fov, self.w, self.h)
         P[:2] = (
             np.array(
@@ -166,32 +169,41 @@ class Scene:
             )
             @ P[:2]
         )
+        if rear is not None:
+            P[0] = -P[0] + (.29-.127*min(1,(f/62)**1.5))*P[3]
+            P[1] += .118*P[3]
         P[2] = P[3] * 1.00009
         P[2, 3] -= 0.17
         g = self.g
         autos = [(run, -5.4, 1, run, (0.012, 0.044, 0.103), -1)]
+        if rear is not None:
+            autos=[]
         pts = []
         for idx, (x, y, v, color) in enumerate(self.traffic):
             X = x + v * t
-            if X < eye[0] - 5:
+            relative = (X-eye[0]) * (1 if rear is None else -1)
+            if relative < -5:
                 continue
             s = np.sign(v)
-            if X - eye[0] < 190:
+            if relative < 190:
                 autos.append((X, y, s, v * t, avenue.rgb(color), idx))
-            for side in (-0.74, 0.74):
+            length, beam, lamp = self.district.lamps(idx, s) if self.district else (2.61, .74, .66)
+            for side in (-beam, beam):
                 pts.append(
                     (
-                        X - 2.61,
+                        X - length if rear is None else X + length,
                         y + side,
-                        0.66,
-                        1.65 if s > 0 else 4.2,
-                        *((0.99, 0.045, 0.009) if s > 0 else (1.0, 0.96, 0.81)),
+                        lamp,
+                        1.65 if (s > 0)==(rear is None) else 4.2,
+                        *((0.99, 0.045, 0.009) if (s > 0)==(rear is None) else (1.0, 0.96, 0.81)),
                     )
                 )
-        for y in [-0.73, 0.73]:
+        for y in ([-0.73, 0.73] if rear is None else []):
             pts.append((run - 2.62, y - 5.4, 0.74, 1.4, 1, 0.04, 0.021))
         dots = np.vstack((self.points, np.array(pts, "f")))
         self.glow.write(dots.tobytes())
+        if self.district:
+            self.district.pass_time(self, autos, t,eye[0])
 
         def matrix(program, name, M):
             program[name].write(M.T.astype("f").tobytes())
@@ -227,18 +239,21 @@ class Scene:
                 self.plates[0 if idx < 0 else 1 + idx % 8].use(0)
                 matrix(p, "proj", R)
                 p["eye"] = ((eye[0] - x) * s, (eye[1] - y) * s, eye[2])
-                p["angle"] = travel / 0.373
+                if self.district:
+                    self.district.wheels(p,idx,travel)
+                else:
+                    p["angle"] = travel / 0.373
                 p["travel"] = x
                 p["paint"] = paint
-                p["haze"] = 0 if idx < 0 else 1 - exp(-max(0, x - eye[0] - 4) * 0.016)
+                p["haze"] = 0 if idx < 0 else 1 - exp(-max(0, abs(x - eye[0]) - 4) * 0.016)
                 if idx < 0:
                     self.car.render()
                 else:
-                    self.fleet[idx % 9 == 6].render()
+                    self.fleet[self.district.types[idx] if self.district else idx % 9 == 6].render()
             g.enable(gl.BLEND | gl.PROGRAM_POINT_SIZE)
             g.blend_func = gl.ONE, gl.ONE
             matrix(self.lamp, "proj", M)
-            self.lamp["H"] = fb.height * 0.85
+            self.lamp["H"] = fb.height * (0.85 if rear is None else .49)
             self.lights.render(mode=gl.POINTS, vertices=len(dots))
         g.copy_framebuffer(self.res, self.fb)
         im = (
@@ -249,11 +264,11 @@ class Scene:
         return m.finish(im), P, run
 
 
-def weather(im, P, f, run):
+def weather(im, P, f, run, district=None):
     h, w = im.shape[:2]
     rng = np.random.default_rng(42)
     # Trails follow the projected flight of droplets from each rear tyre.
-    n = 2900
+    n = 1730 if district else 2900
     age = (rng.random(n) + (f - 169) / 10.5) % 1.0
     v = min(1.0, 0.57 + 0.012 * (f - 169))
     side = rng.choice([-1, 1], n) if f >= 202 else -1
@@ -298,6 +313,9 @@ def weather(im, P, f, run):
     mist = cv2.resize(layer, (w // 4, h // 4), interpolation=cv2.INTER_AREA)
     mist = cv2.GaussianBlur(mist, (0, 0), max(1, w / 290))
     layer = cv2.addWeighted(layer, 0.86, cv2.resize(mist, (w, h)), 1.65, 0)
+    if district:
+        layer = cv2.convertScaleAbs(layer, alpha=0.62)
+        district.plume(layer, P, f, run)
     for i in range(780):
         x, y, d = rng.random(3)
         x = int(w * ((x - 0.008 * f * d) % 1))

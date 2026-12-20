@@ -145,23 +145,35 @@ def leg():
     return m
 
 
-def throttle(i):
+def throttle(i, drive=False):
     k = E(i, 188, 200)
     a = 0.902 - 0.489 * k
     u = E(i, 173, 201)
     begin(
         [0.186 + 0.076 * u, 0.34 - 0.063 * u, 0.702 - 0.063 * u],
-        [0.092, 0.175 - 0.056 * u, 0],
-        52,
+        [0.111 + 0.025 * k if drive else 0.092, 0.175 - 0.056 * u, 0],
+        (48 - k if drive else 52),
         roll=-0.08 + 0.14 * u,
     )
     draw(cabin())
     panel = Model()
     panel.box((0.13, 0.53, -0.42), (3, 2, 0.07), "191d26")
-    panel.ball((0.018, 0.001, 0), (0.071, 0.001, 0.038), "111326")
+    if not drive:
+        panel.ball((0.018, 0.001, 0), (0.071, 0.001, 0.038), "111326")
     draw(panel)
-    hinge = np.array([0, 0.034, 0])
+    # Roll the rounded back edge of the heel along the ribs, keeping contact.
+    clearance = 0.012 * sin(a) - 0.006 * cos(a) + 0.008 - 0.002 if drive else 0.034
+    hinge = np.array([0, clearance, 0])
     pad = Model()
+    if drive:
+        pad.box((0, -0.006, 0), (0.178, 0.012, 0.082), "565860", 0.005, m=0.36)
+        for edge in (-1, 1):
+            pad.tube(
+                (-0.081, 0.004, edge * 0.037),
+                (0.081, 0.004, edge * 0.037),
+                0.0014,
+                "bdaba0",
+            )
     pad.box((0, 0, 0), (0.173, 0.011, 0.078), "282733", 0.005)
     for rib in range(6):
         pad.box(
@@ -175,6 +187,9 @@ def throttle(i):
     draw(oxford(), hinge, rz(a))
     draw(leg(), hinge + rz(a) @ [0.037, 0.088, 0], rz(0.14 - 0.16 * k))
     im = finish(6)
-    bg(cv2.convertScaleAbs(im, alpha=1.38, beta=1))
-    glow(455, 194, 249, "ff692e", 0.24 + 0.19 * k)
+    bg(cv2.convertScaleAbs(im, alpha=1.62 if drive else 1.38, beta=1))
+    if drive:
+        glow(300 + 245 * k, 360 - 123 * k, 243, "ff9953", 0.16)
+    if not drive:
+        glow(455, 194, 249, "ff692e", 0.24 + 0.19 * k)
     glow(155, 552, 310, "458afa", 0.135)

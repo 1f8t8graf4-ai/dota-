@@ -40,7 +40,7 @@ def rgb(h):
     return tuple(n / 255 for n in bytes.fromhex(h))
 
 
-def avenue():
+def avenue(district=None):
     r = Random(81)
     out = []
     lamps = []
@@ -117,7 +117,9 @@ def avenue():
                 )
                 if i < 6:
                     glow(X, Y - side * 0.75, 2, 4.5, "ff9a42")
-            for j in range(4):
+            if district:
+                district.block(box, quad, rod, glow, x, side, i, z)
+            for j in range(0 if district else 4):
                 X = x + r.uniform(-10, 10)
                 Y = side * r.uniform(12.1, 15.7)
                 height = r.uniform(1.55, 1.9)
@@ -170,6 +172,9 @@ def avenue():
             z = 18 - 2 * i
             box(x, y, 0, 18, 19, z, "475675", "354466", "394c65", 1)
             box(x, y, z, 18.5, 19.5, 0.47, "92887e", "866957")
+    if district:
+        district.crown(box, quad, rod, glow)
+        return np.array(out, "f"), np.array(lamps, "f")
     # The illuminated stepped crown closes the avenue.
     # A continuous plinth and stepped wings interlock with the central shaft.
     box(305, 4, 0, 52, 94, 18, "605a61", "806055", "967961", 1)
