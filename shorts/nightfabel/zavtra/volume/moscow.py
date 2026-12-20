@@ -46,7 +46,7 @@ def m_asphalt(name="Асфальт мокрый", wet=1.0, tile=None):
         base = br.outputs["Color"]
     base = nb.mixc(nb.mul(puddle, 0.55), base, (0.006, 0.006, 0.008))
     damp, _ = nb.noise(P, scale=0.35, detail=3, rough=0.6)
-    rough = nb.lerp(puddle, nb.lerp(wet, 0.6, nb.rng(damp, 0.3, 0.7, 0.18, 0.42)), 0.02)
+    rough = nb.lerp(puddle, nb.lerp(wet, 0.6, nb.rng(damp, 0.3, 0.7, 0.1, 0.28)), 0.02)
     bump = nb.new("ShaderNodeBump")
     nb.put(bump.inputs["Strength"], nb.mul(nb.sub(1.0, puddle), 0.35))
     nb.put(bump.inputs["Distance"], 0.02)

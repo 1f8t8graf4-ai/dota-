@@ -6,7 +6,7 @@ python3 post.py <папка кадров> <выход.mp4> [--fps 24]
 Голоса нет: рассказчик — платно, только с «да» Андрея.
 """
 
-import os, re, sys, math, subprocess, wave
+import os, re, sys, math, subprocess, tempfile, wave
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -196,7 +196,7 @@ def audio(path):
 def main():
     frames, out = sys.argv[1], sys.argv[2]
     fps = 24
-    work = os.path.dirname(os.path.abspath(out))
+    work = tempfile.mkdtemp(prefix="volume-post-")      # титры и звук — во временной папке, не рядом с роликом
     a_path = os.path.join(work, "caps.ass")
     w_path = os.path.join(work, "sound.wav")
     ass(a_path)
