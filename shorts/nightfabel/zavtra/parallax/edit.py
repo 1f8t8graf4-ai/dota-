@@ -6,6 +6,10 @@ from functools import lru_cache
 from math import *
 cv.setNumThreads(3)
 out=Path(os.environ['PARALLAX'])
+bureau=Path(os.environ['BUREAU']) if os.environ.get('BUREAU') else None
+def source(i):
+    # Share the approved vehicle, luggage and facade shots with the original 18s edit.
+    return (bureau if bureau and (i<54 or i>=384) else out)/name(i)
 fonts=Path(__file__).resolve().parents[4]/'tools'/'tt_demo_fonts'
 gold=('fff5c3','ffce66','f7aa39')
 ivory=('ffffff','fffdf3','f6e8d0')
@@ -81,7 +85,7 @@ def name(i):
     if 143<=i<274:return 'road%d.jpg'%(i+26)
     return 'art%d.jpg'%i
 def image(i):
-    im=cv.imread(str(out/name(i)))
+    im=cv.imread(str(source(i)))
     assert im is not None and im.shape==(1920,1080,3),i
     for cut in [54,80,106,143,274,384]:
         d=i+.5-cut
@@ -92,12 +96,12 @@ def image(i):
         else:
             im=cv.blur(im,(int((43 if cut==143 else 19)*w),1))
         im=cv.convertScaleAbs(im,alpha=1-.12*w)
-    titles(im,i)
+    if not os.getenv('RUSHES'):titles(im,i)
     return im
 def encode():
     assert len(set(map(name,range(540))))==540
-    assert all((out/name(i)).exists() for i in range(540))
-    path=out/'Zavtra-Parallax-18.mp4'
+    assert all(source(i).exists() for i in range(540))
+    path=bureau/'Zavtra-Bureau-18.mp4' if bureau else out/'Zavtra-Parallax-18.mp4'
     cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-i',str(out/'foley.wav'),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-threads','7','-crf','15','-c:a','aac','-b:a','192k','-movflags','+faststart',str(path)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as p:
         for i in range(540):
@@ -107,5 +111,5 @@ def encode():
         if p.wait():raise RuntimeError('ffmpeg')
 if __name__=='__main__':
     if len(sys.argv)>1:
-        for i in map(int,sys.argv[1:]):cv.imwrite(str(out/f'test{i}.jpg'),image(i))
+        for i in map(int,sys.argv[1:]):cv.imwrite(str((bureau or out)/f'test{i}.jpg'),image(i))
     else:encode()

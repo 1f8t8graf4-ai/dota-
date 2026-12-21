@@ -8,7 +8,11 @@ root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'rush'))
 import drive,mirror as m
 from mirror import P,L,R,G,X,tr,pop
-from reach import palm
+if os.environ.get('BUREAU'):
+    from fingers import palm
+    out=Path(os.environ['BUREAU'])
+else:
+    from reach import palm
 base_actor=m.actor
 def pose(i,**kw):
     global clock,near
@@ -45,6 +49,14 @@ def arm(side,swing,follow):
     wy=345-194*f
     amp=np.interp(clock,[0,6,11,15,21,24,30,34,39,42,49,58,62],[0,0,.80,.91,.31,.23,.42,.29,1,.85,.04,.89,.73])
     reach=m.S(f,.55,.985)*amp
+    if os.environ.get('BUREAU'):
+        # Hold the reach as the wrist falls. Avoid snapping all the joints
+        # shut in the single frame when the upper arm passes the chest.
+        for hand,keys in ((-1,[(8,0),(10,.38),(12,.77),(13,.87),(14,.82),(15,.70),(16,.55),(17,.33),(18,.16),(19,0)]),
+                          (1,[(34,0),(35,.17),(36,.36),(37,.56),(38,.77),(39,.95),(40,.94),(41,.80),(42,.62),(43,.43),(44,.23),(45,0)]),
+                          (1,[(53,0),(54,.19),(55,.35),(56,.55),(57,.73),(58,.88),(59,.91),(60,.83),(61,.69),(62,.50)])):
+            if side==hand and keys[0][0]<=clock<=keys[-1][0]:
+                reach=float(np.interp(clock,*zip(*keys)))
     wx+=(14-20*(1-m.S(clock,15,29)))*reach
     wy+=21*reach+130*(1-m.S(clock,5,11))*f
     warm=side<0
