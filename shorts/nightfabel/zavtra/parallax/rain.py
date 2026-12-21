@@ -9,8 +9,11 @@ sys.path.insert(0,str(root/'rush'))
 import drive,mirror as m
 from mirror import P,L,R,G,X,tr,pop
 if os.environ.get('BUREAU'):
-    from fingers import palm
-    out=Path(os.environ['BUREAU'])
+    if os.environ.get('REVISION'):
+        from gesture import palm
+    else:
+        from fingers import palm
+    out=Path(os.environ.get('REVISION') or os.environ['BUREAU'])
 else:
     from reach import palm
 base_actor=m.actor
@@ -59,6 +62,13 @@ def arm(side,swing,follow):
                 reach=float(np.interp(clock,*zip(*keys)))
     wx+=(14-20*(1-m.S(clock,15,29)))*reach
     wy+=21*reach+130*(1-m.S(clock,5,11))*f
+    if os.getenv('REVISION'):
+        # Run outside the ribcage and extend towards the car instead of the tie.
+        if 19<clock<34 or 45<clock<53:reach=0.0
+        wx+=16*f+3*reach
+        wy+=15*f-35*reach
+        if clock<20:
+            wx-=14*reach
     warm=side<0
     edge='e7ab73' if warm else '7ab5d3'
     # Continuous shoulder cap flows into the deltoid and ends inside the near sleeve.
@@ -81,7 +91,7 @@ def arm(side,swing,follow):
         m.E('0a1121',r-9,n-11-j*9,2.7,3.3)
     tr(0,n,r/30,8*k)
     P(G(-5,12,'748393','fff5d5','9fabb7'),(-28,-3),(28,-3),(27,11),(-26,11))
-    tr(0,8,1+.12*reach, -a-8*k + (4+9*reach) * f + 122*(1-m.S(f,.06,.58)))
+    tr(0,8,1+(.18 if os.getenv('REVISION') else .12)*reach, -a-8*k + (4+9*reach) * f + 122*(1-m.S(f,.06,.58)))
     if reach>.02:
         near.append((m.c.getTotalMatrix(),reach))
     else:

@@ -200,11 +200,11 @@ def desktop():
         shade(-.315,-.345)
         group='Nameplate'
         nameplate()
-        pen(.180,-.516)
+        if not os.getenv('REVISION'):pen(.180,-.516)
     else:
         group='Notebook'
         laptop()
-        pen(-.181,-.518)
+        if not os.getenv('REVISION'):pen(-.181,-.518)
     # Use the same cut-glass mesh as VOODOO, with clear water for the office.
     code=(hall.parent/'tumbler.py').read_text('utf8').replace('cube(1, (-16','return root\n    cube(1, (-16')
     code=code.replace("_optic('Whisky')","_optic('Water')").replace('1.355 if drink','1.333 if kind=="Water" else 1.355 if drink')
@@ -236,7 +236,7 @@ def verify_supports():
         refs.update({'Nameplate / Macassar':TOP,'Emerald lamp / ':TOP})
     else:
         refs['Notebook / Anodized graphite']=TOP
-    refs[('Nameplate' if boss else 'Notebook')+' / Piano black']=PAD
+    if not os.getenv('REVISION'):refs[('Nameplate' if boss else 'Notebook')+' / Piano black']=PAD
     for name,height in refs.items():
         objs=[o for o in s.objects if o.type=='MESH' and o.name.startswith(name)]
         assert objs,name
@@ -260,7 +260,7 @@ def props():
             s.render.border_min_y=.17;s.render.border_max_y=.38
         x,y,a=pose(boss,ease(k))
         carrier.location=(x,y,0);carrier.rotation_euler.z=a
-        s.render.filepath=str(out/f'desk{boss}-{k}.png')
+        s.render.filepath=str(Path(os.getenv('REVISION',out))/f'desk{boss}-{k}.png')
         bpy.ops.render.render(write_still=True)
 if layer=='check':
     desktop()

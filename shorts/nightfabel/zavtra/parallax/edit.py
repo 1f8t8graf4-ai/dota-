@@ -7,7 +7,10 @@ from math import *
 cv.setNumThreads(3)
 out=Path(os.environ['PARALLAX'])
 bureau=Path(os.environ['BUREAU']) if os.environ.get('BUREAU') else None
+revision=Path(os.environ['REVISION']) if os.environ.get('REVISION') else None
 def source(i):
+    if revision and (i<54 or 274<=i<420 or i>=481):
+        return revision/name(i)
     # Share the approved vehicle, luggage and facade shots with the original 18s edit.
     return (bureau if bureau and (i<54 or i>=384) else out)/name(i)
 fonts=Path(__file__).resolve().parents[4]/'tools'/'tt_demo_fonts'
@@ -48,6 +51,11 @@ def put(im,tile,y,z,alpha):
     roi=im[y:y+h,x:x+w]
     roi[:]=roi*(1-a)+q[:,:,:3]*a
 def titles(im,i):
+    if revision and 274<=i<384:
+        # Age, position and pay already live in 3D on the glazing.
+        if 274<=i<302:
+            put(im,label('ТЫ — МАКС АНДРЕЕВ.',76,ivory),1612,1,S((i-273)/4)*S((302-i)/4))
+        return
     cues=[
       (0,17,1417,[('МАКС!',141,blue)]),
       (17,54,1435,[('ВАДИМ — ТВОЙ',76,ivory),('ЛУЧШИЙ ДРУГ.',91,gold)]),
@@ -96,12 +104,17 @@ def image(i):
         else:
             im=cv.blur(im,(int((43 if cut==143 else 19)*w),1))
         im=cv.convertScaleAbs(im,alpha=1-.12*w)
+    if revision and 240<=i<274:
+        # Drive's accelerating push into the tower before the vertical cut.
+        factor=1+.32*S((i-240)/34)**2
+        im=cv.warpAffine(im,cv.getRotationMatrix2D((525,530),0,factor),(1080,1920),flags=cv.INTER_CUBIC)
     if not os.getenv('RUSHES'):titles(im,i)
     return im
 def encode():
     assert len(set(map(name,range(540))))==540
     assert all(source(i).exists() for i in range(540))
     path=bureau/'Zavtra-Bureau-18.mp4' if bureau else out/'Zavtra-Parallax-18.mp4'
+    if revision:path=revision/'Zavtra-Return-18.mp4'
     cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','bgr24','-s','1080x1920','-r','30','-i','-','-i',str(out/'foley.wav'),'-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:v','libx264','-preset','veryfast','-threads','7','-crf','15','-c:a','aac','-b:a','192k','-movflags','+faststart',str(path)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as p:
         for i in range(540):
@@ -111,5 +124,5 @@ def encode():
         if p.wait():raise RuntimeError('ffmpeg')
 if __name__=='__main__':
     if len(sys.argv)>1:
-        for i in map(int,sys.argv[1:]):cv.imwrite(str((bureau or out)/f'test{i}.jpg'),image(i))
+        for i in map(int,sys.argv[1:]):cv.imwrite(str((revision or bureau or out)/f'test{i}.jpg'),image(i))
     else:encode()

@@ -1,7 +1,10 @@
 """Hybrid cabinet shot. Same pinhole projection for geometry, drawing, and shadow mattes."""
 from ink import *
 from bank import jacket
-from cast import face
+if os.getenv('REVISION'):
+    from bank_portraits import face
+else:
+    from cast import face
 from measure import *
 from grip import write,resting
 import waterfront
@@ -47,10 +50,11 @@ def back(b):
     return cv.GaussianBlur(cv.cvtColor(im,cv.COLOR_BGRA2RGBA),(5,5),.88)
 @lru_cache(6)
 def props(b,k):
-    src=cv.imread(str(folder/f'desk{b}-{k}.png'),-1)
+    deskdir=Path(os.environ.get('REVISION',folder))
+    src=cv.imread(str(deskdir/f'desk{b}-{k}.png'),-1)
     if k:
         # Keep the unmoving set pixel-stable. Only the patch with the moving paper is resampled.
-        still=cv.imread(str(folder/f'desk{b}-0.png'),-1)
+        still=cv.imread(str(deskdir/f'desk{b}-0.png'),-1)
         h,w=src.shape[:2]
         bounds=np.s_[int(.63*h):int(.82*h),int(.207*w):int(.793*w)]
         still[bounds]=src[bounds];src=still
@@ -146,7 +150,7 @@ def render(i,bg):
         R('c99869',-30,0,-27,970)
         pop()
     R(G(790,964,'00041122','70050b1c'),0,790,540,960)
-    assert cv.imwrite(str(folder/f'art{i}.jpg'),finish(),[1,99])
+    assert cv.imwrite(str(Path(os.getenv('REVISION',folder))/f'art{i}.jpg'),finish(),[1,99])
 if __name__=='__main__':
     validate()
     waterfront.check_motion()
