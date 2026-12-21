@@ -10,6 +10,9 @@ from grip import write,resting
 import waterfront
 folder=Path(os.environ['BUREAU'])
 def screen_arm(i,b,side):
+    if not b and os.getenv('TAILOR'):
+        from tailor import arm
+        return arm(i,side)
     u=ease(step(i,b))
     wrist,finger=hand(b,u,side)
     x,y=point(*wrist);xx,yy=point(*finger)
@@ -71,19 +74,23 @@ def frames(i,b):
     arms=m.v.C.b.copy()
     begin(2);m.c.clear(0)
     tr(270,334+sin(i*.21)*1.6,.982,0,1.065)
-    jacket(i,b,raised=True)
-    # The collar stands behind the jaw with a real four-in-hand knot.
-    P(G(60,106,'6a3033','c9784c'),(-40,25),(40,25),(40,75),(1,100),(-41,72))
-    P('833e2935',(-40,35),(39,45),(34,75),(13,85),(-26,73))
-    for k in (-1,1):
-        tr(0,0,k,0,1)
-        P('b49781',(0,99),(44,66),(59,98),(23,145))
-        P(G(62,139,'e2d9c8','fff5e0','d0cfc6'),(0,97),(41,66),(57,96),(22,134))
-        L('fffce6',1.4,(2,96),(40,66))
-        pop()
-    P(X(-17,17,'481f32' if b else '142339','a03235' if b else '355a76','5f1429' if b else '112944'),(-17,106),(-10,97),(10,97),(18,106),(9,127),(-9,127))
-    L('d98967' if b else '8eb0bf',1.5,(-13,103),(-8,99),(7,99))
-    L('3f121e' if b else '112437',1.5,(-8,128),(9,127))
+    if not b and os.getenv('TAILOR'):
+        from tailor import suit
+        suit()
+    else:
+        jacket(i,b,raised=True)
+        # The collar stands behind the jaw with a real four-in-hand knot.
+        P(G(60,106,'6a3033','c9784c'),(-40,25),(40,25),(40,75),(1,100),(-41,72))
+        P('833e2935',(-40,35),(39,45),(34,75),(13,85),(-26,73))
+        for k in (-1,1):
+            tr(0,0,k,0,1)
+            P('b49781',(0,99),(44,66),(59,98),(23,145))
+            P(G(62,139,'e2d9c8','fff5e0','d0cfc6'),(0,97),(41,66),(57,96),(22,134))
+            L('fffce6',1.4,(2,96),(40,66))
+            pop()
+        P(X(-17,17,'481f32' if b else '142339','a03235' if b else '355a76','5f1429' if b else '112944'),(-17,106),(-10,97),(10,97),(18,106),(9,127),(-9,127))
+        L('d98967' if b else '8eb0bf',1.5,(-13,103),(-8,99),(7,99))
+        L('3f121e' if b else '112437',1.5,(-8,128),(9,127))
     pop()
     tr(270,337+sin(i*.21)*1.6,.836,0,.805)
     face(i,b)
@@ -150,7 +157,7 @@ def render(i,bg):
         R('c99869',-30,0,-27,970)
         pop()
     R(G(790,964,'00041122','70050b1c'),0,790,540,960)
-    assert cv.imwrite(str(Path(os.getenv('REVISION',folder))/f'art{i}.jpg'),finish(),[1,99])
+    assert cv.imwrite(str(Path(os.getenv('TAILOR') or os.getenv('REVISION',folder))/f'art{i}.jpg'),finish(),[1,99])
 if __name__=='__main__':
     validate()
     waterfront.check_motion()
