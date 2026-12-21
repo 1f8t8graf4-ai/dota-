@@ -37,3 +37,21 @@ python minute.py $dir
 python verify.py "$dir/Zavtra-Voodoo.mp4"
 ffmpeg -v error -y -i "$dir/Zavtra-Voodoo.mp4" -vf scale=720:1280 -c:v libx264 -preset veryfast -crf 20 -threads 8 -c:a copy -movflags +faststart Zavtra-Voodoo-phone.mp4
 ```
+
+## Отдельная версия телефона Receiver12
+
+[Два плана в монтаже](Receiver12-cut.mp4) · [Сравнение на 46-й секунде](Receiver12-AB.png)
+
+Копия минутного мастера в Загрузках называется Zavtra-Receiver12.mp4. Сцена Вадима и исходный монтаж сохранены. Заменены кадры 1212–1253 и 1366–1394 при 30 кадрах/с. В первом плане камера приближается при наборе номера, во втором виден результат звонка. Длительность разговора на экране округлена до четырёх секунд.
+
+Запускать из каталога voodoo после сборки исходной минуты. Требуется Blender 4.5, для ускорения используется OptiX при наличии. Рендер 900 × 1600, титры и итоговая сборка 1080 × 1920. Интерфейс рисуется в receiver_ui.py и работает в материале ЖК-дисплея под стеклом. Для полной пересборки через minute.py после рендера можно выставить NF_RECEIVER12=1.
+
+```powershell
+$o = Join-Path $dir receiver12
+python receiver_ui.py $o
+$env:NFW = '900'
+$env:NFS = '8'
+$frames = 0..70
+& $blender -b --factory-startup "$dir/Voodoo.blend" --python-exit-code 1 --python receiver12.py -- $o @frames
+python receiver_edit.py $dir
+```

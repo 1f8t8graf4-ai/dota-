@@ -196,6 +196,12 @@ def bags(i):
     cut.titles(im,i)
     return im
 
+def receiver_frame(index):
+    path=out/'receiver12'/f'tel{index:02}.png'
+    img=cv.imread(str(path))
+    if img is None:raise FileNotFoundError(path)
+    return cv.resize(img,(1080,1920),interpolation=cv.INTER_CUBIC)
+
 def raw(i):
     if 54<=i<79 or 99<=i<143:return bags(i)
     if i<274:return drive.read(i)
@@ -230,6 +236,8 @@ def raw(i):
         return caption(misha(t,True),t,'МИША ПРЕДЛАГАЕТ','ТЕБЕ ЕГО ДОЛЮ.',1195)
     if i<1254:
         t=i-1212
+        if os.getenv('NF_RECEIVER12'):
+            return caption(receiver_frame(t),t,'У ТЕБЯ ЕСТЬ ПОЛОВИНА.','ЗВОНИШЬ ВАДИМУ.',311)
         im=mapped('phone3d',display(t))
         return caption(pan(im,1.04+t*.006,539-t*.9,945,1+t*.055),t,'У ТЕБЯ ЕСТЬ ПОЛОВИНА.','ЗВОНИШЬ ВАДИМУ.',311)
     if i<1366:
@@ -239,6 +247,8 @@ def raw(i):
         return caption(im,t-66,'ОН СКАЗАЛ','«ВСЕГО».',1440,cut.aqua)
     if i<1395:
         t=i-1366
+        if os.getenv('NF_RECEIVER12'):
+            return caption(receiver_frame(t+42),t,'ЭТО ВСЁ,','ЧТО ОН НАКОПИЛ.',354,cut.fever)
         im=pan(mapped('phone3d',display(t+75)),1.09+.16*step(t,0,31),520,942)
         return caption(im,t,'ЭТО ВСЁ,','ЧТО ОН НАКОПИЛ.',354,cut.fever)
     if i<1440:
