@@ -26,6 +26,12 @@ SIG0 = (-0.0835, -0.1030)
 CAM0 = ((0.020, -0.262, 0.372), (0.004, 0.024, 0.006))
 CUP = (-0.040, 0.350, 0)
 CLIPS = [((-0.066, -0.110, 0.0008), 0.5), ((-0.038, -0.128, 0.0008), 1.5), ((0.006, -0.116, 0.0008), 2.5), ((0.072, -0.122, 0.0008), 3.5)]
+# скрепки на пустом столе и точка, откуда камера смотрит на участки: конец первого плана совпадает с началом второго
+# оттиски «ОДОБРЕНО» на обложке папки: место, наклон, размер
+PRINTS = [(-0.040, 0.095, 12), (0.050, 0.060, -9), (-0.045, 0.004, -12), (0.046, -0.036, 8), (-0.042, -0.082, 9), (0.048, -0.124, -8)]
+PRINT = (0.112, 0.0358)
+CLIPS2 = [((-0.118, 0.17, 0.0008), 0.5), ((0.112, 0.06, 0.0008), 1.9), ((0.105, 0.20, 0.0008), 2.8), ((-0.108, 0.05, 0.0008), 1.2)]
+CAM2 = ((0.040, -0.075, 0.330), (0.0, 0.205, 0.0))
 WRITE = dict(y=(-0.60, 0.72, -0.34), z=(0.42, 0.02, 0.90))
 
 
@@ -76,6 +82,11 @@ def s1():
     cl = [paperclip(brass(), c, r) for c, r in CLIPS]
     c0 = [tuple(o.location) for o in cl]
     blot = lathe("blot", mat("ink", "10236e", rough=0.16, coat=0.5), [(0.0001, 0.0001), (0.0044, 0.0001), (0.0040, 0.0006), (0.0001, 0.0008)], (ctr.x + 0.062, ctr.y - 0.012, z), 26)
+    # папку со всем, что на ней, шеф утаскивает к себе
+    pull = empty("pull")
+    for o in [F.e, pr, blot, w.p] + [x for d in rd.o for x in (d[0], d[4])]:
+        o.parent = pull
+    c2 = [paperclip(brass(), c, r) for c, r in CLIPS2]
     cam = camera(42, 13)
     H, J = 17, 14
     rest = None
@@ -89,7 +100,7 @@ def s1():
         else:
             # рука отдёргивается за миг до удара, пальцы разжимаются, перо падает и катится
             a = outc(f, J, 20)
-            q = tip + Vector((0.050 * a + 0.030 * ease(n, 10, 30), -0.030 * a - 0.035 * ease(n, 10, 30), 0.026 * a + 0.014 * ease(n, 8, 24)))
+            q = tip + Vector((0.050 * a + 0.030 * ease(n, 10, 30), -0.030 * a - 0.035 * ease(n, 10, 30), 0.026 * a + 0.014 * ease(n, 8, 24))) + Vector((0.20, -0.16, 0)) * ease(f, 42, 48)
             q += Vector((sin(f * 2.3), cos(f * 2.9), sin(f * 3.7))) * 0.0009 * ease(n, 5, 9)
             g = ease(n, 5, 9)
             m = w.key(f, q, [("pen", 1 - g), ("relax", g)], roll=(0.10 * a, 0.05 * a, -0.10 * a), hold=n < 6)
@@ -120,7 +131,7 @@ def s1():
             p, tl = Vector((0, 0, -0.0004)), radians(1.2) * sin(n * 1.5) * exp(-n / 3)
         else:
             a = ease(f, 25, 37)
-            p, tl = Vector((-0.07, 0.24, 0.27)) * a, radians(-30) * a
+            p, tl = Vector((-0.07, 0.24, 0.27)) * a + Vector((-0.05, 0.40, 0.25)) * ease(f, 38, 46), radians(-30) * a
         M = TR(ctr + p + Vector((0, 0, 0.0006)), PR, tl)
         key(st, f, M=M)
         bh.pose("fist", f, (0, -14, 0))
@@ -130,19 +141,26 @@ def s1():
         t = T(n)
         key(cof, f, loc=(CUP[0], CUP[1], hop(t, 0.30)), rot=(0.10 * exp(-max(0, n) / 4) * sin(n * 1.3) if n > 0 else 0, 0.12 * exp(-max(0, n) / 4) * sin(n * 1.1) if n > 0 else 0, 0.6))
         key(liq, f, rot=(0.16 * exp(-max(0, n) / 9) * sin(n * 0.95) if n > 0 else 0, 0.13 * exp(-max(0, n) / 9) * cos(n * 0.85) if n > 0 else 0, 0))
+        key(cof, f, scale=1 if f < 46 else 0.00001)
+        key(pull, f, loc=Vector((-0.02, 0.92, 0)) * (min(1, max(0, (f - 47) / 7)) ** 2))
         dr.key(f)
         rd.key(f)
         for i, (o, c) in enumerate(zip(cl, c0)):
             v = 0.62 + 0.16 * i
             hh = hop(t, v)
             fly = min(1, max(0, t) / (2 * v / 9.8))
-            key(o, f, loc=(c[0] + 0.02 * (i - 1.5) * fly, c[1] + 0.014 * fly, c[2] + hh), rot=(fly * 2 * pi * (1 if i % 2 else -1), 0, 0.5 + i + fly * 1.4))
+            key(o, f, loc=(c[0] + 0.02 * (i - 1.5) * fly, c[1] + 0.014 * fly, c[2] + hh), rot=(fly * 2 * pi * (1 if i % 2 else -1), 0, 0.5 + i + fly * 1.4), scale=1 if f < 47 else 0.00001)
+        for i, o in enumerate(c2):
+            key(o, f, loc=CLIPS2[i][0], rot=(0, 0, 0.7 * i), scale=1 if f >= 46 else 0.00001)
         # камера: спокойно, удар, наезд на красный оттиск
         a = ease(f, 0, 17) * 0.08 + 0.80 * ease(f, 21, 40) + 0.12 * ease(f, 36, 54)
         e = Vector(CAM0[0]).lerp(ctr + Vector((0.010, -0.128, 0.176)), a)
         at = Vector(CAM0[1]).lerp(ctr + Vector((0.004, -0.018, 0)), a)
         sh = shake(f, [(H, 1.5)], 0.007, 4.5)
-        shoot(cam, e + sh, at + sh * 0.5, f, roll=2.5 * a + sh.x * 260, focus=ctr + Vector((0, 0, 0.01)))
+        # папка уезжает, камера поднимается туда, где упадут участки
+        b = ease(f, 46, 54)
+        e, at = e.lerp(Vector(CAM2[0]), b), at.lerp(Vector(CAM2[1]), b)
+        shoot(cam, e + sh, at + sh * 0.5, f, roll=(2.5 * a + sh.x * 260) * (1 - b) - 1.5 * b, focus=(ctr + Vector((0, 0, 0.01))).lerp(Vector((0, 0.24, 0.02)), b), lens=42 + 4 * b, up=0.075 * b)
 
 
 @shot(54, 93)
@@ -156,7 +174,7 @@ def s2():
     L = (56, 65, 73)
     pf = [Puffs((*c, 0.002), l, 28, 0.0150, 0.080, 0.058, "e8d6b4", i + 2, 16, 0.010, 0.040) for i, (c, l) in enumerate(zip((P1, P2, P3), L))]
     ds = [Drops(m_, (*c, 0.004), l, 14, (0.5, 1.5), (0.0010, 0.0026), 30 + i, 0.0, 0.75) for i, (c, l) in enumerate(zip((P1, P2, P3), L)) for m_ in (soil(),)]
-    cl = [paperclip(brass(), c, r) for c, r in (((-0.118, 0.17, 0.0008), 0.5), ((0.112, 0.06, 0.0008), 1.9), ((0.105, 0.20, 0.0008), 2.8), ((-0.108, 0.05, 0.0008), 1.2))]
+    cl = [paperclip(brass(), c, r) for c, r in CLIPS2]
     c0 = [tuple(o.location) for o in cl]
     cam = camera(46, 13)
     for f in range(53, 95):
@@ -171,8 +189,8 @@ def s2():
         a = ease(f, 54, 80)
         b = ease(f, 76, 94)
         # начинаем близко у первого участка и отъезжаем, пока падают остальные
-        e = Vector(path(f, [(54, (0.040, -0.075, 0.330)), (62, (0.034, -0.110, 0.335)), (72, (0.020, -0.375, 0.440)), (80, (0.026, -0.380, 0.420)), (94, (0.055, -0.340, 0.345))]))
-        at = Vector(path(f, [(54, (0.0, 0.205, 0.0)), (62, (0.0, 0.190, 0.0)), (72, (0.0, 0.066, 0.0)), (94, (0.0, 0.070, 0.010))]))
+        e = Vector(path(f, [(54, CAM2[0]), (62, (0.034, -0.110, 0.335)), (72, (0.020, -0.375, 0.440)), (80, (0.026, -0.380, 0.420)), (94, (0.055, -0.340, 0.345))]))
+        at = Vector(path(f, [(54, CAM2[1]), (62, (0.0, 0.190, 0.0)), (72, (0.0, 0.066, 0.0)), (94, (0.0, 0.070, 0.010))]))
         sh = shake(f, [(l, 0.8 + 0.25 * i) for i, l in enumerate(L)], 0.006, 3.5)
         shoot(cam, e + sh, at + sh * 0.4, f, roll=-1.5 + 2.5 * a, focus=(0, path(f, [(60, 0.24), (72, 0.09)]), 0.02), up=0.075)
 
@@ -287,7 +305,7 @@ def s3c():
         H.key(f, p, rz=0.08 * sin(f * 0.27), rx=0.04 * sin(f * 0.4), arm=(4 * sin(f * 0.25), 0, 0))
         hs = [ease(f, 157 + 2 * i, 161 + 2 * i) for i in range(3)]
         mo = 0.35 * max(0, sin((f - 164) * 0.7)) if 164 <= f <= 173 else 0
-        P.live(f, heads=[h + (mo if i == 1 else 0) for i, h in enumerate(hs)], turn=(0.35 * hs[0], -0.15 * hs[1], -0.45 * hs[2]), hops=[hop(T(f - 158 - 3 * i), 0.30 + 0.12 * (i == 1)) for i in range(3)])
+        P.live(f, barrier=1, heads=[h + (mo if i == 1 else 0) for i, h in enumerate(hs)], turn=(0.35 * hs[0], -0.15 * hs[1], -0.45 * hs[2]), hops=[hop(T(f - 158 - 3 * i), 0.30 + 0.12 * (i == 1)) for i in range(3)])
         k = (f - 153) / 24
         shoot(cam, w(0.060 - 0.030 * k, -0.292, 0.196 - 0.014 * k), w(-0.002, -0.016, 0.026), f, roll=1.5 - 2 * k, focus=w(0, -0.022, 0.018), up=0.085)
 
@@ -602,14 +620,23 @@ def s6():
     F.hinge.rotation_euler = (0, 0, 0)
     ys = [0.700, 0.592, 0.469, 0.346, 0.223, 0.100]
     hits = [369, 376, 384, 392, 400, 408]
-    fy = lambda f: path(f, [(364, 0.777), (408, 0.100), (412, 0.030), (419, -0.36)], lambda x, a, b: (x - a) / (b - a))
-    loc = [(-0.040, 0.095, 12), (0.050, 0.060, -9), (-0.045, 0.000, -14), (0.045, -0.035, 8), (-0.040, -0.090, 10), (0.050, -0.118, -12)]
+
+    def fy(f):
+        """Папка едет рывками: под каждой печатью замирает, поэтому оттиск успеваешь прочитать."""
+        if f > 410.5:
+            return ys[5] - 0.55 * ((f - 410.5) / 8) ** 2
+        y = 0.80
+        for i, q in enumerate(ys):
+            y = mix(y, q, ease(f, hits[i - 1] + 3 if i else 363, hits[i] - 0.3))
+        return y
+
+    loc = PRINTS
     A_ = []
     for i, (y, kw) in enumerate(zip(ys, STAFF)):
         sd = -1 if i % 2 == 0 else 1
         hd = Hand(f"w{i}", "R" if sd > 0 else "L", **{"flush": "d96a4c", **kw})
         st = stamp(("b0662c", "8a5a34", "c98a4a")[i % 3], ("8c2f1c", "1f5a54", "2a2a34")[i % 3], "1c6a44")
-        pr = sheet("pr", tex("odobreno", alpha=True, rough=0.5), 0.092, 0.0295, (loc[i][0], loc[i][1], F.top + 0.0006), parent=F.e)
+        pr = sheet("pr", tex("odobreno", alpha=True, rough=0.5), *PRINT, (loc[i][0], loc[i][1], F.top + 0.0006), parent=F.e)
         pr.rotation_euler = (0, 0, radians(loc[i][2]))
         A_.append((sd, hd, st, pr))
     # предплечье уходит вбок и назад
@@ -663,8 +690,8 @@ def s7():
     F = Folder(PAPER, PRZ)
     W = TR(PAPER, PRZ)
     prs = []
-    for (x, y, r) in [(-0.040, 0.095, 12), (0.050, 0.060, -9), (-0.045, 0.000, -14), (0.045, -0.035, 8), (-0.040, -0.090, 10), (0.050, -0.118, -12)]:
-        pr = sheet("pr", tex("odobreno", alpha=True, rough=0.5), 0.092, 0.0295, (x + 0.114, y, 0.0026), parent=F.hinge)
+    for x, y, r in PRINTS:
+        pr = sheet("pr", tex("odobreno", alpha=True, rough=0.5), *PRINT, (x + 0.114, y, 0.0026), parent=F.hinge)
         pr.rotation_euler = (0, 0, radians(r))
         prs.append(pr)
     z = F.z + 0.0002

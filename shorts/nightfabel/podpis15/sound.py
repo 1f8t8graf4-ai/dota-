@@ -213,6 +213,9 @@ def effects():
     put(modes([1640, 2900, 5150], [0.03, 0.02, 0.012]), 26, -19, 0.45)
     put(modes([1700, 3000, 5300], [0.02, 0.014, 0.01]), 29.4, -26, 0.5)
     put(whoosh(0.34, 380, 1500, 0.35), 26, -27, -0.2)
+    # папку утаскивают со стола
+    put(whoosh(0.26, 460, 1900, 0.72), 46.5, -17, -0.05)
+    put(soft(unit(band(paper[int(3.1 * R) : int(3.36 * R)], 350, 5200)), 0.05, 0.09), 46.5, -21, 0)
     # три участка
     for f, p, g in ((56, 1.0, -7), (65, 0.92, -6), (73, 0.84, -4.5)):
         put(whoosh(0.16, 900, 260, 0.8), f - 5, -23)
@@ -264,8 +267,9 @@ def effects():
     for i, p in enumerate((1.0, 0.92, 1.06, 0.97, 1.1, 0.9)):
         put(cup(p), 285 + 14 * i, -15, (0.1, -0.3, 0.5, 0.3, -0.5, 0.4)[i], -13)
     # отдел: шесть печатей, папка едет по столу
-    s = band(paper[int(3.1 * R) : int(4.75 * R)], 300, 5200)
-    put(soft(unit(s), 0.15, 0.25), 365, -26, 0, None)
+    for i, f in enumerate((364, 372, 379, 387, 395, 403, 410.5)):
+        s = band(paper[int((3.1 + 0.2 * i) * R) : int((3.29 + 0.2 * i) * R)], 300, 5200)
+        put(soft(unit(s), 0.03, 0.07), f, -24, (0.1, -0.1)[i % 2], None)
     for i, (f, p) in enumerate(((369, 1.18), (376, 1.05), (384, 1.24), (392, 1.10), (400, 1.0), (408, 0.90))):
         put(whoosh(0.10, 600, 1800, 0.85), f - 3, -24, (-0.4, 0.4)[i % 2])
         put(stamp(p), f, (-10, -9, -8, -7, -6, -4)[i], (-0.35, 0.35)[i % 2], -11)
@@ -350,10 +354,15 @@ def master(voice=None):
         v *= (g * 1.45)[:, None]
         e = sosfiltfilt(butter(1, 3.0, "low", fs=R, output="sos"), (np.abs(v[:, 0]) > 0.02).astype("f8")).clip(0, 1)
         duck = np.clip(e * 1.8, 0, 1)
+        # слова, которые листы и мычание забивали: «строить», «несколько недель»
+        dip = np.zeros(N + R)
+        for a, b, g in ((5.15, 5.85, -2.5), (10.45, 11.75, -6.0)):
+            dip[int(a * R) : int(b * R)] = g
+        dip = sosfiltfilt(butter(1, 5.0, "low", fs=R, output="sos"), dip)
     else:
-        duck = np.zeros(N + R)
+        duck = dip = np.zeros(N + R)
     m = mu * db(5.5) * db(-5.0 * duck)[:, None]
-    s = (fx + wet * 0.9) * db(-3.5 * duck)[:, None]
+    s = (fx + wet * 0.9) * db(-3.5 * duck + dip)[:, None]
     return v[:N], s[:N], m[:N]
 
 

@@ -5,6 +5,7 @@ python post.py папка_кадров кадр,кадр лист.jpg        о�
 FONTS — папка с Rubik[wght].ttf (OFL)
 """
 import io, os, subprocess, sys
+from multiprocessing import Pool
 import cv2
 import numpy as np
 import skia
@@ -117,7 +118,7 @@ def captions(im, f):
     sf.flushAndSubmit()
     q = a[..., 3:].astype("f4") / 255
     r = im[top : top + 300].astype("f4")
-    im[top : top + 300] = np.clip(a[..., :3].astype("f4") + r * (1 - q) + 0.5, 0, 255).astype("u1")
+    im[top : top + 300] = np.clip(a[..., :3].astype("f4") * q + r * (1 - q) + 0.5, 0, 255).astype("u1")
     return im
 
 
@@ -154,6 +155,10 @@ def frame(d, f, text=True):
     return captions(im, f) if text else im
 
 
+def raw(f):
+    return frame(sys.argv[1], f).tobytes()
+
+
 if __name__ == "__main__":
     d, a, out = sys.argv[1:4]
     if not a.endswith(".wav"):
@@ -167,7 +172,9 @@ if __name__ == "__main__":
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", a,
                           "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-vf", "scale=out_color_matrix=bt709",
                           "-c:a", "aac", "-b:a", "256k", "-t", str(N / FPS), "-movflags", "+faststart", out], stdin=subprocess.PIPE)
-    for f in range(N):
-        p.stdin.write(frame(d, f).tobytes())
+    cv2.setNumThreads(1)
+    with Pool(os.cpu_count()) as pool:
+        for b in pool.imap(raw, range(N), 4):
+            p.stdin.write(b)
     p.stdin.close()
     sys.exit(p.wait())

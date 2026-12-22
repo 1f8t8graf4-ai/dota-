@@ -189,7 +189,7 @@ def number(n):
 
 
 def city(name, sky, sun, tower, win, lit=0.55, seed=4):
-    """Город за окном: небо, солнце, три ряда домов с окнами."""
+    """Город за окном: небо, солнце, три ряда домов с окнами. Размыт, чтобы не спорил с предметами на столе."""
     W, H = 1600, 1600
     g = np.linspace(0, 1, H)
     c = np.array([[int(h[i : i + 2], 16) for i in (0, 2, 4)] for h in sky], "f4")
@@ -232,7 +232,7 @@ def city(name, sky, sun, tower, win, lit=0.55, seed=4):
         if k < 2:  # дымка между рядами
             hz = Image.new("RGB", (W, H), hx(sky[-1]))
             im = Image.blend(im, hz, 0.16 - 0.05 * k)
-    im.filter(ImageFilter.GaussianBlur(1)).save(f"{A}/{name}.png")
+    im.filter(ImageFilter.GaussianBlur(6)).save(f"{A}/{name}.png")
 
 
 def view():
@@ -321,7 +321,7 @@ if __name__ == "__main__":
     for i in (1, 2, 3):
         number(i)
     city("dusk", ["2e4a7a", "6a6fa0", "e79a78", "ffc98a"], (1130, 600, 90, (255, 236, 190)), ["9a7f98", "4f6a92", "20466a"], "ffd98c")
-    city("day", ["4f9ad8", "8cc4ea", "cfe8f2", "f4f2e4"], (360, 300, 90, (255, 252, 236)), ["a9c2d6", "7ba4c2", "4b7c9c"], "eaf6ff", 0.4)
+    city("day", ["4f9ad8", "8cc4ea", "cfe8f2", "f4f2e4"], (360, 300, 90, (255, 252, 236)), ["a9c2d6", "7ba4c2", "4b7c9c"], "d2e8f4", 0.4)
     city("night", ["0a1230", "142050", "27356e", "3a4a86"], (1180, 340, 70, (244, 240, 220)), ["2c3a68", "1d2a52", "121c3c"], "ffd27a", 0.7)
     view()
     print("готово", len(os.listdir(A)))
