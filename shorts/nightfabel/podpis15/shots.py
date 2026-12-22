@@ -537,6 +537,7 @@ def s5():
     box("sill", fr, (0, 1.05, -0.02), (2.8, 0.26, 0.05), 0.006)
     lt = lights(0.55, at=(0, 0.1, 0))
     su = sun("sun", (0, 0, -1), "fff0d0", 3.0, 4.0)
+    su.visible_glossy = False  # иначе лак стола раз в день вспыхивает белым под титрами
     F = Folder((0.012, 0.030, 0), radians(-7), page=False)
     F.hinge.rotation_euler = (0, radians(-1.5), 0)
     # календарь на подставке
@@ -591,7 +592,7 @@ def s5():
                 key(o, f, hide=n > 22)
         for (e, cup, lq), p, l in zip(cups, spots, land_):
             drop(e, p, f, l, 0.16, 4, 0.18, 0.7 * l)
-            e.scale = [x * 0.92 for x in e.scale]
+            e.scale = [x * (0.92 if f >= l - 4 else 1e-5) for x in e.scale]  # ждущая чашка не бросает тень
             e.keyframe_insert("scale", frame=f)
         k = ease(f, 282, 364)
         shoot(cam, Vector((-0.010, -0.560, 0.395)).lerp(Vector((0.012, -0.450, 0.352)), k), Vector((0.0, 0.215, 0.070)).lerp(Vector((0.008, 0.090, 0.030)), k), f, roll=1.5 - 3 * k, focus=(0, 0.10, 0.03), up=0.14)
