@@ -56,7 +56,7 @@ def line(words):
         f.setSubpixel(True)
         f.setEdging(skia.Font.Edging.kAntiAlias)
         w = [f.measureText(x) for x, _ in words]
-        gap = size * 0.36
+        gap = size * 0.40
         tot = sum(w) + gap * (len(w) - 1)
         if tot <= 920:
             break
@@ -92,7 +92,10 @@ def captions(im, f):
         for i, (w, s) in enumerate(ws):
             n = (t - s) * FPS
             # строка появляется целиком, звучащее слово подпрыгивает
-            z = in_ * (1.0 if n < 0 or i != now else 1.04 if n > 4 else (1.05, 1.09, 1.08, 1.05, 1.04)[int(n + 0.02)])
+            z = 0 if n < 0 or i != now else 0.04 if n > 4 else (0.05, 0.09, 0.08, 0.05, 0.04)[int(n + 0.02)]
+            if len(ws) > 1:  # длинное слово растёт меньше, чтобы не слипалось с соседним
+                z = min(z, 14 / wd[i])
+            z = in_ * (1 + z)
             cv.save()
             cv.translate(cx[i], 150)
             cv.scale(z, z)

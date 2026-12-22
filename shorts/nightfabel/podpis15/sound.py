@@ -6,7 +6,7 @@ python sound.py выход.wav [голос.wav]     SND — папка с 0164.w
 """
 import os, subprocess, sys, tempfile
 import numpy as np
-from scipy.signal import butter, sosfilt, sosfiltfilt, fftconvolve, resample
+from scipy.signal import butter, lfilter, sosfilt, sosfiltfilt, fftconvolve, resample
 
 R, FPS, DUR = 48000, 30, 15.0
 N = int(R * DUR)
@@ -332,6 +332,15 @@ def tension(a, b):
     put(soft(x, 0.12, 0.03), a, -21, 0, None, mu)
 
 
+def shelf(x, f0, g, high=True):
+    """Полка: всё выше (или ниже) f0 громче на g дБ."""
+    A, w, q = 10 ** (g / 40), 2 * np.pi * f0 / R, 1 if high else -1
+    c, k = np.cos(w), np.sqrt(2 * A) * np.sin(w)
+    b = np.array([A * (A + 1 + q * (A - 1) * c + k), -2 * q * A * (A - 1 + q * (A + 1) * c), A * (A + 1 + q * (A - 1) * c - k)])
+    a = np.array([A + 1 - q * (A - 1) * c + k, 2 * q * (A - 1 - q * (A + 1) * c), A + 1 - q * (A - 1) * c - k])
+    return lfilter(b / a[0], a / a[0], x, axis=0)
+
+
 def master(voice=None):
     effects()
     groove(17, 186)
@@ -344,7 +353,7 @@ def master(voice=None):
     if voice:
         b = subprocess.run(["ffmpeg", "-v", "error", "-i", voice, "-ac", "1", "-ar", str(R), "-af", "highpass=f=75", "-f", "f32le", "-"], capture_output=True, check=True).stdout
         x = np.frombuffer(b, "f4").astype("f8")[: int(14.5 * R)]
-        x = soft(x, 0.001, 0.35)
+        x = shelf(shelf(soft(x, 0.001, 0.35), 4200, 5.5), 8500, 3.5)  # голос из записи глуховат, возвращаем верх
         v[: len(x)] = x[:, None]
         m = np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2))
         v *= db(-13.0) / m
@@ -361,8 +370,8 @@ def master(voice=None):
         dip = sosfiltfilt(butter(1, 5.0, "low", fs=R, output="sos"), dip)
     else:
         duck = dip = np.zeros(N + R)
-    m = mu * db(5.5) * db(-5.0 * duck)[:, None]
-    s = (fx + wet * 0.9) * db(-3.5 * duck + dip)[:, None]
+    m = shelf(mu, 5000, 7.0) * db(5.5) * db(-5.0 * duck)[:, None]
+    s = shelf(shelf(fx + wet * 0.9, 3800, 6.5), 70, 4.5, False) * db(-3.5 * duck + dip)[:, None]
     return v[:N], s[:N], m[:N]
 
 
