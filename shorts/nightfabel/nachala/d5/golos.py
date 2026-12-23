@@ -114,8 +114,8 @@ def room(x):
     return x + 0.11 * fftconvolve(x, h)[: len(x)]
 
 
-def main():
-    k, src, out = sys.argv[1:4]
+def razbor(k, src):
+    """Запись по фразам: звук, места, слова, их начала и концы, границы фраз."""
     M = json.load(open(os.path.join(MY, "mesta.json"), encoding="utf8"))[k]
     P, END = M["P"], M["dur"]  # P: текст, начало, конец
     x = load(src)
@@ -168,6 +168,12 @@ def main():
             glue.add(i)
         else:
             cut[i][1] = cut[i + 1][0] = (u + int(np.argmin(dB[u:v]))) / 100
+    return x, M, P, END, W, st, en, I, cut, glue
+
+
+def main():
+    k, src, out = sys.argv[1:4]
+    x, M, P, END, W, st, en, I, cut, glue = razbor(k, src)
     y, T, fin = np.zeros(int(END * R) + R), {}, {}
     print(" №   запись   место   темп  слова уходят на")
     busy = 0.0  # докуда говорит прошлая фраза
@@ -203,13 +209,18 @@ def main():
         print(f"{i:2d}  {c0:6.2f}–{c1:6.2f}  {a:6.2f}–{a + L / q:6.2f}  {q:.2f}  {dev}  {s[:44]}{'   <<< длинно' if L / q > slot + 0.02 else ''}")
     y = room(y)[: int(END * R)]
     save(os.path.join(out, k + ".wav"), y * min(1.0, 0.97 / np.abs(y).max()))
-    # титры: те же строки, новые начала слов
+    N = [t for i in sorted(T) for t in T[i]]
+    json.dump(titry(k, W, N, fin, END), open(os.path.join(out, k + ".json"), "w", encoding="utf8"), ensure_ascii=False)
+    print("готово:", os.path.join(out, k + ".wav"))
+
+
+def titry(k, W, N, fin, END, vr=lambda t: t):
+    """Титры: те же строки, новые начала слов N; vr — время картинки во время ролика."""
     sys.path[:0] = [MY, os.path.join(MY, "..", "d4"), os.path.join(MY, "..", "d3"), os.path.join(MY, "..")]
     import importlib
 
     import go
 
-    N = [t for i in sorted(T) for t in T[i]]
     flat, L_, j = [norm(w) for _, w in W], [], 0
     for ws, end in importlib.import_module(k).TITLES:
         if j < len(flat) and norm(ws[0][0]) == flat[j]:
@@ -224,15 +235,14 @@ def main():
             i = W[j - 1][0]
             L_.append([q, None if j < len(W) and W[j][0] == i or i not in fin else round(fin[i] + 0.1, 3), i])
         else:
-            L_.append([[[w, t] for w, t in ws], end, -1])  # титр без голоса
+            L_.append([[[w, vr(t)] for w, t in ws], vr(end), -1])  # титр без голоса
     assert j == len(flat), ("не все слова попали в титры", flat[j:])
     res = []
     for a, b in zip(L_, L_[1:] + [None]):
         nx = b[0][0][1] - 0.02 if b else END
         e = nx if a[1] is None else min(a[1], nx)
         res.append([a[0], round(max(e, a[0][-1][1] + 0.12), 3)])
-    json.dump(res, open(os.path.join(out, k + ".json"), "w", encoding="utf8"), ensure_ascii=False)
-    print("готово:", os.path.join(out, k + ".wav"))
+    return res
 
 
 if __name__ == "__main__":
