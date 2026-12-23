@@ -179,6 +179,10 @@ def init():
     im = r02.still()  # первый кадр участков: в него въезжает камера
     h, w = im.shape[:2]
     tx.add("next", w, h, lambda c: c.drawImage(pic(im), 0, 0), 1.0)
+    b = kto("shef")  # тот же договор позже: шеф стучит пальцем по подписи
+    old, b.look["tk"] = b.look.get("tk"), 1.0
+    b.tex(tx)
+    b.look.pop("tk") if old is None else b.look.update(tk=old)
     m = kto("max", 0)
     m.look["tk"] = 1.0
     m.tex(tx)

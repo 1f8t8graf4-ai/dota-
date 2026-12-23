@@ -319,8 +319,8 @@ class Kto(Man):
     def uvs(s, tx):
         k = id(tx)
         if k not in _TX.setdefault(s.name, {}):
-            x, y, z, _, _ = tx.r["лицо-" + s.name]
-            U = [np.stack([x + (-s.P0[:, 0] - s.fr[0]) * 1000 * z, y + (s.fr[1] - s.P0[:, 2]) * 1000 * z], 1)]
+            x, y, z, w, h = tx.r["лицо-" + s.name]
+            U = [np.stack([x + np.clip((-s.P0[:, 0] - s.fr[0]) * 1000, 1, w - 1) * z, y + np.clip((s.fr[1] - s.P0[:, 2]) * 1000, 1, h - 1) * z], 1)]
             for q in s.parts[1:]:
                 n = q[0]
                 if True:
