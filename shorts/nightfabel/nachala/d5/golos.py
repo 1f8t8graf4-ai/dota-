@@ -13,7 +13,7 @@ import numpy as np
 
 MY = os.path.dirname(os.path.abspath(__file__))
 R = 48000
-LO, HI, MAX = 0.93, 1.15, 1.24  # медленнее, быстрее, крайний случай
+LO, HI, MAX = [float(q) for q in os.environ.get("TEMPO", "1.0,1.1,1.24").split(",")]  # медленнее, быстрее, крайний случай
 EQ = "highpass=f=72,equalizer=f=150:t=q:w=1:g=2.2,equalizer=f=380:t=q:w=1.2:g=-1.8,equalizer=f=3400:t=q:w=1.1:g=2.4,treble=g=1.8:f=9000,deesser=i=0.25,acompressor=threshold=-21dB:ratio=3:attack=6:release=130:makeup=3,alimiter=limit=0.92"
 TEL = "highpass=f=380,lowpass=f=3000,equalizer=f=1500:t=q:w=1:g=5,acompressor=threshold=-24dB:ratio=5:attack=3:release=80:makeup=4,alimiter=limit=0.85"
 PHONE = {"n2t": {6}}  # фразы из телефонной трубки
@@ -159,16 +159,18 @@ def main():
             if e - j > best[1] - best[0]:
                 best = j, e
             j = max(e, j + 1)
-        if best[1] - best[0] >= 4:
+        tel = (i + 1 in PHONE.get(k, ())) != (i in PHONE.get(k, ()))  # на стыке «голос — трубка» режем всегда
+        if best[1] - best[0] >= 4 or tel and best[1] > best[0]:
             cut[i][1], cut[i + 1][0] = (u + best[0]) / 100 + 0.05, (u + best[1]) / 100 - 0.03
             if cut[i][1] > cut[i + 1][0]:
                 cut[i][1] = cut[i + 1][0] = 0.5 * (cut[i][1] + cut[i + 1][0])
-        elif P[i + 1][1] - P[i][2] < 0.25:
+        elif P[i + 1][1] - P[i][2] < 0.25 and not tel:
             glue.add(i)
         else:
             cut[i][1] = cut[i + 1][0] = (u + int(np.argmin(dB[u:v]))) / 100
     y, T, fin = np.zeros(int(END * R) + R), {}, {}
     print(" №   запись   место   темп  слова уходят на")
+    busy = 0.0  # докуда говорит прошлая фраза
     for i, (s, a, b) in enumerate(P):
         if i - 1 in glue:
             continue
@@ -176,6 +178,7 @@ def main():
         while z in glue:
             z += 1
         c0, c1 = cut[i][0], cut[z][1]
+        a = min(max(a, busy + 0.03), a + 0.2)  # прошлая не успела — ждём, но не дольше 0,2 с
         s, b, I_ = " ".join(P[j][0] for j in range(i, z + 1)), P[z][2], [w for j in range(i, z + 1) for w in I[j]]
         L, Lt = c1 - c0, b - a
         slot = (P[z + 1][1] if z + 1 < len(P) else END - 0.08) - a - 0.05
@@ -194,7 +197,7 @@ def main():
         j = int(a * R)
         y[j : j + len(v)] += v[: len(y) - j]
         T[i] = [max(a, a + (st[w] - c0) / q) if w != I_[0] else a for w in I_]
-        fin[z] = a + L / q
+        fin[z] = busy = a + L / q
         old = np.concatenate([M["W"][j] for j in range(i, z + 1)])
         dev = f"{np.abs(old - T[i]).max():.2f} с"
         print(f"{i:2d}  {c0:6.2f}–{c1:6.2f}  {a:6.2f}–{a + L / q:6.2f}  {q:.2f}  {dev}  {s[:44]}{'   <<< длинно' if L / q > slot + 0.02 else ''}")
