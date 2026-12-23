@@ -144,12 +144,20 @@ def kadry(k, out, mp4, wav, parts):
             yield k, i / 30, j / 30, q
             j += 1
 
-    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{T.W}x{T.H}", "-r", "30", "-i", "-", "-i", wav, "-vf", "scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", os.environ.get("CRF", "17"), "-maxrate", "6000k", "-bufsize", "14000k", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", mp4], stdin=subprocess.PIPE)
+    # своё имя у каждой сборки: 23.12 два запуска писали в один файл, и ролик вышел битым
+    tmp = "%s.%d.mp4" % (mp4[:-4], os.getpid())
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{T.W}x{T.H}", "-r", "30", "-i", "-", "-i", wav, "-vf", "scale=1080:1920:flags=lanczos:out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-crf", os.environ.get("CRF", "17"), "-maxrate", "6000k", "-bufsize", "14000k", "-preset", "medium", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", tmp], stdin=subprocess.PIPE)
     with Pool(3) as p:
         for q in p.imap(odin, frames(), 2):
             ff.stdin.write(q)
     ff.stdin.close()
-    print("готово", mp4, n, "кадров", ff.wait())
+    r = ff.wait()
+    e = subprocess.run(["ffmpeg", "-v", "error", "-i", tmp, "-f", "null", "-"], stderr=subprocess.PIPE).stderr
+    m = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-count_packets", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", tmp], stdout=subprocess.PIPE).stdout
+    if r or e or abs(int(m or 0) - n) > 2:
+        sys.exit("ролик собрался битым, прежний не тронут: %s, код %s, кадров %s из %d, %s" % (tmp, r, m, n, e[:200]))
+    os.replace(tmp, mp4)
+    print("готово и проверено", mp4, n, "кадров")
 
 
 def odin(a):
