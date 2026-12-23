@@ -2,7 +2,7 @@
 
 python titry.py модуль выход.mp4 звук.wav кусок1.mp4 [кусок2.mp4 …]
 
-Куски считает go.py с NOCAP=1. TITLES берутся из модуля или, если задано WORDS, из json: [[[["слово", начало], …], конец], …].
+Кусок с «@N» на конце — только первые N кадров (z_16.mp4@159). Куски считает go.py с NOCAP=1. TITLES берутся из модуля или, если задано WORDS, из json: [[[["слово", начало], …], конец], …].
 Если в модуле есть svet(картинка BGR 0…1, время), она правит свет готового кадра до титров.
 Переменные: CRF (15), OUT (1080), FROM/TO — секунды, если нужен только кусок.
 """
@@ -45,14 +45,17 @@ def main():
     def frames():
         i = 0
         for p in parts:
+            p, _, m = p.partition("@")
+            m = i + int(m) if m else 1 << 60
             d = subprocess.Popen(["ffmpeg", "-v", "error", "-i", p, "-vf", "scale=in_color_matrix=bt709:in_range=tv", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
             while True:
                 q = d.stdout.read(W * H * 3)
-                if len(q) < W * H * 3:
+                if len(q) < W * H * 3 or i >= m:
                     break
                 if a <= i / FPS < b:
                     yield k, i / FPS, q
                 i += 1
+            d.stdout.close()
             d.wait()
             print(os.path.basename(p), "до кадра", i, flush=True)
 
