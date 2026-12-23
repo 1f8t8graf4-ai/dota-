@@ -23,6 +23,22 @@ sys.path.insert(0, HERE)
 from go4 import *
 from okno import Layer
 
+NOSH = set()  # из чего тень не падает: потёки краски на лице и прочее тонкое, что лежит вплотную
+_depth, _shot, _G = go4.r5.depth, go4.r5.Shot.go, [None]
+
+
+def _dep(X, Y, Q, T, Z):
+    g = _G[0]
+    _depth(X, Y, Q, T if g is None or not NOSH else T[~np.isin(g, list(NOSH))], Z)
+
+
+def _go(s, view, X, *a, **k):
+    _G[0] = X[3] if len(X[3]) == len(X[2]) else None
+    return _shot(s, view, X, *a, **k)
+
+
+go4.r5.depth, go4.r5.Shot.go = _dep, _go
+
 
 class Far(Layer):
     """Дальний план не в фокусе: soft — радиус в точках кадра 1080, dim — сколько света оставить, grade(картинка, масштаб) — свет поверх."""

@@ -25,9 +25,10 @@ def torso_open(bottom=0.785):
     return _G["open"]
 
 
-def stoit(X, tx, M, who="vadim", suit="navy", arms=(), tilt=0.0, eyes="plea", mouth="callM", jaw=3.0, nod=0.0, turn=0.0, roll=0.0, leg=True, twist=0.0, shape=None, CH=None, hk=1.0, vorot=True):
+def stoit(X, tx, M, who="vadim", suit="navy", arms=(), tilt=0.0, eyes="plea", mouth="callM", jaw=3.0, nod=0.0, turn=0.0, roll=0.0, leg=True, twist=0.0, shape=None, CH=None, hk=1.0, vorot=True, kist=None):
     """Человек. arms — [(сторона, запястье в осях M, пальцы, тыл кисти, поза, локоть)]. Возвращает корпус и голову.
-    vorot=False — крупный план спереди: стоячий ворот общего корпуса не нужен, он торчит из-за нарисованного."""
+    vorot=False — крупный план спереди: стоячий ворот общего корпуса не нужен, он торчит из-за нарисованного.
+    kist — где обрезать запястье внутри рукава (метры от сгиба): в сильно согнутой руке оно вылезает сквозь ткань."""
     C = {F.SUIT["navy"]: SLV.get(suit, SLV["navy"])}
     if leg:
         X.add(F.legs("navy", 0.0), M, C)
@@ -44,7 +45,11 @@ def stoit(X, tx, M, who="vadim", suit="navy", arms=(), tilt=0.0, eyes="plea", mo
         g = Geo()
         for s, W_, f, b, pose, pole in arms:
             w = (i @ np.array([*W_, 1.0]))[:3]
+            whole = F.handmesh
+            if kist is not None:
+                F.handmesh = lambda p: (np.stack([(v := whole(p)[0])[:, 0], np.maximum(v[:, 1], -kist), v[:, 2]], 1), *whole(p)[1:])
             F.arm(g, s, tuple(w), "navy", None if f is None else i[:3, :3] @ un(f), None if b is None else i[:3, :3] @ un(b), pose, pole)
+            F.handmesh = whole
         X.add(g.done(), U, C)
     return U, H_
 

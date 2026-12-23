@@ -121,7 +121,7 @@ def vadim8(X, t, tilt, eyes, mouth, W_, jaw=0.0, nod=0.0, turn=0.0, roll=0.0):
     A_ = []
     for s, p in zip((1, -1), W_):  # правая рука слева на картинке
         A_.append((s, tuple((i @ np.array([*p, 1.0]))[:3]), (s * -0.10, 1, -0.16), (0, 0.16, 1.0), "relax", (0.42, -0.75, -0.6)))
-    return stoit(X, V5.atlas(), M, "vadim", "club", A_, tilt=tilt, eyes=eyes, mouth=mouth, jaw=jaw, nod=nod, turn=turn, roll=roll, vorot=False)
+    return stoit(X, V5.atlas(), M, "vadim", "club", A_, tilt=tilt, eyes=eyes, mouth=mouth, jaw=jaw, nod=nod, turn=turn, roll=roll, vorot=False, kist=0.014)
 
 
 def s8b(t):

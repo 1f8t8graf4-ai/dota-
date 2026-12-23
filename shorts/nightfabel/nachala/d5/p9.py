@@ -4,6 +4,7 @@ from p8 import *
 from kab import _K
 import geroi as G
 from kab import FLOORK, MAHS
+from go import NOSH
 
 TR = s_(26) - 0.12
 JY = s_(26, 2) - 0.10  # «Юля»: поднимается за спинами
@@ -19,6 +20,8 @@ END9 = 63.5667
 
 PAINT = mat2("ff4438", "d81c2c", "6c0c28", "26040f", "fff0e8", "b02040", hard=0, line=0.7, hiw=1.2)
 PAINTL = lum("ff8a78", 0.15)
+PAINTH = mat2("ff4438", "d81c2c", "6c0c28", "26040f", "fff0e8", "b02040", hard=0, line=0.71, hiw=1.2)  # на голове: тень от неё не падает, иначе чернеет всё лицо
+NOSH.add(PAINTH)
 CLOTH9 = mat2("fffaf0", "ded6ee", "7c78b8", "2a285c", "ffffff", "aeb2ee", hard=0, line=0.6, hiw=0.3)
 PLATE9 = mat2("ffffff", "dcdcf4", "7c80c0", "2a2c5c", "ffffff", "b0b8f4", hard=0, line=0.6, hiw=1.0)
 WALLR = mat2("84404c", "562a46", "281434", "10081a", "ffb088", "643c5c", hard=0, line=0.5, hiw=0.3)
@@ -217,8 +220,9 @@ def glaze(kind, k):
         r = R(z0 - V * l_) + 0.010 - 0.006 * np.clip((V - 0.8) / 0.2, 0, 1) ** 2
         P = np.stack([cx + r * np.cos(A), cy + r * sq * np.sin(A), z0 - V * l_], -1)
         N = np.stack([np.cos(A), np.sin(A), 0.25 - 0.6 * V], -1)
-        wheels.grid(g, P, N, PAINT)
-        g.lathe([(R(z0) + 0.010, 0), (R(z0) * 0.75, top * 0.62), (R(z0) * 0.4, top * 0.92), (0, top)], PAINT, T_(cx, cy, z0) @ S_(1, sq, 1), 48)
+        m = PAINTH if kind in ("head", "bald") else PAINT
+        wheels.grid(g, P, N, m)
+        g.lathe([(R(z0) + 0.010, 0), (R(z0) * 0.75, top * 0.62), (R(z0) * 0.4, top * 0.92), (0, top)], m, T_(cx, cy, z0) @ S_(1, sq, 1), 48)
 
     if kind == "head":  # в осях головы дамы и господина
         drip(lambda z: 0.118 * np.sqrt(np.clip(1 - ((z - 0.055) / 0.125) ** 2, 0.05, 1)), 0.112, 11, 0.05, 0.15, 0.052, 0, 0.012, 1.08)
@@ -424,7 +428,7 @@ def rich(X, t, who, n):
     j = exp(-max(0, n) * 3.0) * sin(max(0, n) * 24) if n > 0 else 0.0
     M = T_(x, y, -0.315 + 0.05 * io_(n, 0, 0.08) * (1 - io_(n, 0.3, 0.9)) + 0.010 * j) @ R_("z", -7 * q)
     X.add(coat(who), M)
-    H_ = M @ T_(0, -0.012, 1.708) @ R_("z", (15 * q * (1 - io_(n, -0.4, -0.15)) - 7 * q * io_(n, -0.4, -0.15)) + 5 * j) @ R_("x", 9 * io_(n, 0, 0.1) * (1 - io_(n, 0.4, 0.9))) @ R_("y", 4 * j) @ S_(BIG)
+    H_ = M @ T_(0, -0.012, 1.708) @ R_("z", mix(15, 9, io_(n, -0.4, -0.15)) * q + 5 * j) @ R_("x", 9 * io_(n, 0, 0.1) * (1 - io_(n, 0.4, 0.9))) @ R_("y", 4 * j) @ S_(BIG)
     e = "calm" if n < -0.35 else "wide" if n < -0.02 else "shut" if n < 0.95 else "wide"
     m = "shut" if n < -0.02 else "yell" if n < 1.3 else "shut"
     X.add(G.L.head(tx, who, e, m + "M", 5.0 if m == "yell" else 0.0), H_)
@@ -439,6 +443,8 @@ def rich(X, t, who, n):
     if n > 0.0:
         d = io_(n, 0.0, 1.5) ** 0.7
         X.add(glaze("head" if who == "lady" else "bald", d), H_), X.add(glaze(who, d), M)
+        if who == "mister":  # краска закрыла светлый лоб, без подсветки лицо кажется чёрным
+            X.light((x - 0.05, y - 0.40, 1.40), "ffe0c0", 0.6, 1.5 * io_(n, 0, 0.25))
     return M, H_
 
 

@@ -415,9 +415,10 @@ def scene(f="bag5.npz", spp=48, pct=50):
     brass = metal("brass", "d8a24a", 0.24, 0.09)
     seat((cog, cog, thr, pip))
     M = T_(0.012, -0.028, 0.004) @ R_("z", -11) @ R_("x", 3)
+    was = set(bpy.data.objects.keys())
     bag(d["bag"], (choc, choc, lining, thr2, brass, choc), M)
     P = money(d["pile"], paper_mats(), M)
-    return d, M, P
+    return [o for o in bpy.data.objects if o.name not in was], M, P
 
 
 def lights():
@@ -433,6 +434,54 @@ def lights():
     return k, f, r, w
 
 
+# ------------------------------------------------------------ в движении: машина едет, фонари проезжают мимо окна
+LAMPS = [(-0.10, 1.75), (1.42, 3.30)]  # когда фонарь появляется спереди и уходит назад
+BUMP = [(1.62, 1.0), (2.62, 0.55)]  # кочки: когда и насколько сильно
+
+
+def lampa(t, i):
+    """Место фонаря i и доля света в момент t."""
+    a, b = LAMPS[i]
+    u = cl((t - a) / (b - a))
+    return (-1.55, -1.75 + 2.35 * u, 1.42), io_(u, 0.02, 0.34) * (1 - io_(u, 0.78, 1.0))  # едет спереди назад
+
+
+def kochka(t, k=1.0):
+    """Подскок сумки на кочке: метры вверх и крен в градусах."""
+    z = r = 0.0
+    for t0, f in BUMP:
+        n = t - t0
+        if n > 0:
+            e = math.exp(-7.5 * n)
+            z += 0.016 * f * k * abs(math.sin(n * 13.0)) * e
+            r += 1.5 * f * k * math.sin(n * 17.0) * e
+    return z, r
+
+
+def edem(L, bagobs, P):
+    """Что движется: свет фонаря, сумка на кочках, верхние пачки подскакивают сильнее."""
+    e = bpy.data.objects.new("vsya", None)
+    obsh.sc.collection.objects.link(e)
+    up = bpy.data.objects.new("verh", None)
+    obsh.sc.collection.objects.link(up)
+    tops = sorted({i for i, _ in P}, key=lambda i: -max(o.matrix_world.translation.z for j, o in P if j == i))[:7]
+    pile = {o.name: i for i, o in P}
+    for o in bagobs:
+        o.parent = up if pile.get(o.name) in tops else e
+
+    def me(k):
+        def f(t):
+            z, r = kochka(t, k)
+            return T_(0, 0, z) @ R_("y", r)
+        return f
+
+    out = [(e, me(1.0)), (up, me(1.75))]
+    for i in range(len(LAMPS)):
+        o = L[0] if i == 0 else area("lamp%d" % i, (-1.55, -0.55, 1.42), (0.03, 0.0, 0.20), (0.16, 0.16), 60, "ffa562", spread=100)
+        out += [(o, lambda t, i=i: aim_m(lampa(t, i)[0], (0.03, 0.0, 0.20))), (o.data, lambda t, i=i: dict(energy=62 * lampa(t, i)[1] + 0.01))]
+    return out
+
+
 def cam(t):
     k = io_(t, 0.0, 3.3)
     E = mix((0.12, -0.86, 0.86), (0.05, -0.66, 0.88), k) + shake(t, 3, 0.0016)
@@ -442,8 +491,9 @@ def cam(t):
 
 if __name__ == "__main__":
     a = args()
-    scene(os.environ.get("BAG", "bag5.npz"), int(os.environ.get("SPP", "48")), int(os.environ.get("PCT", "50")))
-    lights()
+    B_, _, P = scene(os.environ.get("BAG", "bag5.npz"), int(os.environ.get("SPP", "48")), int(os.environ.get("PCT", "50")))
+    L = lights()
     c = camera(31)
-    shot(c, cam, 0, DUR)
+    shot(c, cam, 0, DUR, others=edem(L, B_, P) if os.environ.get("EDEM") else ())  # EDEM=1 — в движении, иначе неподвижный кадр
+    obsh.sc.cycles.use_animated_seed = bool(os.environ.get("EDEM"))  # в движении зерно должно меняться, иначе прилипает к экрану
     run(a)

@@ -331,6 +331,8 @@ def pile(X, tx, M, open_=None, fit=None, name=os.environ.get("KUCHA", "kucha")):
     """Гора пачек. open_(x) 0..1 — насколько разошлась молния; fit(m, полуразмеры) — подвинуть пачку, чтобы она не проткнула кожу."""
     for i, m in enumerate(places(name)):
         m = m.copy()
+        if m[2, 2] < 0:  # упала вниз лицом: та же коробка, но лицом вверх — у пачки нет дна, и снизу текст был бы зеркальным
+            m = m @ T_(0, 0, BH) @ R_("x", 180)
         if open_ is not None:
             k = float(open_(m[0, 3]))
             q = 1 - k  # прижатая лежит ровнее

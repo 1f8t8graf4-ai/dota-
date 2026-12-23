@@ -310,6 +310,17 @@ LOOSE = [((-0.10, 0.02, 0.23), (-0.31, 0.83, -16), 0.30, 1.00, 0), ((0.12, 0.04,
          ((0.18, 0.0, 0.23), (0.43, 0.70, -34), 0.33, 1.10, 0), ((-0.05, 0.05, 0.23), (-0.47, 0.62, 21), 0.46, 0.70, 2), ((0.08, 0.0, 0.24), (0.17, 0.66, -9), 0.50, 1.15, 1)]
 
 
+def lezhit(g, M, d):
+    """Купюра ложится на спинку: ни одна точка не уходит в кожу глубже зазора d, изнанка — под лицом."""
+    v = g["V"] @ M[:3, :3].T + M[:3, 3]
+    v[:, 1] = np.minimum(v[:, 1], z2.spinka(v[:, 2]) - d + 0.0010 * (np.arange(len(v)) >= len(v) // 2))
+    P = v.reshape(2, 25, 5, 3)
+    n = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=2))
+    n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-9)
+    n[1] *= -1
+    return dict(V=v, N=n.reshape(-1, 3))
+
+
 def salon(t):
     """Одним ходом: сумка — рывок — окно, в котором Вадим всё меньше, — утро — телефон на деньгах."""
     d, who = night.street(), people()
@@ -373,7 +384,7 @@ def salon(t):
             Q = np.array([x_ + 0.02 * sin(1.7 * w + i) * min(1.0, w), 0.175 + 0.17 * s_ + 0.012 * sin(pi * s_), -0.01 + 0.50 * s_]) + np.array([0, -0.947, 0.322]) * (0.004 + 0.0006 * i)
             P = np.array(p) * (1 - e_) + Q * e_ + np.array([0, -0.05, 0.13]) * 4 * e_ * (1 - e_)
             g_ = (1 - e_) ** 1.2 * (-1) ** i
-            N_.add(D.loose(tx, k_), BT @ T_(*P) @ R_("x", 71.2 - 330 * g_) @ R_("z", al + 200 * g_ + 9 * sin(0.8 * w + 2 * i) * min(1.0, w)))
+            N_.add(D.loose(tx, k_), BT, **lezhit(D.loose(tx, k_), T_(*P) @ R_("x", 71.2 - 330 * g_) @ R_("z", al + 200 * g_ + 9 * sin(0.8 * w + 2 * i) * min(1.0, w)), 0.0035 + 0.0006 * i))
     if day:
         N_.light(pt3(0.05, 0.30, 0.75), "ffc27a", 1.3, 0.42)
         N_.light(pt3(-0.7, -0.2, 0.60), "8fb4ff", 1.0, 0.28)
@@ -481,7 +492,7 @@ def salon(t):
         c.drawRect(skia.Rect.MakeWH(W, H), pt(sh=rad(540, 860, 1260, [C("050818", 0.0), C("050818", 0.0), C("180810" if day else "050818", 0.55 if day else 0.66)], [0, 0.46, 1])))
 
     far = Far(((zarya() if day else d["pl"]), X, v, ((-9, y - 8, 2), 26.0), None), soft=4.0 if day else 5.0, dim=0.96 if day else 0.82)
-    return [far, Near((pv, V_, v, sv, None), S=1024), glass, Near((pl, N_, v, sd, None), S=2048), Near((pu, U_, v, sd, None), S=256), over]
+    return [far, Near((pv, V_, v, sv, None), S=1024), glass, Near((pl, N_, v, sd, None), S=int(os.environ.get("TEN", 2048))), Near((pu, U_, v, sd, None), S=256), over]
 
 
 # ------------------------------------------------------------ то же боковое окно утром: следы ладоней
