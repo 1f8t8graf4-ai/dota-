@@ -122,7 +122,7 @@ def s4(t):
     )
     p.look((0.0, 0.95, mix(0.82, 0.98, u)), 0.8, roll=2)
     lep(X, t04._D["txs"], "shef", p, M, smile=0.2 + Q_(0.6 * u, 8), dn=0.1, lid=0.12)
-    X.light((-10.0, 14.0, 20.0), "ffdcb4", 44.0, 0.75)
+    X.light((-10.0, 14.0, 20.0), "ffdcb4", 46.0, 1.15)
     return pl, X, (E, A, f, r), ((0, 10.0, 4.0), 24.0), None
 
 

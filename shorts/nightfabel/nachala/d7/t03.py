@@ -26,6 +26,35 @@ def sun(t):
     return 0.62 * sin(f * pi) ** 0.6, 0.7 * max(0.0, 1 - min(f, 1 - f) / 0.22), f * pi
 
 
+DELO = [mat2(a, b, "1c1838", "0a0818", h, "5c5c8c", hiw=0.4, line=0.8) for a, b, h in (("b83c44", "842840", "ffb0a0"), ("4c74b8", "34508c", "bcd4ff"), ("3c8474", "285c5c", "a8ecd4"), ("c89048", "986040", "ffe4a8"), ("6c5ca0", "4a3e7c", "ccc0ff"))]
+LISTY = mat2("ece6dc", "c8c2cc", "6c6898", "242448", "ffffff", "9a94b8", hiw=0.2, line=0.4)
+PILE = [((-5.75, 1.2), 5.0, 21), ((5.95, 1.6), 5.0, 22), ((-5.15, -4.6), 3.0, 23)]  # стопки по краям стола: где, сколько дел, зерно
+
+
+def piles(X, t):
+    """Дела копятся: с каждой неделей на стопки по краям падает ещё по папке."""
+    drop = [a for a, _ in WEEK[1:]]
+    a0, a1 = ON + 0.10, T5 - 0.15
+    for j, ((x, y), n, seed) in enumerate(PILE):
+        q = rnd(seed)
+        z = 0.0
+        for i in range(int(n)):
+            w, h, d, a = q.uniform(3.1, 3.5), q.uniform(4.0, 4.4), q.uniform(0.42, 0.70), q.uniform(-13, 13)
+            m = DELO[int(q.integers(0, 5))]
+            dx, dy = q.uniform(-0.18, 0.18, 2)
+            t0 = mix(a0, a1, (i + 0.33 * j) / n)
+            k = in_(t, t0 - 0.24, t0, 1.7)
+            if k > 0:
+                g = Geo()
+                M = T_(x + dx, y + dy, z + 9.0 * (1 - k) + 0.16 * abs(sin(max(0.0, t - t0) * 14)) * exp(-max(0.0, t - t0) * 10)) @ R_("z", a) @ R_("x", -14 * (1 - k))
+                g.box((0, 0, 0.05), (w, h, 0.09), m, M, ch=0.03)
+                g.box((0.05, 0, d / 2), (w - 0.16, h - 0.14, d - 0.12), LISTY, M)
+                g.box((0, 0, d - 0.04), (w, h, 0.09), m, M, ch=0.03)
+                g.box((-w / 2, 0, d / 2), (0.10, h, d), m, M, ch=0.03)
+                X.add(g.done())
+            z += d
+
+
 def s1(t):
     d, q = r03.clock_()
     X = Heap()
@@ -79,6 +108,8 @@ def s1(t):
             g = Geo()
             g.tube([(x, y, z + 0.6), (x * 0.9, y, z + 9)], 0.018, r03.WEBM, 5)
             X.add(g.done()).add(r03.spider(t), T_(x, y, z) @ R_("z", 14 * sin(t * 2.6)))
+    if t > ON:
+        piles(X, t)
     X.light((-5.5, 1.0, 9.0), "ffd8a0", 17.0, 0.40 * (1 - 0.6 * u), (0.42, 0.05, -0.90), 0.45)
     k = io_(t, ON - 0.18, ON + 0.42)
     j = io_(t, ON + 0.4, T5)

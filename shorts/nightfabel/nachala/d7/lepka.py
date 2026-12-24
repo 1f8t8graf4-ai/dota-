@@ -36,6 +36,13 @@ MTH = mat2("5c2a2c", "3c181c", "240c14", "18080c", "5c2a2c", "3c181c", hard=2, h
 OPB = mat2("3c2a30", "1c1218", "0c070e", "060308", "e8c8a8", "3c2428", hard=2, hiw=0.9, line=0.3)
 GLD7 = mat2("ffd890", "c08c48", "543820", "2a1810", "fff4d0", "a06c38", hard=2, hiw=0.9, line=0.2)
 BTN = mat2("3c4468", "1c2240", "0a0c20", "040510", "a0b0e0", "2c3258", hard=2, hiw=0.8, line=0.4)
+WI7 = mat2("8a3a50", "561c34", "1e0a1c", "0c040c", "e0a0a8", "682c40", hard=2, hiw=0.14, line=0.35)
+WI7D = mat2("94425a", "5e223a", "220c20", "0c040c", "e8a8b0", "6e3048", hard=2, hiw=0.18, line=0.35)
+WI7E = mat2("c07888", "8c4458", "34142c", "140814", "f0c0c8", "8c4458", hard=2, hiw=0.2, line=0)
+TN7 = mat2("34406c", "1c2446", "0a0c20", "040510", "98a8dc", "2c3860", hard=2, hiw=0.30, line=0.4)
+TN7S = mat2("e8c890", "b08c54", "54382c", "1c1018", "fff0d0", "b08c54", hard=2, hiw=0.2, line=0)
+BRG = mat2("8c848c", "544c58", "221c2a", "0c0812", "d8d0d0", "544c58", hard=2, hiw=0.3, line=0.35)
+WEAR = {"shef": (SU7, SU7D, SU7E, TI7, TI7S, HR7, None), "boss": (WI7, WI7D, WI7E, TN7, TN7S, HR7G, BRG)}
 _M = {}
 
 
@@ -59,6 +66,17 @@ UN, KX, KZ = 0.0104, 0.970, 1.048  # единица лепки в метрах, 
 PROF = np.array([(-12.2, .03, .03, -5), (-11.82, 3.8, 4.35, -4.58), (-11.25, 4.82, 5.92, -3.18), (-10, 6.38, 7.69, -1.47), (-9.57, 7.38, 8.52, -.65), (-7, 8.36, 8.96, -.24), (-4.3, 8.41, 9.34, .1), (-1.6, 8.47, 9.49, .18), (.4, 8.01, 9.83, .41), (3.75, 8.26, 10.06, .53), (7.13, 7.89, 9.48, .69), (9, 7.29, 8.16, .83), (10, 6.44, 7.27, .92), (11.3, 4.93, 5.59, .77), (12.2, 2.1, 2.6, .6), (12.45, .02, .02, .55)])
 SQ = 2.61
 Gs = lambda s: np.exp(-s * s)
+FORMS = {
+    "shef": dict(KIND="shef", PROF=PROF, SQ=SQ, KX=KX, KZ=KZ, HLN=0.0),
+    # босс из Парижа — своя форма: лицо длиннее и суше, скулы, впалые щёки, залысины
+    "boss": dict(KIND="boss", PROF=np.array([(-12.2, .03, .03, -5), (-11.82, 2.9, 4.1, -4.5), (-11.25, 4.0, 5.8, -3.2), (-10, 5.35, 7.55, -1.55), (-9.0, 6.25, 8.35, -.75), (-7, 7.25, 8.9, -.24), (-4.3, 7.95, 9.34, .1), (-1.6, 8.40, 9.49, .18), (.4, 8.05, 9.83, .41), (3.75, 8.30, 10.06, .53), (7.13, 7.85, 9.48, .69), (9, 7.15, 8.16, .83), (10, 6.25, 7.2, .92), (11.3, 4.7, 5.5, .77), (12.2, 2.0, 2.5, .6), (12.45, .02, .02, .55)]), SQ=2.28, KX=0.935, KZ=1.085, HLN=1.15),
+}
+KIND, HLN = "shef", 0.0
+
+
+def use(k):
+    """Какую голову сейчас лепим."""
+    globals().update(FORMS[k])
 
 
 def wl(x, y, z):
@@ -79,7 +97,10 @@ def prof7(z):
 
 def relief(x, z):
     u, G = np.abs(x), Gs
-    return (1.13 * G((u - 3.42) / 2.0) * G((z - .2) / 1.32) - 1.1 * G((u - 3.4) / 2.6) * G((z - 2.03 + .09 * u) / .92) - .8 * G((u - 4.52) / 2.25) * G((z + 2.25) / 1.85)
+    own_ = 0.0
+    if KIND == "boss":
+        own_ = .62 * G((u - 5.3) / 1.7) * G((z + 5.6) / 1.9) - .30 * G((u - 5.4) / 1.5) * G((z + 2.1) / 1.0) - .55 * G(u / .95) * G((z + .6) / 1.7) - .35 * G(u / 1.1) * G((z + 3.2) / .9)
+    return own_ + (1.13 * G((u - 3.42) / 2.0) * G((z - .2) / 1.32) - 1.1 * G((u - 3.4) / 2.6) * G((z - 2.03 + .09 * u) / .92) - .8 * G((u - 4.52) / 2.25) * G((z + 2.25) / 1.85)
             - 1.04 * G((u - 5.0) / 2.1) * G((z + 7.13) / 2.39) - .9 * G(u / 3.5) * G((z + 5) / 2.09) - 1.02 * G(u / 3.48) * G((z + 9.3) / 1.52) - .38 * G(u / 3.14) * G((z + 6.46) / 1.1)
             - 1.91 * G(u / 1.10) * G((z + 1) / 3.08) - 2.34 * G(u / 1.35) * G((z + 2.92) / .98) - .94 * G((u - 1.42) / .64) * G((z + 3.2) / .67)
             + .20 * G((u - 2.48 + (z + 4.0) * .46) / .37) * G((z + 4.85) / 2) + .34 * G((z + 7.86) / .44) * G(u / 2.63) - .45 * G((z + 1.24 + .05 * x) / .61) * G((u - 3.51) / 1.96) - .12 * G((u - .38) / .21) * G((z + 4.6) / .7))
@@ -158,7 +179,8 @@ LINES = [
 ]
 
 
-def faceart(c):
+def faceart(c, kind="shef"):
+    KX, KZ = FORMS[kind]["KX"], FORMS[kind]["KZ"]
     c.save()
     c.translate(10, 15)
     c.scale(1, -1)
@@ -205,6 +227,7 @@ def poly(P):
 
 def art7(tx):
     tx.add("lic7", 20, 30, faceart, 46)
+    tx.add("licb", 20, 30, lambda c: faceart(c, "boss"), 46)
 
 
 def frontuv(tx, name, w, h):
@@ -240,12 +263,12 @@ def orb7(g, c, r, m, rot=(0, 0, 0), M=None, n=20):
 
 def head7(tx):
     """Череп, лицо, уши и шея."""
-    k = ("h", id(tx))
+    k = ("h", id(tx), KIND)
     if k not in _M:
         g = Geo()
         a, z = np.meshgrid(np.linspace(-pi, pi, 181), np.linspace(-12.19, 12.44, 171), indexing="ij")
         P = wl(*pp(a, z))
-        sheet(g, P, SK7, frontuv(tx, "lic7", 20, 30)(P), out=(0, 0, 0), wrap=True)
+        sheet(g, P, SK7, frontuv(tx, "lic7" if KIND == "shef" else "licb", 20, 30)(P), out=(0, 0, 0), wrap=True)
         for s in (-1, 1):
             orb7(g, (s * 8.46, -.08, -1.3), (1.32, 1.27, 2.53), SK7H, (.08, s * .18, -s * .2))
             orb7(g, (s * 8.73, -1.064, -1.26), (.72, .22, 1.53), SK7E, (.07, s * .27, -s * .26))
@@ -333,7 +356,7 @@ def mouth7(smile=0.0, op=0.0):
 
 
 def hairpt(a, v):
-    h = 8.12 - .66 * Gs(a / .37) + .24 * np.sin(a * 5 + .16) - 7.17 / (1 + np.exp(-19 * (np.abs(a) - 1.088))) - 4.5 / (1 + np.exp(-9 * (np.abs(a) - 1.84)))
+    h = 8.12 + HLN * (.35 + .65 * Gs((np.abs(a) - .62) / .30)) - .66 * Gs(a / .37) + .24 * np.sin(a * 5 + .16) - 7.17 / (1 + np.exp(-19 * (np.abs(a) - 1.088))) - 4.5 / (1 + np.exp(-9 * (np.abs(a) - 1.84)))
     z = h + (12.44 - h) * np.sin(v * pi * .5)
     x, y, z = pp(a, z)
     f = np.sin(pi * v) * Gs(a / .92)
@@ -342,7 +365,7 @@ def hairpt(a, v):
 
 def hair7(m=HR7, l=HRL):
     """Волосы: гладкая шапка с ровным краем, поверх мягкие пряди набок и несколько светлых волосков."""
-    k = ("hr", m)
+    k = ("hr", m, KIND)
     if k not in _M:
         g = Geo()
         u, v = np.meshgrid(np.linspace(-pi, pi, 161), np.linspace(0, 1, 37), indexing="ij")
@@ -364,7 +387,21 @@ def hair7(m=HR7, l=HRL):
             a = -1.00 + 2.0 * j / 8
             tube7(g, on(a - .62 * t, .016 + t * .954, -.62), .95, w, m, n=34, k=16)
         for a, b, o in ((-.62, .9, 1.0), (-.30, .8, .8), (.02, .95, 1.0), (.10, .5, .7), (.40, .85, .9), (.74, .7, .7)):  # светлые волоски
-            tube7(g, on(a - .62 * t * b, .03 + t * b, (.50 if o > .85 else .44)), .070, w * o, l, n=34, k=6)
+            tube7(g, on(a - .62 * t * b, .03 + t * b, (.36 if o > .85 else .30)), .070, w * o, l, n=34, k=6)
+        _M[k] = g.done()
+    return _M[k]
+
+
+def usy7(m=None):
+    """Тонкие седые усы: два мазка от середины и несколько волосков поверх."""
+    k = ("us", KIND)
+    if k not in _M:
+        g = Geo()
+        for s in (-1, 1):
+            Q = [(s * .10, -5.02, .55), (s * .85, -5.02, .95), (s * 2.0, -5.32, .85), (s * 3.05, -5.95, .50), (s * 3.65, -6.62, .05)]
+            trace(g, Q, .56, m or HR7G, off=-.12, n=30, k=12)
+            for d in (-.22, .02, .24):
+                trace(g, [(x, z + d * w, w) for x, z, w in Q], .055, HRL, off=.40, n=30, k=5)
         _M[k] = g.done()
     return _M[k]
 
@@ -524,7 +561,7 @@ def hmap():
     return lambda x, z: _M["hm"](np.stack([x, z], -1))
 
 
-def lapels(m):
+def lapels(m, edge=SU7E):
     """Лацканы и ворот пиджака: выпуклые накладки с толстым краем и ступенькой."""
     g = Geo()
     f = hmap()
@@ -565,7 +602,7 @@ def lapels(m):
             N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
             N = np.where(N[..., 1:2] < 0, -N, N)
             E = np.concatenate([P[0, 3:-1], P[1:, -1]], 0) if part else np.concatenate([P[2:, -1], P[-1, ::-1][1:-3]], 0)
-            F.limb(g, E + [0, 0.0006, 0], [(0.0010, 0.0010)] * len(E), SU7E, n=len(E), k=5)
+            F.limb(g, E + [0, 0.0006, 0], [(0.0010, 0.0010)] * len(E), edge, n=len(E), k=5)
             wheels.grid(g, P, N, m), wheels.grid(g, P[::-1], N[::-1], m)
             for E, d in ((e1, (s, 0.1, 0.1)), (e2, (0, 0.1, 1.0 if part == 0 else -1.0))):
                 Ne = np.zeros_like(E) + unit(np.array(d, "f8"))
@@ -573,7 +610,7 @@ def lapels(m):
     return g.done()
 
 
-def torso7(suit=SU7, tie=TI7, trim=SU7D):
+def torso7(suit=SU7, tie=TI7, trim=SU7D, edge=SU7E, stripe=TI7S):
     k = ("t", suit, tie)
     if k not in _M:
         a = kesh7("jack", lambda: mesh(fjack, (-0.30, -0.22, -0.62), (0.30, 0.26, 0.10), 0.0044, 0))
@@ -585,7 +622,7 @@ def torso7(suit=SU7, tie=TI7, trim=SU7D):
         for z in (VB - 0.012, VB - 0.105):
             y = surf(0.010, z) + 0.0125
             g.lathe([(0, 0.004), (0.0085, 0.004), (0.0100, 0.0025), (0.0100, 0)][::-1], BTN, T_(0.010, y, z) @ R_("x", -90), 20)
-        _M[k] = [dict(a, G=np.full(len(a["T"]), suit)), dict(b, G=np.full(len(b["T"]), SH7)), dict(c, G=np.full(len(c["T"]), tie)), collar7(), stripes7(), lapels(trim), g.done()]
+        _M[k] = [dict(a, G=np.full(len(a["T"]), suit)), dict(b, G=np.full(len(b["T"]), SH7)), dict(c, G=np.full(len(c["T"]), tie)), collar7(), stripes7(stripe), lapels(trim, edge), g.done()]
     return _M[k]
 
 
@@ -695,13 +732,17 @@ def headH(p):
     return A @ T_(*HO) @ S_(HS)
 
 
-def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0), hair=HR7, suit=SU7, tie=TI7, body=True, glasses=False, legs=False):
+def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0), body=True, glasses=False, legs=False):
     """Вылепленный человек в позе p. Возвращает матрицу головы."""
     m = kto(name)
+    use(name)
+    suit, trim, edge, tie, stripe, hair, brow = WEAR[name]
     X.add(hands7(m, tx, p), M)
     H = headH(p)
     X.add(head7(tx), M @ H).add(hair7(hair), M @ H).add(mouth7(smile, op), M @ H)
-    X.add(eyes7(gz, lid), M @ H).add(brows7(up, dn), M @ H)
+    X.add(eyes7(gz, lid), M @ H).add(brows7(up, dn, brow or BRW), M @ H)
+    if name == "boss":
+        X.add(usy7(), M @ H)
     if glasses:
         X.add(spec8(), M @ H)
     if body:
@@ -711,16 +752,17 @@ def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0)
         g = Geo()
         F.limb(g, [a, vlerp(c, (a + b) / 2, 0.35), vlerp(b, c, 0.35), b], [(0.071, 0.077), (0.070, 0.076), (0.070, 0.076), (0.068, 0.072)], SK7H, n=16, k=40, side=tuple(B[:3, 0]))
         X.add(g.done(), M)
-        for g in torso7(suit, tie):
+        for g in torso7(suit, tie, trim, edge, stripe):
             X.add(g, M @ B)
         for q, s in (("L", -1), ("R", 1)):
-            X.add(sleeve7(p.at("upperarm01." + q), p.at("lowerarm01." + q), p.at("wrist." + q), s, suit), M)
+            X.add(sleeve7(p.at("upperarm01." + q), p.at("lowerarm01." + q), p.at("wrist." + q), s, suit, trim), M)
     if legs:
         g = Geo()
         for q in "LR":
             a, b, c = (np.asarray(p.at(v + q)) for v in ("upperleg01.", "lowerleg01.", "foot."))
             F.limb(g, [a + [0, 0, 0.05], (a + b) / 2, b, (b + c) / 2, c], [(0.105, 0.115), (0.092, 0.100), (0.074, 0.082), (0.068, 0.076), (0.064, 0.072)], suit, n=30, k=24)
         X.add(g.done(), M)
+    use("shef")
     return H
 
 

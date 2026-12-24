@@ -74,6 +74,9 @@ def s1(t):
     X = Heap()
     X.add(d["window"]).add(d["city0"])
     veschi.show(X, q["tablo"], T_(0, 4.6, 0) @ T_(0.15, 6.2, 3.62) @ R_("z", -3) @ S_(1.28), "04", "НЕДЕЛИ")
+    import t03
+
+    t03.piles(X, t)  # те же стопки дел по краям стола
     n = t - LAND
     hop = 0.10 * abs(sin(n * 15)) * exp(-n * 9) if n > 0 else 0.0
     X.add(D["fold1"], T_(0, 0, 0.6 * hop) @ FM).add(D["stick"], T_(0, 0, 0.6 * hop) @ STK)
