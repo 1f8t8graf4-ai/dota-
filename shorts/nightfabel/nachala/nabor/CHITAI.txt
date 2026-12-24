@@ -1,0 +1,7 @@
+Набор для запуска сцен NightFabel. Как пользоваться — в GAID-dlya-drugogo-Klauda.md, раздел 7.
+pod/    сетки и позы кисти (заготовка Blender Studio Human Base Meshes, CC0; позы свои)
+fonts/  шрифты Google Fonts и ПараТайп, лицензия OFL
+snd/    две записи бумаги, BigSoundBank 0164 и 0785, CC0
+slova/  время слов прежних проб, без голоса
+karty/  свои готовые карточки для старых сцен
+obrazec.jpg  лист кадров готового куска: такой уровень держать

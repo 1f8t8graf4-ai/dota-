@@ -1,0 +1,4 @@
+#!/bin/bash
+export V=$1 W=${2:-405} P=${3:-q} N=${4:-81}
+blender -b -t 2 -noaudio --python-exit-code 1 --python build.py > "$P$V.log" 2>&1 || { tail -16 "$P$V.log"; exit 1; }
+grep -E 'Time: .*Saving' "$P$V.log"|tail -1

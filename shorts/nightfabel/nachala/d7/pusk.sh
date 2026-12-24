@@ -1,5 +1,5 @@
 #!/bin/bash
-# Запуск из любой папки. NABOR — распакованный набор заготовок (pod, fonts, snd, slova, karty), есть у Андрея.
+# Запуск из любой папки. Набор заготовок (pod, fonts, snd, slova, karty) лежит в ../nabor; другую папку можно задать через NABOR.
 #   NABOR=/путь/nabor bash pusk.sh лист kusok 0.5,4.8,6.0 list.jpg 0.4 3     кадры в ряд: времена, файл, размер, столбцов
 #   NABOR=/путь/nabor bash pusk.sh черновик kusok ch.mp4 0.36 15 0 18.35 4   в движении: размер, к/с, с, по, процессов
 #   NABOR=/путь/nabor bash pusk.sh чисто kusok out.mp4 0 18.35               1080×1920, 30 к/с, около 1,2 с на кадр на 4 ядрах
@@ -7,7 +7,7 @@
 #   NABOR=/путь/nabor bash pusk.sh сцены kusok                              список планов по секундам; прежний черновик — SLOVA=$PWD/../d6/podpis/slova.json … сцены rolik
 set -e
 D=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); N=$(dirname "$D")
-: "${NABOR:?нужна папка набора: NABOR=/путь/nabor}"
+NABOR=${NABOR:-$N/nabor}
 export POD=$NABOR/pod FONTS=$NABOR/fonts SND=$NABOR/snd VOICE=$NABOR/slova CARDS=${CARDS:-$NABOR/karty} CHEL=${CHEL:-$N/d6/mesh}
 export KESH=${KESH:-$NABOR/kesh} NUMBA_CACHE_DIR=${NUMBA_CACHE_DIR:-$NABOR/numba} SLOVA=${SLOVA:-$D/slova.json} PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH=$D:$N/d5:$N/d6/podpis:$N/d6:$N/d4:$N/d3:$N
