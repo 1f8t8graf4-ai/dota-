@@ -1,0 +1,12 @@
+--- face.py (после boss-obr.patch)
++++ face.py
+@@ -145,7 +145,8 @@
+ if not C:trace('Under lip',[(-1.57,-7.41,.02),(-.34,-7.55,.86),(.84,-7.51,.76),(1.67,-7.37,.03)],.069,fold)
+ # Recessed temples, combed silver streaks
+ def hairpt(a,v):
+- h=sel(11.84,8.12,12.41)-sel(.296,.66,0)*G(a/.37)+sel(.193,.24,0)*sin(a*5+.16)-sel(11.82,7.17,11.67)/(1+exp(-19*(abs(a)-1.088)))-4.5/(1+exp(-9*(abs(a)-1.84)))
++ base=float(os.getenv('HAIRTOP')) if os.getenv('HAIRTOP') else sel(11.84,8.12,12.41)  # волосы на макушке, как в ролике NightFabel-AB
++ h=base-sel(.296,.66,0)*G(a/.37)+sel(.193,.24,0)*sin(a*5+.16)-(base-sel(.02,.95,.74))/(1+exp(-19*(abs(a)-1.088)))-4.5/(1+exp(-9*(abs(a)-1.84)))
+  z=h+(12.44-h)*sin(v*pi*.5)
+  x,y,z=pp(a,z);f=sin(pi*v)*G(a/.92)
+  return (x*1.026-.42*v+f*sel(.48,.75,1.8),y*1.034-.095*f,z+.125+v*sel(.335,1.32,.19)+f*sel(.21,1.178,.12))

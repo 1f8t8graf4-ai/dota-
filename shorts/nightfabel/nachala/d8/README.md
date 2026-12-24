@@ -67,3 +67,30 @@ KAB=$PWD python mix/mix.py && KAB=$PWD python mix/klip.py && KAB=$PWD python mix
 python lyudi3.py лист out.jpg ; python lyudi3.py было out.jpg
 KAB=<папка с рендерами kabinet.py> python mix/mix3.py && KAB=… python mix/klip3.py
 ```
+
+## Шеф ChatGPT в нашем кабинете (24.12, поздно) — `gpt-ofis/`
+
+Андрей: «у гпт был норм вариант… его шефа засунуть в локацию нормальную нашу с быстрым действием, ну двигает документ»; про ролик `../shef/NightFabel-AB.mp4`: «у Макса норм руки, шеф супер качественный — можем таких перенести?»
+
+Шеф — код ChatGPT из `../shef/Boss-Scripts` как есть: голова, костюм, кисти, стол, свет. Сверху `boss-obr.patch` (очки, тёмные волосы) и `gpt-ofis/hairtop.patch` (волосы на макушке, `HAIRTOP=7.6`) — как у шефа в ролике ChatGPT. Без `HAIRTOP` голова как у ChatGPT.
+
+Наше:
+- `ours_room.py` — кабинет вокруг стола ChatGPT: панорама Сити на закате (`city_s.py` + `skyline_s.py`, небо — `sunset.jpg`), паркет, ковёр, стойки окна, стены орехом с латунью, потолок, тумба с макетом «Рай миллионеров» (виллы, бассейны, озеро, деревья);
+- `ours_pov.py` — руки Макса от первого лица той же лепкой, что кисти шефа в `gesture.py`: кожа моложе, синий рукав с манжетой, стальные часы на левой;
+- `ours_motion.py` — шеф кладёт ладонь на договор и резко толкает его через стол, папка доезжает и встаёт между руками Макса; 3 плана: А — от лица Макса (видны его руки), Б — руки и договор крупно, толчок камеры на остановке, В — шеф ближе, ухмылка на «твоё»; `ours_flex.py` — пальцы под это время;
+- `ours_shading.py` — тени от рук Макса на столе; `ours_shoot.py` — кадры подряд, камера по меткам;
+- `post2.py` — сглаживание краёв `smooth.cpp` ChatGPT, субтитры как в его ролике (Oswald заглавными, ключевое слово жёлтым), звук синтезом (ладонь, папка по сукну, удар), mp4.
+
+Рябь (Андрей: «картинка рябит»): было 2–3 луча на пиксель. Замер — два прогона одного кадра с разным шумом: 3 луча — 1,4 % пикселей прыгают больше чем на 12 уровней, 16 — 0,2 %, 32 — 0,0 %. Ставим 16, на плане Б с текстом договора 32.
+
+```bash
+cp -r ../shef/Boss-Scripts work && cp gpt-ofis/* work/ && cd work
+patch -s face.py < ../boss-obr.patch && patch -s face.py < hairtop.patch
+g++ -std=c++17 -O3 -march=native -ffast-math smooth.cpp -o smooth
+P=sunset blender -b -noaudio --python skyline_s.py                     # панорама sunsetCity.png, 1 с
+HAIRTOP=7.6 V=A OBR=1 W=1080 S=16 SB=32 N= SEQ=1-120 OUT=seq blender -b -t 4 -noaudio --python ours_build.py   # ≈ 20 мин
+python post2.py seq shef_ofis.mp4 ../fonts/Oswald-Bold.ttf
+HAIRTOP=7.6 V=A OBR=1 W=540 S=4 N=1,30,44,100 P=t blender -b -noaudio --python ours_build.py   # пробные кадры
+```
+
+Ролик и кадры в git не кладём.
