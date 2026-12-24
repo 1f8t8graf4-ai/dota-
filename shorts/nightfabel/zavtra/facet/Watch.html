@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Завтра · Facet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8ecd5;background:#0b0f16;font:15px system-ui}
+main{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,84px);padding:24px;min-height:100svh}
+video{display:block;width:min(48svh,94vw);background:#03060a;border-radius:12px;box-shadow:0 12px 58px #0008}
+section{position:relative}section nav{margin-top:12px;display:flex;gap:3px;background:#1a222f;padding:4px;border-radius:12px}
+nav button{flex:1;text-align:center;padding:10px 0;color:#c1cada}nav .current{background:#ffcb81;color:#171820}
+aside{width:min(360px,92vw)}h1{font-size:38px;letter-spacing:-.04em;margin:6px 0 16px}
+small{font:12px ui-monospace,monospace;color:#eabe81;letter-spacing:.11em}button{background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;border:none;border-radius:8px}
+#chapters button{display:block;width:100%;padding:10px 6px;border-bottom:1px solid #222b38;border-radius:0}
+#chapters .on,#chapters button:hover{background:#202b39;border-radius:7px}
+b{color:#edb96e;font:14px ui-monospace,monospace;margin:0 18px 0 7px}a{display:inline-block;color:#ffc97f;text-underline-offset:5px;margin:17px 0}
+#problem{color:#ffdcbb}
+@media(max-width:720px){main{flex-direction:column;justify-content:flex-start;gap:9px;padding:10px}section{position:sticky;top:0;padding:7px 0 4px;background:#0b0f16;display:grid;justify-items:center;width:100%;z-index:1}nav{width:min(90vw,385px)}video{width:min(32svh,95vw);max-height:57svh}h1{font-size:24px;margin:4px 0}aside{width:93vw}}
+video{aspect-ratio:9/16;width:min(44svh,90vw)}
+.tools{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px auto 0}
+.tools button,.tools select{font:14px system-ui;color:#f8ecd5;background:#202b39;border:0;border-radius:8px;padding:8px 11px;text-align:center}
+output{min-width:72px;text-align:center;font:14px monospace;color:#ffcb81}
+button:focus-visible,select:focus-visible{outline:2px solid #ffcb81}
+@media(max-width:720px){video{width:min(30svh,92vw)}#chapters button{scroll-margin-top:calc(54svh + 140px)}}
+@media(min-width:721px){aside{max-height:92svh;overflow:auto;scrollbar-color:#38404c transparent}#chapters button{padding-block:8px}}
+</style>
+<main><section>
+<video src="Zavtra-Facet.mp4" controls playsinline preload="auto"></video>
+<nav aria-label="Версия"><button class="current" aria-pressed="true">Facet · новая</button><button id="old" aria-pressed="false">Prism · прошлая</button></nav>
+<div class="tools">
+<button id="prev" aria-label="Предыдущий кадр">−1</button>
+<output id="time" aria-label="Минуты, секунды, кадры">00:00:00</output>
+<button id="next" aria-label="Следующий кадр">+1</button>
+<select id="speed" aria-label="Скорость воспроизведения"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select>
+</div>
+<div id="problem" role="status"></div>
+</section>
+<aside><small>ПЕРВАЯ МИНУТА &nbsp; / &nbsp; 60,6 С · 30 КАДРОВ/С</small><h1>Завтра</h1>
+<div id="chapters"></div>
+<a href="Zavtra-Facet.mp4" download>Сохранить Facet в 1080p</a>
+</aside></main>
+<script>
+"use strict";
+const fps = 30;
+const cuts = [
+    [0, "Вадим за стеклом"], [54, "Сумка и деньги"], [174, "Разгон и погоня"],
+    [240, "Москва · набережная"], [325, "Пролёт по этажам"], [455, "Два кабинета"], [511, "Директор"], [649, "Кредитный договор"],
+    [765, "Посёлок"], [825, "Миша Вуду"], [945, "Строительство клуба"],
+    [1084, "Картина и смета"], [1128, "Взнос партнёра"], [1170, "Вызов Вадима"], [1245, "Вадим берёт трубку"], [1375, "Выписка и смета"],
+    [1487, "Химполигон"], [1635, "Приложение и подпись"], [1764, "Заявление"]
+];
+function element(selector, type) {
+    const node = document.querySelector(selector);
+    if (!(node instanceof type))
+        throw new Error("Не найден элемент " + selector);
+    return node;
+}
+const v = element("video", HTMLVideoElement);
+const chapters = element("#chapters", HTMLDivElement);
+const clock = element("#time", HTMLOutputElement);
+const speed = element("#speed", HTMLSelectElement);
+const problem = element("#problem", HTMLDivElement);
+const facet = element("nav button", HTMLButtonElement);
+const prism = element("#old", HTMLButtonElement);
+const two = (n) => String(n).padStart(2, "0");
+const stamp = (frame) => two(Math.floor(frame / (60 * fps))) + ":" + two(Math.floor(frame / fps) % 60);
+const lastFrame = () => Math.round((Number.isFinite(v.duration) ? v.duration : 60.6) * fps) - 1;
+const currentFrame = () => Math.floor(v.currentTime * fps + 0.0001);
+const timeAt = (frame) => (frame + 0.1) / fps;
+let pending;
+function go(position) {
+    if (v.readyState < HTMLMediaElement.HAVE_METADATA) {
+        pending = position;
+        return;
+    }
+    pending = undefined;
+    v.playbackRate = Number(speed.value);
+    v.currentTime = Math.min(position.time, timeAt(lastFrame()));
+    if (position.play) {
+        void v.play().catch((err) => {
+            if (err instanceof DOMException && err.name === "AbortError")
+                return;
+            if (!v.error)
+                problem.textContent = "Для запуска нажми ▶ на видео.";
+        });
+    }
+    else
+        v.pause();
+}
+const markers = cuts.map(([frame, title]) => {
+    const button = document.createElement("button");
+    const label = document.createElement("b");
+    label.textContent = stamp(frame);
+    button.append(label, title);
+    const time = timeAt(frame);
+    button.dataset.t = String(time);
+    button.onclick = () => { go({ time, play: true }); };
+    chapters.append(button);
+    return { frame, button };
+});
+function update() {
+    const frame = Math.min(lastFrame(), currentFrame());
+    clock.value = stamp(frame) + ":" + two(frame % fps);
+    markers.forEach(({ frame: start, button }, i) => {
+        const active = frame >= start && frame < (markers[i + 1]?.frame ?? Infinity);
+        button.classList.toggle("on", active);
+    });
+}
+function step(change) {
+    const frame = pending ? Math.floor(pending.time * fps) : currentFrame();
+    go({ time: timeAt(Math.max(0, Math.min(lastFrame(), frame + change))), play: false });
+}
+element("#prev", HTMLButtonElement).onclick = () => step(-1);
+element("#next", HTMLButtonElement).onclick = () => step(1);
+speed.onchange = () => { v.playbackRate = Number(speed.value); };
+function switchVideo(active, file) {
+    if (active.classList.contains("current") && !v.error)
+        return;
+    pending ??= { time: v.currentTime, play: !v.paused };
+    for (const button of [facet, prism]) {
+        button.classList.toggle("current", button === active);
+        button.setAttribute("aria-pressed", String(button === active));
+    }
+    problem.textContent = "";
+    v.src = file;
+}
+facet.onclick = () => switchVideo(facet, "Zavtra-Facet.mp4");
+prism.onclick = () => switchVideo(prism, location.pathname.endsWith("/facet/Watch.html")
+    ? "../prism/Zavtra-Prism.mp4" : "Zavtra-Prism.mp4");
+v.onloadedmetadata = () => { if (pending)
+    go(pending); };
+v.onerror = () => {
+    problem.textContent = "Не удалось открыть " + v.getAttribute("src") + ". Проверь расположение MP4.";
+};
+v.onplaying = () => { problem.textContent = ""; };
+v.ontimeupdate = v.onseeked = update;
+let refreshId = 0;
+function tick() {
+    update();
+    if (!v.paused && !v.ended)
+        refreshId = requestAnimationFrame(tick);
+}
+document.addEventListener("keydown", (e) => {
+    if (e.target instanceof HTMLSelectElement || e.target === v || e.altKey || e.ctrlKey || e.metaKey)
+        return;
+    if (e.key === "," || e.key === ".") {
+        e.preventDefault();
+        step(e.key === "." ? 1 : -1);
+    }
+    if (e.code === "KeyV" && !e.repeat)
+        (facet.classList.contains("current") ? prism : facet).click();
+});
+v.onplay = () => { cancelAnimationFrame(refreshId); tick(); };
+update();
+</script></html>

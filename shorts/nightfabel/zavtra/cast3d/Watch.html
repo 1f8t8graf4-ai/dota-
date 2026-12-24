@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Завтра · Сравнение</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fff4db;background:#0d131e;font:16px system-ui}
+main{width:min(1120px,100%);margin:auto;min-height:100svh;display:flex;align-items:center;justify-content:center;gap:3vw;padding:16px}
+video{width:min(60vw,96svh);max-height:92svh;background:#080b12;border-radius:12px}
+aside{display:grid;min-width:260px;gap:6px;max-width:330px}h1{font-size:30px;margin:0}p{color:#bdc7d6;margin:.45em 0 1em}
+button{color:#fff4db;background:#1a2535;font:inherit;border:0;text-align:left;cursor:pointer;padding:12px 15px;border-radius:8px}
+button:hover,button:focus-visible,button.on{background:#324759}b{color:#ffcb78;font-variant-numeric:tabular-nums;margin-right:10px}
+#toggle{background:#ffcb78;color:#121824;font-weight:bold;text-align:center;margin-bottom:12px}
+@media(max-width:750px){main{flex-direction:column;padding:8px;justify-content:start}video{position:sticky;top:6px;width:100%;max-height:56svh}aside{width:100%;max-width:480px}h1{font-size:20px}button{padding:10px}}
+</style>
+<main><video src="Motion-vs-Cast.mp4" controls playsinline preload="auto"></video>
+<aside><h1>Завтра · 60 секунд</h1><p>Слева Motion, справа 3D с новым монтажом. Звук новой версии.</p>
+<button id="toggle">Только 3D</button>
+<button data-t="0"><b>00:00</b>Вадим у окна</button>
+<button data-t="5.16"><b>00:05</b>Погоня</button>
+<button data-t="12.1"><b>00:12</b>Макс и шеф</button>
+<button data-t="21.86"><b>00:22</b>Подпись и посёлок</button>
+<button data-t="27.5"><b>00:27</b>Миша и клуб</button>
+<button data-t="37.2"><b>00:37</b>Доля партнёра</button>
+<button data-t="42.25"><b>00:42</b>«Всего триста»</button>
+<button data-t="49.56"><b>00:49</b>Участок и увольнение</button>
+</aside></main>
+<script>
+const v=document.querySelector('video'),toggle=document.querySelector('#toggle'),buttons=[...document.querySelectorAll('[data-t]')];
+let single=false;
+toggle.onclick=()=>{const t=v.currentTime,playing=!v.paused;single=!single;
+toggle.textContent=single?'Сравнить рядом':'Только 3D';
+v.src=single?'Zavtra-Cast.mp4':'Motion-vs-Cast.mp4';
+v.currentTime=t;if(playing)v.play()};
+for(const b of buttons)b.onclick=()=>{v.currentTime=+b.dataset.t;v.play()};
+v.ontimeupdate=()=>{const current=buttons.filter(b=>v.currentTime>=+b.dataset.t).pop();for(const b of buttons)b.classList.toggle('on',b===current)};
+</script></html>

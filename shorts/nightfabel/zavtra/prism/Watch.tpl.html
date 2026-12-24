@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Завтра · Prism</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f8ecd5;background:#0b0f16;font:15px system-ui}
+main{display:flex;align-items:center;justify-content:center;gap:clamp(20px,5vw,84px);padding:24px;min-height:100svh}
+video{display:block;width:min(48svh,94vw);background:#03060a;border-radius:12px;box-shadow:0 12px 58px #0008}
+section{position:relative}section nav{margin-top:12px;display:flex;gap:3px;background:#1a222f;padding:4px;border-radius:12px}
+nav button{flex:1;text-align:center;padding:10px 0;color:#c1cada}nav .current{background:#ffcb81;color:#171820}
+aside{width:min(360px,92vw)}h1{font-size:38px;letter-spacing:-.04em;margin:6px 0 16px}
+small{font:12px ui-monospace,monospace;color:#eabe81;letter-spacing:.11em}button{background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:left;border:none;border-radius:8px}
+#chapters button{display:block;width:100%;padding:10px 6px;border-bottom:1px solid #222b38;border-radius:0}
+#chapters .on,#chapters button:hover{background:#202b39;border-radius:7px}
+b{color:#edb96e;font:14px ui-monospace,monospace;margin:0 18px 0 7px}a{display:inline-block;color:#ffc97f;text-underline-offset:5px;margin:17px 0}
+#problem{color:#ffdcbb}
+@media(max-width:720px){main{flex-direction:column;justify-content:flex-start;gap:9px;padding:10px}section{position:sticky;top:0;padding:7px 0 4px;background:#0b0f16;display:grid;justify-items:center;width:100%;z-index:1}nav{width:min(90vw,385px)}video{width:min(32svh,95vw);max-height:57svh}h1{font-size:24px;margin:4px 0}aside{width:93vw}}
+video{aspect-ratio:9/16;width:min(44svh,90vw)}
+.tools{display:flex;align-items:center;justify-content:center;gap:8px;margin:9px auto 0}
+.tools button,.tools select{font:14px system-ui;color:#f8ecd5;background:#202b39;border:0;border-radius:8px;padding:8px 11px;text-align:center}
+output{min-width:72px;text-align:center;font:14px monospace;color:#ffcb81}
+button:focus-visible,select:focus-visible{outline:2px solid #ffcb81}
+@media(max-width:720px){video{width:min(30svh,92vw)}#chapters button{scroll-margin-top:calc(54svh + 140px)}}
+</style>
+<main><section>
+<video src="Zavtra-Prism.mp4" controls playsinline preload="auto"></video>
+<nav aria-label="Версия"><button class="current" aria-pressed="true">Prism · новая</button><button id="old" aria-pressed="false">Axis · прошлая</button></nav>
+<div class="tools">
+<button id="prev" aria-label="Предыдущий кадр">−1</button>
+<output id="time" aria-label="Минуты, секунды, кадры">00:00:00</output>
+<button id="next" aria-label="Следующий кадр">+1</button>
+<select id="speed" aria-label="Скорость воспроизведения"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option></select>
+</div>
+<div id="problem" role="status"></div>
+</section>
+<aside><small>ПЕРВАЯ МИНУТА &nbsp; / &nbsp; 30 КАДРОВ/С</small><h1>Завтра</h1>
+<div id="chapters"></div>
+<a href="Zavtra-Prism.mp4" download>Сохранить Prism в 1080p</a>
+</aside></main>
+<script>
+/* PLAYER */
+</script></html>

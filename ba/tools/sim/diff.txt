@@ -1,0 +1,65 @@
+v182 0 M551A1 Sheridan · База | M81E1 152 мм: сайт 1 база 2; M2 Browning: сайт 2 база 1
+v182 1 M551A1 Sheridan · Shillelagh | M2 Browning: сайт 2 база 1
+v602 0 T-62M · База | Kord HMG: сайт 3 база 1
+v602 1 T-62M · ПТУР Аркан | Kord HMG: сайт 3 база 1
+v602 2 T-62M · T-62M obr. 22 | Kord HMG: сайт 3 база 1
+v14 0 M60A1 · 105 мм | M2 Browning: сайт 2 база 1
+v14 1 M60A1 · База | M2 Browning: сайт 2 база 1
+v615 0 T-72A · База | Kord HMG: сайт 2 база 1
+v615 1 T-72A · Гадюка | S-8: сайт 2 база 3; Kord HMG: сайт 2 база 1
+v9 0 T-72B · База | Kord HMG: сайт 3 база 1
+v9 1 T-72B · T-72B | Kord HMG: сайт 3 база 1
+v9 2 T-72B · T-72BA | Kord HMG: сайт 3 база 1
+v158 0 T-80BV · База | Kord HMG: сайт 2 база 1
+v158 1 T-80BV · T-80BVM obr. 2017 | Kord HMG: сайт 2 база 1
+v158 2 T-80BV · T-80BVM obr. 2018 | Kord HMG: сайт 2 база 1
+v158 3 T-80BV · T-80BVM obr. 2018+ | Kord HMG: сайт 2 база 1
+v236 0 T-90 · База | Kord HMG: сайт 2 база 1
+v236 1 T-90 · T-90A obr. 2006 | Kord HMG: сайт 2 база 1
+v239 0 T-80U · База | Kord HMG: сайт 5 база 1
+v239 1 T-80U · T-80UM | Kord HMG: сайт 5 база 2
+v239 2 T-80U · T-80UA | Kord HMG: сайт 5 база 1
+v239 3 T-80U · T-80UM-2 | Kord HMG: сайт 5 база 1
+v457 0 M1150 Assault Breacher · База | Mk19 AGL: сайт 1 база 0
+v457 1 M1150 Assault Breacher · Mk19 | M2 Browning: сайт 1 база 0
+v53 0 M1A1 HC ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v245 0 M1A2 Abrams ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v244 0 M1A2 SEP ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v238 0 T-90M · База | Kord HMG: сайт 1 база 0; PKT: сайт 2 база 3
+v238 1 T-90M · Корд | PKT: сайт 2 база 1
+v237 0 T-90M Razvedchik · База | Kord HMG: сайт 1 база 0; PKT: сайт 2 база 3
+v237 1 T-90M Razvedchik · Корд | PKT: сайт 2 база 1
+v243 0 M1A2 SEP v2 ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v503 0 Leopard 2A8 · База | M2 Browning: сайт 1 база 0
+v54 0 M1A1 FEP ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v191 0 M1A2 SEP v3 ·  | M2 Browning: сайт 2 база 1; M240: сайт 3 база 2
+v13 0 T-14 Armata · База | 2A82 125 мм: сайт 1 база 2; Kord HMG: сайт 2 база 1
+v13 1 T-14 Armata · Сокол-В | Kord HMG: сайт 2 база 1
+v230 1 PT-76 · 2А42 и АГ-17 | PKT: сайт 1 база 2
+v230 2 PT-76 · 57 мм | PKT: сайт 1 база 2
+v628 0 Uran-9 · Атака ×4 | +RPO-M ×1; +Igla-S ×1 (ракеты)
+v628 1 Uran-9 · База | +RPO-M ×1; +Igla-S ×1 (ракеты)
+v628 2 Uran-9 · Шмель-М ×12 в башне | RPO-M: сайт 1 база 2; +Igla-S ×1 (ракеты)
+v628 3 Uran-9 · Шмель-М ×6 | 2А72 30 мм: сайт 1 база 0; RPO-M: сайт 1 база 2; PKT: сайт 1 база 0; +Igla-S ×1 (ракеты)
+v628 4 Uran-9 · Шмель-М ×12 | RPO-M: сайт 1 база 2; +Igla-S ×1 (ракеты)
+v628 5 Uran-9 · Игла-С ×4 | 2А72 30 мм: сайт 1 база 0; PKT: сайт 1 база 0; +RPO-M ×1
+v144 0 Sprut-SD · База | PKT: сайт 2 база 1
+v183 0 M8 AGS · База | M2 Browning: сайт 2 база 1
+v183 1 M8 AGS · 120 мм | M2 Browning: сайт 2 база 1
+v453 1 M10 Booker · 50 мм | M2 Browning: сайт 1 база 0
+v142 0 BTR-MDM · База | +PKT ×1
+v142 2 BTR-MDM · ЗУ-23-2М | +PKT ×2
+v142 3 BTR-MDM · ЗУ-23-2М и Игла-С | +PKT ×1
+v627 0 Shchuka · База | KPVT: сайт 1 база 0; PKT: сайт 1 база 0
+v627 1 Shchuka · Прицел КПВТ | KPVT: сайт 2 база 1; PKT: сайт 2 база 1
+v627 2 Shchuka · ЗУ-23-2М | KPVT: сайт 1 база 0; PKT: сайт 1 база 0
+v499 0 Spartan · База | L21A1 Rarden: сайт 1 база 0; Ksp 58B: сайт 2 база 1
+v499 1 Spartan · M2 | L21A1 Rarden: сайт 1 база 0; Ksp 58B: сайт 1 база 0
+v499 2 Spartan · GMG | L21A1 Rarden: сайт 1 база 0; Ksp 58B: сайт 1 база 0
+v499 3 Spartan · M2 и Spike LR | L21A1 Rarden: сайт 1 база 0; Ksp 58B: сайт 1 база 0
+v499 4 Spartan · GMG и Spike LR | L21A1 Rarden: сайт 1 база 0; Ksp 58B: сайт 1 база 0
+v30 1 LAV-AT · Модернизация | TOW-2: сайт 1 база 2
+v25 1 Stryker ATGM · TOW-2B | TOW-2: сайт 1 база 2
+v24 0 Stryker MGS · База | Mk19 AGL: сайт 1 база 0
+v24 1 Stryker MGS · Mk19 | M2 Browning: сайт 1 база 0
+64
