@@ -1,4 +1,5 @@
 # characters/expressions.py — выражения: правки параметров героя до сборки (брови, веки, взгляд, рот, наклон головы).
+# Тревогу показываем бровями, взглядом и ртом, а не распахнутыми глазами (распахнутые глаза в 3D читаются как испуг).
 EXPR=os.getenv('EXPR','neutral')
 def brows_inner(up,knit=0,outer=0):
  for s in (-1,1):
@@ -11,10 +12,10 @@ def brows_inner(up,knit=0,outer=0):
 def eyes_open(f,lid=1):
  for s in (-1,1):HERO['eyes'][s]['eh']*=f;HERO['eyes'][s]['lidh']=HERO['eyes'][s].get('lidh',1)*lid
 POSE=dict(lean=0,head=(0,0,0))
-if EXPR=='worry':      # живые тревожные глаза даже в покое
- brows_inner(.22,.05);eyes_open(1.04)
-if EXPR=='tense_talk': # напряжённый разговор: брови домиком и сведены, глаза шире, рот на полуслове, взгляд в сторону
- brows_inner(.5,.18,.1);eyes_open(1.14,1.04)
- HERO['mouth'].update(open=.85,corner=-.1,smile=0)
- HERO['gaze']=(-.15,.02);HERO['verge']=.015
- POSE=dict(lean=.55,head=(.06,.05,-.22))
+if EXPR=='worry':      # живые тревожные глаза в покое: чуть приподняты внутренние концы бровей
+ brows_inner(.14,.04)
+if EXPR=='tense_talk': # напряжённый разговор: брови домиком и сведены, рот на полуслове, взгляд в сторону
+ brows_inner(.36,.14,.06);eyes_open(1.03)
+ HERO['mouth'].update(open=.6,corner=-.05,smile=0)
+ HERO['gaze']=(-.14,.02);HERO['verge']=.015
+ POSE=dict(lean=.5,head=(.06,.05,-.2))
