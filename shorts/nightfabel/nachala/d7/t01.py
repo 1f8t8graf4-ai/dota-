@@ -1,5 +1,7 @@
 """Подпись: мокрая линия бежит сама, сверху бьёт печать «УВОЛЕН», лист заворачивается — под ним план трёх участков."""
+import os
 from osnova import *
+import kit
 import desk, stol
 import figura as F
 import r01, t02
@@ -18,12 +20,17 @@ EDGE = mat2("cfc6ba", "a8a0a8", "4a4c80", "24244c", "eee4d4", "7470a0", hiw=0)
 WET = mat2("3a5be0", "2440b4", "14246c", "0c1648", "e8f2ff", "4a7cf4", hard=0, hiw=1.0, line=0)
 REDW = mat2("e8323c", "c01e2e", "6a1230", "360a1c", "ffd0c8", "d84454", hard=0, hiw=1.0, line=0.3)
 PRNT = lum("ffffff", tex=1, cut=1)
+ROLB = mat2("5a82dc", "3a5cb8", "182a68", "0c1540", "e0ecff", "6a90e0", hiw=0.3)
 PLAN = mat2("ffffff", "d8dcf0", "6a74b0", "141c44", "ffffff", "8894d0", tex=1, hiw=0, line=0.4)
 PIC = lum("ffffff", tex=1)
 REDF = mat2("ff4a48", "d42a38", "74183c", "320a1e", "ffd0c0", "e85a60", hiw=0, line=0.3)
+# подпись одним проходом: буквы бегут вправо и кончаются хвостом, по написанному перо не возвращается
+SIG = r01.SIG[:25] + [(3.00, 0.36), (3.10, 0.12), (3.28, 0.14), (3.46, 0.34), (3.58, 0.10), (3.80, 0.12), (4.20, 0.34), (4.70, 0.66), (4.86, 0.60), (4.72, 0.34), (4.66, 0.04), (4.92, 0.00), (5.40, 0.20)]
+DRY = mat2("3450c4", "2a42a8", "1a2c74", "0c1648", "5a78e0", "3a5ad0", hard=0, hiw=0.15, line=0)
 PENK = 0.80  # ручка чуть меньше настоящей: рядом с ней видна подпись
 YELB = mat2("ffd84a", "eeb02a", "8a5a34", "2c1614", "fff6c0", "c89a50", tex=1, hiw=0.5)
 RUBN = mat2("5a2434", "3c1626", "1c0a1c", "0c040c", "e08a90", "6a2c48", hiw=0.7)
+PINR = mat2("ff5648", "d6262e", "701428", "2c0818", "fff0e4", "e85a50", hiw=1.0)
 PBLU = mat2("3558c8", "1c3488", "0c1748", "060a24", "d8e6ff", "4a70d8", hiw=1.0)
 PMET = mat2("eceaf6", "a8acd0", "4c5284", "181e44", "ffffff", "98a4da", hiw=1.0)
 PGLD = mat2("ffdf8c", "d29a3c", "6e4028", "2a1418", "fff8d8", "e0a04c", hiw=1.0)
@@ -58,14 +65,51 @@ def page(c):
     c.drawRect(skia.Rect.MakeWH(PW, PH), skia.Paint(Shader=sh, BlendMode=skia.BlendMode.kMultiply))
 
 
+def villa(c, x, y, a, s, q):
+    """Вилла сверху: крыша углом с коньками, терраса, бассейн, деревья, забор участка."""
+    w = "e8f0ff"
+    c.save()
+    c.translate(x, y), c.rotate(a), c.scale(s, s)
+    c.drawPath(rr(-1.02, -0.92, 2.04, 1.84, 0.06), pt("2d55ac", 0.85)), c.drawPath(rr(-1.02, -0.92, 2.04, 1.84, 0.06), pt(w, 0.75, 0.045))
+    c.drawRect(skia.Rect.MakeXYWH(-0.20, 0.30, 0.36, 0.62), pt("7ea4ea", 0.55))
+    m = 1 if q.random() < 0.5 else -1
+    c.scale(m, 1)
+    c.drawPath(poly([(-0.72, -0.62), (0.20, -0.62), (0.20, -0.14), (0.62, -0.14), (0.62, 0.36), (-0.72, 0.36)]), pt("0c1c50", 0.45, blur=0.05))
+    c.drawPath(poly([(-0.76, -0.68), (0.16, -0.68), (0.16, -0.20), (0.58, -0.20), (0.58, 0.30), (-0.76, 0.30)]), pt("f2f5ff"))
+    c.drawPath(poly([(-0.76, 0.30), (-0.51, 0.05), (0.33, 0.05), (0.58, 0.30)]), pt("b4c4ee"))
+    c.drawPath(poly([(0.16, -0.68), (0.16, -0.20), (-0.08, 0.05), (-0.30, -0.44)]), pt("ccd8f6"))
+    for P in ([(-0.76, -0.68), (-0.30, -0.22), (-0.30, 0.05)], [(0.16, -0.68), (-0.30, -0.22)], [(-0.51, 0.05), (0.33, 0.05)], [(0.33, 0.05), (0.58, 0.30)], [(0.33, 0.05), (0.58, -0.20)], [(-0.76, 0.30), (-0.51, 0.05)]):
+        c.drawPath(poly(P, False), pt("3a54a0", 1, 0.028))
+    c.drawPath(poly([(-0.76, -0.68), (0.16, -0.68), (0.16, -0.20), (0.58, -0.20), (0.58, 0.30), (-0.76, 0.30)]), pt("16286a", 1, 0.045))
+    c.drawPath(rr(0.36, -0.74, 0.48, 0.32, 0.10), pt("58d8f4")), c.drawPath(rr(0.36, -0.74, 0.48, 0.32, 0.10), pt(w, 1, 0.035))
+    for dx, dy, r in ((-0.84, 0.66, 0.15), (-0.52, 0.70, 0.12), (0.76, 0.62, 0.17), (0.44, 0.70, 0.11), (0.88, 0.08, 0.10)):
+        c.drawCircle(dx, dy, r, pt("4aa890", 0.9)), c.drawCircle(dx, dy, r, pt(w, 0.7, 0.025))
+        c.drawCircle(dx - r * 0.25, dy - r * 0.25, r * 0.45, pt("9ee8c4", 0.7))
+    c.restore()
+
+
+def road(c, P, w):
+    """Улица: полотно, бордюры, пунктир."""
+    p = kit.curve(P)
+    c.drawPath(p, pt("e8f0ff", 0.9, w + 0.16)), c.drawPath(p, pt("1b3678", 1, w))
+    d = pt("e8f0ff", 0.85, 0.05)
+    d.setPathEffect(skia.DashPathEffect.Make([0.34, 0.26], 0))
+    c.drawPath(p, d)
+
+
+def fit(c, s, x, y, h, W, f, p):
+    """Надпись, которая не шире W."""
+    lab(c, s, x, y, min(h, h * W / lwid(s, h, f)), f, p)
+
+
 def plan(c):
-    """Синий чертёж посёлка: горизонтали, дорога, сетка."""
-    c.drawRect(skia.Rect.MakeWH(PW, PH), pt(sh=lin(0, 0, PW, PH, ["23428c", "183070"])))
-    l = "8db2f0"
-    for i in range(1, 22):
-        c.drawLine(i, 0, i, PH, pt(l, 0.13, 0.02))
-    for j in range(1, 30):
-        c.drawLine(0, j, PW, j, pt(l, 0.13, 0.02))
+    """Чертёж посёлка: виллы вдоль улиц, пруд, компас, подписи участков, штамп и печать."""
+    c.drawRect(skia.Rect.MakeWH(PW, PH), pt(sh=lin(0, 0, PW, PH, ["2549a0", "173074"])))
+    l, w, q = "8db2f0", "e8f0ff", rnd(17)
+    for i in range(1, 42):
+        c.drawLine(i / 2, 0, i / 2, PH, pt(l, 0.10 if i % 2 else 0.20, 0.016))
+    for j in range(1, 60):
+        c.drawLine(0, j / 2, PW, j / 2, pt(l, 0.10 if j % 2 else 0.20, 0.016))
     x, y = np.meshgrid(np.linspace(0, PW, 211), np.linspace(0, PH, 298))
     z = 0
     for a, b, s, k in ((4, 5, 4.5, 1.0), (16, 3.5, 5, 0.8), (18, 26, 5, 1.1), (5, 26, 4.2, 0.8), (10, 15, 7, -0.5)):
@@ -77,9 +121,47 @@ def plan(c):
                 continue
             k = np.ones(9) / 9
             p = np.stack([np.convolve(np.pad(p[:, i_], 4, "wrap"), k, "valid") for i_ in (0, 1)], 1)
-            c.drawPath(poly([tuple(a) for a in p[::3]]), pt(l, 0.42 if i % 4 else 0.8, 0.045 if i % 4 else 0.08))
-    lab(c, "ПЛАН ПОСЁЛКА", PW / 2, 4.6, 1.15, kit.RUSSO(), pt("ffffff"))
-    c.drawPath(rr(0.5, 0.5, PW - 1, PH - 1, 0.1), pt(l, 0.9, 0.07))
+            c.drawPath(poly([tuple(a) for a in p[::3]]), pt(l, 0.30 if i % 4 else 0.5, 0.035 if i % 4 else 0.06))
+    # верх: улица с виллами, пруд, компас
+    road(c, [(-0.5, 6.9), (4, 6.2), (9, 6.7), (14, 6.3), (21.5, 6.9)], 0.72)
+    for i, (hx, hy, a) in enumerate(((2.3, 5.05, -5), (4.9, 4.95, 2), (7.5, 5.15, 4), (10.1, 5.25, 1), (12.7, 5.05, -3), (15.3, 5.0, 1))):
+        villa(c, hx, hy, a, 1.12, q)
+    P = kit.curve([(17.0, 4.6), (18.2, 3.9), (19.8, 4.2), (20.1, 5.2), (19.0, 6.0), (17.4, 5.8)], True)  # пруд
+    c.drawPath(P, pt("3fc0e8")), c.drawPath(P, pt(w, 1, 0.08))
+    for i, (a, b) in enumerate(((17.7, 4.8), (18.7, 5.4), (18.6, 4.5))):
+        c.drawPath(kit.curve([(a, b), (a + 0.2, b - 0.10), (a + 0.4, b), (a + 0.6, b - 0.10), (a + 0.8, b)]), pt("ffffff", 0.85, 0.06))
+    fit(c, "ПЛАН ПОСЁЛКА", 9.1, 1.75, 1.5, 15.6, kit.RUSSO(), pt("ffffff"))
+    fit(c, "24 виллы · 3 участка · масштаб 1 : 2000", 9.1, 3.05, 0.52, 11.5, BLACK(), pt("cfe0ff"))
+    c.save()  # компас
+    c.translate(18.9, 2.05)
+    c.drawCircle(0, 0, 1.02, pt(w, 0.95, 0.07)), c.drawCircle(0, 0, 0.80, pt(w, 0.6, 0.03))
+    for i in range(4):
+        c.save(), c.rotate(90 * i)
+        c.drawPath(poly([(0, -1.0), (0.19, -0.19), (0, 0)]), pt("ff5a4c" if i == 0 else "ffffff")), c.drawPath(poly([(0, -1.0), (-0.19, -0.19), (0, 0)]), pt("b8303c" if i == 0 else "8aa4dc"))
+        c.restore()
+    c.restore()
+    # под фотографиями: участок, его имя и сколько вилл там рисуют
+    for i, (n, s) in enumerate((("ПОЛЕ", "12 га"), ("ФЕРМА", "9 га"), ("ВОИНСКАЯ ЧАСТЬ", "21 га"))):
+        x0 = PW / 2 + (i - 1) * CG / CM - CW / CM / 2
+        c.drawPath(rr(x0, 19.75, CW / CM, 3.62, 0.08), pt("ff5a4c", 0.16)), c.drawPath(rr(x0, 19.75, CW / CM, 3.62, 0.08), pt("ff6a58", 1, 0.10))
+        c.save()
+        c.clipRect(skia.Rect.MakeXYWH(x0, 19.75, CW / CM, 3.62))
+        for j in range(-8, 14):
+            c.drawLine(x0 + j * 0.62, 23.4, x0 + j * 0.62 + 3.7, 19.7, pt("ff8a74", 0.22, 0.05))
+        c.restore()
+        fit(c, n, x0 + CW / CM / 2, 20.36, 0.74, 5.7, kit.RUSSO(), pt("ffffff"))
+        for j in range(3):
+            villa(c, x0 + 1.16 + 2.05 * j, 22.15, 180 if j == 1 else 0, 0.92, q)
+    road(c, [(-0.5, 24.05), (6, 23.95), (14, 24.1), (21.5, 23.9)], 0.62)
+    road(c, [(10.4, 24.0), (10.1, 26.5), (10.6, 30.2)], 0.62)
+    for hx, hy, a in ((1.9, 25.6, 180), (4.5, 25.6, 180), (7.1, 25.6, 180), (1.9, 28.0, 0), (4.5, 28.0, 0), (7.1, 28.0, 0), (13.0, 25.5, 180)):
+        villa(c, hx, hy, a, 1.06, q)
+    # угловой штамп
+    c.drawRect(skia.Rect.MakeXYWH(14.6, 24.75, 5.9, 4.45), pt("12276a")), c.drawRect(skia.Rect.MakeXYWH(14.6, 24.75, 5.9, 4.45), pt(w, 1, 0.08))
+    for j, s in enumerate(("БАНК «МЕГАПОЛИС»", "Посёлок для миллионеров", "Кредит 24 000 000 €", "Лист 1 из 3")):
+        c.drawLine(14.6, 25.86 + 1.11 * j, 20.5, 25.86 + 1.11 * j, pt(w, 0.8, 0.04)) if j < 3 else None
+        fit(c, s, 17.55, 25.32 + 1.11 * j, 0.46, 5.3, BLACK(), pt("ffffff"))
+    c.drawPath(rr(0.35, 0.35, PW - 0.7, PH - 0.7, 0.1), pt(w, 0.95, 0.09)), c.drawPath(rr(0.55, 0.55, PW - 1.1, PH - 1.1, 0.1), pt(l, 0.7, 0.035))
 
 
 def badge(n):
@@ -157,8 +239,8 @@ def init():
     D["back"] = r01.sheetgrid(PAPB, w, h, Z1 - 0.012, None, nx=8, up=-1)
     x, y, k, _, _ = tx.r["near"]
     D["near"] = r01.moved(r01.sheetgrid(PAPR, w0 * CM, h0 * CM, Z1 + 0.0015, (x, w0 * k, y, h0 * k), ny=24, nx=4), T_(*cm(x0 + w0 / 2, y0 + h0 / 2), 0))
-    x, y = cm(8.5, SY - 0.12)
-    P = desk.smooth([(a * CM + x, b * CM + y) for a, b in r01.SIG], 14)
+    x, y = cm(8.2, SY - 0.12)
+    P = desk.smooth([(a * CM + x, b * CM + y) for a, b in SIG], 14)
     d = np.gradient(P, axis=0)
     d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-9)
     W_ = 0.0125 * (0.72 + 0.55 * np.clip(-d[:, 1], 0, 1))  # вниз линия жирнее
@@ -178,6 +260,12 @@ def init():
         g.box((dx, dy, 0.03 + i * 0.035), (w, h, 0.03), EDGE, R_("z", a))
     g.box((0, 0, 0.10), (w, h, 0.03), EDGE)
     g.face([(-w / 2, -h / 2, 0.118), (w / 2, -h / 2, 0.118), (w / 2, h / 2, 0.118), (-w / 2, h / 2, 0.118)], PLAN, tx.full("plan"))
+    for i, (rx, ry, a, r, L) in enumerate(((-0.9, 5.75, 4, 0.34, 6.4), (0.8, 6.55, -5, 0.30, 6.0))):  # рулоны чертежей за листом
+        M = T_(rx, ry, r + 0.02) @ R_("z", a) @ R_("y", 90)
+        g.lathe([(r * 0.60, -L / 2 + 0.02), (r * 0.92, -L / 2), (r, -L / 2 + 0.04), (r, L / 2 - 0.04), (r * 0.92, L / 2), (r * 0.60, L / 2 - 0.02)], ROLB if i == 0 else PAPB, M, 30)
+        for e in (-1, 1):
+            g.lathe([(0, 0), (r * 0.62, 0)], PGRP, M @ T_(0, 0, e * (L / 2 - 0.03)) @ (np.eye(4) if e > 0 else R_("x", 180)), 24)
+            g.lathe([(r * 1.035, -0.05), (r * 1.035, 0.05)], REDF, M @ T_(0, 0, e * L * 0.27), 30)
     D["pile"] = g.done()
     ch = CW * 16 / 9
     for i in range(3):
@@ -190,6 +278,9 @@ def init():
         for s_ in (-1, 1):
             g.box((s_ * (CW / 2 + b / 2), 0, 0.05), (b, ch + 2 * b, 0.10), REDF)
             g.box((0, s_ * (ch / 2 + b / 2), 0.05), (CW, b, 0.10), REDF)
+        Q = T_(0, ch / 2 - 0.22, 0.03) @ R_("x", -16) @ R_("y", 9)  # канцелярская кнопка держит фотографию
+        g.lathe([(0.012, 0.0), (0.014, 0.16)], PMET, Q, 10)
+        g.lathe([(0, 0.14), (0.15, 0.15), (0.165, 0.19), (0.13, 0.22), (0.085, 0.25), (0.075, 0.38), (0.13, 0.44), (0.145, 0.48), (0.11, 0.52), (0, 0.53)], PINR, Q, 28)
         D["ring", i] = g.done()
         g = Geo()
         g.lathe([(0.40, 0), (0.40, 0.09), (0.36, 0.12)], YELB, None, 36)
@@ -213,8 +304,10 @@ def init():
     D["stamp"] = g.done()
     D["pen"] = r01.moved(pero(), S_(CM * PENK))
     gt, gp = desktop()
-    sky = grad([(0, "0a1238"), (0.5, "15245c"), (1, "24407e")])
-    pl = Place(tx.done(), gt, gp, sky, (180.0, 90.0, 0.02), L=(-0.52, 0.40, 0.75), fog=(20, 34, 84, 60.0, 200.0, 1, 1), GW=np.full((256, 256), 255, "u1"), gw=(-100.0, 100.0, 256 / 200.0, 1.0), wet=0.10, hgt=8.0, dark=0.50)
+    import gorod7
+
+    sky, skp = gorod7.moskva()
+    pl = Place(tx.done(), gt, gp, sky, skp, L=(-0.52, 0.40, 0.75), fog=(20, 34, 84, 60.0, 200.0, 1, 1), GW=np.full((256, 256), 255, "u1"), gw=(-100.0, 100.0, 256 / 200.0, 1.0), wet=0.10, hgt=8.0, dark=0.50)
     pl.tn = np.array([0.80, 0.82, 0.96])
     D["pl"] = pl
     return D
@@ -223,19 +316,13 @@ def init():
 PC = cm(10.6, 15.6)  # середина оттиска
 
 
-def desktop():
-    """Тёмно-синий стол: кожа с тихим рисунком."""
-    n, k = 2048, 64.0
-    a = np.zeros((n, n, 4), "u1")
-    s = skia.Surface(a, colorType=skia.kRGBA_8888_ColorType)
-    c = s.getCanvas()
-    c.clear(C("1c2b62"))
-    q = rnd(4)
-    for _ in range(9000):
-        x, y, r = q.uniform(0, n), q.uniform(0, n), q.uniform(3, 9)
-        c.drawPath(ell(x, y, r, r * 0.8), pt("16224f" if q.random() < 0.5 else "223472", 0.35))
-    s.flushAndSubmit()
-    return a[..., :3].copy(), (-16.0, 16.0, k)
+def desktop(papers=True):
+    """Стол красного дерева с бумагами банка по краям; у каждой сцены свой расклад."""
+    import sys
+    import gorod7
+
+    f = sys._getframe(1).f_code
+    return gorod7.wood(3 + sum(map(ord, f.co_name + os.path.basename(f.co_filename))) % 11, papers)
 
 
 def quake(g, t):
@@ -250,12 +337,13 @@ def quake(g, t):
     return dict(g, V=v)
 
 
-END = HIT - 0.20  # дописано, ручка отрывается от листа
+END = HIT - 0.12  # дописано, ручка отрывается от листа
 
 
 def wrote(t):
-    u = cl((t + 0.25) / (END + 0.25))
-    return mix(0.10, 1.0, 0.35 * u * u * (3 - 2 * u) + 0.65 * u)
+    """Доля подписи: в первом кадре строка пустая, перо только коснулось листа."""
+    u = cl((t - 0.06) / (END - 0.06))
+    return u + 0.022 * sin(2 * pi * 4 * u) * (1 - u)  # на поворотах рука тормозит
 
 
 def pen(X, D, t, k):
@@ -287,8 +375,12 @@ def s1(t):
     r = 0.62 + 0.5 * u
     yc = -h / 2 - 0.02 + (h + 5.5) * u ** 1.35
     k = wrote(t)
-    ink = bead(*D["ink"], k, WET, Z1 + 0.002)
-    L = [D["page"], D["back"], D["near"], ink] + ([D["print"], D["spat"]] if t >= HIT else [])
+    P_, W_ = D["ink"]
+    d_ = min(wrote(t - 0.34), 0.999)  # высохшая часть лежит вровень с бумагой, у пера ещё блестит
+    ink = [bead(P_, W_, k, WET, Z1 + 0.002)] if k > 0.004 else []
+    if d_ > 0.02:
+        ink = [bead(P_, W_ * [1.02], d_, DRY, Z1 + 0.0055)] + ink
+    L = [D["page"], D["back"], D["near"], *ink] + ([D["print"], D["spat"]] if t >= HIT else [])
     if u < 0.999:
         for g in L:
             g = quake(g, t)
@@ -328,7 +420,7 @@ def s1(t):
     A = vlerp(tuple(a1 + [0, 0.10, 0]), tuple(m1), up)
     w = io_(t, CURL[0] - 0.05, CURL[1])
     c1 = np.array([0.0, CY - 0.75, 0.12])
-    E, A = vlerp(E, tuple(c1 + [0.10, -2.3, 8.7]), w), vlerp(A, tuple(c1), w)
+    E, A = vlerp(E, tuple(c1 + [0.10, -2.5, 9.5]), w), vlerp(A, tuple(c1), w)
     f, ro = mix(40, 44, up), mix(-7.0, -1.0, up) * (1 - w)
     v = io_(t, *DIVE)
     if v > 0:  # первая карточка ровно во весь кадр

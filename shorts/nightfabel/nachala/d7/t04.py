@@ -156,17 +156,10 @@ def s1(t):
 
 # ------------------------------------------------------------ полмиллиона
 def night7():
-    """Ночные огни за столом, не в резкости."""
-    def far_(c, X, Y, k):
-        q = rnd(12)
-        for i in range(260):
-            az, el = q.uniform(20, 160), q.uniform(-3, 26) ** 1.0
-            col = ("ffc870", "ff9e58", "7fb0ff", "a8c8ff")[int(q.integers(0, 4))]
-            r = q.uniform(14, 40)
-            c.drawCircle(X(az), Y(el), r, pt(col, q.uniform(0.10, 0.30) * (1 - max(el, 0) / 40)))
-            c.drawCircle(X(az), Y(el), r, pt(col, 0.18, 3))
+    """Ночная Москва за окном, чуть не в резкости."""
+    import gorod7
 
-    return skydome([(0, "050a24"), (0.45, "0b1744"), (1, "1c3478")], None, far_, horizon="0c1640")
+    return gorod7.moskva()
 
 
 def init2():

@@ -125,6 +125,49 @@ def balls(B, BM, E, R, F, jx, jy, pos, nor, dep, mid, oid):
                     nor[y, x, 0], nor[y, x, 1], nor[y, x, 2] = n0 * g, n1 * g, n2 * g
 
 
+TAPS = np.array([(math.cos(i * 2.399963) * math.sqrt((i + 0.5) / 16), math.sin(i * 2.399963) * math.sqrt((i + 0.5) / 16)) for i in range(16)])
+
+
+@NJ
+def shadef(SH, sh, a0, a1, a2):
+    """Мягкая тень: доля света в точке, 16 проб."""
+    S = SH.shape[0]
+    u = (a0 * sh[0, 0] + a1 * sh[0, 1] + a2 * sh[0, 2]) * sh[3, 0] + sh[3, 1]
+    v = (a0 * sh[1, 0] + a1 * sh[1, 1] + a2 * sh[1, 2]) * sh[3, 0] + sh[3, 2]
+    z = a0 * sh[2, 0] + a1 * sh[2, 1] + a2 * sh[2, 2] + sh[4, 0] + 3.0 * sh[4, 1]
+    k = 0.0
+    for q in range(16):
+        i, j = int(u + 6.5 * TAPS[q, 0] + 0.5), int(v + 6.5 * TAPS[q, 1] + 0.5)
+        if 0 <= i < S and 0 <= j < S and SH[j, i] > z:
+            continue
+        k += 1.0
+    return k / 16
+
+
+@NJ
+def occl(pos, nor, mid, x, y, u):
+    """Затемнение в складках и стыках: насколько соседние точки закрывают эту. 0…1."""
+    H, W = mid.shape
+    p0, p1, p2 = pos[y, x, 0], pos[y, x, 1], pos[y, x, 2]
+    n0, n1, n2 = nor[y, x, 0], nor[y, x, 1], nor[y, x, 2]
+    o = 0.0
+    for e in range(2):
+        R = H * (0.022 if e else 0.008)
+        rw = R / u
+        a = 0.0
+        for q in range(16):
+            X, Y = int(x + R * TAPS[q, 0] + 0.5), int(y + R * TAPS[q, 1] + 0.5)
+            if X < 0 or Y < 0 or X >= W or Y >= H or mid[Y, X] < 0:
+                continue
+            d0, d1, d2 = pos[Y, X, 0] - p0, pos[Y, X, 1] - p1, pos[Y, X, 2] - p2
+            l = math.sqrt(d0 * d0 + d1 * d1 + d2 * d2) + 1e-9
+            c = (d0 * n0 + d1 * n1 + d2 * n2) / l
+            if c > 0.12:
+                a += min(1.0, (c - 0.12) * 1.5) * max(0.0, 1 - l / (2.6 * rw))
+        o += a / 16
+    return min(1.0, o * 1.45)
+
+
 @NJ
 def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh, TX, GT, gt, SK, sk, fog, lamp, hgt, out, EV, lg, LT, rm, GD, gd, tn, soot, sl):
     """Как в ../d4/r5, плюс грязь на вещах с меткой sl и толстый контур по краю вещи."""
@@ -172,6 +215,23 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
                     c[0], c[1], c[2] = min(255.0, t4[0] * k), min(255.0, t4[1] * k), min(255.0, t4[2] * (k * 0.86 + 0.14))
                 else:
                     k = ss(0.22, 0.95, ndl)
+                    if hard == 2:  # мягкая краска: переливы вместо ступеньки
+                        sf = 0.0
+                        if ndl > -0.25:
+                            z = sh[4, 1] * 2.0
+                            sf = shadef(SH, sh, p0 + n0 * z, p1 + n1 * z, p2 + n2 * z)
+                        df = ss(-0.22, 0.98, ndl) * sf
+                        ao = occl(pos, nor, mid, x, y, F / w)
+                        d0, d1, d2 = E[0] - p0, E[1] - p1, E[2] - p2
+                        s = 1 / math.sqrt(d0 * d0 + d1 * d1 + d2 * d2 + 1e-9)
+                        d0, d1, d2 = d0 * s, d1 * s, d2 * s
+                        nv = max(0.0, n0 * d0 + n1 * d1 + n2 * d2)
+                        a, b, z = L[0] + d0, L[1] + d1, L[2] + d2
+                        s = 1 / math.sqrt(a * a + b * b + z * z + 1e-9)
+                        sp = max(0.0, (a * n0 + b * n1 + z * n2) * s)
+                        sp = (0.55 * sp ** 14 + 0.6 * sp ** 60) * hiw * sf
+                        rmz = (1 - nv) ** 3 * (0.25 + 0.75 * ss(-0.1, 0.7, n2)) * (1 - ao)
+                        lit = 1.0 if df > 0.45 else 0.0
                     g = 0.93 + 0.12 * ss(0.0, hgt, p2)
                     fl = max(0.0, 0.62 * n0 + 0.55 * n1 + 0.30 * n2)
                     ta = 0.0
@@ -186,13 +246,20 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
                         lt, md, sd, bk = MT[m, 0, i], MT[m, 1, i], MT[m, 2, i], MT[m, 5, i]
                         if emi > 0:
                             q = md
+                        elif hard == 2:
+                            q = sd + (md - sd) * ss(0.0, 0.55, df)
+                            q += (lt - md) * ss(0.40, 1.0, df)
+                            q += (bk - q) * 0.55 * ss(0.0, 0.22, df) * (1 - ss(0.22, 0.62, df))
+                            q *= 0.90 + 0.16 * ss(-0.8, 0.8, n2)
                         elif lit > 0:
                             q = (md + (lt - md) * k) * g
                         else:
                             q = sd + (md - sd) * 0.16 * ss(-0.7, 0.6, n2) + (bk - sd) * 0.30 * fl
                         if ta > 0:
                             z = t4[i]
-                            if emi == 0 and lit == 0:
+                            if hard == 2:
+                                z *= min(1.2, q / max(md, 1.0))
+                            elif emi == 0 and lit == 0:
                                 r = sd / max(md, 1.0)
                                 z *= 0.30 if r < 0.30 else 0.72 if r > 0.72 else r
                             elif emi == 0:
@@ -201,6 +268,9 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
                                 q = q * (1 - ta) + z
                             else:
                                 q += (z - q) * ta
+                        if hard == 2:
+                            q *= 1 - ao * (0.62 - 0.10 * (i == 2) + 0.06 * (i == 1))
+                            q += (MT[m, 4, i] - q) * min(1.0, sp + 0.20 * rmz)
                         c[i] = min(q, 255.0)
                     if emi > 0:
                         glow = FL[m, 7] * (ta if tex > 0 and FL[m, 6] == 0 else 1.0)
@@ -236,7 +306,7 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
                                 q = -(a * LT[i, 8] + b * LT[i, 9] + z * LT[i, 10]) / s
                                 k *= ss(LT[i, 11] - 0.06, LT[i, 11] + 0.05, q)
                             if k > 0:
-                                k = ss(0.0, 0.55, k) * (1 - s / r) ** 2 * LT[i, 7]
+                                k = (ss(-0.05, 1.0, k) if FL[m, 0] == 2 else ss(0.0, 0.55, k)) * (1 - s / r) ** 2 * LT[i, 7]
                                 for q in range(3):
                                     c[q] = min(255.0, c[q] + (c[q] * 0.75 + 0.25 * (MT[m, 1, q] if m > 0 else c[q])) * k * LT[i, 3 + q])
                 rf = FL[m, 5]
@@ -296,7 +366,7 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
                         if nn < 0.86 and a * a + b * b + z * z < 30 * ps * ps:
                             if h > 0.05 * ps:
                                 ink = max(ink, 0.62)
-                            elif h < -0.05 * ps and hard > 0:
+                            elif h < -0.05 * ps and hard == 1:
                                 z = nor[Y, X, 0] * L[0] + nor[Y, X, 1] * L[1] + nor[Y, X, 2] * L[2]
                                 if ndl >= z:
                                     li = 1.0

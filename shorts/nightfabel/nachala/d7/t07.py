@@ -554,7 +554,8 @@ def s3(t):
                 A_ = np.linspace(0, 2 * pi, 49)[:-1]
                 R1 = r * (1 + 0.10 * np.sin(5 * A_ + x) + 0.06 * np.sin(9 * A_))
                 g.face([(x + a_ * cos(b_), -1.0 + 0.72 * a_ * sin(b_), 0.05) for a_, b_ in zip(R1, A_)], REDP)
-        X.add(g.done())
+        if g.V:
+            X.add(g.done())
     X.light((-9.0, -11.0, 17.0), "ffe6c0", 34.0, 0.85, (0.44, 0.52, -0.62), 0.46)
     X.light((10, 4, 10), "5c9cff", 20.0, 0.6)
     u = io_(t, TIP - 0.55, TIP)
