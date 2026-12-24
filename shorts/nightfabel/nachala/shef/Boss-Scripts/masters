@@ -1,0 +1,9 @@
+#!/bin/bash
+set -e
+for key in "$@"; do
+ mkdir -p "hd$key"
+ export SAVE=1 S=4 
+ ./go "$key" 1080 still '89,115p,42'
+ unset SAVE S
+ V="$key" blender -b "Boss-$key.blend" -noaudio -t 2 --python-exit-code 1 --python master.py > hd$key.log 2>&1 || { tail -12 hd$key.log; exit 1; }
+done
