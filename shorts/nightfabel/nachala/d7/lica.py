@@ -11,8 +11,22 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "zavtra", "drive2"))
+import heads as Hd  # noqa: E402
 from heads import SK, OLD, Build, Turn, air, feat, skin  # noqa: E402
 from figure import G, L, P, m, pop, tr  # noqa: E402
+
+def csym(j):
+    """Ровный контур лица: у Вадима он чуть косой, под три четверти, у шефа и босса — симметричный."""
+    return [(-71, -46), (-66, -92, 66, -92, 71, -46), (69, 12), (66, 46, 60, 64 + j, 58, 68 + j), (40, 88 + j, 22, 98 + j, 0, 99 + j), (-22, 98 + j, -40, 88 + j, -58, 68 + j), (-60, 64 + j, -66, 46, -69, 12)]
+
+
+def asym(B):
+    """Тот же ровный контур с макушкой — область, где лежит свет сцены."""
+    j = B.j
+    return B.c((-71, -46), (-80, -112, 80, -112, 71, -46), (69, 12), (66, 46, 60, 64 + j, 58, 68 + j), (40, 88 + j, 22, 98 + j, 0, 99 + j), (-22, 98 + j, -40, 88 + j, -58, 68 + j), (-60, 64 + j, -66, 46, -69, 12))
+
+
+Hd.contour = csym  # skin() из heads берёт контур отсюда
 
 SHEF_PAL = dict(OLD, hi="ffcca4", base="eeb592", mid="d39178", shade="a6645c", glow="ffdab4")
 
@@ -45,7 +59,7 @@ def glasses(B):
 
 
 def head_shef(st, warm="ffbf78", rim="f37259", rk=1.0, specs=True):
-    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.04, cheek=1.09, jaw=1.15, chin=5, open_=8 * st.get("open", 0))
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.06, cheek=1.07, jaw=1.08, chin=5, open_=8 * st.get("open", 0))
     a = B.T.a
     P(G(-105, 30, "5c5452", "2c2628"), *B.c((-68 - a * 24, 24), (-86 - a * 20, -24, -82, -84, -38, -98), (6, -112, 60, -106, 75, -62), (86 - a * 20, -18, 68 - a * 22, 24), (40, 0), (-40, 0)))
     skin(B, SHEF_PAL, 1.06)
@@ -64,7 +78,7 @@ def head_shef(st, warm="ffbf78", rim="f37259", rk=1.0, specs=True):
         L("a8a09e", 1.4, *H((-64 + i * 6, -50 - i * 8), (-50 + i * 5, -88 - i * 4, -10 + i * 6, -90 - i * 5, 34 + i * 4, -94 + i * 3)))
     for s in (-1, 1):  # седые виски
         L("d0cac8", 2.2, *H((s * 66, -6), (s * 70, -30, s * 66, -50)))
-    air(B, warm, rim, rk)
+    air(B, warm, rim, rk, asym(B))
     if specs:
         glasses(B)
     return B
@@ -78,7 +92,6 @@ def head_paris(st, warm="ffbf78", rim="f37259", rk=1.0):
     ln = OLD["line"]
     for s in (-1, 1):
         L("80" + ln, 1.3, *B.f((s * 16, 31), (s * 30, 44, s * 31, 62)))
-        L("60" + ln, 1.0, *B.f((s * 40, 22), (s * 44, 36)))  # скулы суше
     feat(B, st, dict(SK, ex=29, ez=0.96, lid=0.32, iris=("1c2a2e", "4e6a6c", "a2b4b2"), brow="8c8490", browL="ece6e2", browW=0.85, browUp=2, lip="a05a52", lipH=0.6, lidc="d29a80"), OLD, my=59, nw=1.08)
     # тонкие усы
     x, y = B.f((0, 47))[0]
@@ -90,7 +103,7 @@ def head_paris(st, warm="ffbf78", rim="f37259", rk=1.0):
     L("ffffff", 2.6, *H((-72, -36), (-70, -94, -26, -108, 14, -104)))
     for i in range(4):
         L("a69fae", 1.3, *H((-60 + i * 6, -60 - i * 6), (-44 + i * 5, -92 - i * 3, -6 + i * 6, -94 - i * 4, 36 + i * 4, -96 + i * 3)))
-    air(B, warm, rim, rk)
+    air(B, warm, rim, rk, asym(B))
     return B
 
 
@@ -98,14 +111,32 @@ LICA = dict(shef=head_shef, paris=head_paris)
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "лист":
     import cv2
+    import numpy as np
 
-    W, H = 1600, 840
+    EX = [("спокоен", dict()), ("говорит", dict(open=0.6, up=0.25)), ("улыбается", dict(smile=1.0, open=0.3, teeth=1.0, squint=0.4, up=0.15)),
+          ("строгий", dict(angry=1.0, squint=0.35, smile=-0.5)), ("удивлён", dict(up=1.0, wide=0.8, open=0.55)), ("хитрит", dict(gx=0.75, smirk=1.0, cock=1.0, squint=0.35)),
+          ("грустит", dict(sad=1.0, smile=-0.6, gy=0.4, lid=0.3)), ("моргает", dict(blink=1.0))]
+    from PIL import ImageFont
+
+    F = ImageFont.truetype(os.path.join(os.environ.get("FONTS", ""), "new", "Montserrat[wght].ttf"), 28) if os.environ.get("FONTS") else None
+    if F:
+        F.set_variation_by_axes([700])
+    W, H = 2000, 980
     m.begin(W, H)
     m.R(m.G(0, H, "38506c", "1c2a42"), 0, 0, W, H)
-    ex = [dict(), dict(yaw=0.30, gx=0.35, open=0.25), dict(yaw=-0.28, gx=-0.3, smile=0.35), dict(open=0.55, up=0.3)]
     for r, n in enumerate(("shef", "paris")):
-        for i, e in enumerate(ex):
-            tr(200 + i * 400, 225 + r * 410, 1.55)
+        for i, (_, e) in enumerate(EX):
+            tr(125 + i * 250, 200 + r * 470, 1.08)
             LICA[n](e)
             pop()
-    cv2.imwrite(sys.argv[2], cv2.cvtColor(m.v.C.b[:, :, :3], cv2.COLOR_RGB2BGR), [1, 94])
+    im = cv2.cvtColor(m.v.C.b[:, :, :3], cv2.COLOR_RGB2BGR)
+    if F:
+        from PIL import Image, ImageDraw
+
+        p = Image.fromarray(im[:, :, ::-1])
+        d = ImageDraw.Draw(p)
+        for r in range(2):
+            for i, (t, _) in enumerate(EX):
+                d.text((125 + i * 250, 345 + r * 470), t, font=F, fill=(235, 235, 235), anchor="mm")
+        im = np.asarray(p)[:, :, ::-1]
+    cv2.imwrite(sys.argv[2], im, [1, 94])
