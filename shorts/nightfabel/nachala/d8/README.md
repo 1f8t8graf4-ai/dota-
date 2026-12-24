@@ -94,3 +94,25 @@ HAIRTOP=7.6 V=A OBR=1 W=540 S=4 N=1,30,44,100 P=t blender -b -noaudio --python o
 ```
 
 Ролик и кадры в git не кладём.
+
+## Герои по гайду ChatGPT (24.12, ночь) — `characters/`, первым Вадим
+
+ChatGPT (автор движка шефа) через Андрея: разные люди не получаются правкой коэффициентов шефа — у каждого своя геометрия: профиль черепа, рельеф, глаза, губы, складки и брови, линия волос, пропорции плеч, груди и шеи. Инфраструктура ChatGPT (Blender, Cycles, свет `shading.py`, стол, руки `gesture.py`, IK рук из `motion.py`) — общая, шеф ChatGPT не меняется. Сначала один Вадим целиком, 5 кадров, после «ок» — остальные.
+
+- `characters/common.py` — общий конструктор героя по устройству `face.py`: цельная лепка из профиля и рельефа, черты на поверхности лица; глаза и веки у каждой стороны свои (асимметрия), взгляд смещён к точке, рот открывается на реплике (верхние зубы видны), волосы — функция героя.
+- `characters/vadim.py` — Вадим: свой профиль (узкий низ лица, короткий затылок, острый подбородок), рельеф (скула плоскостью, впадина под ней, край челюсти, прямой нос), большие тревожные глаза, брови, губы, светлый зачёс с боковым пробором и чубом; корпус уже, шея тоньше; синий костюм, голубая рубашка, красный галстук, стальные часы. Ориентир — рисованный Вадим ChatGPT `../../zavtra/line/Vadim-Receiver.jpg`.
+- `characters/expressions.py` — выражения правкой параметров до сборки: `worry` (тревога в покое), `tense_talk` (брови домиком, глаза шире, рот на полуслове, взгляд в сторону, наклон вперёд).
+- `characters/materials.py`, `suit_c.py` (корпус и костюм по устройству `suit.py`), `pose_c.py` (поза за столом, руки по IK, 5 камер), `build_c.py` (сборка, руки ChatGPT с размером кисти и рукавом героя).
+- `characters/silhouette.py` — проверка из гайда: головы без волос, цвета и одежды (анфас и профиль, ортокамера); `WHO=boss` — шеф из `face.py` как есть.
+
+Листы: `vadim-5-kadrov.jpg` (анфас, 35°, профиль, напряжённый разговор, средний план в кабинете), `vadim-silhouette.jpg` (шеф, Вадим и контур шефа поверх Вадима).
+
+```bash
+cp -r ../shef/Boss-Scripts work && cp gpt-ofis/* work/ && cp -r characters work/ && cd work
+P=sunset blender -b -noaudio --python skyline_s.py
+EXPR=worry W=1080 S=16 VIEW=front,q35,profile,office P=fin blender -b -t 4 -noaudio --python characters/build_c.py
+EXPR=tense_talk W=1080 S=16 VIEW=talk P=fin blender -b -t 4 -noaudio --python characters/build_c.py
+WHO=boss P=sil blender -b -noaudio --python characters/silhouette.py && WHO=vadim P=sil blender -b -noaudio --python characters/silhouette.py
+```
+
+Кадр 1080×1920 — 10–20 с на 4 ядрах. Новый герой — свой `characters/<имя>.py` (словарь `HERO`), `HERO_FILE=<имя>`.
