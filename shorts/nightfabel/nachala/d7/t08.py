@@ -560,31 +560,11 @@ def foldart(c):
 
 
 def cityart(c):
-    """Ночная Москва с высоты, 60 на 80."""
-    w, h = 60, 80
-    c.drawRect(skia.Rect.MakeWH(w, h), pt(sh=lin(0, 0, 0, h, ["060a26", "14225c", "2c4c9c", "4c78c8"], [0, 0.35, 0.62, 0.8])))
-    q = rnd(21)
-    for i in range(80):
-        c.drawCircle(q.uniform(0, w), q.uniform(0, 38), q.uniform(0.06, 0.2), pt("ffffff", q.uniform(0.4, 1)))
-    c.drawCircle(43, 14, 7.0, pt("fff4d0", 0.12)), c.drawCircle(43, 14, 4.2, pt("fff4d0")), c.drawCircle(41.6, 13, 0.9, pt("e8dcb0")), c.drawCircle(44.4, 15.8, 0.6, pt("e8dcb0"))
-    for col, y0, lo, hi, wn, a_ in (("2a4690", 62, 8, 26, "ffe0a0", 0.5), ("182c68", 70, 6, 24, "ffc860", 0.8), ("0c1840", 80, 8, 22, "ffb03c", 1)):
-        x = -3.0
-        while x < w:
-            a, b = q.uniform(4, 9), q.uniform(lo, hi)
-            c.drawRect(skia.Rect.MakeXYWH(x, y0 - b, a, h), pt(col))
-            for i in range(int(a / 1.5)):
-                for j in range(int((h - y0 + b) / 2.0)):
-                    if q.random() < 0.36:
-                        c.drawRect(skia.Rect.MakeXYWH(x + 0.5 + i * 1.45, y0 - b + 1.0 + j * 2.0, 0.75, 1.05), pt(wn, a_))
-            x += a + q.uniform(0, 1.6)
-    # высотка со шпилем
-    for x, y, a in ((10, 44, 9), (12, 34, 5), (13.3, 27, 2.4)):
-        c.drawRect(skia.Rect.MakeXYWH(x, y, a, h), pt("20357c"))
-        for i in range(int(a / 1.3)):
-            for j in range(12):
-                if q.random() < 0.5 and y + 1.2 + j * 2 < 62:
-                    c.drawRect(skia.Rect.MakeXYWH(x + 0.4 + i * 1.3, y + 1.2 + j * 2, 0.6, 1.0), pt("ffd880"))
-    c.drawPath(poly([(13.6, 27), (15.4, 27), (14.5, 17)]), pt("20357c")), c.drawCircle(14.5, 16.8, 0.42, pt("ff4a4a"))
+    """Та же ночная Москва за окном башни, 60 на 80: Сити, Кремль и высотка."""
+    import gorod7
+
+    im = gorod7.moskva(0.0, False)[0][480:2280, 1130:2480]
+    c.drawImageRect(pic(np.ascontiguousarray(im)), skia.Rect.MakeWH(60, 80), skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
 
 
 def plq8(c):
@@ -762,7 +742,7 @@ def s6(t):
     u = io_(t, T6, RAT[0] + 0.3)
     v = io_(t, SNAP + 0.02, SNAP + 0.62)
     E = vlerp(vlerp((-4.4, -12.0, 9.4), (1.8, -15.2, 12.6), u), (-0.4, -13.6, 10.2), v)
-    A = vlerp(vlerp((-2.6, 0, 4.9), (0.4, 0, 8.8), u), (-1.0, 0, 5.6), v)
+    A = vlerp(vlerp((-2.6, 0, 4.3), (0.4, 0, 8.2), u), (-1.0, 0, 4.9), v)
     tf = math.sqrt((HP[2] - zs - 0.4) / 15.0)
     sh = shake(t, [(RAT[0], 0.05, 6.0), (RAT[0] + 0.34, 0.05, 6.0), (SNAP + tf, 0.10, 4.0)])
     return _D["pl5"], X, (E + sh, A + sh * 0.6, 45, mix(-3.0, 1.0, u)), ((0, -2, 10.0), 14.0), None

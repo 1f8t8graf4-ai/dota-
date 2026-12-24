@@ -880,9 +880,11 @@ def init6():
             e = np.array([-d[1], d[0]])
             g.face([tuple(c0 + d * 0.42 * cos(w) + e * 0.14 * sin(w)) + (0.0,) for w in np.linspace(0, 2 * pi, 13)[:-1]], m, None, M)
     _D["wing"] = g.done()
-    gt, gp = t01.desktop()
+    import gorod7
+
+    gt, gp = gorod7.dvor()
     sk, skp = t04.night7()
-    pl = Place(tx.done(), gt, gp, sk, skp, L=(-0.52, -0.58, 0.62), fog=(20, 34, 84, 60.0, 200.0, 1, 1), GW=np.full((256, 256), 255, "u1"), gw=(-100.0, 100.0, 256 / 200.0, 1.0), wet=0.22, hgt=18.0, dark=0.5)
+    pl = Place(tx.done(), gt, gp, sk, skp, L=(-0.52, -0.58, 0.62), fog=(20, 34, 84, 60.0, 200.0, 1, 1), GW=np.full((256, 256), 255, "u1"), gw=(-100.0, 100.0, 256 / 200.0, 1.0), wet=0.45, hgt=18.0, dark=0.5)
     pl.tn = np.array([0.80, 0.84, 1.0])
     _D["pl6"] = pl
 

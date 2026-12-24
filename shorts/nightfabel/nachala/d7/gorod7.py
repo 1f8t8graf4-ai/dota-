@@ -409,6 +409,39 @@ def wood(seed=3, papers=True, n=2048, half=16.0):
     return _C[key]
 
 
+def dvor(n=2048, half=32.0, way=6.4):
+    """Мокрый двор у дверей: асфальт, дорожка из плит к порогу, лужи. Порог в нуле, дорога идёт из −y."""
+    key = ("d", n, half, way)
+    if key in _C:
+        return _C[key]
+    a = np.zeros((n, n, 4), "u1")
+    s = skia.Surface(a, colorType=skia.kRGBA_8888_ColorType)
+    c = s.getCanvas()
+    k, m, q = n / (2 * half), n / 2, rnd(11)
+    c.clear(C("2c3566"))
+    for i in range(9000):  # зерно асфальта
+        c.drawCircle(q.uniform(0, n), q.uniform(0, n), q.uniform(0.8, 2.6), pt(("1c2450", "46518c", "5a66a4")[i % 3], q.uniform(0.25, 0.6)))
+    for x0, x1, y0, y1 in ((-half, half, -3.6, 1.0), (-way, way, -half, -3.6)):  # плиты
+        y = y0
+        while y < y1:
+            x = x0
+            while x < x1 - 0.1:
+                c.drawPath(rr(m + (x + 0.06) * k, m - (y + 1.54) * k, 1.48 * k, 1.48 * k, 4), pt(("5a6aa8", "5262a0", "6474b2", "4e5c98")[int(q.integers(0, 4))]))
+                x += 1.6
+            y += 1.6
+    for s_ in (-1, 1):  # бордюр
+        c.drawRect(skia.Rect.MakeXYWH(m + (s_ * (way + 0.35) - 0.3) * k, m + 3.6 * k, 0.6 * k, n), pt("a8b6e6"))
+        c.drawRect(skia.Rect.MakeXYWH(m + (s_ * (way + 0.35) + 0.3) * k, m + 3.6 * k, 0.2 * k, n), pt("141a3c", 0.7))
+    for x, y, w, h in ((-11, -9, 6, 2.4), (12, -14, 7, 3.0), (-13, -19, 5, 2.0), (4, -20, 3.4, 1.2), (-3.5, -11, 2.6, 0.9)):  # лужи
+        P = [(m + (x + w * cos(b) * (1 + 0.16 * sin(3 * b + x))) * k, m - (y + h * sin(b) * (1 + 0.14 * cos(2 * b + y))) * k) for b in np.linspace(0, 2 * pi, 26)[:-1]]
+        c.drawPath(kit.curve(P, True), pt("1a2250", 0.92)), c.drawPath(kit.curve(P, True), pt("8fa4e8", 0.55, 3))
+        c.drawPath(ell(m + x * k, m - (y + 0.2 * h) * k, 0.62 * w * k, 0.30 * h * k), pt("e08a70", 0.30, blur=16))
+    c.drawPath(ell(m, m + 4 * k, 9 * k, 7 * k), pt("ffc070", 0.34, blur=60))  # свет из дверей
+    s.flushAndSubmit()
+    _C[key] = a[..., :3].copy(), (-half, half, k)
+    return _C[key]
+
+
 if __name__ == "__main__":
     im, _ = moskva()
     from PIL import Image
