@@ -45,7 +45,7 @@ KEYM = mat2("fff0b0", "f0b840", "8c4c24", "2c140c", "ffffff", "d89040", hard=0, 
 CONA = mat2("8494bc", "5c6a98", "242f5c", "0a1028", "c8d8fc", "5470b4", hiw=0.2, line=0.5)
 CONB = mat2("7886b0", "525f8c", "202a54", "0a1028", "bccef4", "4c68a8", hiw=0.2, line=0.5)
 CONH = mat2("2c3860", "1c2548", "0c1230", "05081a", "4c60a0", "28386c", hiw=0, line=0.3)
-BELTM = mat2("5c6488", "343a5c", "12162c", "05060e", "b4c0ec", "404c7c", hard=0, hiw=0.6, line=0.8)
+BELTM = mat2("3c4260", "242842", "0f1226", "05060e", "5a648e", "2c3454", hard=0, hiw=0.25, line=0.8)
 BUCM = mat2("ff5a50", "cc2030", "601024", "20040c", "ffd0c8", "e84c4c", hard=0, hiw=0.9, line=0.8)
 CLMP = mat2("8890b8", "4c5480", "181c3c", "06081a", "e0e8ff", "5c70b0", hard=0, hiw=1.0, line=0.7)
 SPKM = lum("ffe8a0", 1.0, line=0)
@@ -493,6 +493,14 @@ def ribbon(P, w, side):
     return g
 
 
+def tag7(c):
+    w, h = 30, 14
+    c.drawRect(skia.Rect.MakeWH(w, h), pt("fffaf0"))
+    c.drawRect(skia.Rect.MakeXYWH(0.7, 0.7, w - 1.4, h - 1.4), pt("e0303c", 1, 0.6))
+    lab(c, "ВАДИМУ", w / 2, 5.2, 6.2 * min(1, 26 / lwid("ВАДИМУ", 6.2, BLACK())), BLACK(), pt("1b1838"))
+    lab(c, "300 000 $", w / 2, 10.6, 3.3, BLACK(), pt("2c8a4c"))
+
+
 def s7(t):
     """Сумка на пассажирском кресле: встаёт бирка «ВАДИМУ», ремень защёлкивается."""
     d, X, C0, y, pt3 = cabin(t, T7)
@@ -541,7 +549,7 @@ def s7(t):
         N_.add(r10.tagm(), tm)
     # ремень: от стойки через сумку в замок
     B0 = np.array([0.70, -0.30, 1.16])
-    P1 = [B0, vlerp((0.70, -0.14, 0.88), (0.67, 0.02, 0.86), k), vlerp((0.70, 0.02, 0.70), (0.58, 0.205, 0.715), k), vlerp((0.69, 0.08, 0.60), (0.45, 0.240, 0.630), k), vlerp((0.69, 0.11, 0.52), (0.31, 0.225, 0.570), k), vlerp((0.68, 0.12, 0.46), (0.195, 0.075, 0.550), k)]
+    P1 = [B0, vlerp((0.70, -0.14, 0.88), (0.67, 0.02, 0.80), k), vlerp((0.70, 0.02, 0.70), (0.60, 0.205, 0.640), k), vlerp((0.69, 0.08, 0.60), (0.45, 0.246, 0.575), k), vlerp((0.69, 0.11, 0.52), (0.30, 0.232, 0.545), k), vlerp((0.68, 0.12, 0.46), (0.150, 0.110, 0.530), k)]
     if t > BELT - 0.30:
         g = ribbon([tuple(pt3(p)) for p in P1], 0.027, tuple(vlerp((1, 0.1, 0.1), (0.62, 0.10, -0.78), k)))
         N_.add(g.done())
@@ -559,7 +567,7 @@ def s7(t):
     def top(c):
         if t > TAG - 0.24:
             kk = c.getTotalMatrix().getScaleX()
-            r10.cardart(c, go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3]), kk, tm)
+            MX.pic(c, go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3]), kk, [(tm @ np.array([x, y, 0.0012, 1.0]))[:3] for x, y in ((-0.1175, -0.055), (0.1175, -0.055), (0.1175, 0.055), (-0.1175, 0.055))], 30, 14, tag7)
         r10.vin(c, 0.45, 540, 820, 0.42, 1300)
 
     pl = r10.bagpl("t10s", (-0.35, 0.55, 0.76))[0]
@@ -770,12 +778,14 @@ def s9(t):
                 q, pads = palm(s, 1.30)
                 c.save()
                 c.clipPath(q, doAntiAlias=True)
-                c.drawPaint(pt("241a38", 0.75))
+                c.drawPaint(pt(sh=lin(0, 40, 0, 190, [p6.C_("8a5a5c", 1.0), p6.C_("0c1026", 1.0)], [0, 1])))
                 for p in pads:
-                    c.drawPath(p, pt("c08078", 0.80, blur=5))
-                    c.drawPath(p, pt("f0b8a0", 0.45, blur=9))
+                    c.drawPath(p, pt("c48a7c", 0.75, blur=11))
+                for p in pads:
+                    c.drawPath(p, pt("efc0a8", 0.50, blur=8))
+                c.drawPath(q, pt("3a2038", 0.65, 16, blur=8))  # к краю кисть уходит от стекла
                 c.restore()
-                c.drawPath(q, pt("0a0c20", 0.9, 3.5))
+                c.drawPath(q, pt("0a0c20", 0.85, 2.6))
                 c.restore()
             z1.burst(c, X_, Y_, n, 5 + 2 * i + (s > 0), 34, 190)
         z1.glassdrops(c, view, k, t, base, n=150)

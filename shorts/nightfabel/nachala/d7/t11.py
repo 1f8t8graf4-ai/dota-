@@ -8,7 +8,8 @@ import sumka as SU
 import dengi as DE
 import r10, r11
 import t05, t06, t07, t10
-from r10 import CARX, bag34, cardart, vin
+from r10 import CARX, bag34, vin
+from t10 import tag7
 from t07 import CHRM
 from lyudi7 import kto, Poza, stand
 
@@ -79,7 +80,7 @@ def s1(t):
 
     def top(c):
         kk = c.getTotalMatrix().getScaleX()
-        cardart(c, go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3]), kk, TM)
+        MX.pic(c, go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3]), kk, [(TM @ np.array([x, y, 0.0012, 1.0]))[:3] for x, y in ((-0.1175, -0.055), (0.1175, -0.055), (0.1175, 0.055), (-0.1175, 0.055))], 30, 14, tag7)
         vin(c, 0.55, 540, 860, 0.44, 1300, "050818")
 
     return [Far((d["pl"], X, v, ((-9, -8, 2), 26.0)), soft=6.0, dim=0.85), glass, Near((z2._Z["pl"], N_, v, (pt3(0, 0, 0.18), 0.75)), S=2048, line=0.006, key=412), top]

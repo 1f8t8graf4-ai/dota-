@@ -8,6 +8,7 @@ import sumka as SU
 import dengi as DE
 import r07, r08, r10, r11, r12
 import t07, t10, t11
+from t10 import tag7
 from r08 import STEEL
 from r10 import CARX, bagpl, vin
 from t07 import CHRM, PHN
@@ -33,7 +34,7 @@ _D = {}
 def tagout(k):
     """Бирка «ВАДИМУ», красная черта проведена на k."""
     def f(c):
-        r10.tag34(c)
+        tag7(c)
         if k > 0:
             c.save(), c.clipRect(skia.Rect.MakeWH(30, 14))
             for y0, y1, a, b in ((6.6, 4.0, 0.0, 0.55), (3.6, 6.4, 0.45, 1.0)):
@@ -50,7 +51,7 @@ def taglesha(c):
     c.drawRect(skia.Rect.MakeWH(w, h), pt("fffaf0"))
     c.drawRect(skia.Rect.MakeXYWH(0.7, 0.7, w - 1.4, h - 1.4), pt("2468d8", 1, 0.6))
     lab(c, "ЛЁШЕ", w / 2, 5.3, 6.6 * min(1, 23 / lwid("ЛЁШЕ", 6.6, BLACK())), BLACK(), pt("1b1838"))
-    lab(c, "300 000 $", w / 2, 10.8, 4.0, BLACK(), pt("2c8a4c"))
+    lab(c, "300 000 $", w / 2, 10.6, 3.3, BLACK(), pt("2c8a4c"))
 
 
 def s1(t):
@@ -129,7 +130,7 @@ def screen(t):
         on = any(0 <= t - b < 0.16 for b in BEATS) and not dead
         s = "0" if dead else ("41" if t < T2 + 0.9 else "28")
         if not dead or int((t - FLAT) * 5) % 2 == 0:
-            lab(c, s, 57.0, 21.0, 10.5, BLACK(), pt(col))
+            lab(c, s, 56.0, 21.0, 9.4, BLACK(), pt(col))
         c.save(), c.translate(57.0, 33.5), c.scale(*(2 * [1.25 if on else 1.0]))
         c.drawPath(kit.curve([(0, 4.2), (-4.4, 0.0), (-4.0, -3.0), (-1.8, -3.8), (0, -2.0), (1.8, -3.8), (4.0, -3.0), (4.4, 0.0)], True), pt(col, 0.35 if dead else 1))
         c.restore()
