@@ -14,7 +14,9 @@ from math import sin
 import kit  # noqa: F401  пути к «Драйву 2»
 import body as Bd
 import heads as Hd
+_VADIM_CONTOUR = Hd.contour
 import lica
+Hd.contour = _VADIM_CONTOUR  # lica ставит ровный контур — у всех снова череп Вадима
 import kisti  # noqa: F401  плоские кисти вместо картинок «Драйва 2»
 from figure import CLOTH, Lens, arm, v
 from heads import SK, Build, Turn, air
@@ -161,129 +163,157 @@ SPEC = dict(
 )
 
 
+def skin_soft(B, pal, ears=1.0):
+    """skin() «Драйва» без линий щёк — для Юли и Лёши; румянец."""
+    j, a = B.j, B.T.a
+    for sd in (-1, 1):
+        if sd * a > -0.12 and 1 - max(0, sd * a) * 2.2 > 0.1:
+            Hd.one_ear(sd * 70 * B.w(10) + a * 9, 13, sd * (1 - max(0, sd * a) * 1.8), pal, ears)
+    P([-61, -25, 64, 28, [pal["hi"], pal["base"], pal["mid"]]], *B.c(*Hd.contour(j)))
+    o = -a * 34
+    m.c.save()
+    m.c.clipPath(m.path(B.c(*Hd.contour(j))), True)
+    P("b0" + pal["shade"], *B.c((44 + o, -66), (90, -70), (90, 15), (90, 56, 80, 86 + j), (40, 120 + j, 10, 110 + j), (-12, 105 + j), (-32, 96 + j, -49, 76 + j), (0, 91 + j, 27 + o * 0.3, 82 + j), (50 + o * 0.7, 56, 42 + o, 37), (52 + o, 19), (54 + o, -29)))
+    P(pal["glow"], *B.c((-67, -38), (-34, -66), (16, -73), (-38, -31, -65, -18)))
+    for sd in (-1, 1):
+        m.E("28ff7a7a", sd * 40, 34, 19, 11)
+    m.c.restore()
+
+
 def head_max(st, warm, rim, rk=1.0):
-    h = Head(SPEC["max"], st)
-    a = h.B.T.a
-    H = lambda *p: h.F(*p, h=2)
-    P(G(-120, 25, "3a262b", "1c131c"), *h.C((-66 - a * 24, 16), (-88 - a * 20, -30, -82, -96, -36, -112), (8, -126, 62, -116, 76, -64), (88 - a * 20, -20, 68 - a * 22, 16), (40, 0), (-40, 0)))
-    h.skin(TANNED)
-    Hd.shadow_beard(h.B, "4a2f36", "40", "24")
-    h.features(TANNED, dict(SK, ex=30, ey=0, iris=("1b2c40", "4f7f9a", "b5d3dc"), brow="2e1c24", browL="7a4f48", browW=1.12, lip="a65a4f"))
-    P(G(-128, -8, "6d4a40", "402a2e", "21161e"), *H((-70, 0), (-82, -44, -82, -94, -46, -114), (-12, -134, 36, -132, 60, -108), (78, -90, 80, -44, 70, 0), (64, -22), (64, -48, 54, -62), (36, -76, 14, -70, -10, -68), (-38, -66, -58, -54, -62, -28), (-64, -12)))
-    P("2a1a20", *H((-62, -22), (-58, -56, -30, -60, -8, -64), (20, -70, 40, -72, 54, -60), (38, -84, 6, -80, -20, -76), (-50, -72, -64, -50, -62, -22)))
-    L("a87a5e", 2.6, *H((-74, -40), (-72, -100, -28, -122, 14, -122)))
-    for i in range(4):
-        L("7d5548", 1.5, *H((-64 + i * 6, -46 - i * 8), (-48 + i * 5, -90 - i * 5, -10 + i * 6, -94 - i * 7, 34 + i * 5, -104 + i * 3)))
-    if st.get("smirk", 0) > 0.2 or st.get("smile", 0) > 0.3:
-        L("80" + TANNED["line"], 1.4, *h.F((30, 38), (38, 44, 35, 58)))
-    h.air(warm, rim, rk)
-
-
-def head_shef(st, warm, rim, rk=1.0):
-    h = Head(SPEC["shef"], st)
-    H = lambda *p: h.F(*p, h=2)
-    h.skin(RUDDYF)
-    ln = RUDDYF["line"]
-    for sd in (-1, 1):
-        L("90" + ln, 1.4, *h.F((sd * 17, 33), (sd * 36, 46, sd * 38, 66)))
-        L("70" + ln, 1.3, *h.F((sd * 50, 70 + h.j), (sd * 54, 86 + h.j, sd * 40, 98 + h.j)))
-    L("60" + ln, 1.2, *h.F((-30, 104 + h.j), (0, 110 + h.j, 30, 104 + h.j)))
-    for i, y in enumerate((-40, -50)):
-        L("55" + ln, 1.1, *h.F((-30 + i * 4, y), (-8, y - 4, 6, y), (20, y + 3, 32 - i * 4, y - 1)))
-    h.features(RUDDYF, dict(SK, ex=31, ey=2, lid=0.45, bags=1, iris=("22303a", "5c7482", "a9b8bb"), brow="3a3034", browL="8a8086", browW=1.15, browUp=4.5, lip="a55d54", lipH=0.7, lidc="d29a80"))
-    lica.glasses(h.B)
-    P(G(-118, -20, "7a706a", "463c38", "241e20"), *H((-76, -18), (-84, -58, -74, -100, -30, -112), (10, -120, 60, -112, 76, -86), (86, -60, 82, -36, 76, -18), (66, -34), (62, -60, 44, -74, 24, -72), (8, -86, -20, -84, -34, -72), (-52, -70, -64, -56, -68, -30)))
-    L("c8c0b8", 2.2, *H((-78, -40), (-74, -92, -30, -112, 10, -114)))
-    for sd in (-1, 1):
-        P("a8a09c", *H((sd * 76, -18), (sd * 80, -36, sd * 76, -50), (sd * 68, -44)))
-    h.air(warm, rim, rk)
-
-
-def head_paris(st, warm, rim, rk=1.0):
-    h = Head(SPEC["paris"], st)
-    H = lambda *p: h.F(*p, h=2)
-    h.skin(OLD)
-    ln = OLD["line"]
-    for sd in (-1, 1):
-        L("b0" + ln, 1.5, *h.F((sd * 14, 36), (sd * 30, 50, sd * 32, 72)))
-        P("40" + OLD["shade"], *h.F((sd * 40, 34), (sd * 56, 40, sd * 54, 62), (sd * 46, 56)))
-    for i, y in enumerate((-48, -60, -72)):
-        L("55" + ln, 1.0, *h.F((-26, y), (0, y - 4, 26, y)))
-    h.features(OLD, dict(SK, ex=28, ey=-2, lid=0.32, iris=("22303a", "5c7482", "a9b8bb"), brow="8a8089", browL="ece6e2", browW=0.95, browUp=2, lip="a45c54", lipH=0.6, lidc="d29a80", mw=0.92))
-    P("c8c2c4", *h.F((-26, 53), (-10, 47, 10, 47, 26, 53), (12, 54, -12, 54, -26, 53)))
-    P(G(-140, -40, "fffaf2", "cfc8cd", "8b8394"), *H((-66, -40), (-74, -96, -40, -134, 0, -138), (40, -134, 72, -100, 66, -40), (58, -76, 30, -90, 0, -92), (-30, -90, -58, -76, -66, -40)))
-    for i in range(5):
-        L("a8a2ac", 1.3, *H((-50 + i * 24, -90 + abs(i - 2) * 2), (-46 + i * 22, -118, -40 + i * 20, -134)))
-    h.air(warm, rim, rk)
+    Hd.head_max(st, warm, rim, rk)
 
 
 def head_misha(st, warm, rim, rk=1.0):
-    h = Head(SPEC["misha"], st)
-    a, pal = h.B.T.a, DARKER
-    sk = h.skull()
-    P([-60, -110, 60, 10, [pal["glow"], pal["base"], pal["mid"]]], *sk)
-    m.c.save()
-    m.c.clipPath(m.path(sk), True)
-    o = -a * 34
-    m.c.drawPath(m.path(h.C((46 + o, -60), (52 + o, -94, 30 + o, -114, 8, -132), (120, -140), (120, 10), (56 + o, 10))), Hd.paint("e0" + pal["shade"], 5))
-    m.c.drawPath(m.path(h.C((-60, -50), (-56, -96, -28, -110, 6, -112), (-22, -100, -44, -84, -48, -48))), Hd.paint("90fff0cc", 4))
-    m.c.restore()
-    h.skin(pal)
-    Hd.shadow_beard(h.B, "3a2226", "70", "40")
-    h.features(pal, dict(SK, ex=31, lid=0.18, iris=("2a1712", "6d4024", "c08a50"), brow="35201f", browL="7c5145", browW=1.3, lip="a45a4a"))
-    for sd in (-1, 1):
-        L("70" + pal["line"], 1.3, *h.F((sd * 18, 33), (sd * 32, 40, sd * 36, 56)))
-    h.air(warm, rim, rk)
+    Hd.head_misha(st, warm, rim, rk)
     if st.get("paci", 0):
         pacifier()
 
 
-def yulia_back(st):
-    """Волосы Юли за спиной: рисуются до парки, поэтому не закрывают грудь."""
+def head_vadim(st, warm, rim, rk=1.0):
+    Hd.head_vadim(st, warm, rim, rk)
+
+
+def head_shef(st, warm, rim, rk=1.0):
+    """Дед-начальник: тяжёлая нижняя часть лица, брыли, морщины, очки, тёмные волосы с проседью и залысинами."""
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.0, cheek=1.04, jaw=1.10, chin=5, open_=8 * st.get("open", 0))
+    a = B.T.a
+    P(G(-105, 30, "5a5254", "2e2628"), *B.c((-67 - a * 24, 24), (-86 - a * 20, -24, -82, -84, -38, -98), (6, -112, 60, -106, 75, -62), (86 - a * 20, -18, 67 - a * 22, 24), (40, 0), (-40, 0)))
+    Hd.skin(B, RUDDYF, 1.06)
+    ln = RUDDYF["line"]
+    for i, y in enumerate((-37, -46)):
+        L("66" + ln, 1.2, *B.f((-32 + i * 4, y), (-10, y - 5, 4, y), (18, y + 3, 34 - i * 4, y - 1)))
+    for sd in (-1, 1):
+        L("a0" + ln, 1.4, *B.f((sd * 16, 31), (sd * 31, 42, sd * 33, 60)))
+        L("70" + ln, 1.2, *B.f((sd * 45, 64 + B.j), (sd * 47, 80 + B.j, sd * 35, 90 + B.j)))
+    Hd.feat(B, st, dict(SK, ex=30, ez=0.97, lid=0.42, bags=1, iris=("22303a", "5c7482", "a9b8bb"), brow="3a3034", browL="8a8086", browW=1.12, browUp=3.5, lip="a55d54", lipH=0.75, lidc="d29a80"), RUDDYF, my=57, nw=1.14)
+    lica.glasses(B)
+    H = lambda *p: B.f(*p, h=2)
+    P(G(-112, 0, "7a706a", "4a4040", "262022"), *H((-70, 8), (-82, -36, -80, -84, -42, -99), (-8, -116, 40, -112, 58, -92), (78, -78, 79, -40, 69, 8), (61, -14), (61, -44, 48, -62), (30, -70, 10, -66, -4, -74), (-22, -64, -46, -60, -58, -30), (-63, -14)))
+    for i in range(4):
+        L("a69c98", 1.4, *H((-66 + i * 6, -42 - i * 8), (-50 + i * 5, -84 - i * 5, -10 + i * 6, -86 - i * 6, 36 + i * 4, -92 + i * 3)))
+    L("c8c0bc", 2.4, *H((-74, -36), (-72, -94, -26, -108, 14, -104)))
+    air(B, warm, rim, rk)
+
+
+def head_paris(st, warm, rim, rk=1.0):
+    """Дед из Парижа: лицо уже и длиннее, седина гладко назад, тонкие усы."""
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.0, cheek=0.97, jaw=0.94, chin=7, open_=8 * st.get("open", 0))
+    a = B.T.a
+    P(G(-105, 30, "d8d2d6", "9a94a0"), *B.c((-67 - a * 24, 24), (-86 - a * 20, -24, -82, -84, -38, -98), (6, -112, 60, -106, 75, -62), (86 - a * 20, -18, 67 - a * 22, 24), (40, 0), (-40, 0)))
+    Hd.skin(B, OLD, 1.0)
+    ln = OLD["line"]
+    for i, y in enumerate((-36, -45, -54)):
+        L("5c" + ln, 1.1, *B.f((-30, y), (-6, y - 4, 10, y), (24, y + 2, 32, y - 1)))
+    for sd in (-1, 1):
+        L("b0" + ln, 1.5, *B.f((sd * 15, 31), (sd * 30, 44, sd * 32, 64)))
+        P("38" + OLD["shade"], *B.f((sd * 40, 30), (sd * 56, 36, sd * 54, 58), (sd * 46, 52)))
+    Hd.feat(B, st, dict(SK, ex=29, lid=0.34, iris=("22303a", "5c7482", "a9b8bb"), brow="9a9298", browL="ece6e2", browW=0.95, browUp=2, lip="a45c54", lipH=0.6, lidc="d29a80", mw=0.92), OLD, my=56, nw=1.0)
+    P("cdc7c9", *B.f((-24, 49), (-8, 43, 8, 43, 24, 49), (12, 51, -12, 51, -24, 49)))
+    H = lambda *p: B.f(*p, h=2)
+    hair = H((-70, 6), (-82, -40, -80, -88, -42, -104), (-6, -120, 40, -116, 60, -96), (80, -80, 79, -40, 69, 6), (60, -20), (58, -54, 40, -70, 12, -76), (-16, -76, -46, -66, -58, -36), (-63, -16))
+    P(G(-118, 0, "fffaf2", "d2ccd0", "908898"), *hair)
+    m.c.save()
+    m.c.clipPath(m.path(hair), True)
+    for i in range(6):
+        L("a8a2ac", 1.3, *H((-60 + i * 22, -70 - abs(i - 2.5) * 2), (-54 + i * 20, -96, -46 + i * 18, -114)))
+    m.c.restore()
+    air(B, warm, rim, rk)
+
+
+def yulia_back(st, low=210):
+    """Волосы Юли за спиной: мягкая масса до плеч с неровными концами; рисуется до парки."""
     a = st.get("yaw", 0)
-    P(G(-110, 260, "2a2230", "16121c", "0c0a12"), (-82 - a * 20, -40), (-94, -104, -40, -126, 4, -124), (52, -124, 96, -100, 88, -40), (98, 40, 104, 160, 116, 250), (70, 262, -70, 262, -116, 250), (-104, 160, -98, 40, -82 - a * 20, -40))
+    pts = [(-84 - a * 20, -40), (-96, -104, -40, -128, 4, -126), (52, -126, 98, -100, 88, -40), (100, 30, 104, low * 0.6, 98, low * 0.9)]
+    for i in range(6, -1, -1):  # неровные концы прядей снизу
+        x = -92 + i * 30.6
+        pts.append((x + 15, low + 6 * ((i * 7) % 3), x + 4, low - 18 + 8 * ((i * 5) % 3), x, low + 4 * ((i * 3) % 2)))
+    pts += [(-104, low * 0.6, -100, 30, -84 - a * 20, -40)]
+    P(G(-110, low + 50, "2a2230", "16121c", "0c0a12"), *pts)
 
 
 def head_yulia(st, warm, rim, rk=1.0):
-    h = Head(SPEC["yulia"], st)
-    H = lambda *p: h.F(*p, h=2)
+    """Девушка 19 лет: тот же череп, но челюсть мягче и уже, подбородок маленький, глаза крупнее, ресницы, губы."""
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=0.97, cheek=0.95, jaw=0.86, chin=-3, open_=7 * st.get("open", 0))
     if not st.get("body"):
-        yulia_back(st)
-    h.skin(FAIR, young=True)
-    h.features(FAIR, dict(SK, ex=29, ez=1.12, lid=0.05, iris=("1d1614", "4a3a2e", "a08260"), brow="2a1c20", browL="6a5458", browW=0.66, browUp=2.0, lip="c96a6e", lipL="eeaaa4", lipH=1.25, crease="e0aa98", lidc="f0bca4", mw=0.86, socket="40603848"))
+        yulia_back(st, 120)
+    skin_soft(B, FAIR, 0.92)
+    spec = dict(SK, ex=30, ez=1.1, lid=0.05, iris=("1d1614", "4a3a2e", "a08260"), brow="2a1c20", browL="6a5458", browW=0.62, browUp=2.6, lip="cc6a70", lipL="f0aca6", lipH=1.3, crease="e2ae9c", lidc="f0bca4", mw=0.88, socket="40603848")
     for sd in (-1, 1):
-        x, y = h.B.T.one(sd * 29, 0)
-        L("c0181018", 2.2, *h.F((x - sd * 17, y - 1), (x - sd * 4, y - 9, x + sd * 10, y - 8, x + sd * 21, y - 4)))
-    P(G(-124, -20, "3a3040", "1e1824", "120e16"), *H((-70, -30), (-78, -86, -44, -122, 0, -124), (44, -122, 78, -86, 70, -30), (62, -64, 34, -86, 2, -96), (-30, -86, -62, -64, -70, -30)))
+        tr(B.T.a * 9, 0)
+        Hd.eye(B.T, sd, st, spec)
+        pop()
+    tr(0, 2, 0.92)
+    Hd.nose(B, FAIR, 0.84)
+    pop()
+    tr(B.T.a * 9, 0)
+    Hd.mouth(B.T, 55 + B.j * 0.2, st, spec)
+    pop()
     for sd in (-1, 1):
-        P(G(-40, 200, "2a2232", "17121c", "0e0b12"), *H((sd * 58, -70), (sd * 94, -36, sd * 100, 60, sd * 102, 150), (sd * 106, 190, sd * 98, 210, sd * 88, 214), (sd * 76, 180, sd * 70, 120, sd * 66, 60), (sd * 62, 10, sd * 56, -26, sd * 58, -70)))
-        for k in range(3):
-            L("50786a80", 1.3, *H((sd * (66 + k * 9), -20), (sd * (78 + k * 8), 60, sd * (84 + k * 5), 140, sd * (88 + k * 3), 200)))
-    L("a0605870", 2, *H((-4, -96), (-30, -110, -50, -100)))
-    h.air(warm, rim, rk * 0.9)
+        x, y = B.T.one(sd * 30, 0)
+        L("d0181018", 2.4, *B.f((x - sd * 17, y - 1), (x - sd * 4, y - 9.5, x + sd * 10, y - 8.5, x + sd * 22, y - 5)))
+        L("b0181018", 1.6, (x + sd * 22, y - 5), (x + sd * 27, y - 9))
+    H = lambda *p: B.f(*p, h=2)
+    # прямые чёрные волосы, пробор посередине, пряди ложатся вдоль щёк
+    P(G(-120, -20, "3a3040", "1e1824", "120e16"), *H((-72, -20), (-80, -84, -44, -120, 0, -122), (44, -120, 80, -84, 72, -20), (64, -62, 36, -84, 2, -92), (-30, -84, -64, -62, -72, -20)))
+    for sd in (-1, 1):
+        P(G(-60, 200, "2a2232", "17121c", "0e0b12"), *H((sd * 62, -70), (sd * 88, -30, sd * 94, 50, sd * 92, 120), (sd * 90, 150, sd * 84, 168, sd * 80, 172), (sd * 74, 140, sd * 68, 80, sd * 64, 30), (sd * 60, -10, sd * 56, -36, sd * 62, -70)))
+        L("60786a80", 1.2, *H((sd * 72, -20), (sd * 84, 40, sd * 86, 100, sd * 84, 150)))
+    L("90605870", 2, *H((-2, -92), (-26, -108, -48, -100)))
+    L("70806878", 1.6, *H((40, -112), (66, -96, 76, -50)))
+    air(B, warm, rim, rk * 0.85)
 
 
 def head_lyosha(st, warm, rim, rk=1.0):
-    h = Head(SPEC["lyosha"], st)
-    a, pal = h.B.T.a, PALE
-    sk = h.skull()
-    P([-60, -120, 60, 10, [pal["glow"], pal["base"], pal["mid"]]], *sk)
+    """Мальчик лет девяти после химии: тот же череп, лицо круглее и мягче, глаза крупнее, нос и рот меньше, лысый."""
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.03, cheek=0.99, jaw=0.88, chin=-7, open_=6 * st.get("open", 0))
+    a, pal = B.T.a, PALE
+    top = [(-73, 2), (-82, -64, -56, -112, -2, -113), (54, -112, 80, -64, 70, 2)]
+    P([-60, -100, 60, 10, [pal["glow"], pal["base"], pal["mid"]]], *B.c(*top))
     m.c.save()
-    m.c.clipPath(m.path(sk), True)
+    m.c.clipPath(m.path(B.c(*top)), True)
     o = -a * 34
-    m.c.drawPath(m.path(h.C((48 + o, -60), (54 + o, -100, 32 + o, -120, 8, -150), (120, -150), (120, 10), (58 + o, 10))), Hd.paint("a0" + pal["shade"], 5))
-    m.c.drawPath(m.path(h.C((-60, -56), (-56, -104, -28, -120, 4, -122), (-22, -110, -42, -92, -46, -54))), Hd.paint("a0fff4e6", 4))
+    m.c.drawPath(m.path(B.c((43 + o, -60), (48 + o, -86, 30 + o, -102, 8, -116), (110, -120), (110, 10), (52 + o, 10))), Hd.paint("c0" + pal["shade"], 5))
+    m.c.drawPath(m.path(B.c((-58, -48), (-54, -88, -28, -101, 4, -101), (-22, -92, -42, -78, -46, -46))), Hd.paint("a0fff4e6", 4))
     m.c.restore()
-    h.skin(pal, young=True)
+    skin_soft(B, pal, 1.06)
+    m.c.drawPath(m.path(B.c((-66, -44), (-30, -78, 10, -84, 34, -72), (20, -58), (-20, -60, -48, -48, -62, -32))), Hd.paint("ff" + pal["hi"], 7))
     for sd in (-1, 1):
-        x, y = h.B.T.one(sd * 29, 4)
-        L("2aa07a88", 5, *h.F((x - 13, y + 12), (x, y + 17, x + 13, y + 12)))
-    h.features(pal, dict(SK, ex=29, ey=4, ez=1.16, lid=0.0, iris=("1c2430", "4f6a80", "b6c8d2"), brow="40b08a84", browL="d0aca4", browW=0.5, lip="c98a84", lipL="eebab0", lipH=0.85, crease="e2b8a8", lidc="eec8b4", mw=0.78, socket="38806070"))
-    h.air(warm, rim, rk * 0.8)
-
-
-def head_vadim(st, warm, rim, rk=1.0):
-    Hd.head_vadim(st, warm, rim, rk)
+        x, y = B.T.one(sd * 30, 3)
+        L("30a07a88", 4, *B.f((x - 13, y + 12), (x, y + 16, x + 13, y + 12)))
+    spec = dict(SK, ex=30, ey=3, ez=1.15, lid=0.0, iris=("1c2430", "4f6a80", "b6c8d2"), brow="48b08a84", browL="d0aca4", browW=0.55, lip="c98a84", lipL="eebab0", lipH=0.9, crease="e2b8a8", lidc="eec8b4", mw=0.8, socket="38806070")
+    for sd in (-1, 1):
+        tr(B.T.a * 9, 0)
+        Hd.eye(B.T, sd, st, spec)
+        pop()
+    tr(0, 3, 0.86)
+    Hd.nose(B, pal, 0.8)
+    pop()
+    tr(B.T.a * 9, 0)
+    Hd.mouth(B.T, 52 + B.j * 0.2, st, spec)
+    pop()
+    full = B.c(*top, (66, 45), (59, 66 + B.j), (36, 86 + B.j, 24, 96 + B.j, 8, 97 + B.j), (-17, 98 + B.j), (-32, 98 + B.j, -57, 72 + B.j, -61, 62 + B.j))
+    air(B, warm, rim, rk * 0.8, full)
 
 
 def pacifier():
@@ -440,8 +470,8 @@ for _w in ("max", "vadim", "boss", "paris", "shef"):
 def neck(who, breath=0.0):
     """Шея от ушей под челюстью в воротник: светлая сторона, тень справа, тень под подбородком."""
     nw, pal = NECK[who]
-    hs, up = HEAD_K.get(who, (0.86, 24))
-    chin = CHIN.get(who, max(y for _, y in SPEC.get(who if who in SPEC else "max", SPEC["max"])["face"]))
+    hs, up = HEAD_K.get(who, (1.0, 0))
+    chin = CHIN.get(who, 97)
     y0 = (chin - 46) * hs - up
     yc = chin * hs - up - 2 * breath
     P(pal["mid"], (-nw, y0), (nw, y0), (nw + 4, yc), (nw + 10, 160), (-nw - 10, 160), (-nw - 4, yc))
@@ -452,7 +482,7 @@ def neck(who, breath=0.0):
 
 
 # голова к телу: масштаб и насколько поднять над воротником (видна шея). Плечи ≈ 3 ширины головы.
-HEAD_K = dict(shef=(0.88, 14), paris=(0.84, 30), misha=(0.86, 20), yulia=(0.86, 30), lyosha=(0.84, 20), vadim=(0.86, 24))
+HEAD_K = dict(shef=(1.0, 0), paris=(1.0, 6), misha=(1.0, 0), yulia=(0.98, 14), lyosha=(1.08, 10), vadim=(1.0, 0), max=(1.0, 4), maxd=(1.0, 4), clown=(1.0, 4))
 
 
 def bust(who, st, x, y, s, warm="ffbf78", rim="f37259", rk=1.0, turn=0.0, breath=0.0, roll=0.0, hem=640, body=True, arms=("down", "down"), wave=0.0):
@@ -492,7 +522,7 @@ def bust(who, st, x, y, s, warm="ffbf78", rim="f37259", rk=1.0, turn=0.0, breath
                     front.append((sd, nm))
                 else:
                     draw_arm(who, nm, sd, breath, wave, turn)
-    hs, up = HEAD_K.get(who, (0.86, 24))
+    hs, up = HEAD_K.get(who, (1.0, 0))
     tr(0, -2 * breath - up, hs, roll)
     head(who, st, warm, rim, rk)
     pop()
@@ -509,13 +539,24 @@ EX = dict(
 
 if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "лист":
     import cv2
+    import skia
+    from kit import text
 
-    who = [("maxd", "shout", ("down", "phone")), ("shef", "talk", ("table", "table")), ("paris", "smile", ("down", "open")), ("misha", "smile", ("wave", "glass")),
-           ("vadim", "angry", ("down", "point")), ("yulia", "smirk", ("down", "chin")), ("lyosha", "smile", ("down", "give")), ("clown", "smile", ("down", "down"))]
-    m.begin(2400, 2000)
-    m.R(m.G(0, 2000, "38506c", "1c2a42"), 0, 0, 2400, 2000)
-    for i, (w, e, a) in enumerate(who):
-        r, cidx = divmod(i, 4)
-        bust(w, dict(EX[e]), 300 + cidx * 600, 300 + r * 960, 1.15, hem=600, arms=a, wave=0.5)
+    # верх — головы крупно, низ — по грудь, как Вадим в зеркале «Драйва»
+    who = [("max", "talk", -0.12, "мужчина · Макс"), ("misha", "smile", 0.10, "мужчина · Миша"), ("vadim", "angry", -0.10, "мужчина · Вадим"), ("shef", "talk", 0.08, "дед · шеф"),
+           ("paris", "smile", -0.08, "дед · босс из Парижа"), ("yulia", "smirk", 0.10, "девушка · Юля"), ("lyosha", "smile", -0.06, "мальчик · Лёша"), ("clown", "smile", 0.06, "Макс-клоун")]
+    W2, H2 = 3200, 2100
+    m.begin(W2, H2)
+    m.R(m.G(0, H2, "38506c", "1c2a42"), 0, 0, W2, H2)
+    for i, (w, e, yaw, lab) in enumerate(who):
+        st = dict(EX[e], yaw=yaw)
+        tr(200 + i * 400, 330, 1.75)
+        head(w, dict(st), "ffbf78", "f37259")
+        pop()
+        m.c.save()
+        m.c.clipRect(skia.Rect.MakeLTRB(i * 400 + 8, 760, i * 400 + 392, 1900))
+        bust(w, dict(st), 200 + i * 400, 1130, 1.3, hem=700, arms=(None, None))
+        m.c.restore()
+        text(m.c, lab, 200 + i * 400, 2000, 34, "e8e8e8", "Manrope-SemiBold.ttf", shadow=0)
     im = m.v.C.b[:, :, :3]
     cv2.imwrite(sys.argv[2], cv2.cvtColor(im, cv2.COLOR_RGB2BGR), [1, 92])
