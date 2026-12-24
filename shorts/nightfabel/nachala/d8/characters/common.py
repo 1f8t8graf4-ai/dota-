@@ -12,6 +12,7 @@ def cosi(T,x):
  return T[-1][1]
 H_=HERO
 head=joint('01 / Head',(0,0,1.309),None,H_.get('rot',(0,0,0)),H_.get('k',.0104))
+head.scale.x*=H_.get('sx',1)
 prof=H_['prof'];EX=H_['ex']
 def relief(x,z):return H_['relief'](x,z)
 def profile(z):

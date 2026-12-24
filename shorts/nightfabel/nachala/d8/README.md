@@ -140,3 +140,12 @@ WHO=boss P=sil blender -b -noaudio --python characters/silhouette.py && WHO=vadi
 - костюм синее и ярче шефского, рубашка голубая, галстук красный.
 
 Листы: `vadim3-5-kadrov.jpg`, `vadim3-bylo-stalo.jpg` (рисунок ChatGPT, v1, v2, v3).
+
+### Шеф, два 3D-Вадима и 2D-Вадим — лист для Gemini (24.12, ночь)
+
+Андрей: «шеф, который ChatGPT сделал, норм. Трай Вадима в стиле шефа, ещё раз трай на 2D, закину Gemini — пусть скажет, что не так с Вадимом».
+
+- `characters/vadim_shef.py` — Вадим «по рецепту шефа»: рельеф, складки, глаза, губы и кожа из `face.py` ChatGPT (вид A). Правки только на возраст: голова уже (`sx`), меньше брылей, носогубки и мешков, без морщин, кожа светлее. Волосы, корпус и костюм — Вадима v3. Сборка: `HERO_FILE=vadim_shef EXPR=worry W=1080 S=16 VIEW=front,q35 P=vsf blender -b --python characters/build_c.py`;
+- `characters/ink_answer.py` — запускает 2D-Вадима ChatGPT (`zavtra/ink/friend.py`, сцена «Ответ») без изменений его кода. Нужны `skia-python==144.1`, `libegl1`, `raster.so` из `estates/raster.cpp` в каталоге вывода. Кадры отдаются в RGB, а cv2 пишет BGR — каналы переставлять;
+- листы: `dlya-gemini-shef-vadim.jpg` (шеф, Вадим по рецепту шефа, Вадим v3, Вадим 2D), `vadim-3d-recept-shefa.jpg`, `vadim-2d-kod-chatgpt.jpg`;
+- разбор четырёх роликов Андрея — `razbor-4-rolikov-24.12.md`.
