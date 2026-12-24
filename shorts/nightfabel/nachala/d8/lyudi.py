@@ -17,6 +17,56 @@ import heads as Hd
 _VADIM_CONTOUR = Hd.contour
 import lica
 Hd.contour = _VADIM_CONTOUR  # lica ставит ровный контур — у всех снова череп Вадима
+
+import numpy as _np
+
+_YAW = [0.0]
+
+
+def _bez(p0, pts):
+    """Отрезки пути «Драйва» → ломаная."""
+    out, cur = [], p0
+    for q in pts:
+        if len(q) == 2:
+            seg = [(cur[0] + (q[0] - cur[0]) * t, cur[1] + (q[1] - cur[1]) * t) for t in _np.linspace(0, 1, 8)[1:]]
+            cur = q
+        elif len(q) == 4:
+            c1, e = q[:2], q[2:]
+            seg = [((1 - t) ** 2 * cur[0] + 2 * (1 - t) * t * c1[0] + t * t * e[0], (1 - t) ** 2 * cur[1] + 2 * (1 - t) * t * c1[1] + t * t * e[1]) for t in _np.linspace(0, 1, 14)[1:]]
+            cur = e
+        else:
+            c1, c2, e = q[:2], q[2:4], q[4:]
+            seg = [((1 - t) ** 3 * cur[0] + 3 * (1 - t) ** 2 * t * c1[0] + 3 * (1 - t) * t * t * c2[0] + t ** 3 * e[0], (1 - t) ** 3 * cur[1] + 3 * (1 - t) ** 2 * t * c1[1] + 3 * (1 - t) * t * t * c2[1] + t ** 3 * e[1]) for t in _np.linspace(0, 1, 20)[1:]]
+            cur = e
+        out += seg
+    return [p0] + out
+
+
+def _polar(pts, cy=20.0, n=120):
+    a = _np.array(pts, float)
+    ang = _np.arctan2(a[:, 1] - cy, a[:, 0])
+    rad = _np.hypot(a[:, 0], a[:, 1] - cy)
+    o = _np.argsort(ang)
+    ang, rad = ang[o], rad[o]
+    g = _np.linspace(-_np.pi, _np.pi, n, endpoint=False)
+    return g, _np.interp(g, _np.concatenate([ang - 2 * _np.pi, ang, ang + 2 * _np.pi]), _np.concatenate([rad, rad, rad]))
+
+
+def contour_yaw(j):
+    """Анфас — ровный контур (средний между Вадимом и его зеркалом), при повороте — форма Вадима в ту же сторону."""
+    v = _VADIM_CONTOUR(j)
+    g, r = _polar(_bez(v[0], v[1:]))
+    rm = _np.interp(_np.pi - g, _np.concatenate([g - 2 * _np.pi, g, g + 2 * _np.pi]), _np.concatenate([r, r, r]))
+    sym = (r + rm) / 2
+    a = _YAW[0]
+    k = min(1.0, abs(a) / 0.3)
+    tgt = r if a >= 0 else rm
+    rr = sym + (tgt - sym) * k
+    pts = [(float(_np.cos(t) * q), float(20 + _np.sin(t) * q)) for t, q in zip(g, rr)]
+    return pts
+
+
+Hd.contour = contour_yaw
 import kisti  # noqa: F401  плоские кисти вместо картинок «Драйва 2»
 from figure import CLOTH, Lens, arm, v
 from heads import SK, Build, Turn, air
@@ -175,8 +225,6 @@ def skin_soft(B, pal, ears=1.0):
     m.c.clipPath(m.path(B.c(*Hd.contour(j))), True)
     P("b0" + pal["shade"], *B.c((44 + o, -66), (90, -70), (90, 15), (90, 56, 80, 86 + j), (40, 120 + j, 10, 110 + j), (-12, 105 + j), (-32, 96 + j, -49, 76 + j), (0, 91 + j, 27 + o * 0.3, 82 + j), (50 + o * 0.7, 56, 42 + o, 37), (52 + o, 19), (54 + o, -29)))
     P(pal["glow"], *B.c((-67, -38), (-34, -66), (16, -73), (-38, -31, -65, -18)))
-    for sd in (-1, 1):
-        m.E("28ff7a7a", sd * 40, 34, 19, 11)
     m.c.restore()
 
 
@@ -253,35 +301,41 @@ def yulia_back(st, low=210):
 
 
 def head_yulia(st, warm, rim, rk=1.0):
-    """Девушка 19 лет: тот же череп, но челюсть мягче и уже, подбородок маленький, глаза крупнее, ресницы, губы."""
-    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=0.97, cheek=0.95, jaw=0.86, chin=-3, open_=7 * st.get("open", 0))
+    """Девушка 19 лет: тот же череп, челюсть уже и мягче, маленький подбородок; тонкие брови дугой,
+    стрелки и ресницы, маленький прямой нос, полные губы, прядь на лбу."""
+    B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=0.96, cheek=0.94, jaw=0.83, chin=-5, open_=7 * st.get("open", 0))
     if not st.get("body"):
         yulia_back(st, 120)
-    skin_soft(B, FAIR, 0.92)
-    spec = dict(SK, ex=30, ez=1.1, lid=0.05, iris=("1d1614", "4a3a2e", "a08260"), brow="2a1c20", browL="6a5458", browW=0.62, browUp=2.6, lip="cc6a70", lipL="f0aca6", lipH=1.3, crease="e2ae9c", lidc="f0bca4", mw=0.88, socket="40603848")
+    pal = dict(FAIR, line="b46a74", nose="d49884")
+    skin_soft(B, pal, 0.9)
+    spec = dict(SK, ex=30, ez=1.16, lid=0.0, iris=("1d1614", "4a3a2e", "a08260"), brow="3a2830", browL="7a5a60", browW=0.46, browUp=4.5, lip="d0606a", lipL="f4b2ac", lipH=1.5, crease="eab4a4", lidc="f0bca4", mw=0.84, socket="30603848")
+    st = dict(st, up=st.get("up", 0) + 0.25)
     for sd in (-1, 1):
         tr(B.T.a * 9, 0)
         Hd.eye(B.T, sd, st, spec)
         pop()
-    tr(0, 2, 0.92)
-    Hd.nose(B, FAIR, 0.84)
-    pop()
-    tr(B.T.a * 9, 0)
-    Hd.mouth(B.T, 55 + B.j * 0.2, st, spec)
-    pop()
     for sd in (-1, 1):
         x, y = B.T.one(sd * 30, 0)
-        L("d0181018", 2.4, *B.f((x - sd * 17, y - 1), (x - sd * 4, y - 9.5, x + sd * 10, y - 8.5, x + sd * 22, y - 5)))
-        L("b0181018", 1.6, (x + sd * 22, y - 5), (x + sd * 27, y - 9))
+        L("e0140c14", 2.8, *B.f((x - sd * 17, y - 1), (x - sd * 4, y - 10, x + sd * 10, y - 9, x + sd * 22, y - 5)))
+        L("e0140c14", 2.2, (x + sd * 21, y - 5), (x + sd * 29, y - 10))
+        for k in range(3):
+            L("c0140c14", 1.2, (x + sd * (4 + k * 7), y - 9 + k * 0.6), (x + sd * (5 + k * 8), y - 14 + k))
+    tr(0, 3, 0.84)
+    Hd.nose(B, pal, 0.76)
+    pop()
+    tr(B.T.a * 9, 0)
+    Hd.mouth(B.T, 54 + B.j * 0.2, st, spec)
+    pop()
     H = lambda *p: B.f(*p, h=2)
-    # прямые чёрные волосы, пробор посередине, пряди ложатся вдоль щёк
     P(G(-120, -20, "3a3040", "1e1824", "120e16"), *H((-72, -20), (-80, -84, -44, -120, 0, -122), (44, -120, 80, -84, 72, -20), (64, -62, 36, -84, 2, -92), (-30, -84, -64, -62, -72, -20)))
+    # прядь на лоб, сбоку от пробора
+    P(G(-100, -40, "2e2634", "18121e"), *H((-4, -94), (-26, -88, -50, -66, -62, -36), (-66, -20, -70, 0, -72, 10), (-60, -24, -44, -54, -10, -72), (-6, -84, -4, -94)))
     for sd in (-1, 1):
         P(G(-60, 200, "2a2232", "17121c", "0e0b12"), *H((sd * 62, -70), (sd * 88, -30, sd * 94, 50, sd * 92, 120), (sd * 90, 150, sd * 84, 168, sd * 80, 172), (sd * 74, 140, sd * 68, 80, sd * 64, 30), (sd * 60, -10, sd * 56, -36, sd * 62, -70)))
         L("60786a80", 1.2, *H((sd * 72, -20), (sd * 84, 40, sd * 86, 100, sd * 84, 150)))
     L("90605870", 2, *H((-2, -92), (-26, -108, -48, -100)))
     L("70806878", 1.6, *H((40, -112), (66, -96, 76, -50)))
-    air(B, warm, rim, rk * 0.85)
+    air(B, warm, rim, rk * 0.75)
 
 
 def head_lyosha(st, warm, rim, rk=1.0):
@@ -338,6 +392,7 @@ HEADS = dict(max=head_max, maxd=head_max, clown=head_max, shef=head_shef, paris=
 
 
 def head(who, st, warm="ffbf78", rim="f37259", rk=1.0):
+    _YAW[0] = st.get("yaw", 0.0)
     HEADS[who](st, warm, rim, rk)
     if who == "clown" or st.get("nose"):
         red_nose(st, st.get("nose", 1.0))
@@ -459,7 +514,7 @@ def draw_arm(who, name, s, breath=0.0, k=0.0, turn=0.0):
 
 
 # шея: полуширина (в единицах тела), палитра — от лица
-NECK = dict(max=(38, TANNED), maxd=(38, TANNED), clown=(38, TANNED), shef=(52, RUDDYF), paris=(32, OLD), misha=(50, DARKER), vadim=(38, Hd.BLOND), yulia=(27, FAIR), lyosha=(25, PALE))
+NECK = dict(max=(38, TANNED), maxd=(38, TANNED), clown=(38, TANNED), shef=(52, RUDDYF), paris=(32, OLD), misha=(50, DARKER), vadim=(38, Hd.BLOND), yulia=(24, FAIR), lyosha=(25, PALE))
 CHIN = dict(vadim=97)
 _NECK_NOW = [None]
 Bd.neck = lambda spec, dx=0: _NECK_NOW[0]() if _NECK_NOW[0] else None  # шея — своя, по форме головы, в том же месте, что у «Драйва»
@@ -543,15 +598,15 @@ if __name__ == "__main__" and len(sys.argv) > 2 and sys.argv[1] == "лист":
     from kit import text
 
     # верх — головы крупно, низ — по грудь, как Вадим в зеркале «Драйва»
-    who = [("max", "talk", -0.12, "мужчина · Макс"), ("misha", "smile", 0.10, "мужчина · Миша"), ("vadim", "angry", -0.10, "мужчина · Вадим"), ("shef", "talk", 0.08, "дед · шеф"),
-           ("paris", "smile", -0.08, "дед · босс из Парижа"), ("yulia", "smirk", 0.10, "девушка · Юля"), ("lyosha", "smile", -0.06, "мальчик · Лёша"), ("clown", "smile", 0.06, "Макс-клоун")]
+    who = [("max", "talk", 0.28, "мужчина · Макс"), ("misha", "smile", -0.28, "мужчина · Миша"), ("vadim", "angry", 0.28, "мужчина · Вадим"), ("shef", "talk", -0.25, "дед · шеф"),
+           ("paris", "smile", 0.25, "дед · босс из Парижа"), ("yulia", "calm", -0.25, "девушка · Юля"), ("lyosha", "smile", 0.25, "мальчик · Лёша"), ("clown", "smile", -0.25, "Макс-клоун")]
     W2, H2 = 3200, 2100
     m.begin(W2, H2)
     m.R(m.G(0, H2, "38506c", "1c2a42"), 0, 0, W2, H2)
     for i, (w, e, yaw, lab) in enumerate(who):
         st = dict(EX[e], yaw=yaw)
         tr(200 + i * 400, 330, 1.75)
-        head(w, dict(st), "ffbf78", "f37259")
+        head(w, dict(st, yaw=0.0), "ffbf78", "f37259")
         pop()
         m.c.save()
         m.c.clipRect(skia.Rect.MakeLTRB(i * 400 + 8, 760, i * 400 + 392, 1900))
