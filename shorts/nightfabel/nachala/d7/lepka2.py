@@ -76,7 +76,7 @@ Gs = lambda s: np.exp(-s * s)
 FORMS = {
     "shef": dict(KIND="shef", PROF=np.array([(-12.2, .03, .03, -5), (-11.82, 4.6, 4.6, -4.58), (-11.25, 5.9, 6.2, -3.18), (-10, 7.45, 7.9, -1.47), (-9.0, 8.15, 8.6, -.65), (-7, 8.75, 9.0, -.24), (-4.3, 8.70, 9.34, .1), (-1.6, 8.62, 9.49, .18), (.4, 8.35, 9.83, .41), (3.75, 8.40, 10.06, .53), (7.13, 7.95, 9.48, .69), (9, 7.25, 8.16, .83), (10, 6.35, 7.27, .92), (11.3, 4.8, 5.59, .77), (12.2, 2.0, 2.6, .6), (12.45, .02, .02, .55)]), SQ=2.5, KX=1.045, KZ=1.025, HLN=0.0),
     # босс из Парижа — своя форма: лицо длиннее и суше, скулы, впалые щёки, залысины
-    "boss": dict(KIND="boss", PROF=np.array([(-12.2, .03, .03, -5), (-11.82, 2.9, 4.1, -4.5), (-11.25, 4.0, 5.8, -3.2), (-10, 5.35, 7.55, -1.55), (-9.0, 6.25, 8.35, -.75), (-7, 7.25, 8.9, -.24), (-4.3, 7.95, 9.34, .1), (-1.6, 8.40, 9.49, .18), (.4, 8.05, 9.83, .41), (3.75, 8.30, 10.06, .53), (7.13, 7.85, 9.48, .69), (9, 7.15, 8.16, .83), (10, 6.25, 7.2, .92), (11.3, 4.7, 5.5, .77), (12.2, 2.0, 2.5, .6), (12.45, .02, .02, .55)]), SQ=2.28, KX=0.935, KZ=1.085, HLN=1.15),
+    "boss": dict(KIND="boss", PROF=np.array([(-12.2, .03, .03, -5), (-11.82, 2.9, 4.1, -4.5), (-11.25, 4.0, 5.8, -3.2), (-10, 5.35, 7.55, -1.55), (-9.0, 6.25, 8.35, -.75), (-7, 7.25, 8.9, -.24), (-4.3, 7.95, 9.34, .1), (-1.6, 8.40, 9.49, .18), (.4, 8.05, 9.83, .41), (3.75, 8.30, 10.06, .53), (7.13, 7.85, 9.48, .69), (9, 7.15, 8.16, .83), (10, 6.25, 7.2, .92), (11.3, 4.7, 5.5, .77), (12.2, 2.0, 2.5, .6), (12.45, .02, .02, .55)]), SQ=2.35, KX=1.02, KZ=0.975, HLN=0.45),  # 24.12: голова 1,5 вместо 1,76
 }
 KIND, HLN = "shef", 0.0
 
@@ -116,7 +116,7 @@ def relief(x, z):
 def fy(x, z):
     """Передняя поверхность лица."""
     rx, ry, cy = prof7(z)
-    return cy - ry * np.maximum(1e-4, 1 - np.minimum(np.abs(x) / rx, 1) ** SQ) ** (1 / SQ) + relief(x, z)
+    return cy - ry * np.maximum(1e-4, 1 - np.minimum(np.abs(x) / rx, 1) ** SQ) ** (1 / SQ) + (RK if SIMPLE else 1) * relief(x, z)
 
 
 def pp(a, z):
@@ -196,12 +196,14 @@ def faceart(c, kind="shef"):
     B = lambda x, z, rx, rz, col, al, b: c.drawPath(ell(x, z, rx, rz), pt(col, al, blur=b))
     for s in (-1, 1):
         B(5 * s, -2.6, 1.9, 1.8, "be5542", 0.34 if kind != "shef" else .22, 0.9)
-        B(3.5 * s, .15, 1.7, 1.0, "8c433b", 0.50, 0.55)
-        B(3.5 * s, -1.39, 1.3, .55, "793d32", 0.24, 0.25)
+        if not SIMPLE:  # тени у глаз и мешки
+            B(3.5 * s, .15, 1.7, 1.0, "8c433b", 0.50, 0.55)
+            B(3.5 * s, -1.39, 1.3, .55, "793d32", 0.24, 0.25)
         B(8.4 * s, -1.0, 1.0, 2.2, "be4c3c", 0.30, 0.5)
     B(0, -3, 1.6, 1.4, "be5542", 0.32, 0.6)
     B(0, -9.1, 5.0, 2.4, "7a6562", 0.07, 1.1)
-    B(0, -4.08, 1.7, .45, "793d32", 0.26, 0.25)
+    if not SIMPLE:
+        B(0, -4.08, 1.7, .45, "793d32", 0.26, 0.25)
 
     def line(P, r, col, al):
         from scipy.interpolate import PchipInterpolator
@@ -214,13 +216,16 @@ def faceart(c, kind="shef"):
         n = np.stack([-d[:, 1], d[:, 0]], -1) * (np.clip(Q[:, 2], 0, 2) * r)[:, None]
         c.drawPath(poly([tuple(q) for q in np.r_[Q[:, :2] + n, (Q[:, :2] - n)[::-1]]]), pt(col, al, blur=0.012))
 
-    th, fa = (.55, .55) if kind == "shef" else (1, 1)
+    th, fa = {"shef": (.55, .55), "boss": (.65, .70)}.get(kind, (1, 1))
+    if SIMPLE:  # морщин нет совсем
+        c.restore()
+        return
     for s in (-1, 1):
         for P, r, col, al in LINES:
-            if kind == "shef" and P[0][1] > 1:  # у шефа без складки между бровями
+            if P[0][1] > 1:  # без складки между бровями
                 continue
             line([(x * s, z, w) for x, z, w in P], r * th, col, al * fa)
-    for i in range(0 if kind == "shef" else 2):
+    for i in range(0 if kind == "shef" else 1):
         line([(x, 3.56 + i * .69 + .027 * x * x + .08 * sin(1.28 * x + .44 * i), max(.01, 1 - abs(x / 4.2))) for x in range(-4, 5)], .062, "944a38", 0.75)
     line([(-1.57, -7.41, .02), (-.34, -7.55, .86), (.84, -7.51, .76), (1.67, -7.37, .03)], .062, "743830", 0.7)
     c.restore()
@@ -296,8 +301,23 @@ def eyept(s, t, v):
     return s * x, fy(s * x, z) - .153 - (1 - t * t) * (1 - v * v) * .36, z
 
 
+def eyes_s(gz=(0, 0), lid=0.0):
+    """Простые глаза: тёмный овал с бликом; lid сплющивает овал."""
+    g = Geo()
+    K = max(1 - 0.95 * lid, .07)
+    for s in (-1, 1):
+        x, z = s * 3.45 - gz[0] * .7, .18 + gz[1] * .7
+        y = float(fy(np.array(x), np.array(z)))
+        orb7(g, (x, y + .03, z), (.66, .32, .86 * K), EYD, n=18)
+        if K > .45:
+            orb7(g, (x + .20, y - .28, z + .34 * K), (.18, .05, .18 * K), GLN, n=10)
+    return g.done()
+
+
 def eyes7(gz=(0, 0), lid=0.0):
     """Глаза с веками: lid 0 — открыты, 1 — закрыты (сжимаются к линии, как в мультфильме)."""
+    if SIMPLE:
+        return eyes_s(gz, lid)
     g = Geo()
     K = 1 - 0.95 * lid
     W = lambda x, y, z: wl(x, y, z * K)
@@ -332,15 +352,15 @@ def eyes7(gz=(0, 0), lid=0.0):
 def brows7(up=0.0, dn=0.0, m=BRW):
     """Брови плотными мазками, по ним несколько тонких штрихов."""
     g = Geo()
-    path = [(1.15, 1.92, .35), (1.6, 1.97, .80), (3.48, 2.06, .90), (4.75, 2.04, .80), (5.49, 1.86, .50), (6.29, 1.52, .035)] if KIND == "shef" else [(1.061, 1.52, .4), (1.48, 1.67, .88), (3.48, 1.94, .934), (4.75, 2.19, .84), (5.49, 1.84, .55), (6.29, 1.23, .035)]
-    if KIND == "shef":  # хмурится втрое слабее прежнего
+    path = [(1.15, 1.92, .35), (1.6, 1.97, .80), (3.48, 2.06, .90), (4.75, 2.04, .80), (5.49, 1.86, .50), (6.29, 1.52, .035)] if KIND == "shef" else [(1.15, 1.82, .35), (1.6, 1.90, .80), (3.48, 2.12, .90), (4.75, 2.16, .80), (5.49, 1.94, .50), (6.29, 1.58, .035)] if KIND == "boss" else [(1.061, 1.52, .4), (1.48, 1.67, .88), (3.48, 1.94, .934), (4.75, 2.19, .84), (5.49, 1.84, .55), (6.29, 1.23, .035)]
+    if KIND in ("shef", "boss"):  # хмурятся втрое слабее прежнего
         dn = dn * .35
     for s in (-1, 1):
-        P = np.array([(s * x, z + (.16 * s if KIND != "shef" else 0) + .55 * up - .50 * dn * (1 - sst(1.0, 4.5, x)) + .10 * dn, w) for x, z, w in path])
+        P = np.array([(s * x, z + (.16 * s if KIND not in ("shef", "boss") else 0) + .55 * up - .50 * dn * (1 - sst(1.0, 4.5, x)) + .10 * dn, w) for x, z, w in path])
         x, z, w = P.T
         n = 22
-        tube7(g, np.stack([x, fy(x, z) + .10, z], -1), BRR if KIND != "shef" else .24, w, m, n=n, k=10)
-        for i in range(3):
+        tube7(g, np.stack([x, fy(x, z) + .10, z], -1), BRR if KIND not in ("shef", "boss") else .24, w, m, n=n, k=10)
+        for i in range(0 if SIMPLE else 3):
             tube7(g, np.stack([x, fy(x, z) - .30 * BRR / .49, z + (i - 1) * .16], -1), .030, w, (HRL, m, LSH)[i], n=n, k=5)
     return g.done()
 
@@ -359,7 +379,7 @@ def mouth7(smile=0.0, op=0.0):
         return x, fy(x, z) - .092 - (.08 + .21 * np.cos(v * 2.1 - .24)) * (1 - t * t), z
 
     t, v = np.meshgrid(np.linspace(-1, 1, 41), np.linspace(0, 1, 9), indexing="ij")
-    for d, m in ((1, LPU), (-1, LPD)):
+    for d, m in ((1, LPU), (-1, LPD)) if not SIMPLE else ():  # простой рот — одна линия
         sheet(g, wl(*lips(t, v * d)), m)
     t = np.linspace(-1, 1, 25)
     x, y, z = lips(t, 0 * t)
@@ -378,6 +398,8 @@ def hairpt(a, v):
     z = h + (12.44 - h) * np.sin(v * pi * .5)
     x, y, z = pp(a, z)
     f = np.sin(pi * v) * Gs(a / .92)
+    if KIND == "boss":  # гладко назад, без высокого шлема
+        return x * 1.020 - .15 * v + f * .18, y * 1.024 - .16 * f, z + .10 + v * .38 + f * .36
     return x * 1.026 - .25 * v + f * .35, y * 1.034 - .30 * f, z + .125 + v * .95 + f * 1.0
 
 
@@ -397,16 +419,16 @@ def hair7(m=HR7, l=HRL):
             d = p - c
             return p + d / np.linalg.norm(d, axis=-1, keepdims=True) * o
 
-        for s in (-1, 1):
+        for s in (-1, 1) if not SIMPLE else ():
             for j in range(8):
                 f = np.array([0, .16, .41, .69, .88, 1])
                 tube7(g, on(s * (1.16 + j * .15 + .77 * f), np.minimum(.96, .002 + .374 * f), .02), .045 if j in (2, 5) else .10, .02 + np.sin(pi * f) ** .52, l if j in (2, 5) else m, n=20, k=6)
         t = np.arange(13) / 12
         w = .02 + np.sin(t * pi) ** .65
-        for j in range(9):  # пряди зачёса: широкие, утоплены в шапку
+        for j in range(9 if not SIMPLE else 0):  # пряди зачёса: широкие, утоплены в шапку
             a = -1.00 + 2.0 * j / 8
-            tube7(g, on(a - .62 * t, .016 + t * .954, -.62 if KIND != "shef" else -.40), .95 if KIND != "shef" else .48, w, m, n=34, k=16)
-        for a, b, o in ((-.62, .9, 1.0), (-.30, .8, .8), (.02, .95, 1.0), (.10, .5, .7), (.40, .85, .9), (.74, .7, .7)):  # светлые волоски
+            tube7(g, on(a - .62 * t, .016 + t * .954, -.62 if KIND not in ("shef", "boss") else -.40), .95 if KIND not in ("shef", "boss") else .48, w, m, n=34, k=16)
+        for a, b, o in ((-.62, .9, 1.0), (-.30, .8, .8), (.02, .95, 1.0), (.10, .5, .7), (.40, .85, .9), (.74, .7, .7)) if not SIMPLE else ():  # светлые волоски
             tube7(g, on(a - .62 * t * b, .03 + t * b, (.36 if o > .85 else .30) - (.12 if KIND == "shef" else 0)), .070 if KIND != "shef" else .040, w * o, l, n=34, k=6)
         _M[k] = g.done()
     return _M[k]
@@ -420,7 +442,7 @@ def usy7(m=None):
         for s in (-1, 1):
             Q = [(s * .10, -5.02, .55), (s * .85, -5.02, .95), (s * 2.0, -5.32, .85), (s * 3.05, -5.95, .50), (s * 3.65, -6.62, .05)]
             trace(g, Q, .56, m or HR7G, off=-.12, n=30, k=12)
-            for d in (-.22, .02, .24):
+            for d in (-.22, .02, .24) if not SIMPLE else ():
                 trace(g, [(x, z + d * w, w) for x, z, w in Q], .055, HRL, off=.40, n=30, k=5)
         _M[k] = g.done()
     return _M[k]
@@ -780,7 +802,7 @@ def headH(p, name="shef"):
         _M[k] = (np.linalg.inv(pre(q, "spine01")) @ pre(q, "head"))[:3, 3]
     c = (pre(p, "spine01") @ np.r_[_M[k], 1])[:3]
     A[:3, 3] = vlerp(A[:3, 3], c, 0.95) - A[:3, 2] * 0.006
-    return A @ T_(*(HO8 if name == "shef" else HO)) @ S_(HS8 if name == "shef" else HS)
+    return A @ T_(*(HO8 if name in ("shef", "boss") else HO)) @ S_(HS8 if name == "shef" else 1.03 if name == "boss" else HS)
 
 
 def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0), body=True, glasses=False, legs=False):
@@ -804,7 +826,7 @@ def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0)
         a, b = (B @ [0, -0.004, 0.02, 1])[:3], (H @ [0, -0.012, -0.050, 1])[:3]  # шея от ворота к голове
         c = (B @ [0, 0.000, 0.095, 1])[:3]
         g = Geo()
-        F.limb(g, [a, vlerp(c, (a + b) / 2, 0.35), vlerp(b, c, 0.35), b], [(0.084, 0.088), (0.083, 0.088), (0.082, 0.086), (0.078, 0.082)] if name == "shef" else [(0.071, 0.077), (0.070, 0.076), (0.070, 0.076), (0.068, 0.072)], SK7H, n=16, k=40, side=tuple(B[:3, 0]))
+        F.limb(g, [a, vlerp(c, (a + b) / 2, 0.35), vlerp(b, c, 0.35), b], [(0.084, 0.088), (0.083, 0.088), (0.082, 0.086), (0.078, 0.082)] if name in ("shef", "boss") else [(0.071, 0.077), (0.070, 0.076), (0.070, 0.076), (0.068, 0.072)], SK7H, n=16, k=40, side=tuple(B[:3, 0]))
         X.add(g.done(), M)
         for g in torso7(suit, tie, trim, edge, stripe):
             X.add(g, M @ B)
@@ -820,6 +842,8 @@ def lep(X, tx, name, p, M, smile=0.0, op=0.0, lid=0.0, up=0.0, dn=0.3, gz=(0, 0)
     return H
 
 
+SIMPLE, RK = True, 0.65  # 24.12: люди нарочно простые; RK — насколько выражен рельеф лица
+EYD = mat2("3a2e2c", "2a201e", "181012", "100a0c", "6a5a58", "3a2e2c", hard=2, hiw=0.5, line=0)
 HO, HS = (0, 0.005, 0.044), 1.0  # где середина головы от сустава и крупность
 HO8, HS8 = (0, 0.012, 0.030), 1.07  # шеф: голова ниже и крупнее, подбородок почти на воротнике
 BO = (0, 0.084, 0.110)
