@@ -28,6 +28,34 @@ def asym(B):
 
 Hd.contour = csym  # skin() из heads берёт контур отсюда
 
+def skin2(B, pal, ears=1.0):
+    """Кожа как skin() из heads, но тень щеки и под подбородком — по ровному контуру: полумесяц снизу симметричен."""
+    j, a = B.j, B.T.a
+    for sd in (-1, 1):
+        if sd * a > -0.12 and 1 - max(0, sd * a) * 2.2 > 0.1:
+            Hd.one_ear(sd * 70 * B.w(10) + a * 9, 13, sd * (1 - max(0, sd * a) * 1.8), pal, ears)
+    P([-61, -25, 64, 28, [pal["hi"], pal["base"], pal["mid"]]], *B.c(*csym(j)))
+    o = -a * 34
+    m.c.save()
+    m.c.clipPath(m.path(B.c(*csym(j))), True)
+    P(("ff" if abs(a) < 0.05 else "b8") + pal["shade"], *B.c((43 + o, -66), (90, -70), (90, 15), (90, 56, 84, 90 + j), (40, 134 + j, -40, 134 + j, -84, 90 + j),
+                                                            (-66, 66 + j), (-34, 86 + j, 26, 88 + j, 44 + o * 0.6, 64 + j * 0.5), (50 + o * 0.7, 52, 41 + o, 37), (51 + o, 19), (53 + o, -29)))
+    P(pal["glow"], *B.c((-67, -38), (-34, -66), (16, -73), (-38, -31, -65, -18)))
+    m.c.restore()
+    for sd in (-1, 1):
+        if sd * a <= -0.12:
+            x = B.T.one(sd * 68 * B.w(10), 0)[0] + a * 9
+            q = dict(pal, ear=pal["mid"])
+            m.c.drawPath(m.path([(x - sd * 4, -8), (x + sd * 9, -14, x + sd * 14, 2), (x + sd * 12, 22, x + sd * 2, 32), (x - sd * 8, 20, x - sd * 4, -8)]), Hd.paint("50" + pal["shade"], 5))
+            Hd.one_ear(x + sd * 1, 13, sd * 0.96, q, ears)
+            L("90" + pal["base"], 5, (x - sd * 6, 2), (x - sd * 4, 20))
+            break
+    for sd in (-1, 1):  # мягкие щёки
+        P("33" + pal["line"], *B.f((sd * 63, 11), (sd * 54, 31), (sd * 33, 33), (sd * 51, 25)))
+        L("62" + pal["line"], 1.1, *B.f((sd * 15, 31), (sd * 21, 34, sd * 26, 43)))
+    L(pal["line"], 1.2, *B.f((-9, 76 + j + B.chin * 0.5), (1, 79 + j + B.chin * 0.5, 10, 75 + j + B.chin * 0.5)))
+
+
 SHEF_PAL = dict(OLD, hi="ffcca4", base="eeb592", mid="d39178", shade="a6645c", glow="ffdab4")
 
 
@@ -62,7 +90,7 @@ def head_shef(st, warm="ffbf78", rim="f37259", rk=1.0, specs=True):
     B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=1.06, cheek=1.07, jaw=1.08, chin=5, open_=8 * st.get("open", 0))
     a = B.T.a
     P(G(-105, 30, "5c5452", "2c2628"), *B.c((-68 - a * 24, 24), (-86 - a * 20, -24, -82, -84, -38, -98), (6, -112, 60, -106, 75, -62), (86 - a * 20, -18, 68 - a * 22, 24), (40, 0), (-40, 0)))
-    skin(B, SHEF_PAL, 1.06)
+    skin2(B, SHEF_PAL, 1.06)
     ln = SHEF_PAL["line"]
     L("40" + ln, 1.1, *B.f((-26, -44), (-8, -48, 8, -48), (26, -44)))  # одна лёгкая складка на лбу
     for s in (-1, 1):
@@ -88,7 +116,7 @@ def head_paris(st, warm="ffbf78", rim="f37259", rk=1.0):
     B = Build(Turn(st.get("yaw", 0), st.get("nod", 0)), top=0.98, cheek=0.94, jaw=0.90, chin=9, open_=8 * st.get("open", 0))
     a = B.T.a
     P(G(-105, 30, "cfc9ce", "8d8696"), *B.c((-66 - a * 24, 24), (-84 - a * 20, -24, -80, -84, -38, -98), (6, -112, 60, -106, 73, -62), (84 - a * 20, -18, 66 - a * 22, 24), (40, 0), (-40, 0)))
-    skin(B, OLD, 1.0)
+    skin2(B, OLD, 1.0)
     ln = OLD["line"]
     for s in (-1, 1):
         L("80" + ln, 1.3, *B.f((s * 16, 31), (s * 30, 44, s * 31, 62)))
