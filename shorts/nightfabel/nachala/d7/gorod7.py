@@ -199,6 +199,24 @@ def moskva(blur=3.0, frames=True, seed=1):
     return _C[key]
 
 
+def nebo(pl, day=0.0, dusk=0.0, dim=1.0, up=0.0):
+    """Та же ночная Москва вместо ровного неба за окном: копия места pl с картиной города; day и dusk — проносится день, закат; up — поднять город на столько градусов."""
+    im, skp = moskva(4.0, False)
+    if day > 0.01 or dusk > 0.01 or dim < 0.99:
+        y = np.linspace(0, 1, im.shape[0], dtype="f4")[:, None, None]
+        a, b = np.array([70, 130, 214], "f4"), np.array([214, 232, 246], "f4")
+        c, d = np.array([110, 74, 160], "f4"), np.array([255, 150, 96], "f4")
+        k = np.clip(y / 0.62, 0, 1)
+        f = im.astype("f4")
+        f = f * (1 - day) + (f * 0.42 + (a + (b - a) * k) * 0.62) * day
+        f = f * (1 - 0.8 * dusk) + (f * 0.45 + (c + (d - c) * k) * 0.55) * 0.8 * dusk
+        im = np.clip(f * dim, 0, 255).astype("u1")
+    q = Place.__new__(Place)
+    q.__dict__.update(pl.__dict__)
+    q.SK, q.sk = im, np.array(skp, "f8") + [0, up, 0]
+    return q
+
+
 def _haus(c, q, x, y0, w, h):
     """Парижский дом: светлый камень, балконы, мансарда с окошками, трубы."""
     c.drawRect(skia.Rect.MakeXYWH(x, y0 - h, w, h + 400), pt(sh=lin(0, y0 - h, 0, y0 + 60, ["8a7a9c", "4a4274"])))

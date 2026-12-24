@@ -1,6 +1,7 @@
 """Торт «29» падает на «кредитное дело» → машинка считает полмиллиона → в кресле шефа коробка «на пенсию» → посёлок встаёт из папки → кресло подъезжает к тебе."""
 from osnova import *
 import stol, veschi, n1
+import gorod7
 import r03
 import veshi7 as W7
 from veshi7 import *
@@ -72,7 +73,7 @@ def s1(t):
     q = r03.clock_()[1]
     C_ = cake()
     X = Heap()
-    X.add(d["window"]).add(d["city0"])
+    X.add(d["window"])
     veschi.show(X, q["tablo"], T_(0, 4.6, 0) @ T_(0.15, 6.2, 3.62) @ R_("z", -3) @ S_(1.28), "04", "НЕДЕЛИ")
     import t03
 
@@ -152,7 +153,7 @@ def s1(t):
     E = vlerp((1.1 - 0.9 * u, -15.6 + 0.8 * u, 11.0 - 0.8 * u), (-1.5 + 1.0 * v, -10.9 + 0.7 * v, 7.0 - 0.3 * v), k)
     A = vlerp((0.1, -0.5, 1.95), (0.12, 1.2, 5.75), k)
     sh = shake(t, [(LAND, 0.34, 4.6), (SPLAT, 0.07, 3.0)])
-    pl = stol.mood(0.0, 1.16, 0.0, (-0.50, -0.62, 0.60))
+    pl = gorod7.nebo(stol.mood(0.0, 1.16, 0.0, (-0.50, -0.62, 0.60)))
     pl.TX = D["TX1"]
     return pl, X, (E + sh, A + sh * 0.7, mix(45, 42, k), mix(-2.0, 2.0, u)), ((0, 0.5, 2.0), 13.0), None
 

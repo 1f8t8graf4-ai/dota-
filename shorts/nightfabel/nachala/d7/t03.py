@@ -1,6 +1,7 @@
 """Три секунды против нескольких недель, папка в паутине и стена, где все ставят «ОДОБРЕНО» не глядя."""
 from osnova import *
 import lib, stol, veschi, n1
+import gorod7
 import figura as F
 import r03, t02
 
@@ -59,7 +60,7 @@ def s1(t):
     d, q = r03.clock_()
     X = Heap()
     u, dusk, a_ = sun(t)
-    X.add(d["window"]).add(d["city1" if u > 0.42 else "city0"])
+    X.add(d["window"])
     if u > 0.05:
         X.add(d["disc"], T_(-15 * cos(a_), 28.5, 3.0 + 15 * sin(a_)) @ S_(2.1), None if dusk < 0.3 else {stol.SUN: stol.SUNR})
     s = next(v for a, v in reversed(TIC) if t >= a)
@@ -118,7 +119,7 @@ def s1(t):
     a = vlerp((0.25, 6.2, 3.75), (0.05, -1.6, 1.3), k) + np.array([0, 0.1 * j, 0.0])
     sh = shake(t, [(SLAM, 0.34, 4.4)] + [(a_1, 0.07, 6.0) for a_1, _ in TIC[1:]]) * (1 - k) + shake(t, [(FALL, 0.20, 5.0)] + [(a_1, 0.05, 4.0) for a_1, _ in WEEK]) * k
     L = (-0.70, -0.46, 0.55) if u <= 0.02 else unit(np.array([-0.8 * cos(a_), -0.20, 0.34 + 0.45 * sin(a_)]))
-    return stol.mood(u, 0.86, dusk, tuple(L)), X, (E + sh, a + sh * 0.7, mix(50, 46, k), mix(-3.0, 0.0, k)), ((0, 1.5, 0), 17.0), None
+    return gorod7.nebo(stol.mood(u, 0.86, dusk, tuple(L)), u, dusk, up=11.0 * (1 - io_(t, ON - 0.25, ON + 0.35))), X, (E + sh, a + sh * 0.7, mix(50, 46, k), mix(-3.0, 0.0, k)), ((0, 1.5, 0), 17.0), None
 
 
 # ------------------------------------------------------------ кредитный отдел: стена ячеек, в каждой рука с печатью
