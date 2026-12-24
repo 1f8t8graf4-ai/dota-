@@ -1,0 +1,35 @@
+--- /home/user/dota-/shorts/nightfabel/nachala/shef/Boss-Scripts/face.py	2026-12-24 11:55:39.462570964 +0000
++++ face.py	2026-12-24 16:44:18.788549735 +0000
+@@ -1,10 +1,11 @@
++import os
+ # the director
+ head=joint('01 / Head',(0,0,1.309),None,(.051,-.045,.082),.0104)
+ hair=material('Temples','686160',.64); ash=material('Silver','a99e91',.52);hairD=material('Part','413838',.53);brow=material('Brow','543b36',.67)
+ lip=material('Vermilion','b26756',.54);lip2=material('Upper lip','96574a',.68);dark=material('Creases','512d29',.7)
+ eye=material('Sclera','e0d4c2',.29);iris=material('Iris','496467',.36);pupil=material('Pupil','171922',.26)
+ glint=material('Spark','fefff8',.22,0,1.6)
+-color(hair,sel('767477','433538','74727b'));color(ash,sel('b8aaa0','9b9997','c1c6c3'))
++color(hair,('3a3234' if os.getenv('OBR') else sel('767477','433538','74727b')));color(ash,('aaa4a2' if os.getenv('OBR') else sel('b8aaa0','9b9997','c1c6c3')))
+ color(brow,sel('57443a','33252a','282733'));color(dark,sel('4a2826','391f21','2b2030'))
+ color(lip,sel('b07059','ae5842','d29365'));color(lip2,sel('834b42','874333','91432d'))
+ color(iris,sel('584539','414043','222230'))
+@@ -161,14 +162,14 @@
+   t=i/12;x,y,z=hairpt(a-.626*t,.016+t*.954)
+   pts.append((x+(.48 if not B else 1.53)*sin(t*pi),y-.07*sin(pi*t),z+.142*sin(t*pi),.02+sin(t*pi)**.65))
+  curve('Comb',pts,un(.046,.136) if A else sel(.22,.16,.46),(ash if j in (6,8,33) else hairD if j%4 else hair) if B else pick([hair,hair,hair,ash,hairD] if not C else [hair, hair, hairD]),head)
+-if B:
+- tort=material('Readers','39212a',.31)
+- specroot=joint('Glasses',(0,-.55,-1.23),head)
++if B or os.getenv('OBR'):
++ tort=material('Readers','14121a' if os.getenv('OBR') else '39212a',.31)
++ specroot=joint('Glasses',(0,-.55,(.55 if os.getenv('OBR') else -1.23)),head)
+  for s in [-1,1]:
+   def spec(t):
+-   x=3.96+2.99*copysign(abs(cos(t))**.45,cos(t)); z=-1.11+1.31*copysign(abs(sin(t))**.54,sin(t))+.16*cos(t)
++   q=.28 if os.getenv('OBR') else .45; x=(3.7 if os.getenv('OBR') else 3.96)+(2.55 if os.getenv('OBR') else 2.99)*copysign(abs(cos(t))**q,cos(t)); z=-1.11+(1.55 if os.getenv('OBR') else 1.31)*copysign(abs(sin(t))**(.3 if os.getenv('OBR') else .54),sin(t))+.16*cos(t)
+    return s*x,-11.62+.23*(x-3.98)-.19*z,z
+-  curve('Readers',[spec(i*pi/20) for i in range(40)],.113,tort,specroot,True)
++  curve('Readers',[spec(i*pi/20) for i in range(40)],(.2 if os.getenv('OBR') else .113),tort,specroot,True)
+   curve('Frame',[(*spec(i*pi/20),.77+.34*sin(i*pi/20)) for i in range(21)],.212,tort,specroot)
+   curve('Temple earpiece',[(s*6.86,-10.72,-.78),(s*7.57,-10.28,-.64),(s*8.15,-7,.14),(s*8.47,-1.2,.96),(s*8.53,.61,.43)],.168,tort,specroot)
+   box('Hinge',(s*7.24,-10.76,-.77),(.48,.34,.26),gold,.08,specroot)
