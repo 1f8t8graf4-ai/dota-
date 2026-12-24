@@ -84,7 +84,7 @@ for side in [-1,1]:
    return q[0],q[1]-ofs,q[2]
   grid(name,ring,32,8,ma,globe,rev=s>0,closed=True)
  a=eyept(-.047+.12*s,.46)
- orb('Catch',(a[0],a[1]-.071,a[2]),(.081,.061,.084),glint,globe,N=10)
+ cs_=E.get('catch',1);orb('Catch',(a[0],a[1]-.071,a[2]),(.081*cs_,.061*cs_,.084*cs_),glint,globe,N=10)
  for d in [1,-1]:
   def edge(u,v,d=d):
    t=2*u-1;x,_,z=eyept(t,d)

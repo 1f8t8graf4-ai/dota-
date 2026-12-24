@@ -22,4 +22,15 @@ for a,b in [("hand=joint('R / Offer' if s==-1 else 'L / Rest',s=.01)","hand=join
  assert a in g,a[:50];g=g.replace(a,b)
 WM=steel if BD.get('watch')=='steel' else gold;WM2=steel if BD.get('watch')=='steel' else brass
 exec(compile(g,'gesture_c','exec'),globals())
-for m in ['shading','characters/pose_c']:readscript(m)
+# мягкая тёплая кожа героя: тени тёплые и светлее (у шефа ChatGPT — свои, его файлы не меняются)
+sh=open('shading.py').read()
+a_=" if isWool:\n"
+assert a_ in sh
+if HERO.get('warmskin'):
+ sh=sh.replace(a_," if isSkin:\n  steps=HERO['warmskin']\n"+a_,1)
+ r_="  result=add(result,shine)\n"
+ assert r_ in sh
+ # холодный контровой из окна на коже — только по самому краю лица и мягче (иначе на носу и щеке «синяки»)
+ sh=sh.replace(r_,"  if isSkin:shine=ramp(rim,HERO['warmrim'])\n"+r_,1)
+exec(compile(sh,'shading_c','exec'),globals())
+readscript('characters/pose_c')
