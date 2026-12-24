@@ -49,7 +49,16 @@ for v in fmesh.data.vertices:
   beard*=1-.92*G(x/(MO['w']*1.05))*G((z-MO['z'])/.62)
   beard*=1-.8*G(x/1.9)*G((z+3.75)/.5)*sm(-4.2,-3.6,z)
   base=base.lerp(V(rgb('4e4a4d')[:3]),SK['stubble']*beard)
+ if H_.get('hairshade'):base=base.lerp(V(rgb(SK.get('hshade','8f4f3c'))[:3]),H_['hairshade'](x,y,z))
  attr.data[v.index].color=(*base,1)
+if H_.get('nsmooth'):
+ # нормали лица частично к гладкому эллипсоиду: чистые тени без грязи у носа и щёк (как перенос нормалей)
+ k_=H_['nsmooth'];A_,B_,C_=H_.get('ellip',(7.6,9.3,12.0));ns_=[]
+ for vt in fmesh.data.vertices:
+  x,y,z=vt.co;cy_=profile(max(Z0,min(Z1,z)))[2]
+  e=V((x/A_**2,(y-cy_)/B_**2,z/C_**2)).normalized()
+  ns_.append(V(vt.normal).lerp(e,k_).normalized())
+ fmesh.data.normals_split_custom_set_from_vertices(ns_)
 m=skin.copy();n=m.node_tree.nodes.new('ShaderNodeVertexColor');n.layer_name=attr.name;m.node_tree.links.new(n.outputs['Color'],m.node_tree.nodes['Principled BSDF'].inputs['Base Color']);fmesh.data.materials[0]=m
 def trace(n,points,d,ma,off=.012):
  return curve(n,[(x,fy(x,z)-off,z,w) for x,z,w in points],d,ma,head)
@@ -86,6 +95,11 @@ for side in [-1,1]:
   grid(name,ring,32,8,ma,globe,rev=s>0,closed=True)
  a=eyept(-.047+.12*s,.46)
  cs_=E.get('catch',1);orb('Catch',(a[0],a[1]-.071,a[2]),(.081*cs_,.061*cs_,.084*cs_),glint,globe,N=10)
+ if E.get('catch2'):
+  b_=eyept(-.042-.13*s,-.12);orb('Catch',(b_[0],b_[1]-.072,b_[2]),(.042*cs_,.032*cs_,.044*cs_),glint,globe,N=8)
+ if E.get('lidshadow'):
+  # тень верхнего века на белке и верхе радужки
+  curve('Lid shadow',[(lambda q:(q[0],q[1]-.076,q[2]))(eyept(t,.8))+(.2+sin(pi*(t+1)/2),) for t in [i/10-1 for i in range(21)]],E['lidshadow'],eyeshade,lid)
  for d in [1,-1]:
   def edge(u,v,d=d):
    t=2*u-1;x,_,z=eyept(t,d)

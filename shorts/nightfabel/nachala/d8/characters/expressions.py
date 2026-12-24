@@ -15,7 +15,7 @@ POSE=dict(lean=0,head=(0,0,0))
 if EXPR=='worry':      # живые тревожные глаза в покое: чуть приподняты внутренние концы бровей
  brows_inner(.12,.03)
 if EXPR=='tense_talk': # напряжённый разговор: брови домиком и сведены, рот на полуслове, взгляд в сторону
- brows_inner(.34,.12,.05);eyes_open(1.03)
- HERO['mouth'].update(open=.55,corner=-.03,smile=0)
+ brows_inner(.52,.2,.07);eyes_open(1.08)
+ HERO['mouth'].update(open=.5,corner=-.16,smile=0)
  HERO['gaze']=(-.14,.02);HERO['verge']=.015
  POSE=dict(lean=.5,head=(.06,.05,-.2))
