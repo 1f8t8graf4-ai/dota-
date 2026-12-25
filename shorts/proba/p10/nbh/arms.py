@@ -160,7 +160,10 @@ def mats(cl, F):
     dk = lambda h: mixc(h, '#000000', 1 - g)
     sl = mat(dk(cl['c']), dk(cl['c']), cl['s'].lstrip('#'), '%02x%02x%02x' % OL, cl['c'].lstrip('#'), mixc(cl['s'], RIM, 0.7), hard=0, line=0.9, hiw=0.0)
     cf = mat(dk(cl.get('f', cl['c'])), dk(cl.get('f', cl['c'])), cl.get('fs', cl['s']).lstrip('#'), '%02x%02x%02x' % OL, cl['c'].lstrip('#'), mixc(cl.get('fs', cl['s']), RIM, 0.7), hard=0, line=0.9, hiw=0.0)
-    sk = mat(dk(F['sk']), dk(F['sk']), F['ss'].lstrip('#'), '%02x%02x%02x' % OL, F['sk'].lstrip('#'), mixc(F['ss'], RIM, 0.5), hard=0, line=0.55, hiw=0.0)
+    # кожа кисти: лицо в кадре видно в холодном сиреневом свете ламп, а кисти ниже — без него и выходили персиковыми.
+    # Сдвигаем кожу кисти к тому, как лицо выглядит в кадре (замер по випу: лицо 209·172·166, кисть была 194·160·150)
+    hs, hh = '#' + mixc(F['sk'], '#c9a9b4', 0.45), '#' + mixc(F['ss'], '#7a6478', 0.4)
+    sk = mat(dk(hs), dk(hs), hh.lstrip('#'), '%02x%02x%02x' % OL, hs.lstrip('#'), mixc(hh, RIM, 0.5), hard=0, line=0.55, hiw=0.0)
     return sl, cf, sk
 
 
