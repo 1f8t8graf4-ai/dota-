@@ -24,9 +24,11 @@ RIM = '#dcecff'            # контровой nightB
 EL = radians(25.0)         # камера над столом (как в випе: 14° на плечи … 29° на кисти)
 CE, SE = cos(EL), sin(EL)
 M = 0.0092                 # метров в единице рисунка nightB (голова ≈ 25 единиц)
-ZO = 5.0                   # всё поднято над землёй рендера: ровный свет, без горизонта
+ZO = 12.0                  # всё поднято над землёй рендера: ровный свет, без горизонта
+WS = 10.0                  # мир рендера крупнее в 10 раз: r3 рисует линию, где глубина скачет больше 5 см —
+                           # в настоящем размере пальцы лежат ближе и сливались в «культяпку»
 LU, LF = 31.0, 27.5        # плечо и предплечье, единицы рисунка
-HL = 18.0                  # кисть от запястья до кончика среднего пальца
+HL = 19.0                  # кисть от запястья до кончика среднего пальца
 
 
 # ------------------------------------------------------------------ поверхности (как в m3d/misha_t.py)
@@ -164,20 +166,21 @@ def mats(cl, F):
     # Сдвигаем кожу кисти к тому, как лицо выглядит в кадре (замер по випу: лицо 209·172·166, кисть была 194·160·150)
     hs, hh = '#' + mixc(F['sk'], '#c9a9b4', 0.45), '#' + mixc(F['ss'], '#7a6478', 0.4)
     sk = mat(dk(hs), dk(hs), hh.lstrip('#'), '%02x%02x%02x' % OL, hs.lstrip('#'), mixc(hh, RIM, 0.5), hard=0, line=0.55, hiw=0.0)
-    return sl, cf, sk
+    nl = mat(dk(mixc(hs, '#ffffff', 0.2)), dk(mixc(hs, '#ffffff', 0.2)), mixc(hh, '#ffffff', 0.12), '%02x%02x%02x' % OL, mixc(hs, '#ffffff', 0.2), mixc(hh, RIM, 0.5), hard=0, line=0.6, hiw=0.0)
+    return sl, cf, sk, nl
 
 
 # ------------------------------------------------------------------ кисть
 HS = {}
 
 
-def smooth_kit(name, it=6):
+def smooth_kit(name, it=2):
     """кисть без складок на костяшках: несколько шагов сглаживания Таубина по той же сетке у всех поз"""
     if name in HS:
         return HS[name]
     v, t, gg = kit(name)
     keep = np.all(v[t][:, :, 1] > -0.035, axis=1)
-    t = t[keep]
+    t, gg = t[keep], gg[keep]
     n = len(v)
     # соседи
     e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
@@ -190,24 +193,29 @@ def smooth_kit(name, it=6):
             np.add.at(avg, e[:, 0], vv[e[:, 1]])
             avg /= np.maximum(deg, 1)[:, None]
             vv = vv + lam * (avg - vv)
-    HS[name] = (vv, t)
+    HS[name] = (vv, t, gg)
     return HS[name]
 
 
 def kit_pose(pose):
+    """поза: имя, (А, Б, доля Б) или {имя: вес} — позы одной сетки смешиваются по точкам"""
     if isinstance(pose, str):
         return smooth_kit(pose)
-    a, b, w = pose
-    va, t = smooth_kit(a)
-    vb, _ = smooth_kit(b)
-    return va * (1 - w) + vb * w, t
+    if isinstance(pose, tuple):
+        pose = {pose[0]: 1 - pose[2], pose[1]: pose[2]}
+    tot = sum(pose.values())
+    v = None
+    for k, w in pose.items():
+        vk, t, gg = smooth_kit(k)
+        v = vk * (w / tot) if v is None else v + vk * (w / tot)
+    return v, t, gg
 
 
 REF = float(kit('open1')[0][:, 1].max())
 
 
-def add_hand(g, W, fwd, dorsal, pose, left, mskin, k=1.0):
-    v, t = kit_pose(pose)
+def add_hand(g, W, fwd, dorsal, pose, left, mskin, k=1.0, mnail=None):
+    v, t, gg = kit_pose(pose)
     s = HL * M / REF * k
     if left:
         v = v * [-1, 1, 1]
@@ -222,13 +230,13 @@ def add_hand(g, W, fwd, dorsal, pose, left, mskin, k=1.0):
     fn = np.cross(P[t[:, 1]] - P[t[:, 0]], P[t[:, 2]] - P[t[:, 0]])
     for i in range(3):
         np.add.at(n, t[:, i], fn)
-    g.add(P, t, mskin, n)
+    g.add(P, t, np.where(gg == 0, mskin, mnail if mnail is not None else mskin), n)
 
 
 # ------------------------------------------------------------------ рука
 def arm_geo(g, side, S, E, W, hand_fwd, hand_dorsal, pose, ms, wr=3.5):
     """side: −1 — левая на экране (правая рука человека), +1 — правая на экране"""
-    sl, cf, sk = ms
+    sl, cf, sk, nl = ms
     d = nrm(W - E)
     cuff_len = 4.6
     Wc = W - d * cuff_len           # где рукав входит в манжету
@@ -240,18 +248,30 @@ def arm_geo(g, side, S, E, W, hand_fwd, hand_dorsal, pose, ms, wr=3.5):
     q = s_ / L[-1]
     le = (LU + 3.0) / L[-1]          # где локоть по длине
     rad = np.interp(q, [0, 0.12, 0.6 * le, le, le + 0.3 * (1 - le), 1.0], [5.0, 5.3, 4.8, 4.4, 4.0, 3.3])
-    # складки на сгибе: две-три ложбинки с внутренней стороны локтя
-    fold = 1 - 0.07 * np.exp(-((q - le * 0.985) / 0.018) ** 2) - 0.05 * np.exp(-((q - le * 1.035) / 0.016) ** 2)
     g.o = 10 + (side > 0)
-    tube(g, P * M, rad * M, sl, 30, up=(side, 0, 1.0), squash=fold)
+    tube(g, P * M, rad * M, sl, 30, up=(side, 0, 1.0))
+    # складки на сгибе локтя: тонкие валики по внутренней стороне — r3 рисует по ним тонкую линию
+    D_ = nrm(np.gradient(P, axis=0))
+    inner = nrm(nrm(S - E) + nrm(Wc - E))
+    for dq, span, rr in ((-0.025, 1.0, 0.3), (0.035, 0.85, 0.26)):
+        i = int(np.clip(np.searchsorted(q, le + dq), 1, len(q) - 2))
+        dd = D_[i]
+        bb = inner - dd * (inner @ dd)
+        if np.linalg.norm(bb) < 1e-6:
+            continue
+        bb = nrm(bb)
+        ww = np.cross(dd, bb)
+        th = np.linspace(-span, span, 11)
+        arc = P[i] + (rad[i] - 0.05) * (np.cos(th)[:, None] * bb + np.sin(th)[:, None] * ww) + dd * (0.35 * (1 - np.cos(th)))[:, None]
+        tube(g, arc * M, np.full(len(arc), rr) * M, sl, 8, up=bb)
     # плечо: дельта сверху
     ellipsoid(g, (S + np.array([side * 0.3, 0.8, -0.6])) * M, (5.4 * M, 5.4 * M, 5.2 * M), sl)
     # манжета
     g.o = 20 + (side > 0)
     cp = np.array([Wc - d * 0.4, Wc + d * (cuff_len * 0.5), W + d * 0.2])
-    tube(g, cp * M, np.array([wr + 0.55, wr + 0.6, wr + 0.6]) * M, cf, 30, up=(side, 0, 1.0))
+    tube(g, cp * M, np.array([wr + 0.3, wr + 0.32, wr + 0.32]) * M, cf, 30, up=(side, 0, 1.0))
     g.o = 30 + (side > 0)
-    add_hand(g, W + d * 0.2, hand_fwd, hand_dorsal, pose, side > 0, sk)
+    add_hand(g, W + d * 0.2, hand_fwd, hand_dorsal, pose, side > 0, sk, mnail=nl)
 
 
 def pose_arm(side, rec, ty):
@@ -300,8 +320,8 @@ def pose_arm(side, rec, ty):
     u_dor = np.array([side * 0.25, 1.0, -0.15])
     fwd = nrm(t_fwd * (1 - up_w) + u_fwd * up_w)
     dor = nrm(t_dor * (1 - up_w) + u_dor * up_w)
-    tp = ('relax', 'open1', 0.62)
-    pose = tp if up_w <= 0 else ('relax', 'open1', 0.62 + (0.85 - 0.62) * min(up_w, 1.0))
+    u_ = min(up_w, 1.0)
+    pose = {'relax': 0.3 * (1 - u_), 'open2': 0.7 * (1 - u_) + 0.45 * u_, 'open1': 0.55 * u_}
     return S, E, W, fwd, dor, pose, zt
 
 
@@ -321,19 +341,19 @@ def render_arms(recs, ppu, ss=2, pad=6):
         arm_geo(g, side, S, E, W, fwd, dor, pose, ms)
         keyp.append((S, E, W))
     sc = g.done()
-    P = sc['V'] + np.array([0, 0, ZO])
+    P = sc['V'] * WS + np.array([0, 0, ZO])
     # вид: почти ортографический, вдоль f
     f = np.array([0, CE, -SE])
     r = np.array([1.0, 0, 0])
     u = np.cross(r, f)
     xy = np.stack([P @ r, P @ u], 1)
     lo, hi = xy.min(0), xy.max(0)
-    ppm = ppu / M
+    ppm = ppu / (M * WS)
     W_ = int((hi[0] - lo[0]) * ppm * ss + 2 * pad * ss) // 2 * 2 + 2
     H_ = int((hi[1] - lo[1]) * ppm * ss + 2 * pad * ss) // 2 * 2 + 2
     cx, cy = (lo + hi) / 2
     at = r * cx + u * cy + f * (np.mean(P @ f))
-    D = 200.0
+    D = 2000.0
     fov = 2 * np.degrees(np.arctan((W_ / (ppm * ss) / 2) / D))
     Ecam = at - f * D
     L = np.array([-0.72, -0.48, 0.52])     # ключ спереди слева, как у голов nightB
@@ -343,7 +363,7 @@ def render_arms(recs, ppu, ss=2, pad=6):
                  SK=np.full((8, 8, 3), bg, 'u1'), sk=np.array([180.0, 90.0, 8 / 360.0]), fog=np.array([0, 0, 0, 1e5, 1.0]),
                  T=sc['T'], G=sc['G'].astype('i4'), O=sc['O'].astype('i4'), U=sc['U'])
         shot = Shot(W_, H_, 1024)
-        im = shot.go(View(tuple(Ecam), tuple(at), fov, W_, H_), P, sc['N'], s, L, at + np.array([80.0, 0, 0]), 0.3, None, None, (0, 0), (0, 0),
+        im = shot.go(View(tuple(Ecam), tuple(at), fov, W_, H_), P, sc['N'], s, L, at + np.array([800.0, 0, 0]), 3.0, None, None, (0, 0), (0, 0),
                      np.array([0, 0, -100, 0, 0, 1, 0.999, 1, 0.0]), (0, 0, 0, 0))
         out.append(im[..., :3].astype('f4'))
     a = 1 - np.clip((out[1] - out[0]).mean(2) / 255.0, 0, 1)
@@ -351,9 +371,9 @@ def render_arms(recs, ppu, ss=2, pad=6):
     rgba = np.dstack([np.clip(rgb, 0, 255), a * 255]).astype('f4')
     rgba = cv2.resize(rgba, (W_ // ss, H_ // ss), interpolation=cv2.INTER_AREA)
     # левый верхний угол картинки в координатах рисунка
-    x0 = (cx - W_ / (ppm * ss) / 2) / M
+    x0 = (cx - W_ / (ppm * ss) / 2) / (M * WS)
     # экранное «вверх» u: y рисунка = −(точка·u)/M + сдвиг по ZO
-    y0 = -(cy + H_ / (ppm * ss) / 2 - ZO * CE) / M
+    y0 = -(cy + H_ / (ppm * ss) / 2 - ZO * CE) / (M * WS)
     return rgba, x0, y0, keyp
 
 
