@@ -141,7 +141,7 @@ def mouth2(T, y, st, spec):
     else:
         L(spec.get("lineC", "401c26"), spec.get("lineW", 2.3), (-23, cl), (-9, 1.5 + 2.6 * sm, 8, 1.2 + 2.6 * sm, 23, cr))
     L(spec["lipL"], 1.3, (-9, h * 0.62 + 4 * spec.get("lipH", 1)), (-4, h * 0.73 + 5 * spec.get("lipH", 1), 5, h * 0.67 + 4 * spec.get("lipH", 1)))
-    L("a0" + spec["crease"], 1.5, (-11, h * 0.72 + 6 + 4 * spec.get("lipH", 1)), (2, h * 0.75 + 9 + 4 * spec.get("lipH", 1), 9, h * 0.72 + 6 + 4 * spec.get("lipH", 1)))
+    L(spec.get("ulA", "a0") + spec["crease"], 1.5, (-11, h * 0.72 + 6 + 4 * spec.get("lipH", 1)), (2, h * 0.75 + 9 + 4 * spec.get("lipH", 1), 9, h * 0.72 + 6 + 4 * spec.get("lipH", 1)))
     for q, cy in ((-1, cl), (1, cr)):
         L(spec.get("cornerA", "b0") + spec["crease"], 1.5, (q * 24, cy - 2), (q * 28, cy, q * 27, cy + 4))
     pop()
