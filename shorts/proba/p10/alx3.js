@@ -51,7 +51,7 @@ const S3=[
  {t0:106.75,t1:108.6,d:'ruins',  s:'От твоей империи / осталась *пыль.',tm:[106.8,107.64],h:['ВАВИЛОН · СЕГОДНЯ','2026','08 / 09 · ВАВИЛОН']},
  {t0:108.6,t1:114.5,d:'heirs',   s:'Но каждый / *полководец, / каждый *император, / каждый *завоеватель / после тебя / мечтал об одном: / стать таким, / *как ты.',tm:[108.64,109.16,109.96,110.94,111.76,112.24,113.32,114.18],h:['НАСЛЕДИЕ · 2 300 ЛЕТ','ПОСЛЕ ТЕБЯ','09 / 09 · ПАМЯТЬ']},
  {t0:114.5,t1:120.6,d:'caesar',  s:'*Цезарь, / говорят, / плакал / у твоей *статуи. / Потому что / в его годы / ты уже / покорил *мир, / а он ещё / ничего / не *добился.',tm:[114.62,115.12,115.52,115.82,116.62,116.96,117.5,117.92,118.66,119.12,119.5],h:['ГАДЕС · ИСПАНИЯ','69 ДО Н.Э.','09 / 09 · ПАМЯТЬ']},
- {t0:120.6,t1:125.7,d:'final',   s:'Тебя звали / *Александр. / А мир / назвал тебя / *Великим.',tm:[121.5,122.36,123.22,123.7,124.42],h:['ПАМЯТЬ · 356–323 ДО Н.Э.','АЛЕКСАНДР III','09 / 09 · ПАМЯТЬ']}];
+ {t0:120.6,t1:125.7,d:'final',   s:'Тебя звали / *Александр. / А мир / назвал тебя / *Великим.',tm:[121.5,122.36,123.22,123.7,124.42],ns:[1,4],sy:1180,h:['ПАМЯТЬ · 356–323 ДО Н.Э.','АЛЕКСАНДР III','09 / 09 · ПАМЯТЬ']}];
 for(const S of S3){S.ch=S.s.split('/').map(x=>x.trim()).filter(Boolean).map(x=>x.split(/\s+/).map(w=>({t:w.replace('*','').toUpperCase(),acc:w.includes('*')})));
   if(S.tm){S.ch.forEach((cw,i)=>{const a=S.tm[i],b=Math.min(S.tm[i+1]??(S.t1-.15),a+cw.reduce((q,w)=>q+w.t.length,0)*.075+.12)-.04,tot=cw.reduce((q,w)=>q+w.t.length+2,0);let acc=0;for(const w of cw){w.on=a+(b-a)*acc/tot;acc+=w.t.length+2;}});}
   else{const all=S.ch.flat(),tot=all.reduce((a,w)=>a+w.t.length+2,0),a=S.t0+.08,b=S.t1-.2;let acc=0;for(const w of all){w.on=a+(b-a)*acc/tot;acc+=w.t.length+2;}}
@@ -142,18 +142,30 @@ function drawPers(c,G,t,zmin,zmax,hi){const S=shSpr();for(const a of PERS){if(a.
 const PERS2=[];(function(){let r=0,Z=4.2;while(Z<70){const n=Math.round(14+Z*1.6),gap=Math.max(.95,Z*.06);for(let i=0;i<n;i++){const id=r*97+i+5000;PERS2.push({X:(i-(n-1)/2)*gap*1.05+(H1(id*1.7)-.5)*gap*1.1,Z:Z+(H1(id*3.9)-.5)*gap*1.5,v:Math.floor(H1(id*5.3)*12),k:.86+H1(id*2.1)*.28,sa:(H1(id*6.1)-.5)*.22,sh:H1(id*7.7)<.42,pen:H1(id*8.3)<.14});}Z+=gap;r++;}PERS2.sort((a,b)=>b.Z-a.Z);})();
 function drawPersF(c,G,t,zmin,zmax){for(const a of PERS2){if(a.Z<zmin||a.Z>=zmax)continue;const [x,y,s]=G.P(a.X,a.Z);if(x<-140||x>W+140)continue;const h=1.82*s*a.k;
     gsh(c,x+h*.05,y,h*.2,h*.03,.4);persF(c,x,y,h,t,{v:a.v,sa:a.sa,shield:a.sh,pen:a.pen});}}
-D3.enemy=(c,t,lt,k)=>{const hy=900,sx=330,sy=hy-40;setL(-.5,-.6,'#ffc08a','#2c1236');const G=gcam({hy,f:1000,hc:3.4,z0:lt*.45,x0:lt*.2});
-  vista(c,t,{hy,sx,sy,sr:1.0,bh:18,bhz:.25,nf:60,beams:0,beamA:0,g:G,by0:300,by1:620,birds:6,seed:2,nTex:300});
-  // дальние ряды: дымка пыли, лёгкий блюр
-  lay(c,g=>drawPersF(g,G,t,17,70),1.1,{k:'EF',tint:'rgba(240,170,140,1)',ta:.42});
-  c.save();c.globalCompositeOperation='screen';c.fillStyle=LG(c,0,hy-200,0,hy+260,[[0,'rgba(255,180,150,0)'],[.5,'rgba(255,185,150,.3)'],[1,'rgba(255,180,150,0)']]);c.fillRect(0,hy-200,W,460);c.restore();
-  for(const [X,Z,w,ph] of [[-4.6,16,1.7,0],[3.2,12.5,2,2.1]]){const [x,y,s]=G.P(X,Z);flag3(c,x,y-4.6*s,w*s,w*.72*s,t,'#5a2a8a',{star:'#f2c040',ph,pole:4.6*s});}
-  drawPersF(c,G,t,6.2,17);
-  lay(c,g=>drawPersF(g,G,t,0,6.2),4,{k:'EN'});
-  lay(c,g=>{flag3(g,560,160,300,220,t,'#5a2a8a',{star:'#f2c040',ph:.6,pole:1800});flag3(g,170,520,190,140,t,'#5a2a8a',{star:'#f2c040',ph:1.4,pole:1500});},1);
+// v4: без сетки — полки кучками, просветы, рост вразброс, золото с пурпуром, пыль между планами, крупный размытый первый ряд
+const PRI={tun:['#e8b83a','#d89e2e','#f0c850','#c8842a','#7044a8','#e2ac3e'],leg:['#6a3ab8','#e07a2a','#5a34a8','#d86a26','#7a40b0','#4a3aa0']};
+const PERS3=[];(function(){let r=0,Z=4.4;while(Z<82){const gap=Math.max(1.15,Z*.075),n=Math.round(6+Z*1.3),ro=(H1(r*13.1)-.5)*gap*1.4;
+  for(let i=0;i<n;i++){const id=r*131+i+7000;if(H1(id*11.3)<(Z<15?.3:.1))continue;const bl=Math.floor(i/6),bo=(H1(bl*5.7+r*.3)-.5)*gap*.8;
+    PERS3.push({X:(i-(n-1)/2)*gap*1.28+ro+bo+(H1(id*1.7)-.5)*gap*1.25,Z:Z+(H1(id*3.9)-.5)*gap*1.7,v:Math.floor(H1(id*5.3)*12),k:.8+H1(id*2.1)*.38,sa:(H1(id*6.1)-.5)*.3,sh:H1(id*7.7)<(Z<14?.62:.4),pen:H1(id*8.3)<.12});}
+  Z+=gap*(.85+H1(r*2.9)*.5);r++;}PERS3.sort((a,b)=>b.Z-a.Z);})();
+function drawPers3(c,G,t,zmin,zmax){for(const a of PERS3){if(a.Z<zmin||a.Z>=zmax)continue;const [x,y,s]=G.P(a.X,a.Z);if(x<-160||x>W+160)continue;const h=1.82*s*a.k;
+    gsh(c,x+h*.06,y,h*.22,h*.035,.42);persF(c,x,y,h,t,{v:a.v,sa:a.sa,shield:a.sh,pen:a.pen,pal:PRI});}}
+D3.enemy=(c,t,lt,k)=>{const hy=1010,sx=330,sy=hy-50;setL(-.5,-.6,'#ffc08a','#2c1236');const G=gcam({hy,f:1000,hc:2.3,z0:lt*.62,x0:lt*.25});
+  vista(c,t,{hy,sx,sy,sr:1.05,bh:16,bhz:.3,nf:70,beams:0,beamA:0,g:G,by0:260,by1:640,birds:7,seed:2,nTex:300});
+  // дальние ряды тонут в пыли
+  lay(c,g=>drawPers3(g,G,t,24,82),1.4,{k:'EF',tint:'rgba(246,176,136,1)',ta:.55});
+  c.save();c.globalCompositeOperation='screen';c.fillStyle=LG(c,0,hy-230,0,hy+220,[[0,'rgba(255,180,140,0)'],[.55,'rgba(255,190,150,.36)'],[1,'rgba(255,180,150,0)']]);c.fillRect(0,hy-230,W,450);c.restore();
+  for(const [X,Z,w,ph,col] of [[-4.2,19,1.8,0,'#5a2a8a'],[3.6,15,2.1,2.1,'#d8a030'],[9.5,26,1.6,1.2,'#5a2a8a'],[-9,24,1.5,.4,'#c03a2a']]){const [x,y,s]=G.P(X,Z);flag3(c,x,y-5*s,w*s,w*.72*s,t,col,{star:'#f2c040',ph,pole:5*s});}
+  lay(c,g=>drawPers3(g,G,t,13,24),.5,{k:'EM',tint:'rgba(246,176,136,1)',ta:.2});
+  // пыль между планами
+  c.save();c.globalCompositeOperation='screen';for(let i=0;i<5;i++){const yy=hy+80+i*70+Math.sin(t*.4+i)*8,xx=(i*317+t*30*(i%2?1:-1))%1500-200;c.fillStyle=RG(c,xx,yy,0,420,[[0,'rgba(255,196,150,.16)'],[1,'rgba(255,196,150,0)']]);c.save();c.translate(xx,yy);c.scale(1,.28);c.translate(-xx,-yy);c.fillRect(xx-420,yy-420,840,840);c.restore();}c.restore();
+  drawPers3(c,G,t,6.2,13);
+  // первый ряд — крупно, размыто, против солнца; середина кадра открыта
+  lay(c,g=>{for(const [X,Z,v,k2] of [[-2.15,3.0,1,1.04],[-1.3,4.1,4,.96],[2.05,3.3,7,1.08],[1.25,4.6,2,.94],[-.2,5.6,9,1]]){const [x,y,s]=G.P(X,Z);const h=1.82*s*k2;persF(g,x,y,h,t,{v,sa:.04*v-.2,shield:1,pal:PRI});}},4.5,{k:'EN',tint:'rgba(40,18,30,1)',ta:.3});
+  lay(c,g=>{flag3(g,600,120,300,220,t,'#5a2a8a',{star:'#f2c040',ph:.6,pole:1800});flag3(g,150,470,190,140,t,'#c89a2a',{star:'#7a2a8a',ph:1.4,pole:1500});},1.2);
   tag3(c,'«БЕССМЕРТНЫЕ» · ГВАРДИЯ ЦАРЯ',540,470,{s:20,a:cl((lt-.25)/.25)});
   for(const [x,a,l,w] of [[150,-.015,1900,11],[505,.01,2000,12],[870,-.008,1950,11]])spear3(c,x,1990,l,a,w,{col:'#141012'});
-  PST={sun:[sx,sy],bloom:.12,rays:.3,flare:.25,bok:[12,13,['#ffd4b8','#d8b0ff','#ffffff'],.7,{y0:200,y1:1500}],motes:30};};
+  PST={sun:[sx,sy],bloom:.14,rays:.32,flare:.25,bok:[12,13,['#ffd4b8','#d8b0ff','#ffffff'],.7,{y0:200,y1:1500}],motes:40};};
 /* ---------- 6. орда до горизонта, счётчик ≈250 000 ---------- */
 let HORDE=null;function hordeTex(){if(HORDE)return HORDE;HORDE=mkc(1800,820);const g=HORDE.getContext('2d'),cols=['#4a2a6a','#3a3a8a','#6a2a4a','#2a4a7a','#7a3a2a','#5a2a7a','#8a6a2a','#3a2a5a'];
   for(let y=0;y<820;y+=1){const s=.25+Math.pow(y/820,1.6)*7.5;if(y%Math.max(1,Math.round(s*1.1)))continue;
@@ -267,19 +279,24 @@ D3.pella=(c,t,lt,k)=>{setL(-.8,-.5,'#ffe2b0','#3a2014');const rv=eo(cl(lt/.55));
   if(rv<1){c.save();c.strokeStyle='rgba(255,240,210,.85)';c.lineWidth=10;c.filter='blur(4px)';c.beginPath();c.arc(540,980,rv*1350,0,TAU);c.stroke();c.restore();}
   PST={bloom:.16,rays:.2,raysAt:[150,330],flare:0,bok:[14,29,['#fff0d0','#ffd8a0'],.7,{y0:200,y1:1600,r1:90}],motes:60,grade:['#ffb060',.1]};};
 /* ---------- 14а. Буцефал галопом крупно: конь во весь кадр, строй вдали размыт ---------- */
-function rideClose(c,t,lt){const hy=1180,sx=760,sy=hy-40;setL(-.1,-1,'#ffc08a','#2c1236');const G=gcam({hy,f:1000,hc:2.4,x0:lt*14});
-  vista(c,t,{hy,sx,sy,sr:1.2,bh:16,beams:[[-.25,.06,.16]],g:G,by0:300,by1:760,birds:4,seed:18});
-  lay(c,g=>{for(let i=0;i<34;i++){const x=((i*70-lt*900)%2380+2380)%2380-200;solBack(g,x,hy+40,.3,t,{ph:i,spear:1});}},3,{k:'RC1',tint:'rgba(255,170,130,1)',ta:.3});
-  const s=7.0,x=500,gy=1720,P=hGal((t*2.4)%1);gsh(c,x,gy,520,40,.55);
-  c.save();for(let i=0;i<24;i++){const a=(t*2+i/24)%1,px=x-200-a*700,py=gy-30-a*60,r=40+a*150;c.globalAlpha=(1-a)*.26;c.fillStyle=RG(c,px,py,0,r,[[0,'rgba(230,170,120,.8)'],[1,'rgba(230,170,120,0)']]);c.fillRect(px-r,py-r,2*r,2*r);}c.restore();
-  const R=horseF(c,P,x,gy-64*s,s,1,t,{blanket:'#c8282e',col:'#121016'});riderF(c,R,x,gy-64*s,s,1,t,{wind:1.8,lean:.32});
-  c.save();c.strokeStyle='rgba(255,230,200,.18)';c.lineWidth=3;for(let i=0;i<14;i++){const y0=300+H1(i*3)*1300,x0=((H1(i)*W*1.5-lt*2600)%(W*1.5)+W*1.5)%(W*1.5)-200;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+260,y0);c.stroke();}c.restore();
-  PST={sun:[sx,sy],bloom:.22,rays:.45,flare:.3,bok:[14,31,['#ffd4b8','#ffb6c8','#ffffff'],.8,{y0:200,y1:1500}],motes:30};}
+// v4: вблизи — только конь силуэтом против заката, камера летит рядом; всадник срезан кадром (без лица и юбки)
+function rideClose(c,t,lt){const hy=1300,sx=700,sy=hy-70;setL(-.1,-1,'#ffc08a','#2c1236');const G=gcam({hy,f:1000,hc:1.4,x0:lt*30});
+  vista(c,t,{hy,sx,sy,sr:1.3,bh:12,beams:[[-.25,.06,.16]],g:G,by0:280,by1:900,birds:5,seed:18});
+  lay(c,g=>{for(let i=0;i<46;i++){const x=((i*52-lt*1500)%2400+2400)%2400-200;solBack(g,x,hy+16,.19,t,{ph:i,spear:1});}},2.2,{k:'RC1',tint:'rgba(70,26,44,1)',ta:.55});
+  const s=6.3,x=lp(420,560,lt/.85),gy=1520,P=hGal((t*2.7)%1);
+  c.save();for(let i=0;i<30;i++){const a=(t*2.2+i/30)%1,px=x-380-a*900,py=gy-30-a*90,r=50+a*190;c.globalAlpha=(1-a)*.3;c.fillStyle=RG(c,px,py,0,r,[[0,'rgba(236,170,120,.85)'],[1,'rgba(236,170,120,0)']]);c.fillRect(px-r,py-r,2*r,2*r);}c.restore();
+  const hr=g=>{const R=horseF(g,P,x,gy-64*s,s,1,t,{blanket:'#7a1018',col:'#0e0b10'});riderF(g,R,x,gy-64*s,s,1,t,{wind:2.2,lean:.34});};
+  lay(c,hr,14,{k:'RCG',tint:'rgba(255,186,120,1)',ta:1,a:.55});lay(c,hr,0,{k:'RCH',tint:'rgba(12,8,12,1)',ta:.94});
+  // контровой свет по спине коня
+  c.save();c.globalCompositeOperation='screen';c.fillStyle=RG(c,sx,sy,0,900,[[0,'rgba(255,200,140,.22)'],[1,'rgba(255,200,140,0)']]);c.fillRect(0,0,W,H);c.restore();
+  c.save();c.strokeStyle='rgba(255,230,200,.2)';c.lineWidth=3;for(let i=0;i<18;i++){const y0=260+H1(i*3)*1500,x0=((H1(i)*W*1.5-lt*3200)%(W*1.5)+W*1.5)%(W*1.5)-200;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+320,y0);c.stroke();}c.restore();
+  lay(c,g=>{for(let i=0;i<4;i++){const x0=((i*420-lt*2600)%1680+1680)%1680-300;g.strokeStyle='#1a0f0c';g.lineWidth=22;g.beginPath();g.moveTo(x0,-40);g.lineTo(x0+10,H+40);g.stroke();}},9,{k:'RC3'});
+  PST={sun:[sx,sy],bloom:.24,rays:.5,flare:.35,bok:[14,31,['#ffd4b8','#ffb6c8','#ffffff'],.8,{y0:200,y1:1500}],motes:30};}
 /* ---------- 14. проезд вдоль строя: передний план — спины и древки в расфокусе, всадник галопом ---------- */
-D3.ride=(c,t,lt,k)=>{if(lt<1.75){rideClose(c,t,lt);return;}const hy=830,sx=480,sy=hy-28;setL(-.1,-1,'#ffc08a','#2c1236');const pan=lt*240,G=gcam({hy,f:1000,hc:2.4,x0:pan/90});
+D3.ride=(c,t,lt,k)=>{if(lt>=1.0&&lt<1.85){rideClose(c,t,lt-1.0);return;}const lw=lt<1.0?lt:lt-.85;k=lw/2.15;const hy=830,sx=480,sy=hy-28;setL(-.1,-1,'#ffc08a','#2c1236');const pan=lw*240,G=gcam({hy,f:1000,hc:2.4,x0:pan/90});
   vista(c,t,{hy,sx,sy,sr:1.2,bh:16,beams:[[-.25,.06,.16],[.15,.05,.12]],g:G,by0:240,by1:640,birds:6,seed:16});
   lay(c,g=>{for(let i=0;i<40;i++){const X=-18+i*1.1,[x,y,s]=G.P(X,42);if(x<-60||x>W+60)continue;const h=1.8*s;g.drawImage(macSpr(i%6),x-h*.35,y-h*1.06,h*.7,h*1.15);spear3(g,x+h*.2,y-h*.62,4*s,(H1(i)-.5)*.06,Math.max(1,h*.035),{});}},1.0,{k:'R1',tint:'rgba(255,170,130,1)',ta:.25});
-  const ph=(t*2.3)%1,P=hGal(ph),s=1.7,x=lp(540,690,k),gy=hy+2400/14;gsh(c,x-6,gy+2,140,12,.5);
+  const ph=(t*2.3)%1,P=hGal(ph),s=1.7,x=lp(330,760,k),gy=hy+2400/14;gsh(c,x-6,gy+2,140,12,.5);
   const R=horseF(c,P,x,gy-64*s,s,1,t,{blanket:'#c8282e',col:'#121016'});riderF(c,R,x,gy-64*s,s,1,t,{wind:1.6,lean:.1});
   // средний план: воины по бокам, резко
   for(const [X,Z,v] of [[-3.4,8,1],[-2.6,9.2,3],[3.2,8.6,2],[2.4,9.8,5]]){const [x0,y0,s0]=G.P(X+pan/90,Z);const h=1.8*s0,ms=h/420;gsh(c,x0,y0,h*.3,h*.06,.45);const fn=()=>manC(c,poseStand(x0,y0,ms,{}),ms,'mac',t,{spear:{a:-.04,l:330}});if(X>0)mir(c,x0,fn);else fn();}
@@ -333,4 +350,4 @@ CLIP.draw=(c,t,i)=>{reset(c);let si=0;while(si<S3.length-1&&t>=S3[si+1].t0)si++;
   if(P.bok)bokeh3(c,t,P.bok[0],P.bok[1],P.bok[2],P.bok[3],P.bok[4]);if(P.motes)motes3(c,t,P.motes,si*7+1,'#ffe2b0',.9);
   vig3(c);grade3(c,...(P.grade||['#ff9a5a',.06]));
   if(t<.5){c.fillStyle=`rgba(0,0,0,${1-eo(t/.5)})`;c.fillRect(0,0,W,H);}
-  hud3(c,t,S.h||['1 ОКТЯБРЯ · ГАВГАМЕЛЫ','331 ДО Н.Э.','01 / 09 · ГАВГАМЕЛЫ']);sub3(c,subsAt(S,t),{s:120,y:1232});grain(c,i||0,.055);};
+  hud3(c,t,S.h||['1 ОКТЯБРЯ · ГАВГАМЕЛЫ','331 ДО Н.Э.','01 / 09 · ГАВГАМЕЛЫ']);{let ci=0;for(let j=0;j<S.ch.length;j++)if(t>=S.ch[j].t0-.03)ci=j;if(!(S.ns&&S.ns.includes(ci)))sub3(c,subsAt(S,t),{s:120,y:S.sy||1232});}grain(c,i||0,.055);};

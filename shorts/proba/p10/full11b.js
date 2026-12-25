@@ -76,7 +76,7 @@ function g1pass(c,x,y,s,k,off){if(k<=0)return;c.save();c.translate(x,y+(1-E.outB
   c.fillStyle='rgba(0,0,0,.45)';RR(c,-200,-118,420,262,26);c.fill();c.fillStyle='#f3f1ec';RR(c,-210,-130,420,260,26);c.fill();
   c.fillStyle='#14305c';c.fillRect(-210,-130,420,58);RR(c,-210,-130,420,58,[26,26,0,0]);c.fill();txt(c,'МЕГАПОЛИС',-188,-92,{font:'900 30px Mont',fill:'#fff',align:'left',ls:3});txt(c,'БАНК',188,-92,{font:'700 22px Man',fill:'#9db4dc',align:'right'});
   c.fillStyle='#c9ced6';RR(c,-186,-50,120,150,10);c.fill();c.fillStyle='#e2ae8c';c.beginPath();c.arc(-126,0,34,0,TAU);c.fill();c.fillStyle='#2a211d';c.beginPath();c.arc(-126,-14,36,Math.PI,TAU);c.fill();c.fillStyle='#2b303b';c.beginPath();c.arc(-126,92,54,Math.PI,TAU);c.fill();
-  txt(c,'АНДРЕЕВ М.',-46,-20,{font:'800 32px Man',fill:'#14305c',align:'left'});txt(c,'Отдел продаж',-46,18,{font:'600 24px Man',fill:'#5c6470',align:'left'});txt(c,'ID 04417',-46,54,{font:'600 24px JBM',fill:'#5c6470',align:'left'});
+  txt(c,window.G1NONAME?'':'АНДРЕЕВ М.',-46,-20,{font:'800 32px Man',fill:'#14305c',align:'left'});txt(c,'Отдел продаж',-46,18,{font:'600 24px Man',fill:'#5c6470',align:'left'});txt(c,'ID 04417',-46,54,{font:'600 24px JBM',fill:'#5c6470',align:'left'});
   c.fillStyle='#d5b25a';RR(c,120,30,60,46,8);c.fill();c.strokeStyle='#a48437';c.lineWidth=2;c.strokeRect(132,40,36,26);
   if(off){c.fillStyle='rgba(210,24,30,.92)';c.save();c.rotate(-.12);RR(c,-185,-28,370,72,12);c.fill();txt(c,'ДОСТУП ЗАКРЫТ',0,20,{font:'900 38px Mont',fill:'#fff'});c.restore();}
   c.restore();}
@@ -89,7 +89,7 @@ function g1bankcard(c,x,y,s,k,dec){if(k<=0)return;c.save();c.translate(x,y+(1-E.
   c.fillStyle='rgba(0,0,0,.45)';RR(c,-206,-118,428,268,26);c.fill();c.fillStyle=LG(c,-214,-130,214,130,[[0,'#2d2f36'],[1,'#0f1013']]);RR(c,-214,-130,428,268,26);c.fill();
   c.fillStyle='rgba(255,255,255,.06)';c.beginPath();c.arc(150,-150,240,0,TAU);c.fill();
   c.fillStyle='#d5b25a';RR(c,-170,-56,70,52,8);c.fill();c.strokeStyle='#a48437';c.lineWidth=2;c.strokeRect(-158,-46,46,32);c.beginPath();c.moveTo(-135,-46);c.lineTo(-135,-14);c.stroke();
-  txt(c,'4417  ••••  ••••  0912',-170,60,{font:'600 32px JBM',fill:'#e6e6e6',align:'left'});txt(c,'MAX ANDREEV',-170,104,{font:'700 22px Man',fill:'#9a9aa0',align:'left',ls:2});
+  txt(c,'4417  ••••  ••••  0912',-170,60,{font:'600 32px JBM',fill:'#e6e6e6',align:'left'});txt(c,window.G1NONAME?'':'MAX ANDREEV',-170,104,{font:'700 22px Man',fill:'#9a9aa0',align:'left',ls:2});
   c.fillStyle='#eb001b';c.beginPath();c.arc(130,86,30,0,TAU);c.fill();c.fillStyle='#f79e1b';c.beginPath();c.arc(162,86,30,0,TAU);c.fill();
   if(dec){c.fillStyle='rgba(210,24,30,.92)';c.save();c.rotate(.1);RR(c,-170,-34,340,72,12);c.fill();txt(c,'ОТКЛОНЕНО',0,16,{font:'900 44px Mont',fill:'#fff'});c.restore();}
   c.restore();}

@@ -10,7 +10,7 @@ function fl(c,p,col,o={}){shp(c,p,col,Object.assign({d:.32,h:.06,v:.18,i:.18,ib:
 /* ---------- перс в рост: h — рост в пикселях, (x,y) — точка между ступнями ---------- */
 const PRC={tun:['#6a3ab8','#5a34a8','#7a3a9a','#4a3aa0','#6e2e8e','#5e40b0'],leg:['#e07a2a','#7a40b0','#d86a26','#e8902e','#8a48b8','#d07428'],
   hood:['#e9c46a','#e2b85a','#f0cc72','#ddb050'],sk:['#c88a5c','#b97c50','#d29468']};
-function persF(c,x,y,h,t,o={}){const v=o.v||0,u=h/100,tun=PRC.tun[v%6],leg=PRC.leg[(v+2)%6],hood=PRC.hood[v%4],sk=PRC.sk[v%3],sw=Math.sin(t*1.5+v)*.6;
+function persF(c,x,y,h,t,o={}){const v=o.v||0,u=h/100,tun=(o.pal||PRC).tun[v%6],leg=(o.pal||PRC).leg[(v+2)%6],hood=PRC.hood[v%4],sk=PRC.sk[v%3],sw=Math.sin(t*1.5+v)*.6;
   c.save();c.translate(x,y);c.scale(u,u);
   // копьё: древко за телом, рука держит
   const sa=(o.sa??0)+Math.sin(t*1.1+v*2)*.012,hx=10,hy=-60,top=[hx+Math.sin(sa)*92,hy-Math.cos(sa)*92],bot=[hx-Math.sin(sa)*58,hy+Math.cos(sa)*58];

@@ -40,7 +40,7 @@ function pL(q,ws,cap=1,tn=1){const n=q.length,L=[],R=[];
 const sgp=(p,th,l)=>[p[0]+Math.sin(th)*l,p[1]+Math.cos(th)*l];
 
 /* ---------- шейдер формы: объём по свету, низ темнее, внутренняя тень с теневой стороны, кромка света, блик ---------- */
-function shp(c,p,col,o={}){const b=p.b||[0,0,W,H],[lx,ly,k]=ldir(c);c.save();c.fillStyle=col;c.fill(p);if(o.flat){c.restore();return;}c.clip(p);
+function shp(c,p,col,o={}){if(window.FLAT5&&!o.keep){flatFill(c,p,col,o);return;}const b=p.b||[0,0,W,H],[lx,ly,k]=ldir(c);c.save();c.fillStyle=col;c.fill(p);if(o.flat){c.restore();return;}c.clip(p);
   const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,R=Math.hypot(b[2]-b[0],b[3]-b[1])*.5+1,x0=b[0]-6,y0=b[1]-6,w0=b[2]-b[0]+12,h0=b[3]-b[1]+12;
   const d=o.d??.42,hi=o.h??.26,v=o.v??.2;
   c.globalCompositeOperation='multiply';

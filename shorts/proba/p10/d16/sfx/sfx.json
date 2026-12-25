@@ -1,0 +1,202 @@
+{
+ "press": {
+  "sec": 6,
+  "loop": false,
+  "text": "Garbage truck compactor blade pressing down hard on trash inside the hopper: deep hydraulic groan, crunching plastic bags and cardboard, creaking bending metal, heard from inside"
+ },
+ "hydraulic": {
+  "sec": 3,
+  "loop": false,
+  "text": "Hydraulic pump of a garbage truck compactor starting up: rising whine, hiss of pressure, heavy industrial"
+ },
+ "truck_idle": {
+  "sec": 8,
+  "loop": true,
+  "text": "Garbage truck diesel engine idling in an early morning street, low rumble heard from inside the metal body"
+ },
+ "truck_beep": {
+  "sec": 3,
+  "loop": false,
+  "text": "Garbage truck reversing beeper alarm outdoors, steady beeps"
+ },
+ "dump": {
+  "sec": 5,
+  "loop": false,
+  "text": "Garbage truck tipping its load at a landfill: hydraulics rumble, an avalanche of trash bags and debris slides out and crashes to the ground"
+ },
+ "landfill": {
+  "sec": 10,
+  "loop": true,
+  "text": "Landfill at dawn: many seagulls and crows calling, light wind, a distant bulldozer"
+ },
+ "dawn": {
+  "sec": 8,
+  "loop": true,
+  "text": "Early morning birds chirping on quiet city outskirts, calm, no traffic"
+ },
+ "dial": {
+  "sec": 3,
+  "loop": false,
+  "text": "Mobile phone keypad tones: three digits dialed, then a call connecting ringback tone"
+ },
+ "ring": {
+  "sec": 3,
+  "loop": false,
+  "text": "A mobile phone ringing with a simple generic ringtone in a quiet room"
+ },
+ "busy": {
+  "sec": 3,
+  "loop": false,
+  "text": "Telephone busy signal: repeated short beeps on the line"
+ },
+ "vibrate": {
+  "sec": 2,
+  "loop": false,
+  "text": "A smartphone vibrating on a wooden table"
+ },
+ "office": {
+  "sec": 8,
+  "loop": true,
+  "text": "Modern open-space bank office ambience: keyboard typing, a distant phone, air conditioning, soft murmur without words"
+ },
+ "pen": {
+  "sec": 2,
+  "loop": false,
+  "text": "A pen quickly signing a document on paper, scratchy signature stroke"
+ },
+ "paper": {
+  "sec": 1.5,
+  "loop": false,
+  "text": "A stack of documents slid fast across a glass table"
+ },
+ "club_in": {
+  "sec": 8,
+  "loop": true,
+  "text": "Inside a packed nightclub: pounding four-on-the-floor bass, crowd cheering and shouting, loud and energetic"
+ },
+ "club_wall": {
+  "sec": 8,
+  "loop": true,
+  "text": "Nightclub music heard muffled through a thick wall from a restroom: deep bass thumps, faint crowd"
+ },
+ "breaker": {
+  "sec": 2,
+  "loop": false,
+  "text": "A heavy industrial circuit breaker lever thrown by hand: loud metallic clunk, then the electrical hum dies out"
+ },
+ "register": {
+  "sec": 2,
+  "loop": false,
+  "text": "An old cash register drawer sliding open with a bell ding"
+ },
+ "champagne": {
+  "sec": 3,
+  "loop": false,
+  "text": "Champagne cork pops, bubbly poured into two glasses, glasses clink"
+ },
+ "money": {
+  "sec": 3,
+  "loop": false,
+  "text": "A banknote counting machine riffling through a stack of money fast"
+ },
+ "kids": {
+  "sec": 6,
+  "loop": true,
+  "text": "Small group of children laughing and clapping in a hospital playroom, cheerful"
+ },
+ "kick": {
+  "sec": 2,
+  "loop": false,
+  "text": "A swift kick to a person's backside with a soft thud, then a group of children gasp and burst out laughing"
+ },
+ "horn": {
+  "sec": 1.5,
+  "loop": false,
+  "text": "Clown bicycle horn: two quick squeaky honks"
+ },
+ "bill": {
+  "sec": 1.5,
+  "loop": false,
+  "text": "A single paper banknote fluttering down and landing on a tiled floor"
+ },
+ "sink": {
+  "sec": 4,
+  "loop": false,
+  "text": "Tap water running into a sink, someone washing their face with splashes"
+ },
+ "monitor": {
+  "sec": 6,
+  "loop": true,
+  "text": "Intensive care room: heart rate monitor beeping steadily, soft ventilator hiss"
+ },
+ "paint": {
+  "sec": 2.5,
+  "loop": false,
+  "text": "A bucket of red paint thrown, wet heavy splat onto a fur coat, a woman gasps"
+ },
+ "protest": {
+  "sec": 8,
+  "loop": true,
+  "text": "Street protest crowd chanting in the distance, police whistles, a megaphone, no clear words"
+ },
+ "siren": {
+  "sec": 5,
+  "loop": false,
+  "text": "Police car siren passing by on a city street at night"
+ },
+ "rain": {
+  "sec": 10,
+  "loop": true,
+  "text": "Heavy night rain on a city street: puddles, gutters, distant traffic"
+ },
+ "car": {
+  "sec": 4,
+  "loop": false,
+  "text": "A car accelerating hard at night, tires screeching on wet asphalt"
+ },
+ "station": {
+  "sec": 10,
+  "loop": true,
+  "text": "Large railway station hall: crowd murmur, footsteps, rolling suitcases, a distant announcement chime, no speech"
+ },
+ "train": {
+  "sec": 6,
+  "loop": false,
+  "text": "Train doors hiss shut, then the train departs and accelerates away along the platform"
+ },
+ "shot_far": {
+  "sec": 3,
+  "loop": false,
+  "text": "A single pistol gunshot far away in a city at night, with a long echo, then silence"
+ },
+ "bag": {
+  "sec": 2,
+  "loop": false,
+  "text": "A heavy sports bag full of money dropped on a floor, zipper rattle"
+ },
+ "dumpster": {
+  "sec": 3,
+  "loop": false,
+  "text": "Someone climbs into a metal dumpster, trash rustles, the heavy lid slams shut"
+ },
+ "plane": {
+  "sec": 6,
+  "loop": false,
+  "text": "A passenger jet taking off, engine roar fading into the distance"
+ },
+ "whoosh": {
+  "sec": 1.5,
+  "loop": false,
+  "text": "A fast cinematic whoosh transition"
+ },
+ "impact": {
+  "sec": 2.5,
+  "loop": false,
+  "text": "A deep cinematic boom impact with sub bass and a short tail"
+ },
+ "rewind": {
+  "sec": 2,
+  "loop": false,
+  "text": "Cassette tape rewinding fast, cinematic rewind effect"
+ }
+}
