@@ -56,7 +56,7 @@ def shchepot(ps, fing, back, left=False, h=1.0):
 
 
 class Chel:
-    def __init__(s, v, who, neck, P=None, arms=(), k=1.0, ty=62.0, size=1.0, L=(-0.86, -0.30, 0.41), roll=0.0, F=None, lw=2.3, rim=None, svet=None, veshi=(), fwd=None):
+    def __init__(s, v, who, neck, P=None, arms=(), k=1.0, ty=62.0, size=1.0, L=(-0.86, -0.30, 0.41), roll=0.0, F=None, lw=2.3, rim=None, svet=None, veshi=(), fwd=None, noarm=1):
         s.v = v = cam(v)
         q = KTO[who]
         s.who, s.k, s.neck, s.size = who, k, np.asarray(neck, "f8"), size
@@ -73,7 +73,7 @@ class Chel:
         ex, ey = q_[1] - q_[0], q_[2] - q_[0]
         s.sc = float(np.hypot(*ex))
         s.M = skia.Matrix().setAll(float(ex[0]), float(ey[0]), float(q_[0, 0]), float(ex[1]), float(ey[1]), float(q_[0, 1]), 0, 0, 1)
-        P = {"noarm": 1, "ty": ty, **(P or {})}
+        P = {"noarm": noarm, "ty": ty, **(P or {})}
         P["F"] = s.F
         s.P = P
         s.ops = pero.ask(who, s.sc, P, lw=lw)
