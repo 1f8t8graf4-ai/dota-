@@ -23,7 +23,7 @@ function cradle(M, xs, zf, yf, fy) {
 MOT.cradle = cradle;
 
 MOT.vee = function (o) {
-  MOT.util(); var M = new K.Model(); if (o.inv) M.F = new T.Matrix4().makeRotationX(PI);
+  MOT.util(); var M = o.M || new K.Model(), F9 = M.F; if (o.inv) M.F = new T.Matrix4().makeRotationX(PI); if (o.F) M.F = M.F ? K.mul(o.F, M.F) : o.F;
   var LO = K.LOW, L = o.L, b = o.b / 2, cr = o.st / 2, rl = o.st * 1.70, p = o.b * (o.pk || 1.17), BL = p * 6 + b * .55, q = b / .07, D0 = cr * 1.25 + .078 * q, Hd = cr + rl + b * .98, Hh = Hd + b * 1.62, w = b * 1.46, FI = (o.v || 60) / 2 * PI / 180, i, j, k;
   var nl = o.nl == null ? (L - BL) * .40 : o.nl, x0 = -L / 2 + nl, x1 = x0 + BL, xc = (x0 + x1) / 2, X = []; for (i = 0; i < 6; i++) X.push(x0 + b * .28 + p * (i + .5));
   var col = o.col || {}, cCase = col.block || 'mag', cHead = col.head || 'cast', cCov = col.cover || 'gloss', cPan = col.pan || cCase, cNose = col.nose || cCase, cSc = col.sc || cCase;
@@ -160,8 +160,7 @@ MOT.vee = function (o) {
 
   if (o.gun) { var uu = M.unit('gun', 'Место под пушку', { d: 'Вал винта пустой, а блоки стоят врозь. Между ними проходит ствол: пушка стреляет прямо через втулку винта.', ex: [-.9 * q, .3 * q, 0], ed: [.1, .9], lab: [xn + .06, gz, 0] }); P(uu, 'dark', K.rev([[-.10 * q, .010 * q], [-.10 * q, .0165 * q], [-.03 * q, .0175 * q], [nl, .018 * q], [nl + BL * .9, .021 * q], [nl + BL * .9, .010 * q]]), K.mt(xn, gz, 0)); }
 
-  var fy = (o.inv ? -(Hh * C(FI) + ch0()) : yp) - .20 * q; function ch0() { return .10 * q; } cradle(M, o.inv ? [x0 + .035 * q, x1 - .035 * q] : [X[1], X[4]], zs + .055 * q, o.inv ? .012 : -.028 * q, fy);
-  M.done();
+  var fy = (o.inv ? -(Hh * C(FI) + ch0()) : yp) - .20 * q; function ch0() { return .10 * q; } if (!o.M) { cradle(M, o.inv ? [x0 + .035 * q, x1 - .035 * q] : [X[1], X[4]], zs + .055 * q, o.inv ? .012 : -.028 * q, fy); M.done(); } M.F = F9;
 
   /* ================= жизнь */
   var run = { n: .3, f: .4, ab: 0, slow: 1, k: 0 }, th = 0, mA = new T.Matrix4(), mB = new T.Matrix4(), cc = new T.Color(), Bm = [BK(FI, 0, 0), BK(-FI, 0, 0)], Hm = [HK(FI), HK(-FI)], open = 0;
@@ -194,5 +193,5 @@ MOT.VEE = {
   j210: { b: 124, s: 136, inv: 1, col: GRY, name: 'JUMO 210' }, j211: { b: 150, s: 165, inv: 1, col: GRY, name: 'JUMO 211', fuel: 1 }, j213: { b: 150, s: 165, inv: 1, col: { block: 'black', head: 'black', cover: 'grey', nose: 'black', sc: 'mag', jacket: 'black' }, name: 'JUMO 213', fuel: 1, ir: .14 },
   db601: { b: 150, s: 160, inv: 1, side: 1, fuel: 1, gun: 1, col: BLK, name: 'DB 601' }, db603: { b: 162, s: 180, inv: 1, side: 1, fuel: 1, gun: 1, col: BLK, name: 'DB 603', ir: .15 }, db605: { b: 154, s: 160, inv: 1, side: 1, fuel: 1, gun: 1, col: BLK, name: 'DB 605' }, db610: { b: 154, s: 160, inv: 1, side: 1, fuel: 1, col: BLK, name: 'DB 610' }
 };
-MOT.v = function (k, L) { var e = MOT.VEE[k] || MOT.VEE.merlin, o = Object.assign({}, e, { L: L, b: e.b / 1000, st: e.s / 1000 }); return MOT.vee(o); };
+MOT.v = function (k, L) { if (k === 'db610') return MOT.duo(L); var e = MOT.VEE[k] || MOT.VEE.merlin, o = Object.assign({}, e, { L: L, b: e.b / 1000, st: e.s / 1000 }); return MOT.vee(o); };
 })();
