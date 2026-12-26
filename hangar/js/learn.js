@@ -30,29 +30,6 @@ X.route('dict', function (id, m) {
 var LF = { spo: 'spo', rtr: 'arm', radar: 'radar', psk: 'radar', spr: 'radar', tws: 'radar', bvb: 'radar', pd: 'radar', sdc: 'radar', irst: 'radar', zone: 'radarm', sarh: 'radarm', arh: 'radarm', crank: 'radarm', ir: 'heat', front: 'heat', irccm: 'heat', flare: 'dodge', multi: 'dodge', notch: 'dodge', arm: 'arm', band: 'arm', nar: 'rockets', ccip: 'rockets', kab: 'gbt', gsn: 'cam', lock: 'cam', tochka: 'cam', beam: 'beam', laser: 'laser', tgp: 'laser', ccrp: 'bombs', poi: 'bombs', he: 'bombs', retard: 'bombs', napalm: 'bombs', guns: 'guns', thermal: 'cam', turn: 'fly', energy: 'fly' };
 function lessonFor(k) { var l = LF[k] && (window.LS || []).filter(function (q) { return q.k === LF[k]; })[0]; return l ? [l.k, 'Урок: ' + l.n] : null; }
 
-/* ---------- кнопки ---------- */
-X.route('keys', function (a, m) {
-  var mode = KEYS[a] ? a : 'air', sel = null;
-  m.innerHTML = '<div class="wrap sec"><h1>Кнопки</h1><p class="lead" style="margin-top:20px">Раскладка для правши. Мышь делает всё, пока целишься, левая рука не уходит с WASD. Нажми на любую кнопку.</p><div class="km" style="margin-top:28px"></div><div class="kb"><div class="kx" aria-hidden="false"></div><div class="ms"></div></div><div class="kq" aria-live="polite"></div></div><section class="sec" style="padding-top:0"><div class="wrap"><h2 class="kt"></h2><div class="kl"></div></div></section>';
-  $('.km', m).appendChild(X.seg([['air', 'Самолёт'], ['tank', 'Танк'], ['spaa', 'Зенитка']], mode, function (v) { mode = v; sel = null; draw(); X.set('keys/' + v); }, 'На чём'));
-  var MS = '<svg viewBox="0 0 220 300" role="group" aria-label="Мышь"><path class="bd" d="M110 8C50 8 26 52 26 110v86c0 60 34 96 84 96s84-36 84-96v-86C194 52 170 8 110 8z"/><path class="mk" data-k="LMB" tabindex="0" role="button" d="M106 12C56 13 32 52 32 108v14h74z"/><path class="mk" data-k="RMB" tabindex="0" role="button" d="M114 12c50 1 74 40 74 96v14h-74z"/><rect class="mk" data-k="Wheel" tabindex="0" role="button" x="96" y="44" width="28" height="56" rx="14"/><path class="mk" data-k="M5" tabindex="0" role="button" d="M12 118q-6 18-4 38l18 0v-42z"/><path class="mk" data-k="M4" tabindex="0" role="button" d="M8 162q0 22 6 40l12-4v-36z"/></svg>';
-  function nm(k) { return { LMB: 'Левая кнопка мыши', RMB: 'Правая кнопка мыши', Wheel: 'Колесо, нажать', M4: 'Мышь 4, боковая ближе к тебе', M5: 'Мышь 5, боковая дальше', Space: 'Пробел', Ctrl: 'Strg, он же Ctrl' }[k] || k.replace(/^D(\d)$/, '$1'); }
-  var SH = { air: { D1: 'тепло', D2: 'лазер', D3: '◎ пушка', D4: '◎ НАР', D5: 'КОЭП', D0: 'заряд', R: 'выбор', T: 'цель', U: 'бомба', F: 'крыло', G: 'шасси', H: 'тормоз', J: 'прыг', Y: 'держи', X: 'камера', C: 'голова', V: 'вид', B: 'БВБ', F1: 'базы', Ctrl: 'НАР', Space: 'пустить' }, tank: { D1: 'лом', D2: 'кума', D3: 'фугас', D4: 'ракета', D5: 'арта', D6: 'тушить', R: 'сверху', G: 'дым', H: 'дым', V: 'засвет', F: 'чинить', X: 'ракета', B: 'бинокль', Q: 'ближе', E: 'дальше', Space: 'пулемёт' }, spaa: { X: 'ракета', T: 'цель', Y: 'метка', R: 'радар', C: 'экран', V: 'засвет' } };
-  function find(k) { return KEYS[mode].L.filter(function (q) { return q[0] === k; })[0]; }
-  function card(q) { return '<h3>' + q[1] + '</h3><p class="kn">' + nm(q[0]) + '</p><dl class="kd"><dt>Зачем</dt><dd>' + X.k(q[2]) + '</dd><dt>Когда жать</dt><dd>' + X.k(q[3]) + '</dd>' + (q[4] ? '<dt>Если держать</dt><dd>' + X.k(q[4]) + '</dd>' : '') + (q[5] ? '<dt>Вместе с Alt</dt><dd>' + X.k(q[6]) + '</dd>' : '') + '</dl>'; }
-  function pick(k) { var q = find(k); if (!q) return; sel = k; $('.kq', m).innerHTML = '<div class="kc">' + card(q) + '</div>'; mark(); }
-  function mark() { $$('[data-k]', $('.kb', m)).forEach(function (b) { var q = find(b.dataset.k); b.classList.toggle('has', !!q); b.classList.toggle('sel', b.dataset.k === sel); if (b.tagName !== 'BUTTON') b.setAttribute('aria-label', q ? nm(b.dataset.k) + ': ' + q[1] : nm(b.dataset.k)); else { b.disabled = !q; var s = $('small', b); if (s) s.textContent = q ? SH[mode][b.dataset.k] || q[1] : ''; } }); }
-  function draw() {
-    $('.kx', m).innerHTML = KEYS.rows.map(function (r) { return '<div class="kr">' + r.map(function (k) { return '<button type="button" class="kk" data-k="' + k[0] + '" style="flex:' + (k[2] || 1) + '"><b>' + k[1] + '</b><small></small></button>'; }).join('') + '</div>'; }).join('');
-    $('.ms', m).innerHTML = MS; mark(); $('.kt', m).textContent = 'Всё по порядку: ' + KEYS[mode].n.toLowerCase();
-    $('.kl', m).innerHTML = KEYS[mode].L.map(function (q) { return '<div class="ki" data-t><span class="kv2"><kbd>' + ({ LMB: 'ЛКМ', RMB: 'ПКМ', Wheel: 'Колесо', M4: 'Мышь 4', M5: 'Мышь 5', Space: 'Пробел', Ctrl: 'Strg' }[q[0]] || nm(q[0])) + '</kbd></span><div><h3>' + q[1] + '</h3><p>' + X.k(q[2]) + '</p></div><div><p>' + X.k(q[3]) + '</p>' + (q[4] ? '<p><b>Держать.</b> ' + X.k(q[4]) + '</p>' : '') + (q[5] ? '<p><b>С Alt.</b> ' + X.k(q[6]) + '</p>' : '') + '</div></div>'; }).join('');
-    X.terms($('.kl', m)); pick(mode === 'spaa' ? 'Wheel' : 'M4');
-  }
-  $('.kb', m).onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) pick(b.dataset.k); };
-  $('.kb', m).onkeydown = function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.tagName !== 'BUTTON') { var b = e.target.closest('[data-k]'); if (b) { e.preventDefault(); pick(b.dataset.k); } } };
-  draw(); return { t: 'Кнопки' };
-});
-
 /* ---------- уроки ---------- */
 window.LS = [
   { k: 'fly', n: 'Полёт', s: 'Мышь — куда лететь. Газ, вираж, не воткнуться в землю.', p: 'top:turn', g: 'Сначала' },

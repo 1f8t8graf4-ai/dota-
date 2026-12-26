@@ -5,7 +5,7 @@ var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (
 var main = $('#main'), V = '301';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
-X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, '<kbd>$1</kbd>'); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
+X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
 X.mem = function (k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem('vk3_' + k)); localStorage.setItem('vk3_' + k, JSON.stringify(v)); } catch (e) { return null; } };
 X.el = function (h) { var t = D.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 X.I = { x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', find: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>' };
@@ -130,7 +130,7 @@ var norm = function (s) { return String(s).toLowerCase().replace(/ё/g, 'е').re
 var ALS = [[/^AIM-120|^RB 99/, 'амраам|слэммер'], [/^Firestreak/, 'файрстрик'], [/^Red Top/, 'редтоп'], [/^Skyflash|^RB71/, 'скайфлэш'], [/^Derby/, 'дерби'], [/^Python/, 'питон'], [/Magic/, 'мажик|мэджик'], [/^MICA/, 'мика'], [/^AGM-88/, 'харм|harm'], [/^Hydra/, 'гидра'], [/^Zuni/, 'зуни'], [/^SPICE/, 'спайс'], [/^HS 293/, 'хеншель'], [/^PC 1400/, 'фрицикс|фриц'], [/^GBU-39/, 'сдб|sdb'], [/JDAM/, 'джедам|джидам'], [/^Х-25/, 'х25'], [/^Aspid/, 'аспид'], [/^Mistel/, 'мистель'], [/^Спецбоеприпас/, 'унитаз|туалет|толчок|toilet']];
 function index() {
   ix = [];
-  K.P.forEach(function (p) { var t = K.type(p) || {}, x = K.tx(p); ix.push({ h: '#p/' + p.id, n: K.name(p), s: K.CLS[p.cls] + ', ' + K.C[p.c] + ', ' + K.br(p.g || p.h), im: 'img/s/' + p.id + '.webp', q: norm([p.n, p.f, p.id, x[0], t.nato, t.idx].join('|')), w: 3 }); });
+  K.P.forEach(function (p) { var t = K.type(p) || {}, x = K.tx(p); ix.push({ h: '#p/' + p.id, n: K.name(p) + ((K.nick(p) || {}).n ? ' ' + K.nick(p).n : ''), s: K.CLS[p.cls] + ', ' + K.C[p.c] + ', ' + K.br(p.g || p.h), im: 'img/s/' + p.id + '.webp', q: norm([p.n, p.f, p.id, x[0], (K.nick(p) || {}).n, t.nato, t.idx].join('|')), w: 3 }); });
   K.A.forEach(function (a, i) { var g = AGOF(a.k); var F = AFOF(a), z = F && !/^(Red Top|Derby|Aspid|Skyflash|RB71)/.test(a.n) && /^«([^»]+)»/.exec(F[4]), u = /^Спецбоеприпас/.test(a.n); /* прозвище стоит первым словом истории */ ix.push({ h: '#w/' + i, n: K.nb(a.n), s: u ? 'Унитаз с авианосца' : (z ? '«' + z[1] + '». ' : '') + (g ? g[2] : ''), im: 'img/w/' + i + '.webp', q: norm(a.n + (z ? '|' + z[1] : '') + ALS.reduce(function (s, q) { return q[0].test(a.n) ? s + '|' + q[1] : s; }, '')), w: 2 }); });
   Object.keys(GUN.G).forEach(function (g) { ix.push({ h: '#w/' + encodeURIComponent('g:' + g), n: K.nb(g), s: 'Пушки и пулемёты', im: 'img/w/' + encodeURIComponent(X.wkey('g:' + g)) + '.webp', q: norm(g), w: 1 }); });
   EN.forEach(function (e) { ix.push({ h: '#e/' + e[0], n: e[2], s: 'Двигатель, ' + e[3], q: norm(e[2]), w: 1 }); });

@@ -20,6 +20,9 @@ K.kin=function(p){var t=K.type(p);return P.filter(function(q){var u=q!==p&&K.typ
 K.eng=function(p){var e=K.engs&&K.engs[p.id];if(!e)return null;var f=ENOF(e[0]);return f?{e:f,k:f[0],n:e[1],m:e[0].split('|')[1]}:null;};
 K.withEng=function(k){return P.filter(function(p){var e=K.eng(p);return e&&e.k===k;});};
 K.tx=function(p){return TX[p.id]||['','','',''];};
+/* прозвище: [как зовут, откуда]. Не повторяем то, что уже есть в названии */
+K.nick=function(p){var t=K.type(p),q=window.NKP&&(p.id in NKP)?NKP[p.id]:window.NK&&t?NK[t.k]:null;return q&&{n:q[0],w:q[1]||''};};
+K.nk=function(p){var q=K.nick(p);return q?' <em>'+q.n+'</em>':'';};
 
 /* сравнение с соседями по рейтингу */
 function peers(p){return P.filter(function(q){return q!==p&&Math.abs(q.h-p.h)<=1;});}
