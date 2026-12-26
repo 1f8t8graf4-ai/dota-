@@ -2,39 +2,45 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Выкатка: все прем-самолёты War Thunder</title>
-<meta name="claude:search" content="War Thunder, прем-самолёты, 6 ранг СССР, чем штурмить, как использовать оружие, кнопки для самолёта, танка и зенитки">
-<meta name="description" content="376 прем-самолётов и 6 ранг СССР: что брать, чем бить танки, как драться и какие кнопки поставить.">
-<meta name="theme-color" content="#C93A2B">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Выкатка: самолёты War Thunder</title>
+<meta name="description" content="388 самолётов War Thunder: кто он, чем бьёт, как на нём выжить. Все премы и 6 ранг СССР, полигон с живыми тренажёрами, радар и СПО.">
+<meta name="claude:search" content="War Thunder самолёты прем полигон радар СПО нотч">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0e13">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&family=Sofia+Sans+Extra+Condensed:wght@700..950&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Roboto+Mono:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/sim.css">
+<link rel="stylesheet" href="css/radar.css">
 </head>
 <body>
-<a class="skip" href="#view">К содержанию</a>
+<a class="skip" href="#main" data-skip>К содержанию</a>
 <header class="top" id="top">
-  <a class="logo" href="#home" aria-label="Выкатка, на главную">
-    <svg viewBox="0 0 40 24" width="40" height="24" aria-hidden="true"><path d="M1 13.2 13 11l8-9h3.4L21 11.4l11 .5 4-4h2.6L37 13l1.6 5H36l-4-3.700-11 .4 3.400 7.300H21l-8-7L1 14.800z" fill="currentColor"/></svg>
-    <span>Выкатка</span>
-  </a>
-  <nav class="nav" id="nav" aria-label="Разделы">
-    <a href="#hangar">Ангар</a>
-    <a href="#ussr">6 ранг<span class="wd">&nbsp;СССР</span></a>
-    <a href="#attack">Как бить</a>
-    <a href="#keys">Кнопки</a>
+  <a class="logo" href="#home">Выкатка</a>
+  <nav id="nav" aria-label="Разделы">
+    <a href="#hangar">Ангар</a><a href="#ussr">6 ранг СССР</a><a href="#poligon">Полигон</a><a href="#threats">Угрозы</a><a href="#cockpit">Радар и СПО</a><a href="#slovar">Словарь</a><a href="#keys">Кнопки</a>
   </nav>
+  <button type="button" class="find" id="find" aria-label="Найти самолёт или слово"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Найти</span></button>
+  <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i></button>
 </header>
-<main id="view" tabindex="-1"></main>
+<main id="main" tabindex="-1"></main>
+<dialog id="stage" aria-labelledby="stT"></dialog>
+<dialog id="search" aria-label="Поиск"></dialog>
+<div id="pop" role="dialog" aria-label="Что это значит" hidden></div>
 <footer class="foot">
-  <p>Числа взяты из файлов игры, версия 2.63. Картинки самолётов © Gaijin Entertainment. Сайт сделан игроком для себя и друзей, к Gaijin отношения не имеет.</p>
-  <p><a href="https://github.com/gszabi99/War-Thunder-Datamine" rel="noopener" target="_blank">Файлы игры</a> <a href="https://wiki.warthunder.com" rel="noopener" target="_blank">Вики</a> <a href="https://store.gaijin.net" rel="noopener" target="_blank">Магазин</a></p>
+  <p>Данные и картинки самолётов взяты из файлов War Thunder, декабрь 2026. © Gaijin Games. Сайт сделан фанатом для себя.</p>
+  <nav aria-label="Внизу"><a href="#hangar">Ангар</a><a href="#poligon">Полигон</a><a href="#slovar">Словарь</a><a href="#keys">Кнопки</a></nav>
 </footer>
-<div class="sr" aria-live="polite" id="live"></div>
-<script src="guide.js"></script>
-<script src="keys.js"></script>
-<script src="attack.js"></script>
-<script src="app.js"></script>
+<noscript><p style="padding:24px">Чтобы сайт заработал, включи JavaScript.</p></noscript>
+<script src="data/t1.js"></script>
+<script src="data/t2.js"></script>
+<script src="data/gloss.js"></script>
+<script src="data/guide.js"></script>
+<script src="data/keys.js"></script>
+<script src="js/sams.js"></script>
+<script src="js/facts.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>
