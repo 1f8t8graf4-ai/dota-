@@ -50,5 +50,5 @@ function make(sp,U){ var n=sp.gun,q=info(n),L=q.L,c=q.c/1000,S=new T.Group(),IN=
     tk.push(function(dt,t){var u=t*rate*.42,f=u%1,k=f<.35?f/.35:1-(f-.35)/.65;bo2.position.x=lb4+lr*(.10+.32*k);cr.visible=f>.8||f<.06;if(bl)bl(u);});
     spot('bar',1,lb4*.35,c,0,ex1); if(q.o==='b'||big)spot('brk',6,lb4*.05,c*1.3,0,[-E*2.0,0,0]); if(t==='sp')spot('spr',5,lb4*.75,c*1.6,0,[-E*.6,0,0]); if(big||t==='can'&&!sh)spot('gas',5,lb4*.7,-c*2,0,[-E*.4,-L*.11,0]); spot('bolt',2,L*.80,0,rw*.8,[E*1.3,0,0]); }
   return {skin:S,inner:IN,mats:mats,spots:spots,live:1,tick:function(dt,t){tk.forEach(function(f){f(dt,t);});},cut:[-1,L*1.1,TH,HA],xh:L*.62,sp:sp,gun:q}; }
-window.GUN={make:make,info:info,TXT:TXT,G:G};
+window.GUN={make:function(a,o){T=window.THREE;return make(a,o);},info:info,TXT:TXT,G:G};
 })();

@@ -3,44 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Выкатка: самолёты War Thunder</title>
-<meta name="description" content="388 самолётов War Thunder: кто он, чем бьёт, как на нём выжить. Все премы и 6 ранг СССР, полигон с живыми тренажёрами, радар и СПО.">
-<meta name="claude:search" content="War Thunder самолёты прем полигон радар СПО нотч">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0b0e13">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Roboto+Mono:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="css/main.css">
-<link rel="stylesheet" href="css/sim.css">
-<link rel="stylesheet" href="css/radar.css">
+<title>Выкатка</title>
+<meta name="description" content="388 самолётов War Thunder в разрезе: кто он, чем бьёт, как на нём выжить. Все премы и 6 ранг СССР.">
+<meta name="claude:search" content="War Thunder самолёты прем оружие радар СПО уроки">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#eef0ec">
+<link rel="preload" href="fonts/rc-c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 <a class="skip" href="#main" data-skip>К содержанию</a>
 <header class="top" id="top">
-  <a class="logo" href="#home">Выкатка</a>
-  <nav id="nav" aria-label="Разделы">
-    <a href="#hangar">Ангар</a><a href="#ussr">6 ранг СССР</a><a href="#poligon">Полигон</a><a href="#threats">Угрозы</a><a href="#cockpit">Радар и СПО</a><a href="#slovar">Словарь</a><a href="#keys">Кнопки</a>
-  </nav>
-  <button type="button" class="find" id="find" aria-label="Найти самолёт или слово"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Найти</span></button>
-  <button type="button" class="burger" id="burger" aria-label="Меню" aria-expanded="false"><i></i><i></i></button>
+  <a class="logo" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l1.7 7.2L22 14v2.2l-8.1-2.4-.5 5L16 21v1.4L12 21.300l-4 1.100V21l2.600-2.200-.5-5L2 16.200V14l8.300-5.800z"/></svg>Выкатка</a>
+  <nav id="nav" aria-label="Разделы"><a href="#planes">Самолёты</a><a href="#arms">Оружие</a><a href="#learn">Уроки</a><a href="#dict">Словарь</a><a href="#keys">Кнопки</a></nav>
+  <button type="button" class="ic" id="find" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg></button>
+  <button type="button" class="ic brg" id="brg" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
 </header>
 <main id="main" tabindex="-1"></main>
-<dialog id="stage" aria-labelledby="stT"></dialog>
-<dialog id="search" aria-label="Поиск"></dialog>
+<dialog id="sr" aria-label="Поиск"></dialog>
 <div id="pop" role="dialog" aria-label="Что это значит" hidden></div>
-<footer class="foot">
-  <p>Данные и картинки самолётов взяты из файлов War Thunder, декабрь 2026. © Gaijin Games. Сайт сделан фанатом для себя.</p>
-  <nav aria-label="Внизу"><a href="#hangar">Ангар</a><a href="#poligon">Полигон</a><a href="#slovar">Словарь</a><a href="#keys">Кнопки</a></nav>
-</footer>
-<noscript><p style="padding:24px">Чтобы сайт заработал, включи JavaScript.</p></noscript>
-<script src="data/t1.js"></script>
-<script src="data/t2.js"></script>
-<script src="data/gloss.js"></script>
-<script src="data/guide.js"></script>
-<script src="data/keys.js"></script>
-<script src="js/sams.js"></script>
-<script src="js/facts.js"></script>
-<script src="js/app.js"></script>
+<footer class="foot"><p>Цифры и картинки самолётов взяты из файлов War Thunder, декабрь 2026. © Gaijin Games. Модели и рисунки свои. Сайт сделан игроком для себя.</p><p><a class="lnk" href="#keys">Кнопки</a></p></footer>
+<script src="data/types.js" defer></script>
+<script src="data/engines.js" defer></script>
+<script src="data/armfam.js" defer></script>
+<script src="data/t1.js" defer></script>
+<script src="data/t2.js" defer></script>
+<script src="data/dict.js" defer></script>
+<script src="data/guide.js" defer></script>
+<script src="data/keys.js" defer></script>
+<script src="js/sams.js" defer></script>
+<script src="js/guns.js" defer></script>
+<script src="js/know.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/scope.js" defer></script>
+<script src="js/pics.js" defer></script>
+<script src="js/pages.js" defer></script>
+<script src="js/arms.js" defer></script>
+<script src="js/learn.js" defer></script>
+<script src="js/go.js" defer></script>
 </body>
 </html>
