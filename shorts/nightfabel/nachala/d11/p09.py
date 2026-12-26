@@ -118,6 +118,7 @@ import gorod7
 from lyudi11 import *
 from lyudi9 import *
 from t06p import svet
+from ves11 import Tyazh, lezhit, svet_komnaty
 
 KLAD = at("берёт в") - 0.52, at("берёт в") + 0.14  # опускает брикет в пустую половину
 OTP = KLAD[1] + 0.10, KLAD[1] + 0.52  # руки отпускают и ложатся на стол
@@ -126,37 +127,47 @@ VZG = at("твой лучший") - 0.10  # поднимает глаза на �
 T4 = at("Не вернёт") - 0.05
 PECH = at("уволят и его") + 0.03
 DUR = to("и его") + 0.13
-SHEYA = np.array([0.02, 0.50, 1.500])
+BROS = KLAD[1] - 0.13  # выпустил брикет из рук
 
 
 def vadim(t, v):
-    """Стоит за столом: опускает деньги в кейс, руки на стол, смотрит на тебя и виновато улыбается."""
-    k = io_(t, *KLAD)
-    o = io_(t, *OTP)
+    """Стоит за столом: опускает деньги, бросает в кейс и наваливается на стол — рука на столешнице, рука на кейсе. Поднял глаза, виновато улыбнулся."""
+    k = io_(t, KLAD[0], BROS)
+    o = io_(t, BROS + 0.02, OTP[0] + 0.24)
     vz = io_(t, VZG, VZG + 0.26)
-    n = 0.030 * io_(t, KLAD[0] + 0.1, KLAD[1]) * (1 - io_(t, OTP[0], OTP[1]))
     kiv = gorb(t, at("Вадим. Не") - 0.04, at("Вадим. Не") + 0.34)
     mrg = gorb(t, VZG + 0.05, VZG + 0.21) + gorb(t, VZG + 0.78, VZG + 0.93)
-    P = dict(nogi=1, _beg=1, ty=62, tag=0, loose=0.5, dx=0.5 * (1 - vz) * sin(t * 1.1), look=0.08 * sin(t * 1.3), lookY=0.62 * (1 - vz), nod=1.5 * (1 - vz) + 1.3 * kiv, tilt=0.035 * sin(t * 1.7) + 0.045 * vz,
+    hlop = gorb(t, VZG + 0.34, VZG + 0.54) + gorb(t, VZG + 0.58, VZG + 0.78)  # похлопал по кейсу
+    ves = 0.012 * gorb(t, OTP[0] + 0.14, OTP[0] + 0.46)  # лёг на руки — просел
+    nk = np.array([mix(mix(0.090, 0.110, k), 0.045, o), mix(mix(0.425, 0.365, k), 0.392, o), mix(mix(1.425, 1.318, k), 1.345, o) + 0.004 * sin(t * 2.2) - ves - 0.004 * hlop])
+    P = dict(nogi=1, _beg=1, ty=62, tag=0, loose=0.5, dx=0.5 * (1 - vz) * sin(t * 1.1), look=0.08 * sin(t * 1.3) + 0.10 * (1 - vz), lookY=0.62 * (1 - vz), nod=1.7 * (1 - vz) + 1.3 * kiv, tilt=0.035 * sin(t * 1.7) + 0.045 * vz,
              open=(0.44 - 0.12 * (1 - vz)) * (1 - 0.95 * min(1, mrg)), mouth="smile" if t > VZG + 0.10 else "line", by=-0.35 * vz, bi=0.45 * vz, bo=0.1)
-    m = Chel(v, "vadim", SHEYA + np.array([0, -0.6 * n, -n + 0.003 * sin(t * 2.2)]), P, k=1.0, svet=svet("ffdca8", "8c9cff", "1a1a2c", (0.16, 0.12, 0.26)), L=(-0.55, -0.45, 0.70), rim=("#ffd8a0", -2.4, 1.4, 0.45))
-    B = brik(t)
+    m = Tyazh(v, "vadim", nk, P, k=1.0, svet=svet_komnaty(teplo="ffd698", holod="5cc4a4", fon=0.80, lampa=(-30, 10), okno=(30, -8), kt=0.32, kh=0.18, niz=0.34, nizy=(16, 58), gran=0.22), L=(-0.55, -0.45, 0.70), rim=("#ffd8a0", -2.4, 1.4, 0.45), roll=1.4 * vz)
+    B = brik(min(t, BROS))
     R = []
     for s in (-1, 1):
-        W0 = B + np.array([s * 0.182, 0.010, 0.066])  # держит брикет с торцов
-        W1 = np.array([-0.335 if s < 0 else 0.475, 0.175, O.DT + 0.040])
-        W = vlerp(W0, W1, o) + np.array([s * 0.05, 0, 0.10]) * sin(pi * o)
-        fi, ba = un(vlerp((-s * 0.10, -0.98, -0.16), (-s * 0.14, -0.96, -0.12), o)), un(vlerp((s * 0.97, 0.0, 0.25), (0, -0.12, 1), o))
-        R.append(dict(side=s, W=W, ps=[("open1", 1 - o), ("press", o)], fing=fi, back=ba, pole=(s, 0.1, -0.8), left=s > 0, z=1))
+        W0 = B + np.array([s * 0.180, 0.078, 0.040])  # держит брикет с торцов
+        W1 = np.array([-0.215, 0.205, O.DT + KS.HB + 0.047]) if s < 0 else np.array([0.330, 0.222, O.DT + KS.HB + 0.046 + 0.030 * hlop])
+        W = np.asarray(vlerp(W0, W1, o)) + np.array([s * 0.055, 0.02, 0.085]) * sin(pi * o)
+        f0, b0 = np.array([-s * 0.14, -0.95, -0.24]), np.array([s * 0.95, -0.05, 0.30])
+        f1, b1 = ((0.34, -0.93, -0.13), (0.03, -0.12, 1)) if s < 0 else ((-0.42, -0.86, -0.30 + 0.25 * hlop), (0.02, -0.26, 0.96))
+        A = lezhit(s, W, [("open1", 1 - o), ("press" if s < 0 else "relax", o)] if 0 < o < 1 else [("open1", 1.0)] if o == 0 else [("press", 0.75), ("relax", 0.25)] if s < 0 else [("relax", 0.8), ("press", 0.2)],
+                   vlerp(f0, f1, o), vlerp(b0, b1, o), O.DT, pole3=vlerp((s * 1.0, 0.25, -0.85), (s * 1.0, 0.30, -0.30), o), left=s > 0, z=1)
+        A.pop("stol")
+        R.append(A)
     m.ruki(R)
     return m
 
 
 def brik(t):
-    """Где брикет: середина низа."""
-    k = io_(t, *KLAD)
+    """Где брикет: середина низа. Донёс до края кейса и отпустил — падает на дно."""
     c = (O.KEYS @ np.array([KS.LX, 0, KS.DNO + 0.001, 1]))[:3]
-    return vlerp(c + np.array([-0.075, 0.055, 0.285]), c, k) + np.array([0, 0.02, 0]) * sin(pi * k)
+    if t <= BROS:
+        k = io_(t, KLAD[0], BROS)
+        return np.asarray(vlerp(c + np.array([-0.050, 0.090, 0.290]), c + np.array([0, 0, 0.098]), k)) + np.array([0, 0.02, 0]) * sin(pi * k)
+    u = cl((t - BROS) / (KLAD[1] - BROS))
+    n = t - KLAD[1]
+    return c + np.array([0, 0, 0.098 * (1 - u * u) + (0.006 * abs(sin(n * 34)) * exp(-n * 16) if n > 0 else 0)])
 
 
 def s3(t):
@@ -165,21 +176,27 @@ def s3(t):
     X = Kucha()
     sv = t > VYV and not (VYV + 0.07 < t < VYV + 0.12)
     O.set_(X, sv)
-    X.add(D["ноги"])
-    KS.polozh(X, D["кейс"], O.KEYS, -14, 5)
-    KS.pachki(X, D["кейс"], O.KEYS, -1, seed=1)
+    n = t - KLAD[1]
+    M = O.KEYS @ T_(0, 0, 0.0045 * abs(sin(n * 38)) * exp(-n * 15) if n > 0 else 0)  # кейс подпрыгнул от денег
+    KS.polozh(X, D["кейс"], M, -97, 5)
+    KS.pachki(X, D["кейс"], M, -1, seed=1)
     KS.kirpich(X, D["кейс"], T_(*brik(t)) @ R_("z", 90))
-    X.add(D["заём"], T_(-0.27, -0.17, O.DT + 0.0006) @ R_("z", 9))
+    X.add(D["заём"], T_(-0.480, 0.070, O.DT + 0.0006) @ R_("z", 11))
 
     def kam(t):
-        a, b = cl((t - T3) / (T4 - T3)), io_(t, VZG - 0.35, VZG + 0.45)
-        return vlerp((0.40 - 0.18 * a, -2.62 + 0.25 * a, 1.50), (0.12, -1.52, 1.53), b), vlerp((0.0, 0.25, 0.93), (0.03, 0.25, 0.945), b), mix(39, 42, b), mix(1.6, -0.6, a)
+        a, b = cl((t - T3) / (T4 - T3)), io_(t, VZG - 0.40, VZG + 0.45)
+        sh = shake(t, [(KLAD[1], 0.0035, 5.0)])
+        ru = np.array([sin(t * 2.2) + 0.5 * sin(t * 4.9 + 1), 0, 0.8 * sin(t * 2.6 + 2)]) * 0.0024
+        E = vlerp((0.50 - 0.16 * a, -1.98 + 0.30 * a, 1.70), (0.10 + 0.05 * a, -1.42 + 0.10 * a, 1.60), b)
+        A = vlerp((0.02, 0.22, 0.955), (0.035, 0.25, 0.945), b)
+        return np.asarray(E) + sh + ru, np.asarray(A) + sh * 0.6 + ru * 0.4, mix(41, 40, b), mix(2.0, -0.6, a) + 0.25 * sin(t * 1.5)
 
     v, tq = kam(t), kadr(t)
     m = odin(("в3", tq), lambda: vadim(tq, kam(tq)))
+    X.add(D["ноги"], T_(m.neck[0] - 0.02, m.neck[1] - 0.52, 0) @ S_(0.90, 1, 0.77))
     X.shade = m.ten()
-    kino.look(vin=0.30, con=0.18, sat=1.06, bloom=0.12)
-    return [gorod7.okno(v, gorod7.moskva(2.0, False), 6.0, turn=20, zoom=0.80, soft=2.0), Near((D["pl"], X, v, ((0, 0.5, 1.2), 2.0)), line=0.006, key=131), sloy11(m, 131, v)]
+    kino.look(vin=0.32, con=0.18, sat=1.06, bloom=0.12)
+    return [gorod7.okno(v, gorod7.moskva(2.0, False), 6.0, turn=20, zoom=0.80, soft=2.0), O.doma(v), Near((D["pl"], X, v, ((0, 0.5, 1.2), 2.0)), line=0.006, key=131), m.kontakt(131, v, O.DT + KS.HB + 0.003), sloy11(m, 131, v)]
 
 
 # ------------------------------------------------------------ «Не вернёт — уволят и его»

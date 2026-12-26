@@ -3,7 +3,7 @@ from forma import *
 import desk, stol
 import figura as F
 import r01, t01, t02, mir, pero11, kino
-from t01 import PW, PH, SW, SH, SY, Z1, HIT, CURL, NX, DIVE, CW, CG, CX, CY, PC, cm, fired, plan, badge, quake, stand
+from t01 import PW, PH, SW, SH, SY, Z1, HIT, CURL, NX, DIVE, CW, CG, CX, CY, PC, cm, fired, plan, badge, stand
 
 PAPR = mat2("f0e4d0", "dccbb2", "5c5a86", "2c2c58", "fff6e4", "9a88a0", tex=1, hiw=0, line=0.4, hard=0)
 PAPB = mat2("e2d6c4", "c6bab0", "54568c", "2c2c58", "f0e6d6", "8078a4", hiw=0, line=0.4, hard=0)
@@ -70,7 +70,7 @@ def init():
     tx.add("page", PW, PH, page, 150)
     x0, y0, w0, h0 = 6.6, SY - 2.9, 11.2, 4.2  # кусок у подписи подробнее: сюда камера смотрит в упор
     tx.add("near", w0, h0, lambda c: (c.translate(-x0, -y0), page(c)), 330)
-    tx.add("fired", SW, SH, fired, 170)
+    tx.add("fired", SW, SH, fired11, 170)
     tx.add("plan", PW, PH, plan, 110)
     tx.add("перо", pero11.NW, pero11.NH, pero11.peroart, 420)
     tx.add("дерево", 16, 8, grain, 90)
@@ -198,6 +198,115 @@ def face_to(d, to, spin=0.0):
     return M @ R_("z", spin)
 
 
+def fired11(c):
+    """Оттиск от руки: с одного края продавлено, с другого краски не хватило, рамка чуть двоится."""
+    r = "d01c2a"
+    q = rnd(12)
+    c.save()
+    P = skia.Path()
+    for _ in range(620):  # непропечатанные крапинки: к правому верхнему углу гуще
+        x, y = q.uniform(0.2, SW - 0.2), q.uniform(0.2, SH - 0.2)
+        g_ = 0.25 + 1.5 * (x / SW) * (1 - y / SH)
+        if q.random() > g_:
+            continue
+        k = q.uniform(0.012, 0.055) * (0.8 + 0.7 * g_)
+        P.addPath(ell(x, y, k * q.uniform(1, 2.6), k))
+    for _ in range(26):  # сухие полосы от волокон бумаги
+        x, y = q.uniform(SW * 0.45, SW - 0.6), q.uniform(0.3, SH * 0.62)
+        P.addPath(ell(x, y, q.uniform(0.25, 0.75), q.uniform(0.012, 0.030)))
+    c.clipPath(P, skia.ClipOp.kDifference, True)
+    c.drawPath(rr(0.24, 0.24, SW - 0.48, SH - 0.48, 0.38), pt(r, 1, 0.38))
+    c.drawPath(rr(0.64, 0.64, SW - 1.28, SH - 1.28, 0.20), pt(r, 1, 0.10))
+    s = "УВОЛЕН"
+    h = min(2.6, 2.6 * (SW - 1.9) / lwid(s, 2.6, BLACK()))
+    lab(c, s, SW / 2, SH / 2, h, BLACK(), pt(r))
+    c.drawPath(rr(0.05, 0.40, SW * 0.55, SH - 0.52, 0.42), pt("b01622", 1, 0.10))  # край подошвы отпечатался второй раз
+    c.restore()
+    for _ in range(46):  # мелкие брызги вокруг
+        a = q.uniform(0, 2 * pi)
+        x, y = SW / 2 + (SW / 2 - 0.02) * max(-1, min(1, 1.35 * cos(a))), SH / 2 + (SH / 2 - 0.02) * max(-1, min(1, 1.35 * sin(a)))
+        k = 0.02 + 0.06 * q.random() ** 3
+        c.drawPath(ell(min(SW - k, max(k, x)), min(SH - k, max(k, y)), k, k), pt(r))
+
+
+KRAO = mat2("cc2030", "b01828", "7c1428", "4c0c1c", "d84050", "a01c2c", hard=0, hiw=0, line=0)
+KRAP, KRAT = mat2("d42c38", "b01826", "5c1024", "30081a", "f07078", "a02030", hard=0, hiw=0.5, line=0), mat2("f0dcc0", "c8ae98", "8c7488", "5c5070", "ffffff", "b09c98", hard=0, hiw=0, line=0)
+
+
+def quake(g, t, a=1.0):
+    """Лист вздрогнул: углы подпрыгнули и легли; под печатью он прижат."""
+    n = t - HIT
+    if not 0 <= n < 0.7:
+        return g
+    v = g["V"].copy()
+    d = np.hypot((v[:, 0] - PC[0]) / 3.5, (v[:, 1] - PC[1]) / 5.0)
+    k = np.clip(d - 0.45, 0, 2) ** 1.5
+    v[:, 2] += 0.55 * a * k * abs(sin(n * 13.0 - 1.1 * 0)) * exp(-n * 6.5) + (0.16 * abs(sin(n * 14)) * exp(-n * 8.5))
+    return dict(g, V=v)
+
+
+def pechat(t):
+    """Печать: вошла сверху, замах, удар, вдавила с поворотом, отлипла одним краем и ушла."""
+    n = t - HIT
+    if n < -0.46 or n > 0.62:
+        return None
+    b = SH * CM * 0.5
+    if n < 0:
+        z = np.interp(n, [-0.46, -0.40, -0.34, -0.29, -0.24, -0.19, -0.145], [8.6, 5.6, 3.5, 2.55, 2.55, 3.05, 3.45]) if n < -0.145 else 3.45 * (1 - ((n + 0.145) / 0.145) ** 2.1)
+        w = io_(n, -0.34, -0.16) * (1 - in_(n, -0.13, -0.01, 1.6))  # замах: дальний край вниз, ближний вверх
+        return T_(PC[0] + 0.05 * z, PC[1] + 0.15 * z, Z1 + 0.012 + z) @ R_("z", 6 + 1.1 * z) @ R_("x", -13 * w) @ R_("y", 3.0 * w)
+    sq = 0.13 * exp(-n * 20) * cos(n * 46)  # сплющилась и отошла
+    zk = 1.6 * sin(pi * cl(n / 0.20)) * (n < 0.20)  # вдавил с поворотом
+    ot = io_(n, 0.20, 0.33)  # отлипает: сначала один край
+    z = 13.0 * in_(n, 0.27, 0.58, 1.8)
+    return T_(PC[0] + 0.10 * z, PC[1] + 0.12 * z, Z1 + 0.012 + z) @ R_("z", 6 + zk + 1.4 * z) @ T_(0, -b, 0) @ R_("x", 11 * ot) @ T_(0, b, 0) @ S_(1 + 0.35 * sq, 1 + 0.35 * sq, 1 - sq)
+
+
+def bryzgi(X, t):
+    """От удара летят капли краски и пыль с листа."""
+    n = t - HIT
+    if not 0 < n < 0.95:
+        return
+    q = rnd(31)
+    a0, b0 = SW * CM * 0.5, SH * CM * 0.5
+    M = T_(*PC, Z1) @ R_("z", 6)
+    for i in range(84):  # краска: из-под подошвы в стороны
+        u = q.uniform(size=6)
+        e = u[0] * 2 * (a0 + b0) * 2
+        if e < 2 * a0: x, y, d = -a0 + e, -b0, (0, -1)
+        elif e < 4 * a0: x, y, d = -a0 + e - 2 * a0, b0, (0, 1)
+        elif e < 4 * a0 + 2 * b0: x, y, d = -a0, -b0 + e - 4 * a0, (-1, 0)
+        else: x, y, d = a0, -b0 + e - 4 * a0 - 2 * b0, (1, 0)
+        v = 1.4 + 4.6 * u[1] ** 2
+        vz = 1.2 + 6.0 * u[2]
+        g_ = 26.0
+        z = vz * n - g_ * n * n / 2
+        te = 2 * vz / g_
+        m = min(n, te)
+        p = M @ np.array([x + d[0] * v * m + (u[3] - 0.5) * 2.2 * m, y + d[1] * v * m + (u[4] - 0.5) * 2.2 * m, max(z, 0.0) + 0.004, 1])
+        r = 0.008 + 0.030 * u[5] ** 3
+        if z > 0:
+            X.ball(KRAP, tuple(p[:3]), r)
+        elif t < CURL[0] + 0.02:  # упала — плоская точка на листе
+            X.add(_kap(), T_(p[0], p[1], Z1 + 0.0045) @ S_(r * 1.5))
+    if n < 0.55:  # пыль
+        for i in range(170):
+            u = q.uniform(size=5)
+            a = 2 * pi * u[0]
+            e = 1 - (1 - n / 0.55) ** 2.6
+            x, y = a0 * max(-1, min(1, 1.4 * cos(a))), b0 * max(-1, min(1, 1.4 * sin(a)))
+            p = M @ np.array([x + (0.5 + 1.9 * u[1]) * e * cos(a), y + (0.4 + 1.6 * u[1]) * e * sin(a), 0.03 + 0.55 * u[2] * e, 1])
+            X.ball(KRAT, tuple(p[:3]), 0.022 * (0.4 + u[3]) * (1 - n / 0.55))
+
+
+def _kap():
+    if "кап" not in _D:
+        g = Geo()
+        g.lathe([(1.0, 0.0), (0.9, 0.05), (0.0, 0.06)], KRAO, None, 12)
+        _D["кап"] = g.done()
+    return _D["кап"]
+
+
 def pen(X, D, t, k):
     """Ручка пишет сама; от удара печати её отбрасывает со стола."""
     if t > HIT + 0.62:
@@ -221,7 +330,8 @@ def s1(t):
     D = init()
     X = Heap()
     X.light((-3.6, 3.0, 5.6), "ffcf90", 19.0, 0.85, (0.46, -0.44, -0.72), 0.45)
-    X.add(D["pile"])
+    n = t - HIT  # стол подпрыгнул вместе со всем, что на нём
+    X.add(D["pile"], T_(0, 0, 0.16 * abs(sin(n * 14)) * exp(-n * 8.5) if n > 0 else 0) @ R_("y", 1.1 * sin(n * 21) * exp(-n * 7) if n > 0 else 0))
     u = io_(t, *CURL)
     h = PH * CM
     r = 0.62 + 0.5 * u
@@ -237,7 +347,7 @@ def s1(t):
     L = [D["page"], D["back"], D["near"], *ink] + ([D["print"]] if t >= HIT else [])
     if u < 0.999:
         for g in L:
-            g = quake(g, t)
+            g = quake(g, t, 2.0)
             if u > 0:
                 v, n = r01.curl(g["V"], g["N"], yc, r)
                 g = dict(g, V=v, N=n)
@@ -251,15 +361,16 @@ def s1(t):
             z = 1.6 * (1 - v) + 0.10 * abs(sin(max(0, t - b) * 22)) * exp(-max(0, t - b) * 11)
             X.add(D["ring", i], T_(CX[i], CY, 0.12 + z) @ S_(1 + 0.25 * (1 - v)))
             X.add(D["num", i], T_(CX[i] - CW / 2 + 0.36, CY + CW * 8 / 9 - 0.36, 0.155 + z))
-    n = t - HIT  # печать падает
-    z = 9.0 * (1 - in_(t, HIT - 0.24, HIT, 1.9)) if n < 0 else 13.0 * in_(t, HIT + 0.12, HIT + 0.40, 1.7)
-    if t > HIT - 0.24 and z < 12.6:
-        X.add(D["stamp"], T_(PC[0] + 0.10 * z, PC[1] + 0.12 * z, Z1 + 0.012 + z) @ R_("z", 6 + 1.4 * z) @ R_("x", 1.6 * z))
+    n = t - HIT
+    M = pechat(t)
+    if M is not None:
+        X.add(D["stamp"], M)
+    bryzgi(X, t)
     # камера: в упор за пером → вверх к удару → лист целиком → в первый участок
     s = np.mean([D["at"](cl(k + e)) for e in np.linspace(-0.16, 0.16, 9)], 0)
     a1 = np.array([s[0] + 0.02, 0.6 * s[1] + 0.4 * (cm(0, SY - 0.5)[1]) + 0.02, Z1])
     m1 = np.array([0.3, (PC[1] + cm(0, SY)[1]) / 2 + 0.10, 0.0])
-    up = io_(t, HIT - 0.46, HIT - 0.04)
+    up = io_(t, HIT - 0.52, HIT - 0.13)
     E = vlerp(tuple(a1 + [0.16 - 0.10 * t, -1.22, 0.62 + 0.10 * t]), tuple(m1 + [0.15, -3.0, 6.3]), up)
     A = vlerp(tuple(a1 + [0, 0.12, 0]), tuple(m1), up)
     w = io_(t, CURL[0] - 0.05, CURL[1])
@@ -271,7 +382,11 @@ def s1(t):
         d = CW / 2 / math.tan(rad_(22))
         z = 0.152
         E, A = vlerp(E, (CX[0], CY - 0.001, z + d), v), vlerp(A, (CX[0], CY, z), v)
-    sh = shake(t, [(HIT, 0.13, 4.0)])
+    sh = shake(t, [(HIT, 0.30, 5.5)])
+    if n > 0:  # удар: кадр дёрнулся вперёд и качнулся, потом тихо подъезжает
+        f -= 4.5 * exp(-n * 13) * (1 - w)
+        ro += 2.2 * sin(n * 30) * exp(-n * 8) * (1 - w)
+        E = np.asarray(E) + np.array([0.04, 0.10, -0.62]) * io_(t, HIT + 0.10, CURL[0] + 0.45) * (1 - w)
     if up < 1:  # у пера резко, дальше бумага и город мягкие
         kino.focus(E, (*D["at"](k), Z1), near=0.35, far=0.34 + 3 * up, rf=15 * (1 - up), rn=16 * (1 - up), k=0.55)
     kino.look(vin=0.34 * (1 - v) + 0.26 * v, con=0.20 * (1 - v) + 0.16 * v, warm=0.02 * (1 - v))

@@ -4,20 +4,21 @@ import kino, gorod7, kab11 as K
 from okno import Layer
 from go import Near
 from lyudi11 import *
+from ves11 import Tyazh, lezhit, svet_komnaty
 from t04p import OCH, ochki_na_lice, PETLYA
 from ploskiy import proj
 from kab11 import DZ, DOMA, PX, PY, PWD, PHT
 
 T3 = at("а шеф") - 0.05
 OFF = (at("уходит") - 0.02, at("на пенсию") + 0.20)  # очки с носа
-DN = (OFF[1] - 0.10, at("и просит") + 0.06)  # легли на стол
-SL = (at("просит последний") - 0.02, at("последний кредит") + 0.30)  # договор едет к тебе
+DN = (OFF[1] - 0.06, at("и просит") + 0.12)  # легли на стол
+SL = (at("просит последний") + 0.02, at("последний кредит") + 0.16)  # шеф толкает договор к тебе
 T4 = at("на посёлок") - 0.06
 T5 = at("Одобришь") - 0.05
 DUR = at("Ради него") - 0.05
-KM = T_(0, -0.03, 0) @ R_("z", 180)  # как сидит шеф
-F0, F1 = np.array([-0.20, -0.66]), np.array([-0.02, -1.20])
-G3 = np.array([0.235, -0.80, DZ + 0.014 + 0.036])  # где ложится петля очков
+F0, F1 = np.array([-0.17, -0.70]), np.array([-0.02, -0.97])
+G3 = np.array([0.150, -0.615, DZ + 0.014 + 0.036])  # где ложится петля очков
+YK = -0.10  # кресло придвинуто к столу
 
 
 def lezhat():
@@ -40,52 +41,72 @@ def papka_m(t):
     return T_(p[0], p[1], DZ + 0.003) @ R_("z", mix(9, 0, g)), p, g
 
 
+KON = ((-0.02, F1[1] - 0.24, 1.17), (-0.02, F1[1] - 0.012, DZ))  # отсюда начинается «посёлок»
+
+
 def kam1(t):
-    n = io_(t, T3, OFF[0] + 0.25)
-    m = io_(t, DN[1] - 0.45, SL[0] + 0.25)
-    z = io_(t, SL[0] + 0.30, T4 + 0.02)
-    E = vlerp((0.10, -2.62, 1.62), (0.07, -1.62, 1.27), n)
-    A = vlerp((0.03, 0.0, 1.02), (0.05, 0.0, 1.17), n)
-    E, A = vlerp(E, (0.03, -2.12, 1.52), m), vlerp(A, (0.02, -0.40, 0.93), m)
-    E, A = vlerp(E, (-0.02, -1.42, 1.20), z), vlerp(A, (-0.02, -1.215, DZ), z)
-    return np.asarray(E), np.asarray(A), mix(mix(mix(56, 44, n), 50, m), 48, z), mix(1.5, 0, n)
+    n = io_(t, T3 - 0.10, OFF[0] + 0.35)
+    m = io_(t, DN[1] - 0.40, SL[0] + 0.35)
+    z = io_(t, SL[1] - 0.12, T4 + 0.02)
+    E = vlerp((-0.42, -2.75, 1.50), (-0.07, -1.72, 1.24), n)
+    A = vlerp((0.06, 0.0, 1.06), (0.03, 0.0, 1.13), n)
+    d = max(0.0, t - OFF[0] - 0.35)
+    E = np.asarray(E) + np.array([0.05, 0.06, 0.0]) * min(d, 1.4)  # камера не стоит: тихо едет к нему и вбок
+    E, A = vlerp(E, (0.10, -1.80, 1.44), m), vlerp(A, (0.0, -0.62, 0.90), m)
+    E, A = vlerp(E, KON[0], z), vlerp(A, KON[1], z)
+    f = mix(mix(mix(54, 43, n), 50, m), 48, z)
+    ru = np.array([sin(t * 2.3) + 0.5 * sin(t * 5.1 + 1), 0, 0.8 * sin(t * 2.9 + 2)]) * 0.0022 * (1 - z)  # камера в руках
+    return np.asarray(E) + ru, np.asarray(A) + ru * 0.4, f, mix(mix(2.2, -0.6, n), 0, max(m, z)) + 0.25 * sin(t * 1.7) * (1 - z)
 
 
 def shef1(t, v):
     M_, fp, g = papka_m(t)
     a, d = io_(t, *OFF), io_(t, *DN)
-    br = 0.5 * sin(t * 1.9)
-    p = seated(kto("shef"), z=0.415, foot=0.30, lean=-4 + 9 * d + 7 * g + br, tw=6 - 6 * d)
     w = io_(t, T3 + 0.05, T3 + 0.55)
-    p.look(own(KM, vlerp((-0.9, -1.2, 1.0), (0.03, -2.4, 1.22), w)), 0.92, roll=0)
-    uh = io_(t, T4 - 0.42, T4 - 0.05)  # договор отдан: обе руки уходят к себе, к склейке их в кадре уже нет
-    p.arm("R", own(KM, vlerp((fp[0] - 0.01, fp[1] + 0.155, DZ + 0.060), (-0.26, -0.40, DZ + 0.060), uh)), el=(1, -0.45, -0.1), hand="flat", dir_=(-0.20, 1, -0.16), palm=(0, 0.05, -1))
     on = at("на пенсию")
+    uh = io_(t, SL[1] + 0.02, T4)  # договор отдан: рука возвращается к себе
+    ups = 0.004 * sin(t * 1.9)  # дышит
+    sadit = 0.010 * gorb(t, DN[1] - 0.08, DN[1] + 0.22) + 0.008 * gorb(t, SL[0] - 0.12, SL[0] + 0.14)  # вес: чуть просел, когда лёг на локти и перед толчком
+    nk = np.array([0.004 + 0.012 * d - 0.030 * g * (1 - uh), YK - 0.075 - 0.055 * d - 0.110 * g * (1 - 0.6 * uh), 1.140 - 0.020 * d - 0.040 * g * (1 - 0.6 * uh) + ups - sadit])
     P = dict(
-        bare=1, puzo=1.8, sheya1=1, dx=mix(-0.9, 0.0, w) + 0.5 * a - 0.5 * d, look=mix(-0.55, 0.0, w) + 0.30 * gorb(t, on - 0.05, on + 0.45), lookY=-0.18 * gorb(t, on - 0.05, on + 0.45),
+        bare=1, puzo=1.8, sheya1=1, dx=mix(-0.9, 0.0, w) + 0.5 * a - 0.5 * d, look=mix(-0.55, 0.0, w) + 0.30 * gorb(t, on - 0.05, on + 0.45), lookY=-0.18 * gorb(t, on - 0.05, on + 0.45) - 0.25 * gorb(t, DN[0], DN[1] + 0.1),
         tilt=-0.030 + 0.050 * a - 0.035 * g, nod=0.35 * a + 0.9 * gorb(t, on, on + 0.5) + 0.5 * g,
         open=(0.42 + 0.10 * a) * morg(t, 23.78, on + 0.42, at("последний кредит") + 0.05), mouth="smile" if on - 0.05 < t < at("и просит") - 0.05 else "line", furrow=g, browUp=0,
     )
-    m = Chel(v, "shef", podborodok(p, KM), P, [ruka(p, KM, "R", -1, [("press", 1.0)], (-0.20, 1, -0.16), (0, 0.05, -1), pole=(-1, 0.25, -0.55))], svet=okna(), L=(-0.62, -0.42, 0.66), rim=KANT)
+    m = Tyazh(v, "shef", nk, P, svet=svet_komnaty(kt=0.46, fon=0.82), L=(-0.62, -0.42, 0.66), rim=KANT, roll=-1.2 * a + 2.6 * g * (1 - uh))
+    # правая рука лежит на договоре и сама толкает его
+    kp = np.array([fp[0] - 0.015, fp[1] + 0.150, DZ + 0.052])
+    kp = vlerp(kp, (-0.115, -0.50, DZ + 0.045), uh)
+    kp = np.asarray(kp) + np.array([0, 0, 0.030]) * sin(pi * uh)
+    m.ruki([lezhit(-1, kp, [("press", 0.72), ("relax", 0.28)], (mix(0.34, 0.12, g), -1.0, -0.13), (-0.10, -0.10, 1.0), DZ, pole3=(-1.0, 0.30, -0.35))])
     A = ochki_na_lice(m, P)
     if t >= OFF[0]:
         if "och" not in K._K:
             K._K["och"] = shef1(OFF[0] - 1e-6, kam1(OFF[0]))[1]
         A0 = K._K["och"]
-        A = mezhdu(A0, LEZH, io_(t, OFF[0] + 0.1, DN[1] - 0.04))
+        A = mezhdu(A0, LEZH, io_(t, OFF[0] + 0.1, DN[1] - 0.02))
         c0 = A0[:3, 3] + A0[:3, :3] @ PETLYA * U
-        c = vlerp(c0, c0 + np.array([0.03, -0.135, -0.090]), a)
-        c = vlerp(c, G3, d) + np.array([0.01, -0.05, 0.0]) * sin(pi * d) + np.array([0.05, 0.36, 0.0]) * uh
+        c = vlerp(c0, c0 + np.array([0.045, -0.115, -0.075]), a)
+        c = vlerp(c, G3, d) + np.array([0.02, -0.04, 0.0]) * sin(pi * d)
         A[:3, 3] = c - A[:3, :3] @ PETLYA * U
     c = A[:3, 3] + A[:3, :3] @ PETLYA * U
     ps = [("pen", 0.55), ("relax", 0.45)]
-    r = ruka(p, KM, "L", 1, ps, vlerp((0.42, -0.15, 0.90), (0.55, 0.82, -0.10), d), vlerp((0.85, -0.30, -0.42), (0.35, 0.10, -0.93), d), pole=(1, 0.2, -0.8), z=2)
-    r["W"] = c - shchepot(ps, r["fing"], r["back"], True) + np.array([0, 0, 0.012]) * d
+    otp = io_(t, DN[1] + 0.02, DN[1] + 0.34)  # отпустил дужку, кисть легла рядом
+    fing, back = vlerp((-0.42, 0.15, 0.90), (-0.62, -0.74, -0.16), d), vlerp((0.85, -0.30, 0.42), (0.36, -0.10, 0.93), d)
+    r = lezhit(1, (0, 0, 0), ps, fing, back, DZ, pole3=vlerp((0.42, -0.10, -1.0), (1.0, 0.10, -0.62), d), z=2)
+    r["W"] = c - shchepot(ps, r["fing"], r["back"], True) + np.array([0, 0, 0.006]) * d
+    if otp > 0:
+        r["W"] = np.asarray(vlerp(r["W"], (0.215, -0.525, DZ + 0.046), otp)) + np.array([0, 0, 0.016]) * sin(pi * otp)
+        r["fing"], r["back"] = un(np.asarray(vlerp(fing, (-0.80, -0.60, -0.10), otp))), un(np.asarray(vlerp(back, (0.16, -0.12, 0.98), otp)))
+        r["ps"] = [("pen", 0.55), ("relax", 0.45)] if otp < 0.12 else [("relax", 1.0)]
     m.ruki([r])
+    drzh = t >= OFF[0] and otp < 0.12
     m.veshi = OCH.sloi(m.v, A, U, m.z if t < OFF[1] - 0.1 else None, ten=(DZ + 0.006, (-0.62, -0.68, 0.38)) if d > 0.9 else None)
     if t >= OFF[0]:  # снятые очки — перед рукавом, а пальцы поверх дужки; стол закрывает их по их собственной глубине
         gl = proj(m.v, (np.concatenate(OCH.st + OCH.du) * U) @ A[:3, :3].T + A[:3, 3])[1].min() - 0.02
-        m.veshi = [(2.4, f, gl) if z > 0 else (z, f, Z) for z, f, Z in m.veshi] + [(2.6, kist_poverh(m, m.arms[-1][0]), gl)]
+        m.veshi = [(2.4 if drzh else 0.7, f, gl) if z > 0 else (z, f, Z) for z, f, Z in m.veshi]
+        if drzh:
+            m.veshi.append((2.6, kist_poverh(m, m.arms[-1][0]), gl))
     return m, A
 
 
@@ -93,14 +114,25 @@ def kist_poverh(m, R):
     """Кисть с манжетой ещё раз, уже поверх вещи, которую она держит."""
 
     def f(c):
-        c.saveLayer(None, None)
-        R.draw(c)
-        c.saveLayer(None, skia.Paint(BlendMode=skia.BlendMode.kDstIn))
+        k = c.getTotalMatrix().getScaleX()
+        w, h = int(round(1080 * k)), int(round(1920 * k))
+        a = np.zeros((h, w, 4), "u1")
+        sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(w, h, skia.kBGRA_8888_ColorType, skia.kPremul_AlphaType), a)
+        q = sf.getCanvas()
+        q.scale(k, k)
+        R.draw(q)
+        q.saveLayer(None, skia.Paint(BlendMode=skia.BlendMode.kDstIn))
         for nm in ("hand", "cuff"):
             if nm in R.fill:
-                c.drawPath(R.fill[nm], skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=float(0.5 * R.sc), StrokeJoin=skia.Paint.kRound_Join))
-        c.restore()
-        m.svet(c, m, "ruka")
+                q.drawPath(R.fill[nm], skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=float(0.5 * R.sc), StrokeJoin=skia.Paint.kRound_Join))
+        q.restore()
+        if m.svet and not getattr(m.svet, "umnozh", False):
+            m.svet(q, m, "ruka")
+        sf.flushAndSubmit()
+        if getattr(m.svet, "umnozh", False):
+            a = m.svet(a, m, "ruka", k)
+        c.save(), c.scale(1 / k, 1 / k)
+        c.drawImage(skia.Image.fromarray(a, colorType=skia.kBGRA_8888_ColorType, alphaType=skia.kPremul_AlphaType, copy=True), 0, 0)
         c.restore()
 
     return f
@@ -111,18 +143,19 @@ def gorod(v, soft=2.6):
 
 
 def s1(t):
-    """Снял очки, положил, подвинул договор."""
+    """Снял очки, положил, сам толкнул договор к тебе."""
     X = Kucha()
-    D = K.set_(X)
+    D = K.set_(X, krs=False)
+    X.add(K.kreslo(), T_(0, YK, 0))
     M, fp, g = papka_m(t)
     X.add(D["папка"], M)
-    X.add(D["ручка"], T_(0.17, -1.22, DZ + 0.003) @ R_("z", 62))
+    X.add(D["ручка"], T_(0.17, F1[1] - 0.02, DZ + 0.003) @ R_("z", 62))
     v = kam1(t)
     tq = kadr(t)
     m = odin(("ш1", tq), lambda: shef1(tq, kam1(tq))[0])
     X.shade = m.ten()
     kino.look(vin=0.36, con=0.20, sat=1.08)
-    return [gorod(v), Near((D["pl"], X, v, ((0, -0.6, 1.0), 1.25)), line=0.006, key=111), sloy11(m, 111, v)]
+    return [gorod(v), Near((D["pl"], X, v, ((0, -0.6, 1.0), 1.25)), line=0.006, key=111), m.kontakt(111, v, DZ), sloy11(m, 111, v)]
 
 
 s1.build = K.init
@@ -179,7 +212,7 @@ def s2(t):
     X = Heap()
     K.set_(X, krs=False)
     X.add(D["папка"], T_(*C0))
-    X.add(D["ручка"], T_(0.17, -1.22, DZ + 0.003) @ R_("z", 62))
+    X.add(D["ручка"], T_(0.17, F1[1] - 0.02, DZ + 0.003) @ R_("z", 62))
     ev = []
     KV = 0.00335
     for (x, y, v), a in zip(DOMA, RISE):
@@ -203,13 +236,14 @@ def s2(t):
         ev.append((VOR, 0.004, 4.0))
     u = io_(t, T4, RISE[2])
     w = io_(t, VOR - 0.30, T5 + 0.2)
-    E = vlerp((-0.02, -1.42, 1.20), (0.018, -1.475, DZ + 0.165), u)
-    A = vlerp((-0.02, -1.215, DZ), (-0.018, -1.232, DZ + 0.034), u)
-    E, A = vlerp(E, (-0.030, -1.478, DZ + 0.082), w), vlerp(A, (-0.020, -1.235, DZ + 0.053), w)
+    q = np.array([0, F1[1] + 1.20, 0])
+    E = vlerp(KON[0], tuple(q + [0.018, -1.475, DZ + 0.165]), u)
+    A = vlerp(KON[1], tuple(q + [-0.018, -1.232, DZ + 0.034]), u)
+    E, A = vlerp(E, tuple(q + [-0.030, -1.478, DZ + 0.082]), w), vlerp(A, tuple(q + [-0.020, -1.235, DZ + 0.053]), w)
     sh = shake(t, ev)
     kino.focus(E, plan_p(PWD / 2, 9.0), near=0.12, far=0.16, rf=15, rn=9, k=0.5)
     kino.look(vin=0.36, con=0.20, sat=1.10)
-    return D["pl"], X, (E + sh, A + sh, mix(48, 46, u), mix(0, 1.0, u) * (1 - w)), ((-0.02, -1.2, DZ + 0.03), 0.30), None
+    return D["pl"], X, (E + sh, A + sh, mix(48, 46, u), mix(0, 1.0, u) * (1 - w)), ((-0.02, F1[1], DZ + 0.03), 0.30), None
 
 
 s2.build = init2
@@ -218,6 +252,7 @@ s2.build = init2
 # ------------------------------------------------------------ «Одобришь, и моё кресло твоё»: вид из этого кресла
 TURN = (at("Одобришь") + 0.10, at("моё") + 0.38)
 HND = at("Одобришь") + 0.18
+SEL = T5 + 0.42  # сел в кресло
 TKB = mat2("7282b0", "4a5a8a", "1e284e", "0d1330", "ccd8ff", "5c70a8", hard=0, hiw=0.35, line=0.45)
 TKJ = mat2("7a8ab8", "506092", "222c54", "0d1330", "d0dcff", "6074ac", hard=0, hiw=0.3, line=0.45)
 RUB = mat2("ffffff", "e2e6f2", "8c94b8", "3a4068", "ffffff", "b0b8dc", hard=0, hiw=0.3, line=0.4)
@@ -252,39 +287,15 @@ def nogi():
             return p[..., 0], p[..., 1], p[..., 2]
 
         grid(g, f, 90, 40, TKB, None, None, cv=True, flip=True)
-    # пиджак: внизу лежит на коленях, вверху уходит под подбородок; в вырезе рубашка и галстук
-    def telo(h):
-        return -0.020 - 0.36 * h, 0.955 + 0.44 * h - 0.10 * h ** 2
+    for sg in (-1, 1):  # полы пиджака: лежат на бёдрах по бокам, к камере не поднимаются
+        def pola(u, v, sg=sg):
+            x = sg * (0.060 + 0.150 * u + 0.020 * v)
+            y = -0.060 + (0.215 - 0.060 * u) * v
+            z = 0.690 - 0.075 * u ** 2.0 + 0.008 * np.sin(7 * u + 5 * v) - 0.010 * v ** 3
+            return x, y, z
 
-    for s in (-1, 1):
-        def pola(u, v, s=s):
-            v, h = v * 1.6 - 0.6, np.clip(0.6 - v * 1.6, 0, 1)
-            v = np.clip(v, 0, 1)
-            x0 = -0.012 * (1 - v) + 0.030 * v ** 1.6 + 0.19 * h
-            x = s * (x0 + (0.215 - 0.03 * v - 0.10 * h) * u)
-            y = -0.020 + 0.215 * v - 0.075 * u ** 2 + 0.05 * v * u
-            z = 0.955 - 0.262 * v ** 0.85 - 0.055 * u ** 2.2 * (1 - 0.4 * v) + 0.004 * np.sin(8 * u + 6 * v) * v + (0.004 if s > 0 else 0)
-            Y, Z_ = telo(h)
-            return x, y + (Y + 0.020), z + (Z_ - 0.955)
-
-        grid(g, pola, 26, 44, TKJ, None, None, flip=s < 0)
-
-        def lac(u, v, s=s):  # лацкан
-            h = 0.02 + 0.58 * v
-            Y, Z_ = telo(h)
-            w = 0.062 * np.clip(v * 3.2, 0, 1) * np.clip((1.12 - v) * 6, 0.25, 1)
-            return s * (0.19 * h - 0.012 + 0.002 + w * u), Y + 0.004 + 0.004 * np.sin(pi * u), Z_ + 0.007 + 0.004 * np.sin(pi * u)
-
-        grid(g, lac, 10, 30, TKJ, None, None, flip=s > 0)
-        rbox(g, (s * 0.125, 0.105, 0.800), (0.085, 0.030, 0.008), 0.003, TKJ, T_(0, 0, 0), n=2)
-    grid(g, lambda u, v: ((0.19 * 0.64 * v + 0.012) * (2 * u - 1), telo(0.64 * v)[0] - 0.006, telo(0.64 * v)[1] - 0.010), 12, 20, RUB, None, None)
-    for i in range(22):  # галстук в косую полоску
-        def gal(u, v, i=i):
-            h = 0.62 * np.clip((i + v) / 22 + 0.05 * (u - 0.5), 0, 1)
-            return (0.019 + 0.016 * h / 0.62) * (2 * u - 1), telo(h)[0] + 0.001, telo(h)[1] + 0.001 + 0.005 * np.cos(pi * (u - 0.5))
-
-        grid(g, gal, 8, 3, GAL2 if i % 3 == 0 else GAL, None, None)
-    g.lathe([(0.0095, 0), (0.0090, 0.003), (0.0060, 0.0022), (0, 0.0024)], K.CHER, T_(0.004, 0.052, 0.880) @ R_("x", -48), 20)
+        grid(g, pola, 20, 24, TKJ, None, None, flip=sg < 0)
+        g.tube([(sg * (0.060 + 0.020 * v), -0.060 + 0.215 * v, 0.693 - 0.010 * v ** 3) for v in np.linspace(0, 1, 12)], 0.0035, TKJ, 8)
     K._K["ng"] = g.done()
     return K._K["ng"]
 
@@ -330,9 +341,13 @@ def s3(t):
 
     def kam(t):
         q = lambda p: (Z @ np.r_[p, 1])[:3]
-        E = q((0.0, -0.17 - 0.04 * lean, 1.225 - 0.02 * lean))
-        A = q((0.0, 0.90, mix(0.86, 1.03, max(lean, 0.55 * io_(t, TURN[0] + 0.2, TURN[1])))))
-        return E, A, 80, mix(-3.0, 0, io_(t, *TURN))
+        sel = out(t, T5 - 0.05, SEL, 1.7)  # опускаешься в кресло: глаза сверху вниз и назад
+        n = t - SEL
+        pr = 0.018 * sin(n * 17) * exp(-n * 7) if n > 0 else 0  # кресло спружинило
+        ru = np.array([sin(t * 2.0), 0, 0.7 * sin(t * 2.7 + 1)]) * 0.0016
+        E = q(np.array([0.0, mix(0.10, -0.17, sel) - 0.04 * lean, mix(1.47, 1.235, sel) - 0.02 * lean - pr]) + ru)
+        A = q((0.0, mix(1.10, 0.90, sel), mix(1.16, 1.00, sel) + 0.09 * max(lean, 0.5 * io_(t, TURN[0] + 0.2, TURN[1])) - pr * 0.6))
+        return E, A, 78, mix(-3.0, 0, io_(t, *TURN)) + 0.3 * sin(t * 1.5)
 
     v = kam(t)
     d = 1 - out(t, HND - 0.20, HND, 2.0)

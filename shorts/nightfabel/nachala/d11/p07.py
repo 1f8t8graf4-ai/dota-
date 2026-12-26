@@ -3,6 +3,7 @@ from forma import *
 import kino, gorod7, parizh11 as Z
 from go import Near
 from lyudi11 import *
+from ves11 import Tyazh, lezhit, svet_komnaty
 
 T0 = at("но ты уговариваешь") - 0.05
 LIST = (at("ты уговариваешь") + 0.02, at("уговариваешь") + 0.42)  # заявка съезжает к нему
@@ -27,47 +28,50 @@ def kam(t):
     n = io_(t, T0 + 0.10, VZ + 0.05)
     z = io_(t, SCH - 0.05, OUI + 0.10)
     E = vlerp((-0.30, -3.45, 0.98), (0.06, -2.34, 1.34), n)
-    A = vlerp((0.02, -0.2, 1.06), (0.05, -0.3, 0.95), n)
-    E, A = vlerp(E, (0.07, -2.04, 1.28), z), vlerp(A, (0.07, -0.3, 0.94), z)
-    sh = shake(t, [(OUI, 0.004, 5.0)])
-    return np.asarray(E) + sh, np.asarray(A) + sh * 0.6, mix(46, 42, n), mix(-2, 0, n)
+    A = vlerp((0.02, -0.2, 1.06), (0.05, -0.3, 0.98), n)
+    E, A = vlerp(E, (0.05, -2.00, 1.27), z), vlerp(A, (0.05, -0.3, 0.97), z)
+    e = max(0.0, t - VZ)
+    E = np.asarray(E) + np.array([-0.05, 0.06, 0.0]) * min(e, 1.6)  # камера не стоит: тихо подъезжает
+    sh = shake(t, [(OUI, 0.004, 5.0), (LIST[1], 0.0022, 4.0)])
+    ru = np.array([sin(t * 2.1) + 0.5 * sin(t * 4.7 + 1), 0, 0.8 * sin(t * 2.7 + 2)]) * 0.0020
+    return E + sh + ru, np.asarray(A) + sh * 0.6 + ru * 0.4, mix(46, 42, n), mix(-2, 0, n) + 0.22 * sin(t * 1.6)
 
 
 def boss(t, v):
-    g, f = io_(t, *LIST), io_(t, SCH - 0.26, SCH) * (1 - io_(t, SCH + 0.06, SCH + 0.40))
+    """Навалился на стол, предплечья лежат. Заявка подъехала — прижал её ладонью, прочёл сумму, другой рукой щёлкнул по табличке."""
+    f = io_(t, SCH - 0.26, SCH) * (1 - io_(t, SCH + 0.08, SCH + 0.46))
     ok = io_(t, OUI - 0.05, OUI + 0.12)
-    br = 0.5 * sin(t * 1.9)
-    p = seated(kto("boss"), z=0.415, foot=0.30, lean=1 + 8 * f + 3 * io_(t, VZ - 0.2, VZ) * (1 - ok) - 3 * ok + br, tw=-5 * f)
-    low = io_(t, LIST[1] - 0.12, VZ) * (1 - io_(t, SCH - 0.05, SCH + 0.10))
-    p.look(own(KM, vlerp((0.05, -2.4, 1.20), (-0.28, -0.9, 0.85), 0.55 * low)), 0.92, roll=0)
-    no = (1 - io_(t, LIST[1], VZ)) * sin((t - T0) * 2 * pi * 1.7)
-    p.arm("R", own(KM, (-0.262, -0.575, DZ + 0.060)), el=(1, -0.45, -0.1), hand="flat", dir_=(-0.15, 1, -0.16), palm=(0, 0.05, -1))
-    h = vlerp((0.245, -0.545, DZ + 0.058), (0.150, -0.790, DZ + 0.262), f) + np.array([0, 0.0, 0.05 * sin(pi * cl(f))])
-    h = h + np.array([0, -0.05, -0.05]) * gorb(t, SCH - 0.05, SCH + 0.12)
-    P = dict(dx=1.4 * no, look=0.30 * no, lookY=0.42 * low, tilt=0.02 - 0.03 * ok, nod=0.9 * low + 0.9 * gorb(t, OUI + 0.02, OUI + 0.34), open=0.42 * morg(t, VZ - 0.1, OUI + 0.01) + 0.06 * ok,
+    no = (1 - io_(t, LIST[1] - 0.10, LIST[1] + 0.10)) * sin((t - T0) * 2 * pi * 1.7)
+    low = io_(t, LIST[1] - 0.02, VZ) * (1 - io_(t, SCH - 0.10, SCH + 0.08))
+    prz = io_(t, LIST[1] - 0.16, LIST[1] + 0.02)  # прижал лист
+    otk = io_(t, OUI + 0.10, OUI + 0.62)  # решил и откинулся
+    nk = np.array([0.004 + 0.010 * no + 0.020 * f - 0.022 * low, -0.225 - 0.075 * low - 0.060 * f + 0.085 * otk, 1.128 - 0.044 * low - 0.022 * f + 0.022 * otk + 0.004 * sin(t * 1.9) - 0.007 * gorb(t, LIST[1] - 0.04, LIST[1] + 0.22)])
+    P = dict(dx=1.4 * no, look=0.30 * no, lookY=0.46 * low, tilt=0.02 - 0.03 * ok + 0.03 * low, nod=1.1 * low + 0.9 * gorb(t, OUI + 0.02, OUI + 0.34), open=0.42 * morg(t, VZ - 0.1, OUI + 0.01) + 0.06 * ok,
              furrow=0.8 * (1 - ok), mouth="smile" if t > OUI else "line", by=-0.35 * ok)
-    pal = vlerp((0.55, 0.85, -0.12), (0.05, 0.92, -0.38), f)
-    m = Chel(v, "parizh", podborodok(p, KM), P, [
-        ruka(p, KM, "R", -1, [("press", 1.0)], (-0.15, 1, -0.16), (0, 0.05, -1), pole=(-1, 0.25, -0.55)),
-    ], svet=okna(), L=(-0.60, -0.48, 0.64), rim=KANT)
-    r = ruka(p, KM, "L", 1, [("relax", 1 - f), ("open1", f)] if 0 < f < 1 else [("open1", 1.0)] if f else [("relax", 0.6), ("press", 0.4)], pal, (0, 0.05, -1), pole=(1, 0.25, -0.55), z=2 if f > 0.2 else 1)
-    r["W"] = h
-    m.ruki([r])
+    m = Tyazh(v, "parizh", nk, P, svet=svet_komnaty(teplo="ffc070", kt=0.27, fon=0.86, niz=0.34, nizy=(20, 60)), L=(-0.60, -0.48, 0.64), rim=KANT, roll=-1.6 * low + 2.2 * f)
+    # правая рука лежит у листа, потом накрывает его нижний край
+    A0, A1 = np.array([-0.165, -0.560, DZ + 0.046]), np.array([-0.235, -0.600, DZ + 0.047])
+    m.ruki([lezhit(-1, vlerp(A0, A1, prz) + np.array([0, 0, 0.030]) * sin(pi * prz), [("press", 0.6 + 0.35 * prz), ("relax", 0.4 - 0.35 * prz)], vlerp((0.55, -0.82, -0.12), (-0.02, -1.0, -0.10), prz), (0.05, -0.12, 1.0), DZ, pole3=(-1.0, 0.22, -0.40))])
+    # левая лежит, щёлкает по верху таблички и ложится обратно
+    B0, B1 = np.array([0.185, -0.560, DZ + 0.046]), np.array([0.190, -0.690, DZ + 0.262])
+    W = vlerp(B0, B1, f) + np.array([0, 0.02, 0.05]) * sin(pi * f) + np.array([0, -0.05, -0.050]) * gorb(t, SCH - 0.05, SCH + 0.12)
+    ps = [("relax", 0.55 * (1 - f)), ("press", 0.45 * (1 - f)), ("open1", f)] if 0 < f < 1 else [("open1", 1.0)] if f else [("relax", 0.55), ("press", 0.45)]
+    m.ruki([lezhit(1, W, ps, vlerp((-0.60, -0.78, -0.12), (-0.18, -0.94, -0.30), f), (0.0, -0.10, 1.0), DZ, pole3=vlerp((1.0, 0.22, -0.40), (1.0, 0.10, -0.75), f), z=2)])
     return m
 
 
 def s1(t):
     """Табличка «NON». Заявка подъезжает, босс смотрит на сумму, щёлкает — «OUI»."""
     X = Kucha()
-    g = io_(t, *LIST)
-    M = T_(*vlerp((-0.46, -1.75, DZ + 0.30), (-0.300, -0.745, DZ), g)) @ R_("z", mix(38, 9, g)) @ R_("x", 22 * (1 - g))
+    g = 1 - (1 - cl((t - T0 + 0.12) / (LIST[1] - T0 + 0.12))) ** 2.3
+    M = T_(*vlerp((-0.56, -2.35, DZ + 0.34), (-0.245, -0.800, DZ), g)) @ R_("z", mix(38, 7, g)) @ R_("x", 22 * (1 - g))
     D = Z.set_(X, ugol(t), 13 * abs(sin(t * 7.5)) * (t < OUI), M)
     v = kam(t)
     tq = kadr(t)
     m = odin(("б", tq), lambda: boss(tq, kam(tq)))
     X.shade = m.ten()
     kino.look(vin=0.34, con=0.20, sat=1.08)
-    return [gorod7.okno(v, gorod7.parizh(5.0), 7.0, turn=2, zoom=1.0, soft=2.0), Near((D["pl"], X, v, ((0, -0.6, 0.9), 1.7)), line=0.006, key=113), sloy11(m, 113, v)]
+    return [gorod7.okno(v, gorod7.parizh(5.0), 7.0, turn=2, zoom=1.0, soft=2.0), Near((D["pl"], X, v, ((0, -0.6, 0.9), 1.7)), line=0.006, key=113), m.kontakt(113, v, DZ), sloy11(m, 113, v)]
 
 
 s1.build = Z.init

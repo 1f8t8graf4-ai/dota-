@@ -46,16 +46,14 @@ def listok(c, x, y, l, a, col, al=1.0, w=None):
 
 
 def oboi(c):
-    """Обои 10 × 10: тёмно-зелёные, лист ромбом."""
-    c.drawRect(skia.Rect.MakeWH(10, 10), pt("2c6c5c"))
-    for i in range(3):
-        for j in range(3):
-            for e, f in ((0, 0), (1.65, 1.65)):
-                x, y = 0.05 + 3.33 * i + e, 2.2 + 3.33 * j + f
-                for a in (-38, 0, 38):
-                    for ox in (-10, 0, 10):
-                        for oy in (-10, 0, 10):
-                            listok(c, x + ox, y + oy, 1.25, a, "3c8470", 0.75)
+    """Обои 10 × 10: полоса тон в тон, по светлой — мелкий золотой лист."""
+    c.drawRect(skia.Rect.MakeWH(10, 10), pt("28604f"))
+    for i in range(5):
+        c.drawRect(skia.Rect.MakeXYWH(2 * i, 0, 1, 10), pt("31705f"))
+        for x in (2 * i, 2 * i + 1):
+            c.drawLine(x, 0, x, 10, pt("c89a4c", 0.42, 0.035))
+        for j in range(4):
+            listok(c, 2 * i + 0.5, 1.55 + 2.5 * j + (1.25 if i % 2 else 0) - (10 if 1.55 + 2.5 * j + (1.25 if i % 2 else 0) > 10.4 else 0), 0.72, 0, "c8a050", 0.55)
 
 
 def emblema(c):
@@ -215,7 +213,7 @@ def komnata(tx):
                 U = lambda x, z: (xo + 0.5 + (x - i) * (wo - 1), yo + 0.5 + (j + 1 - z) * (ho - 1))
                 g.face([(a, YS, c_), (b, YS, c_), (b, YS, d), (a, YS, d)], OBOI, [U(a, c_), U(b, c_), U(b, d), U(a, d)])
 
-    wx0, wx1, wz0, wz1 = -1.66, -0.74, 0.98, 2.66
+    wx0, wx1, wz0, wz1 = OKNO
     stena(-2.6, wx0, 1.0, 3.6), stena(wx1, 2.6, 1.0, 3.6), stena(wx0, wx1, wz1, 3.6)
     i0 = len(g.V)
     P = lambda c, d, M=None, r=0.008: rbox(g, c, d, r, OREH, M, n=2)
@@ -223,12 +221,6 @@ def komnata(tx):
     for i in range(-5, 6):
         P((i * 0.47, YS - 0.045, 0.52), (0.38, 0.02, 0.70), None, 0.006)
     P((0, YS - 0.05, 1.005), (5.2, 0.09, 0.045)), P((0, YS - 0.045, 0.06), (5.2, 0.05, 0.12)), P((0, YS - 0.05, 3.40), (5.2, 0.12, 0.10))
-    for x in (wx0, wx1):
-        P((x, YS - 0.02, (wz0 + wz1) / 2), (0.075, 0.09, wz1 - wz0 + 0.07))
-    for z in (wz0 + 0.02, wz1):
-        P(((wx0 + wx1) / 2, YS - 0.02, z), (wx1 - wx0 + 0.10, 0.09, 0.075))
-    P(((wx0 + wx1) / 2, YS - 0.10, wz0 - 0.02), (1.10, 0.24, 0.04))
-    P(((wx0 + wx1) / 2, YS - 0.01, (wz0 + wz1) / 2 + 0.25), (0.035, 0.05, wz1 - wz0)), P(((wx0 + wx1) / 2, YS - 0.01, 2.05), (0.92, 0.05, 0.035))
     for x in (0.76, 1.72):  # полки справа
         P((x, YS - 0.19, 1.45), (0.05, 0.36, 2.9))
     for j in range(6):
@@ -239,6 +231,27 @@ def komnata(tx):
         if g.U[i][0, 0] < 0:
             V = g.V[i]
             g.U[i] = np.stack([a + np.clip((V[:, 0] * 0.19 + 0.5) % 1.0, 0.02, 0.98) * w_, b + np.clip(((V[:, 2] + V[:, 1] * 0.5) * 0.24) % 1.0, 0.02, 0.98) * h_], 1)
+    xm, zf = (wx0 + wx1) / 2, 2.12
+    B_ = lambda c, d, r=0.007: rbox(g, c, d, r, RAMB, None, n=2)
+    for x, u in ((wx0, 1), (wx1, -1)):  # откосы: видно толщину стены
+        F = [(x, YS, wz0), (x, YS + 0.20, wz0), (x, YS + 0.20, wz1), (x, YS, wz1)]
+        g.face(F if u < 0 else F[::-1], RAMB)
+    g.face([(wx0, YS + 0.20, wz1), (wx1, YS + 0.20, wz1), (wx1, YS, wz1), (wx0, YS, wz1)], RAMB)
+    for x in (wx0 - 0.045, wx1 + 0.045):  # наличники
+        B_((x, YS - 0.018, (wz0 + wz1) / 2 + 0.03), (0.092, 0.044, wz1 - wz0 + 0.12))
+    B_((xm, YS - 0.024, wz1 + 0.060), (wx1 - wx0 + 0.24, 0.060, 0.110)), B_((xm, YS - 0.034, wz1 + 0.122), (wx1 - wx0 + 0.30, 0.090, 0.028))
+    for x in (wx0 + 0.026, xm - 0.024, xm + 0.024, wx1 - 0.026):  # створки
+        B_((x, YS + 0.10, (wz0 + wz1) / 2), (0.050, 0.050, wz1 - wz0))
+    for z in (wz0 + 0.034, zf, wz1 - 0.026):
+        B_((xm, YS + 0.10, z), (wx1 - wx0, 0.050, 0.062))
+    g.tube([(xm + 0.024, YS + 0.070, 1.54), (xm + 0.024, YS + 0.040, 1.54), (xm + 0.024, YS + 0.038, 1.43)], 0.0085, LATUN, 12)  # ручка
+    B_((xm, YS - 0.035, wz0 - 0.004), (wx1 - wx0 + 0.32, 0.40, 0.046), 0.014)  # подоконник
+    B_((xm, YS - 0.046, wz0 - 0.062), (wx1 - wx0 + 0.20, 0.030, 0.075))
+    M = T_(wx1 - 0.14, YS - 0.095, wz0 + 0.019)  # цветок в горшке
+    g.lathe([(0, 0), (0.046, 0), (0.060, 0.085), (0.066, 0.088), (0.066, 0.106), (0.058, 0.106), (0.054, 0.094), (0, 0.094)], GORSH, M, 30)
+    qf = rnd(31)
+    for i in range(17):
+        list3(g, M @ T_(0, 0, 0.092) @ R_("z", 360 * i / 17 + qf.uniform(-9, 9)) @ R_("x", -qf.uniform(14, 62)), qf.uniform(0.15, 0.25), LENT, None, 0.10, 0.02)
     q = rnd(12)
     for j in range(5):  # банки, коробки, папки
         z = 0.318 + 0.47 * j
@@ -262,7 +275,7 @@ def komnata(tx):
                 g.box((x + w1 / 2, YS - 0.311, z + h / 2), (w1 * 0.24, 0.002, h), LATUN)
                 x += w1 + q.uniform(0.02, 0.04)
     # эмблема над головой и буквы
-    C_ = T_(-0.02, YS - 0.03, 2.86)
+    C_ = T_(XV, YS - 0.03, 2.86)
     g.lathe([(0.265, -0.02), (0.265, 0.025), (0.245, 0.040), (0.225, 0.028), (0, 0.028)], OREG, C_ @ R_("x", 90), 72, 50)
     g.lathe([(0.262, 0.024), (0.250, 0.046), (0.236, 0.030)], LATUN, C_ @ R_("x", 90), 72)
     for a in (-42, 42, 0):
@@ -271,7 +284,7 @@ def komnata(tx):
     g.tube([(-2.4, 1.55, 3.30), (0, 1.55, 3.24), (2.4, 1.55, 3.30)], 0.006, RAMAT, 8)
     for i in range(30):
         x = -2.25 + 0.155 * i
-        if abs(x + 0.02) < 0.42:
+        if abs(x - XV) < 0.42:
             continue
         for k in range(2):
             list3(g, T_(x + q.uniform(-0.03, 0.03), 1.55 + 0.02 * k, 3.27) @ R_("y", 180 + q.uniform(-9, 9)) @ R_("z", q.uniform(-50, 50)), q.uniform(0.26, 0.40), LISTS[int(q.integers(0, 3))], None, 0.12, 0.03)
@@ -291,8 +304,8 @@ def bukvy():
     L = []
     for m, s in ((LATUN, LATUN), (lum("fff0c0", 1.0), LATUN)):
         g = Geo()
-        text3("ТРИ ЛИСТА", BLACK(), 0.150, 0.030, m, s, 0.03, T_(-0.02, YS - 0.075, 2.16), g)
-        text3("ТАБАЧНАЯ КОМПАНИЯ", BLACK(), 0.058, 0.016, m, s, 0.05, T_(-0.02, YS - 0.060, 2.40), g)
+        text3("ТРИ ЛИСТА", BLACK(), 0.108, 0.026, m, s, 0.03, T_(XV, YS - 0.075, 2.16), g)
+        text3("ТАБАЧНАЯ КОМПАНИЯ", BLACK(), 0.046, 0.014, m, s, 0.05, T_(XV, YS - 0.060, 2.335), g)
         L.append(g.done())
     return L
 
@@ -343,6 +356,10 @@ def melochi(tx):
     return g.done()
 
 
+OKNO = (-1.36, -0.56, 0.98, 2.66)  # края окна: слева, справа, низ, верх
+XV = 0.13  # середина эмблемы и названия
+RAMB = mat2("fbf0dc", "dccbb4", "8c7880", "4a3a56", "ffffff", "b8a4a4", hard=0, hiw=0.5, line=0.35)
+GORSH = mat2("d8805c", "a4543c", "50282c", "24121a", "ffd0b0", "80483c", hard=0, hiw=0.3, line=0.4)
 BUMAG = mat2("fffaf0", "e4dcdc", "7c749c", "383054", "ffffff", "b0a8c4", hard=0, hiw=0.1, line=0.3)
 BELF = mat2("ffffff", "e4e2ea", "8a88b0", "3a3858", "ffffff", "b8b4d8", hard=0, hiw=0.9, line=0.35)
 
@@ -423,7 +440,51 @@ def init():
     return D
 
 
-KEYS = T_(0.14, -0.055, DT) @ R_("z", 90)  # петля слева, дальняя половина — у Вадима
+KEYS = T_(0.17, -0.10, DT) @ R_("z", 90)  # петля слева, дальняя половина — у Вадима
+
+
+def doma(v):
+    """Дома напротив: верхние этажи с горящими окнами и крыши, чтобы внизу окна город не обрывался."""
+    import go, mixkit as MX
+    from lib import W, H
+
+    yk = YS + 15.0
+    x0, x1, z0, z1 = -17.0, 7.0, -7.0, 3.4
+    P = [(x0, yk, z0), (x1, yk, z0), (x1, yk, z1), (x0, yk, z1)]
+
+    def ris(c):
+        q = rnd(77)
+        z = lambda a: z1 - a  # высота в мире → строка рисунка
+        x = 0.0
+        i = 0
+        while x < x1 - x0:
+            w = q.uniform(4.0, 6.4)
+            top = q.uniform(-0.1, 1.5)
+            a, b = (("2a2656", "14122e"), ("33284f", "191428"), ("23305c", "101730"))[i % 3]
+            y = z(top)
+            c.drawRect(skia.Rect.MakeXYWH(x, y, w, 12), pt(sh=lin(0, y, 0, y + 7, [a, b])))
+            c.drawRect(skia.Rect.MakeXYWH(x - 0.12, y - 0.10, w + 0.24, 0.26), pt("4a4076"))  # карниз
+            c.drawRect(skia.Rect.MakeXYWH(x + w * 0.62, y - 1.0, 0.9, 1.0), pt("221d44"))  # надстройка
+            c.drawLine(x + w * 0.25, y, x + w * 0.25, y - 1.3, pt("3c3462", 1, 0.07)), c.drawLine(x + w * 0.25 - 0.35, y - 1.0, x + w * 0.25 + 0.35, y - 1.0, pt("3c3462", 1, 0.06))
+            n = int((w - 0.5) / 0.95)
+            for r in range(6):
+                for k in range(n):
+                    xx, yy = x + 0.35 + k * (w - 0.5) / n, y + 0.62 + r * 1.35
+                    g_ = q.random()
+                    col = ("ffcf7c", "ffb45c", "ffe2a8")[int(g_ * 97) % 3] if g_ < 0.46 else "3a3c74"
+                    c.drawRect(skia.Rect.MakeXYWH(xx, yy, 0.56, 0.80), pt(col, 1 if g_ < 0.46 else 0.8))
+                    c.drawLine(xx + 0.28, yy, xx + 0.28, yy + 0.80, pt(b, 0.9, 0.05))
+            x += w + q.uniform(-0.1, 0.5)
+            i += 1
+
+    def f(c):
+        kk = c.getTotalMatrix().getScaleX()
+        view = go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3])
+        c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(1.6, 1.6)))
+        MX.pic(c, view, kk, P, x1 - x0, z1 - z0, ris)
+        c.restore()
+
+    return f
 
 
 def set_(X, sv=False):

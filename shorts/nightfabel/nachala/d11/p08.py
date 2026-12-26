@@ -5,6 +5,7 @@ from go import Far, Near
 from lyudi11 import *
 from lyudi9 import *
 from t06p import svet
+from ves11 import Tyazh, lezhit, svet_komnaty
 import ploskiy as PL
 
 T0 = at("Вечером ты") - 0.05
@@ -155,11 +156,19 @@ VV = np.array([0.0, 0.0, ZS])
 HAL = np.array([-2.6, 7.0, 1.01])  # где стойка стоит в большом зале
 
 
+def svet_kluba(sad=0.0, vsp=0.0):
+    """Свет клуба на человеке: слева розовый, справа голубой, посередине темнее. sad — всё зеленеет, vsp — вспышка."""
+    smes = lambda a, b, u: "".join("%02x" % int(round(int(a[i : i + 2], 16) * (1 - u) + int(b[i : i + 2], 16) * u)) for i in (0, 2, 4))
+    return svet_komnaty(teplo=smes("ff58b4", "c8ff70", 0.75 * sad), holod=smes("48b8ff", "58e08c", 0.6 * sad), fon=0.62 + 0.10 * vsp, lampa=(-27, 2), okno=(27, -6), kt=0.50 + 0.16 * vsp, kh=0.52, r=36, niz=0.30, nizy=(26, 60), gran=0.55)
+
+
 def misha(t, v):
-    """Выскочил из-за стойки, говорит, вскинул голову — очки упали на нос; потом его мутит, и он ныряет вниз."""
+    """Хлопнул ладонями по стойке, подтянулся и навалился на неё; говорит, вскинул голову — очки упали на нос.
+    Потом его мутит: одной рукой держится за стойку, другой зажал рот и ушёл вниз. Рука так и осталась на стойке."""
     n = t - T3
     kach = min(1, max(0, n) * 2.2) * (1 - io_(t, FALL - 0.30, FALL - 0.10))
-    up, dn = back(t, UP, UP + 0.42, 1.5), max(0.0, (t - DN) / 0.24) ** 2.2 if t > DN else 0.0
+    up, dn = back(t, UP + 0.12, UP + 0.50, 1.3), max(0.0, (t - DN) / 0.24) ** 2.2 if t > DN else 0.0
+    dn = min(1.0, dn)
     sad = io_(t, T3 + 0.05, T3 + 0.70)
     gl = gorb(t, SLIP + 0.16, SLIP + 0.38) + gorb(t, FALL - 0.32, FALL - 0.10)
     talk = rech(t, slogi(*GOV)) if UP + 0.46 < t < OCH - 0.08 else 0.0
@@ -167,23 +176,55 @@ def misha(t, v):
     kiv = io_(t, OCH + 0.02, OCH + 0.15) * (1 - io_(t, OCH + 0.19, OCH + 0.30))
     m_ = t - OCH - 0.29
     sh_ = d - (0.10 * abs(sin(m_ * 24)) * exp(-m_ * 10) if m_ > 0 else 0) + 0.10 * max(0.0, back(t, SLIP - 0.08, SLIP + 0.16, 1.3))
-    x = 0.030 * sin(t * 1.35) + 0.050 * sin(n * 5.6 + 0.4) * kach
-    z = 0.248 - 0.70 * (1 - up) - 0.80 * min(1.2, dn) - 0.024 * gl + 0.003 * sin(t * 2.3)
+    ver = 1 - min(1.0, up)
+    x = 0.016 * sin(t * 1.35) * (1 - ver) + 0.040 * sin(n * 5.6 + 0.4) * kach
+    z = 0.292 - 0.62 * ver - 0.64 * dn - 0.022 * gl + 0.004 * sin(t * 2.3) - 0.012 * sad
     P = dict(dx=1.1 * sin((t - UP) * 5.2) * (talk > 0.05) * (1 - sad), look=0.1 * sin(t * 1.7), nod=1.1 * talk - 2.4 * kiv + 1.2 * gorb(t, OCH + 0.24, OCH + 0.52) + 1.2 * sad + 2.2 * gl, tilt=0.05 * sin(t * 2.1) * (1 - sad) - 0.05 * sad,
              talk=0.95 * talk + 0.25 * gl, teeth=1 if OCH + 0.30 < t < T3 + 0.05 else 0, mouth="sick" if sad > 0.3 else "smile", open=(0.42 - 0.20 * sad) * morg(t, UP + 0.62, OCH - 0.02, T3 + 0.30, SLIP + 0.30) + 0.35 * io_(t, SLIP + 0.16, SLIP + 0.30) * (1 - io_(t, SLIP + 0.36, SLIP + 0.6)),
              by=-0.7 * kiv - 0.3 * talk, bi=-1.1 * sad, bo=0.7 * sad, shades=sh_, sw=0.7 * sin(t * 5.6) * (0.3 + kach))
-    m = Chel(v, "misha", np.array([x, 0.235, z + ZS]), P, k=1.0, roll=5.5 * sin(n * 5.6 + 0.4) * kach, svet=svet("ff5cc0", "5cc8ff", ves=("5c9a4c", 0.34 * sad)), L=(-0.55, -0.40, 0.73), rim=("#8fe4ff", -2.6, 1.4, 0.55))
-    y0, z0 = 0.034, 0.047 + ZS
-    wv = io_(t, UP + 0.26, UP + 0.46) * (1 - io_(t, OCH - 0.10, OCH + 0.12))
-    a = 0.35 * sin((t - UP) * 11)
-    L0, R0 = np.array([x * 0.4 - 0.215, y0, z0]), np.array([x * 0.4 + 0.215, y0, z0])
-    L1 = np.array([x - 0.285, 0.085, z + 0.02 + ZS])
-    down = np.array([0, 0.106, -0.64]) * (1 - min(1, up)) + np.array([0, 0.106, -0.69]) * min(1.1, dn)
-    fL, bL = un(vlerp((0.20, -0.95, -0.18), (0.10 + 0.5 * a, -0.10, 1.0), wv)), un(vlerp((0, -0.15, 1), (0.05, 1.0, 0.12), wv))
-    m.ruki([
-        dict(side=-1, W=vlerp(L0, L1, wv) + down, ps=[("press", 1 - wv), ("open2", wv)], fing=fL, back=bL, pole=(-1, 0.1, -0.8), left=False, z=2),
-        dict(side=1, W=R0 + down, ps=[("press", 0.6), ("relax", 0.4)], fing=un((-0.20, -0.95, -0.18)), back=un((0, -0.15, 1)), pole=(1, 0.1, -0.8), left=True),
-    ])
+    nk = np.array([x, 0.205 + 0.05 * ver - 0.045 * dn, z + ZS])
+    m = Tyazh(v, "misha", nk, P, k=1.0, roll=4.0 * sin(n * 5.6 + 0.4) * kach, svet=svet_kluba(sad, 1 - io_(t, NEON, NEON + 0.35) if t > NEON else 0.0), L=(-0.55, -0.40, 0.73), rim=("#8fe4ff", -2.6, 1.4, 0.55))
+    h = ZS + 0.046
+    # ладони ложатся на стойку через её дальний край: сначала вверх, потом вперёд и вниз — удар
+    def lad(s_, x0, y0, t0):
+        a, b = io_(t, t0, t0 + 0.10), io_(t, t0 + 0.07, t0 + 0.17)
+        p = np.array([s_ * 0.225, 0.165, ZS - 0.26])
+        p = vlerp(p, (s_ * 0.215, 0.150, ZS + 0.155), a)
+        return np.asarray(vlerp(p, (x0, y0, h), b))
+
+    # левая для нас: машет, ложится, потом зажимает рот
+    wv = io_(t, UP + 0.40, UP + 0.58) * (1 - io_(t, OCH - 0.12, OCH + 0.12))
+    a = 0.30 * sin((t - UP) * 11)
+    A = lad(-1, -0.135, -0.075, UP)
+    A = np.asarray(vlerp(A, nk + np.array([-0.275, -0.115, 0.010]), wv)) + np.array([0, 0, 0.0])
+    rt = io_(t, SLIP - 0.04, SLIP + 0.16)  # ладонь ко рту
+    Ug = m.at(-9.5, 9.0, 0.105)  # запястье у подбородка сбоку
+    A = np.asarray(vlerp(A, Ug, rt)) + np.array([-0.03, -0.05, 0]) * sin(pi * rt)
+    f, k_ = vlerp((0.42, -0.90, -0.13), (0.10 + 0.5 * a, -0.10, 1.0), wv), vlerp((0.05, -0.13, 1), (0.05, 1.0, 0.12), wv)
+    hv = io_(t, UP + 0.09, UP + 0.17)  # пока поднимаются, пальцы смотрят вверх
+    f, k_ = vlerp((0.10, -0.25, 1.0), f, hv), vlerp((0.0, 1.0, 0.25), k_, hv)
+    f, k_ = vlerp(f, (0.90, 0.02, 0.46), rt), vlerp(k_, (0.10, -1.0, 0.12), rt)
+    if rt > 0.5:
+        ps = [("relax", 1.0)]
+    elif rt > 0:
+        ps = [("press", 0.5 - rt), ("relax", 0.5 + rt)]
+    else:
+        ps = [("press", 0.55 * (1 - wv)), ("relax", 0.45 * (1 - wv)), ("open2", wv)] if wv > 0 else [("press", 0.55), ("relax", 0.45)]
+    R1 = lezhit(-1, A, ps, f, k_, ZS if rt < 0.5 else None, pole3=vlerp(vlerp((-1.0, 0.15, -0.45), (-0.75, 0.0, -1.0), wv), (-0.65, -0.10, -1.0), rt), z=2, left=False)
+    if R1["stol"] is None:
+        R1.pop("stol")
+    # правая для нас: лежит и держит вес до самого конца
+    s_ = io_(t, FALL - 0.02, FALL + 0.16)
+    B = lad(1, 0.150, -0.060, UP + 0.03) + np.array([0.030 * s_, 0.018 * s_, 0.0])
+    f2, b2 = vlerp((-0.46, -0.88, -0.13), (-0.30, -0.94, -0.16), s_), (-0.05, -0.13, 1)
+    hv = io_(t, UP + 0.12, UP + 0.20)
+    f2, b2 = vlerp((-0.10, -0.25, 1.0), f2, hv), vlerp((0.0, 1.0, 0.25), b2, hv)
+    # ушёл вниз: предплечье так и лежит на стойке, плечо уже за ней
+    R2 = lezhit(1, B, [("press", 0.55 + 0.35 * s_), ("relax", 0.45 - 0.35 * s_)], f2, b2, ZS, pole3=vlerp((1.0, 0.15, -0.45), (0.55, 1.0, 0.35), dn), lu=1 + 1.1 * dn, z=1)
+    if t < UP + 0.18:  # ещё тянется снизу: локоть под стойкой
+        R2.pop("stol")
+        R2["pole3"] = (0.6, 0.0, -1.0)
+    m.ruki([R1, R2])
     return m
 
 
@@ -208,9 +249,9 @@ def zalfar(t, v, soft, sila=0.8, ekr=None):
 
 def meloch(X, t):
     """Что стоит на стойке: ведёрко с той же бутылкой, бокал, стакан."""
-    V = T_(-0.415, -0.015, ZS)
+    V = T_(-0.480, 0.005, ZS)
     X.add(B.vedro(), V).add(B._B["бут"], V @ T_(0.012, -0.006, 0.075) @ R_("y", 13) @ R_("x", 4) @ R_("z", 30))
-    X.add(B.bokal(), T_(0.405, -0.02, ZS) @ R_("z", 20))
+    X.add(B.bokal(), T_(0.455, -0.03, ZS) @ R_("z", 20))
 
 
 def s2(t):
@@ -230,7 +271,7 @@ def s2(t):
     m = odin(("м2", tq), lambda: misha(tq, kam(tq)))
     X.shade = m.ten()
     kino.look(vin=0.30, con=0.18, sat=1.10, bloom=0.16)
-    return [zalfar(t, v, 5.0), Near((_D["пл"], X, v, ((0, 0.0, ZS + 0.2), 0.95)), line=0.006, key=118), sloy11(m, 118, v)]
+    return [zalfar(t, v, 5.0), Near((_D["пл"], X, v, ((0, 0.0, ZS + 0.2), 0.95)), line=0.006, key=118), m.kontakt(118, v, ZS), sloy11(m, 118, v)]
 
 
 def s3(t):
@@ -240,7 +281,7 @@ def s3(t):
     X.add(B.stoyka(), T_(0, 0, ZS))
     B.vyveska(X, VYV @ R_("y", 4 * sin(n * 3.4 + 0.6)), int(t * 15) % 9 != 0, "з")
     meloch(X, t)
-    B.stakan(X, (0.330, -0.130, ZS), t, T3 + 0.30)
+    B.stakan(X, (0.345, -0.215, ZS), t, T3 + 0.30)
     X.light((-0.32, -0.55, ZS + 0.70), "dcffc8", 1.40, 0.95, (0.40, 0.62, -0.68), 0.45), X.light((0.50, 0.05, ZS + 0.36), "7cff9c", 0.95, 0.8), X.light((-0.50, 0.10, ZS + 0.34), "b05cff", 0.95, 0.9)
 
     def kam(t):
@@ -254,7 +295,7 @@ def s3(t):
     o = odin(("о3", tq), lambda: ochki(tq, kam(tq)))
     X.shade = m.ten()
     kino.look(vin=0.34, con=0.18, sat=1.02, bloom=0.16)
-    return [zalfar(t, v, 8.0), Near((_D["пл"], X, v, ((0, 0.0, ZS + 0.2), 0.95)), line=0.006, key=119), sloy11(m, 119, v)] + ([sloy11(o, 119, v, eps=0.1)] if o is not None else [])
+    return [zalfar(t, v, 8.0), Near((_D["пл"], X, v, ((0, 0.0, ZS + 0.2), 0.95)), line=0.006, key=119), m.kontakt(119, v, ZS), sloy11(m, 119, v)] + ([sloy11(o, 119, v, eps=0.1)] if o is not None else [])
 
 
 s2.build = s3.build = init
