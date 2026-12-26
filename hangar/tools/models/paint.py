@@ -147,7 +147,7 @@ def paint(B,sp,res=None):
         if sp.get('mot'):
             c=hx(sp['mot']); f=(kd!=2)&(np.abs(z-ln)<.09*L*.6); w=waves(p,.55,seed+9); col=np.where((f&(w>.75))[:,None],col*.45+c*.55,col)
     # полосы/куски: [('x',x0,x1,цвет),('fin',z0,z1,цвет),('le',доля,цвет,y0,y1),('tip',y0,цвет),('ag',x0,x1,ширина,цвет),('inv',)]
-    MW=mainwing(W) if W else None
+    MW=mainwing(W) if W and not sp.get('heli') else None
     for e in sp.get('ex',[]):
         k=e[0]; c=hx(e[-1]) if isinstance(e[-1],str) and len(e[-1])==6 else None
         if k=='x': s=(x>=e[1])&(x<=e[2])&(kd<2)&((len(e)<5) or (np.abs(y)<e[3]))
@@ -177,6 +177,7 @@ def paint(B,sp,res=None):
     if sp.get('tipb') and MW: s_=(kd==2)&(np.abs(y)>.80*MW[-1][0])&(n[:,2]<0); col[s_]=hx(sp['tipb'])
     if sp.get('tip') and MW: s_=(kd==2)&(np.abs(y)>.93*MW[-1][0]); col[s_]=hx(sp['tip'])
     if sp.get('le') and MW: s_=(kd==2)&(pt==3)&((pb%2)<.075)&(np.abs(y)>.16*MW[-1][0])&(np.abs(y)<(.62 if sp.get('nat') in('jp','jpm') else .97)*MW[-1][0]); col[s_]=hx(sp['le'])
+    if sp.get('belt'): q_=sp['belt'].split(':'); s_=(z>float(q_[0]))&(z<float(q_[1]))&(kd==1)&(pt==0); col[s_]=hx(q_[2])
     if sp.get('ag'): s_=(x>x0+.05*L)&(x<cx-.05*L)&(n[:,2]>.5)&(kd<=1)&(np.abs(y)<.05*L); col[s_]=hx(sp['ag'])
     if sp.get('inv') and MW:
         w=.032*MW[-1][0]*2*.62; i=np.floor((np.abs(y)-.40*MW[-1][0])/w); s_=(kd==2)&(pt==3)&(i>=0)&(i<5); col[s_]=np.where((i[s_]%2==0)[:,None],.90,.10); i=np.floor((x-(x0+.60*L))/w); s_=(kd<=1)&(i>=0)&(i<5)&(np.abs(y)<.1*L); col[s_]=np.where((i[s_]%2==0)[:,None],.90,.10)
@@ -188,7 +189,9 @@ def paint(B,sp,res=None):
             for up in(1,-1):
                 k=nc[0] if up>0 else nc[1]
                 if k: s_=(kd==2)&(np.sign(n[:,2])==up)&(np.abs(n[:,2])>.4)&(pt==3); stamp(col,decal(k),(y-sd*yy)/r,(x-xc)/r,s_)
-    if W and nc[4]:
+    if sp.get('hs') and nc[4]:   # вертолёт: звезда на борту или на шайбе хвоста
+        X,Z,r=sp['hs'][:3]; s_=(np.abs(n[:,1])>.45)&(np.isin(B['pt'][mk],(0,1,7,12,5,4,3))); stamp(col,decal(nc[4]),(x-X)/r*np.where(n[:,1]>0,-1,1),-(z-Z)/r,s_)
+    elif W and nc[4]:
         FF=[f for f in fins(W) if f[-1][0]>0]
         if FF:
             F=max(FF,key=lambda f:(f[-1][0]-f[0][0])*f[0][2]); fl=nc[4].startswith('fl:'); zz=F[0][0]+(F[-1][0]-F[0][0])*(.62 if fl else .55); xl,c,_=st(F,zz); r=(.17 if fl else .27)*c; xc=xl+c*(.5 if fl else .47); s_=(kd==3)&(np.abs(n[:,1])>.5)&(pt==4); stamp(col,decal(nc[4]),(x-xc)/r*np.where(n[:,1]>0,-1,1),-(z-zz)/r,s_)
@@ -209,7 +212,7 @@ def paint(B,sp,res=None):
     # материал деталей
     def setg(k,c): col[g==GI[k]]=hx(c)
     setg('r',sp.get('rad','3b3f43')); setg('s',sp.get('spin','2b2d30')); setg('f',sp.get('frame','4b5054')); setg('k','121315'); setg('m',sp.get('met','83868a')); setg('d','33363a'); setg('h','e4e2dc'); setg('o','5a6148'); setg('b',sp.get('blade','1d1e20')); setg('t','1b1b1c'); setg('x','d8281c'); setg('y','1f9a4c')
-    s=(g==GI['b'])&(pa>.93); col[s]=hx(sp.get('btip','d2ab2c'))
+    s=(g==GI['b'])&(pa>(.975 if sp.get('heli') else .93)); col[s]=hx(sp.get('btip','d2ab2c'))
     # износ: потёки вдоль потока, лёгкая грязь, копоть за соплом/выхлопом
     pn=(g==GI['p']); wn=waves(np.c_[x*.12,y,z],.42,seed+77); w2=waves(p,1.9,seed+99); k=1+.030*wn+.028*w2; k=np.where(pn,k,1); 
     if sp.get('silver'): k=1+(k-1)*1.6

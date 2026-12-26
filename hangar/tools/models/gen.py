@@ -5,7 +5,7 @@ import props1,props2
 PROP={k for k in types_all.T if k not in dict.fromkeys(list(__import__('jets1').__dict__) ) }
 JETS=set()
 for n in('jets1','jets2','jets3','jets4'): pass
-def key(t): return t.replace(':','_').replace('=','').replace(';','_')
+def key(t): return t.replace("'",'').replace(':','_').replace('=','').replace(';','_')
 def parse(l):
     i,ty,pal,nat,ex=l.rstrip('\n').split('|'); a,_,b=pal.partition('/'); sp=dict(top=a.split(','),bot=b or None,nat=nat,type=ty,seed=sum(map(ord,i))%97+1)
     for e in ex.split():
@@ -17,23 +17,26 @@ def parse(l):
         elif k=='sil': sp['silver']=1
         elif k in('sc','px','fr'): sp[k]=float(v)
         elif k=='line': sp['line']=float(v)
+        elif k=='hs': sp['hs']=tuple(float(q) for q in v.split(':'))
         elif k in('shark','mott','inv'): sp[k]=1
         else: sp[k]=v
     return i,sp
 SPEC=dict(parse(l) for l in open('liv.txt') if l.strip())
 def jetset():
     import jets1
-    return {'f2j','mig29','su27','su25','mig23','su17','mig25','jh7a','su15','su11','mig15','mig17','la174','yak30','mig19','q5','yak28','yak38','yak130','l39','j22','su7','hawk','harrier','av8b','f104','f106','f100','f86','f84g','f84f','f89','f11','f4d','a10','a6','a7','a4','b52','mig21','f14','f4','f16','f16xl','f2a_','f18','f5','m2000','jaguar','ja37','lightning','buccaneer','seahawk','mirage3','miragef1','vautour','alphajet','ar234','p16','g91','he162','me262','tornado','md450','amx','ariete','mb326','saab105','strikemaster','t2j','a32','j29','j35','jas39','hunter','marut','meteor','attacker','seavixen','p59','bi','su11e'}
+    return {'f2j','mig29','su27','su25','mig23','su17','mig25','jh7a','su15','su11','mig15','mig17','la174','yak30','mig19','q5','yak28','yak38','yak130','l39','j22','su7','hawk','harrier','av8b','f104','f106','f100','f86','f84g','f84f','f89','f11','f4d','a10','a6','a7','a4','b52','mig21','f14','f4','f16','f16xl','f2a_','f18','f5','m2000','jaguar','ja37','lightning','buccaneer','seahawk','mirage3','miragef1','vautour','alphajet','ar234','p16','g91','he162','me262','tornado','md450','amx','ariete','mb326','saab105','strikemaster','t2j','a32','j29','j35','jas39','hunter','marut','meteor','attacker','seavixen','p59','bi','su11e','su24','su34','yak141'}
 J=jetset()
 import det
+from heli import HELI
 def bodyF(m):
     B=[(v,x) for t,p,g,v,x in m.K if t=='l' and g in'prs' and abs(v[:,:,1].mean())<.12 and p in(0,)]
     if not B: return []
     v,x=max(B,key=lambda q:(q[1][-1]-q[1][0])*np.ptp(q[0][:,:,1])); xs=np.linspace(x[0],x[-1],18); hw=np.interp(xs,x,np.ptp(v[:,:,1],axis=1)/2); zt=np.interp(xs,x,v[:,:,2].max(1)); zb=np.interp(xs,x,v[:,:,2].min(1)); return [[round(float(q),2) for q in r] for r in zip(xs,hw,zt,zb)]
 # первый проход узнаёт, какая плоскость крыло, хвост, киль; второй вырезает рули
-MOVE={'mig29','su27','mig23','su17','mig25','jh7a','su15','su11','su7','mig19','q5','yak28','f104','f100','f14','f4','f16','f16xl','f2j','f18','f5','jaguar','lightning','miragef1','t2j','tornado','buccaneer','a4','a6','a7','mig21','j22','yak130','alphajet','hawk','harrier','av8b','f89','amx','a32'}
+MOVE={'su24','su34','yak141','mig29','su27','mig23','su17','mig25','jh7a','su15','su11','su7','mig19','q5','yak28','f104','f100','f14','f4','f16','f16xl','f2j','f18','f5','jaguar','lightning','miragef1','t2j','tornado','buccaneer','a4','a6','a7','mig21','j22','yak130','alphajet','hawk','harrier','av8b','f89','amx','a32'}
 NOCUT={'mirage3','m2000','ja37','j35','f106','f4d','f16xl'}
 def roles(n,m,F):
+    if n in HELI: return [((4,None) if w[3] else (3,None)) for w in m.W0]      # у вертолёта рулей на крыле нет
     hw=lambda x:float(np.interp(x,[q[0] for q in F],[q[1] for q in F])) if F else .5; zt=lambda x:float(np.interp(x,[q[0] for q in F],[q[2] for q in F])) if F else .5
     H=[(i,w) for i,w in enumerate(m.W0) if not w[3]]; ar=lambda w:sum(abs(b[0]-a[0])*(a[2]+b[2])/2 for a,b in zip(w[2][:-1],w[2][1:])); R=[None]*len(m.W0); jet=n in J; V_=np.concatenate(m.V); L_=V_[:,0].max()
     if H:
@@ -69,7 +72,7 @@ def roles(n,m,F):
 def make(ty):
     n,_,kw=ty.partition(':'); kw=eval('dict('+kw.replace(';',',')+')') if kw else {}
     m=M(); m.AB=1 if n in det.AB else 0; m.W0=[]; types_all.T[n]['f'](m,**kw); F=bodyF(m); R=roles(n,m,F); Q=[q[0] for q in m.Q]
-    m2=M(); m2.AB=m.AB; m2.W0=[]; m2.roles=R; m2.env=dict(Q=Q); types_all.T[n]['f'](m2,**kw); det.detail(n,m2,F,n in J); return n,m2,F
+    m2=M(); m2.AB=m.AB; m2.W0=[]; m2.roles=R; m2.env=dict(Q=Q); types_all.T[n]['f'](m2,**kw); det.detail(n,m2,F,n in J); m2.kw=kw; return n,m2,F
 def geom(ty,rays=56):
     k=key(ty); f=f'{OUT}/c/{k}.npz'; n,m,F=make(ty); B=build(m,1024,rays); A=dict(types_all.A.get(n) or getattr(m,'meta',None) or {}); A={a:[round(float(q),2) for q in b] for a,b in A.items()}; r=export(B,f'{OUT}/g/{k}.bin',dict(A=A)); mk=B['mk']
     np.savez(f,map=B['map'][mk].astype(np.float32),mk=np.packbits(mk),g=B['g'][mk].astype(np.int8),ao=(B['ao'][mk]*255).astype(np.uint8),pt=B['pt'][mk].astype(np.int8),V=B['V'].astype(np.float32),P=B['P'].astype(np.float32),L=B['L'],W=np.array(json.dumps([[int(w[0]),int(w[1]),[list(map(float,q)) for q in w[2]],int(w[3]),int(w[4])] for w in B['W']])),C=np.array(json.dumps([[list(map(lambda q:None if q is None else float(q),s)) for s in c] for c in B['C']])),A=np.array(json.dumps(A))); return k,r
@@ -78,8 +81,9 @@ def loadg(ty):
     for k in('map','g','ao','pt'): a=np.zeros((1024,1024)+z[k].shape[1:],np.float32 if k in('map','ao') else np.int8); a[mk]=z[k] if k!='ao' else z[k]/255.; B[k]=a
     return B
 def tex(i,q=80):
-    sp=dict(SPEC[i]); t=sp['type'].split(':')[0]; sp['prop']=0 if t in J else 1; B=loadg(sp['type']); L=B['L']; A=B['A']
-    if sp['prop']==0:
+    sp=dict(SPEC[i]); t=sp['type'].split(':')[0]; sp['prop']=0 if t in J or t in HELI else 1; sp['heli']=t in HELI; B=loadg(sp['type']); L=B['L']; A=B['A']
+    if sp['heli']: e=A['exhaust']; sp['soot']=[(e[0]-.02*L,abs(e[1])-.25,e[2]-.05,.16*L,.045*L)]
+    elif sp['prop']==0:
         s=[]; 
         for k in('nozzle','nozzle2'):
             if k in A: a=A[k]; s.append((a[0]-.035*L,abs(a[1]),a[2],.13*L,.035*L))

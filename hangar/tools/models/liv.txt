@@ -386,3 +386,43 @@ su_25t|su25:hump=1|6a5a5a,56645a/8fb0c0|ru|
 su_25tm|su25:hump=1|4a80c0,2f5f9a,6a9ad0/8fb4d4|ru|
 mig_29m2_egypt|mig29:seats=2|d09a3c,e0cfa4/e0cfa4|egy|rad=6a6e70
 su_30mk2v_venezuela|su27:seats=2|b9c0b8,98a59c/c4c9c4|ven|rad=dfe0dc
+su_17m2|su17:hump=.12|8f8a83,85807a/a5a29c|ru|rad=2f5a3a so=.5
+mig-21_smt|mig21:big=1|b2b9be|ru|sil=1 rad=2f8a4f finr=2f8a4f
+mig_23m|mig23|8f979b,858d92/a9b0b3|ru|rad=33363a
+su_22m3|su17|cfc7a2,2f4b36/a9bcc4|egy|pat=stripe fr=2.6 rad=2f4b36 n=22251f@.03
+su_17m4|su17|56623c,6b5140,b59a72/8fb0c4|ru|rad=2f5a3a num=77:d99a2e:n shark=1
+mig-21_bis|mig21:big=1|aab5bd|ru|sil=1 rad=2f8a4f finr=2f8a4f num=40:2f6fb5:n
+mig_27m|mig23:nose=1|5a4738,3d4a35,6f5a44/8fa9b8|ru|rad=2c2e31
+mig_27k|mig23:nose=1|6f6e2f,4a4430,59602f/8fa9b8|ru|rad=2c2e31
+su_24m|su24|767c82/d8dad6|ru|rad=e2e2dd tail=3f4347 num=39:c9ccca:m
+mig_23mld|mig23|a08d4a,5f6b36,8a5f45/8fb4c4|ru|rad=33363a
+su_25sm3|su25|5f6a62,46534a,7f6f60/9fbccb|ru|
+mig_29_9_12|mig29|a5a59d,63655f/b6bdbf|ru|rad=50545a
+yak_141|yak141|a2a4a4,989b9b/b3b6b5|ru|rad=6a6d70 num=75:eeeeea:m
+mig_29_9_13|mig29|8b968a,6b776f/b3babb|ru|rad=50545a
+su_27|su27|a9c6cf,8fb2c2,bcd3d6/b8d0d6|ru|rad=e2e2dd finr=3c7a48
+su_33|su27:can=1|7ab4d0,4f94ba,a2cdda/a9ccd8|ru|rad=e6e6e0 finr=dfe2de num=77:c4342c:n
+mig_29smt_9_19|mig29:k=1|8c9599,59626a/aeb7ba|ru|rad=50545a
+su_34|su34|1f97a2,2fadb5,157f8c/9accd2|ru|rad=ececE7 finr=dfe2de num=01:c4342c:n
+mig_29m_9_15|mig29|97a497,7b8a82/b4bcbc|ru|rad=50545a num=156:2f5f9a:n
+mig_29kr_9_41r|mig29:seats=2|9fb7c1,7c98a5/b0c8d0|ru|rad=3d4145 num=31:2b3f66:m
+su_27sm|su27|2ba3c4,1d7f9f,63c4d6/9accd8|ru|rad=e6e6e0 finr=dfe2de
+mig_35|mig29:seats=2|8fbdb8,a9c0bd,6fa5a3/b4c9c8|ru|rad=5a5f60 num=18:2f5f9a:m
+su_30sm|su27:seats=2;can=1|8fb6c6,6b9ab5,abcad2/b4ccd4|ru|rad=e6e6e0 finr=dfe2de num=79:d8742c:n
+su_30sm2|su27:seats=2;can=1|565f67,3d454d/98a2a9|ru|rad=e6e6e0 num=83:2f6fd0:n
+su_35s|su27|429fc4,2b7ea4,84c4d6/a9ccd8|ru|rad=33363a num=35:c4342c:n
+ka_50|ka50|6b6148,2b2a24/5f7480|ru|frame=5a5442 line=-.52 sc=2.6
+ka_52|ka52|454d57,3b434c/7f8892|ru|rad=86d6c8 line=-.45 hs=12.4:1.2:.24
+mi_28n|mi28|727c69,3f4a3d/a9b4b9|ru|line=-.42 sc=2.4 rad=33363a frame=5f6858
+mi_28nm|mi28:nm=1|7f8d63,48573f/a9b4b9|ru|line=-.42 sc=2.4 rad=7d8a8a frame=5f6858 belt=-.80:-.60:2f78ad
+mi_24a|mi24:k='a'|a59a78,5c6d50/93adb8|ru|line=-.78 sc=2.6 frame=d9d4c4 blade=2b2d2e hs=8.7:.10:.34
+mi_24v|mi24|b5a988,52674c/9fb1ba|ru|line=-.62 sc=2.5 frame=ddd8c8 hs=8.7:.10:.34
+mi_24p|mi24:k='p'|b3a685,566a4e/9fb1ba|ru|line=-.62 sc=2.5 frame=ddd8c8 hs=8.7:.10:.34
+mi_24d|mi24|b8ab8a,4f6449/9fb1ba|ru|line=-.62 sc=2.3 frame=ddd8c8 hs=8.7:.10:.34
+mi_35m|mi24:k='m'|8fa4b1/a7b9c2|ru|line=-.70 frame=8fa4b1
+mi_35p|mi24:k='q'|66753b,3e4b2b,a08648,59442f/7f8c55|ru|pat=digi px=.24 sc=1.5 line=-.95 frame=66753b num=1108:d9c23e:m
+mi_8tv|mi8|56763f/9fb9bd|ru|line=-.80 frame=6f8f78 hs=8.1:.30:.42
+mi_8amtsh|mi8:k='g'|2f4139/37483f|ru|frame=33443c
+mi_8amtsh_vn|mi8:k='n'|3a3e3d/4c5250|ru|rad=2a2c2d frame=3a3e3d
+ka_29|ka29|6b7f96/8c9eae|ru|line=-.70 frame=6b7f96 hs=10.35:.62:.36
+mi_4av|mi4|a6bdab/b6c9bd|ru|line=-.95 frame=a6bdab hs=7.0:.02:.42

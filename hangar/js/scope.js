@@ -59,7 +59,7 @@ window.SCOPE = { radar: radar, spo: spo, plane: plane, tx: tx, ln: ln, G: G, RD:
 /* живые картинки на страницах */
 if (window.X) X.scopes = function (root, p) {
   var L = X.$$('canvas.sc', root), live = true; if (!L.length) return null;
-  var rw = p && K.rwr(p), dq = p && K.rdr ? K.rdr(p) : null, rd = dq ? { r: dq.r, az: dq.az, pd: dq.kd === 'd' || dq.kd === 'a', sm: dq.kd === 'r' } : p && p.x && p.x.rad, km = rd ? [10, 20, 40, 75, 150].filter(function (k) { return k >= rd.r * .8; })[0] || 150 : 40, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var rw = p && K.rwr(p), dq = p && K.rdr ? K.rdr(p) : null, rd = dq ? { r: dq.r, az: dq.az, pd: /[dae]/.test(dq.kd), sm: dq.kd === 'r' } : p && p.x && p.x.rad, km = rd ? [10, 20, 40, 75, 150].filter(function (k) { return k >= rd.r * .8; })[0] || 150 : 40, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   L.forEach(function (c) { c._v = true; if ('IntersectionObserver' in window) { c._v = false; c._o = new IntersectionObserver(function (a) { c._v = a[a.length - 1].isIntersecting; }); c._o.observe(c); } });
   function frame(ms) {
     if (!live) return; if (!still) requestAnimationFrame(frame); var t = ms / 1000;

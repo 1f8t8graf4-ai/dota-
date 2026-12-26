@@ -9,8 +9,16 @@ def blade(m,x,y,z,h,c,s=1,t=.16):
     o=m.part; m.part=17; wing(m,[(z,x,c,0,t),(z+s*h*.75,x+c*.28,c*.66,0,t),(z+s*h,x+c*.46,c*.40,0,t)],t,'d',7,vert=1,yc=y,mir=0,tip=0,ns=1); m.W.pop(); m.part=o
 def lamp(m,x,y,z,g,r=.045,l=.17,mir=0):
     o=m.part; m.part=16; loft(m,[(x-l*.55,.006,z+.006,z-.006,2,None,None,y),(x-l*.3,r*.8,z+r*.8,z-r*.8,2,None,None,y),(x,r,z+r,z-r,2,None,None,y),(x+l*.45,.008,z+.008,z-.008,2,None,None,y)],g,10,6); m.K.pop(); m.part=o
+def heli(m,F):   # вертолёт: огни на крыле и хвосте, плавники антенн на балке, маяк
+    V=np.concatenate(m.V); D=np.concatenate(m.D); H=[w for w in m.W if not w[3] and not w[4]]; W=max(H,key=lambda w:w[2][-1][0])[2] if H else None; f=lambda x,i:float(np.interp(x,[q[0] for q in F],[q[i] for q in F])); x1=F[-1][0]
+    w=(W[-1][0],W[-1][1]+W[-1][2]*.2,W[-1][3]) if W else (f(x1*.33,1)+.02,x1*.33,.1)
+    for sd,g in((1,'y'),(-1,'x')): lamp(m,w[1],sd*(w[0]+.02),w[2]+.04,g,.05,.2)
+    for q,h in((.62,.30),(.72,.22)): x=x1*q; blade(m,x,0,f(x,2)-.02,h,.26)
+    for q in(.58,.68): x=x1*q; blade(m,x,0,f(x,3)+.02,.18,.22,-1)
+    lamp(m,x1*.80,0,f(x1*.80,2)+.03,'x',.06,.2)
 def detail(n,m,F,jet):
     if not F: return
+    if n in __import__('heli').HELI: return heli(m,F)
     V=np.concatenate(m.V); D=np.concatenate(m.D); top=lambda x:float(np.interp(x,[q[0] for q in F],[q[2] for q in F])); bot=lambda x:float(np.interp(x,[q[0] for q in F],[q[3] for q in F])); L=float(np.ptp(V[:,0])); x0=F[0][0]; x1=F[-1][0]; Lf=x1-x0
     H=[w for w in m.W if not w[3] and not w[4]]; W=max(H,key=lambda w:sum((b[0]-a[0])*(a[2]+b[2])/2 for a,b in zip(w[2][:-1],w[2][1:])))[2] if H else None
     fin=[w for w in m.W if w[3] and not w[4] and w[2][-1][0]>w[2][0][0]]
