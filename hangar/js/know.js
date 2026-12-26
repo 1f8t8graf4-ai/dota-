@@ -28,13 +28,20 @@ K.pct=pct;
 K.arms=function(p){return p.w.map(function(w){return {i:w[0],q:w[1],a:A[w[0]],k:A[w[0]].k};});};
 K.guns=function(p){return p.guns.map(function(g){var i=GUN.info(g[0]);return {n:g[0],q:g[1],i:i,mg:i.t==='mg'};});};
 var GUIDED=/^(agt|agi|agl|gbt|gbl|beam)$/;
+/* вес залпа вперёд (примерно, только чтобы сравнить с соседями), бомбы одним видом, место среди соседей */
+var TUR=/^(УБТ|ДА|MG 15|MG 81|Vickers K|M24A1|Te-1|Type 92|Type 98|Type 1)$/;
+function fwd(p){return (p.guns||[]).filter(function(g){return !TUR.test(g[0]);});}
+function fire(p){return fwd(p).reduce(function(s,g){var i=GUN.info(g[0]),r=(window.GF&&GF[g[0]]||[0,800])[1];return s+g[1]*r/60*Math.pow(i.c/20,3)*(i.c<15?.17:.115);},0);}
+function load(p){return K.arms(p).reduce(function(m,w){return /^(bm|np|cl|gb.)$/.test(w.k)?Math.max(m,w.q*(w.a.m||0)):m;},0);}
+function rank(p,f){var v=f(p),L=peers(p).map(f).filter(function(x){return x>0;});return v>0&&L.length>=6?Math.round(100*L.filter(function(x){return x<v;}).length/L.length):null;}
+function barrels(p){var L=fwd(p).map(function(g){return [g[1],GUN.info(g[0]).c];}).sort(function(a,b){return b[1]-a[1];}),g=L[0],m=g[1]<15;return g[0]+' '+(m?pl(g[0],'пулемёт','пулемёта','пулемётов'):pl(g[0],'пушка','пушки','пушек'))+' '+nf(g[1])+' мм';}
 K.traits=function(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'turn',1),s=pct(p,'spd'),c=pct(p,'climb'),bomb=p.cls==='exp_bomber',v=nf(Math.round(p.spd/10)*10,0),gd=W.filter(function(w){return GUIDED.test(w.k)&&(w.k!=='agl'&&w.k!=='gbl'||x.laser||x.tgp);}),ir=W.filter(function(w){return w.k==='ir';}),aa=W.filter(function(w){return w.k==='arh';}),sa=W.filter(function(w){return w.k==='sarh';});
   if(gd.length){var m=gd.slice().sort(function(a,b){return (b.q*(b.k==='beam'?1:1))-(a.q);})[0];g.push(m.q>=6?m.q+' '+(/^gb/.test(m.k)?pl(m.q,'управляемая бомба','управляемые бомбы','управляемых бомб'):pl(m.q,'управляемая ракета','управляемые ракеты','управляемых ракет'))+' по танкам за вылет: '+m.a.n+'.':'Есть управляемое оружие по земле: '+gd.slice(0,2).map(function(w){return w.a.n;}).join(' и ')+'.');}
   if(aa.length)g.push('Ракеты '+aa[0].a.n+' со своим радаром: пустил издалека и отвернул.'); else if(ir.some(function(w){return w.a.front>1500;})){var f=ir.slice().sort(function(a,b){return (b.a.front||0)-(a.a.front||0);})[0];g.push(f.a.n+' видит самолёт прямо в лоб, с '+nf(f.a.front/1000)+' км.');}
   if(x.tgp)g.push('Камера под крылом держит танк, пока ты отворачиваешь.'); 
-  if(t!=null&&t>=70)g.push('Полный круг за '+nf(p.turn,0)+' '+pl(Math.round(p.turn),'секунду','секунды','секунд')+'. Крутится лучше, чем '+t+'% соседей.');
-  if(s!=null&&s>=72)g.push(v+' км/ч. Быстрее '+s+'% соседей по рейтингу.');
-  if(c!=null&&c>=76)g.push('Лезет вверх по '+nf(p.climb,0)+' метров в секунду. Высота почти всегда твоя.');
+  if(t!=null&&t>=70)g.push('Полный круг за '+nf(p.turn,0)+' '+pl(Math.round(p.turn),'секунду','секунды','секунд')+(t>=99?'. Крутится лучше всех соседей.':'. Крутится лучше, чем '+t+'% соседей.'));
+  if(s!=null&&s>=72)g.push(v+' км/ч. Быстрее '+(s>=99?'всех соседей':s+'% соседей')+' по рейтингу.');
+  if(c!=null&&c>=76)g.push('Набирает '+nf(p.climb,0)+' '+pl(Math.round(p.climb),'метр','метра','метров')+' в секунду. Высота почти всегда твоя.');
   if(jet&&x.cm>=180)g.push(x.cm+' ловушек. Хватит на весь бой.'); 
   if(s!=null&&s<=30)b.push(v+' км/ч. '+(bomb?'Догонит любой истребитель.':'Почти все быстрее тебя: убежать не выйдет.'));
   if(t!=null&&t<=30)b.push('Круг занимает '+nf(p.turn,0)+' '+pl(Math.round(p.turn),'секунду','секунды','секунд')+'. В карусель не лезь.');
@@ -45,6 +52,20 @@ K.traits=function(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'tu
   if(jet&&gd.length&&!x.ccipr&&W.some(function(w){return w.k==='rk';}))b.push('Для НАР нет вычислителя: целишься на глаз.');
   if(c!=null&&c<=18&&!bomb)b.push('Набирает высоту медленно. Не начинай бой снизу.');
   if(p.h>=9&&!gd.length&&W.length)b.push('По земле только НАР, бомбы и пушка. Подходить придётся близко.');
+  var F=!bomb&&fwd(p).length?rank(p,fire):null,Q=rank(p,load),S=p.prem?rank(p,function(q){return q.prem?q.sl:0;}):null,en=K.eng(p),et=en?en.e[5]:'',km=(p.spa||0)/1000;
+  if(/^(il[_-](2|8|10)|hs[_-]129|su[_-]25|a[_-]10a)/.test(p.id))g.splice(1,0,'Кабина в броне: пули с земли её не берут.');
+  if(F!=null&&F>=82)g.push('Залп один из самых тяжёлых на его рейтинге: '+barrels(p)+'.');
+  if(Q!=null&&Q>=80)g.push('Поднимает '+nf(Math.round(load(p)/100)*100,0)+' кг бомб. Больше, чем '+Q+'% соседей.');
+  if(!jet&&km>=7.4)g.push('Любит высоту: быстрее всего на '+nf(km)+' км.');
+  if(!jet&&(p.guns||[]).some(function(q){return TUR.test(q[0]);}))g.push('Сзади стрелок: просто так в хвост не зайдёшь.');
+  if(!jet&&en&&en.n===2)g.push('Два мотора: на одном дотянет домой.'); else if(!jet&&en&&en.n>2)g.push('Моторов '+en.n+': потерять один не страшно.');
+  if(S!=null&&S>=80)g.push('Хорошо платит: серебра на '+Math.round(p.sl*100)+'%, больше, чем у '+S+'% соседей.');
+  if(/^r\d/.test(et)&&en.n===1&&g.length<2)g.push('Мотор охлаждает воздух: радиатора нет, одной пулей не остановишь.');
+  if(F!=null&&F<=15)b.push('Залп слабее, чем у соседей: '+barrels(p)+'. Подходи ближе и держи дольше.');
+  if(!jet&&km>0&&km<=2.6)b.push('Быстрее всего у земли, на '+nf(km)+' км. Выше мотору не хватает воздуха.');
+  if(S!=null&&S<=15)b.push('Платит мало: серебра на '+Math.round(p.sl*100)+'%, меньше, чем у '+(100-S)+'% соседей.');
+  if(/^[ivh]\d/.test(et)&&b.length<2)b.push('Мотор охлаждает вода: одна пуля в радиатор, и скоро он встанет.');
+  if(bomb&&b.length<2)b.push('Большой и заметный. Без высоты и своих рядом долго не живёт.');
   if(!g.length)g.push('Ровный во всём, ошибок прощает много.'); if(!b.length)b.push('Явных дыр нет. Главное не терять скорость.');
   return {good:g.slice(0,3),bad:b.slice(0,3)}; };
 
