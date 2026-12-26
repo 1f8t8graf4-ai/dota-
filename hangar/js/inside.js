@@ -104,5 +104,5 @@ function skel(url,api){ return fetch(url).then(function(r){return r.arrayBuffer(
 function clamp1(v,a,b){return v<a?a:v>b?b:v;}
 /* поставить нутро в просмотр самолёта и включать по режимам */
 function fit(api,o){ return skel(o.skel,api).then(function(S){ var P=plane(o),g=P.g,b=S.bars(); g.add(S.lines); if(b)g.add(b); api.inner(g); api.tick=function(dt,t,c){P.tick(dt,t);}; api.oninner=function(c){ S.lines.visible=c.x>.02; S.lines.material.opacity=c.x; if(b)b.visible=c.x<.5&&(c.c>.02||c.e>.02); P.g.children.forEach(function(q){if(q.userData.wires)q.visible=c.e<.05;if(q.userData.fuel){q.visible=c.x>.02||c.c>.02||c.e>.05;}}); }; api.oninner(api.cur); return P; }); }
-window.INS={ENG:ENG,engine:engine,ETX:ETX,plane:plane,skel:skel,fit:fit,mat:mat,me:me,cylX:cylX,lathe:lathe,pipe:pipe,stage:stage,ring:ring,blade:blade,gear:gear,gun:gun,drum:drum,belt:belt};
+window.INS={ENG:ENG,capsule:capsule,wtank:wtank,engine:engine,ETX:ETX,plane:plane,skel:skel,fit:fit,mat:mat,me:me,cylX:cylX,lathe:lathe,pipe:pipe,stage:stage,ring:ring,blade:blade,gear:gear,gun:gun,drum:drum,belt:belt};
 })();

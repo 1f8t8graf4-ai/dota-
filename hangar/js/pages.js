@@ -9,37 +9,49 @@ var JET = /^(tj|ab|tf|fa)$/;
 function gunKind(p) { var g = K.guns(p).filter(function (q) { return !q.mg; })[0] || K.guns(p)[0]; if (!g) return null; return /GAU-8/.test(g.n) ? 'gau' : g.i.t === 'gat' ? 'gat' : g.i.t === 'two' ? 'two' : 'one'; }
 function spots(p, t) {
   var A = t.A, x = p.x || {}, e = K.eng(p), jet = JET.test(e.e[5]), L = [], sd = Math.abs(A.engine[1]) > .15 ? 1 : 0, w = A.wing, W = p.w.length;
-  L.push({ k: 'engine', part: jet ? 6 : e.e[5] === 'tp' ? 9 : 10, at: A.engine, t: 'Двигатель', az: jet ? 2.15 : .55, el: .28, z: jet ? .6 : .55, ex: jet ? [.36 * t.L, -.19 * t.L, sd * .13 * t.L] : [-(e.e[5] === 'tp' ? .12 : .30) * t.L, sd * .05 * t.L, 0] });
-  if (A.radar && x.rad) L.push({ k: 'radar', part: 1, at: A.radar, t: 'Радар', az: .42, el: .2, z: .5 }); else if (A.laser && x.laser) L.push({ k: 'laser', part: 1, at: A.laser, t: 'Лазер', az: .42, el: .16, z: .46 });
-  L.push({ k: 'cockpit', part: 15, at: A.cockpit, t: 'Кабина', az: .8, el: .5, z: .44 });
-  if (A.gun && p.guns.length) L.push({ k: 'gun', part: 14, at: A.gun, t: p.guns.length > 1 || p.guns[0][1] > 1 ? 'Пушки' : 'Пушка', az: .7, el: -.12, z: .48 });
-  L.push({ k: 'wing', part: 3, at: w, t: 'Крыло', az: 1.05, el: .5, z: .72 });
+  L.push({ k: 'engine', pid: 1, part: jet ? 6 : e.e[5] === 'tp' ? 9 : 10, at: A.engine, t: 'Двигатель', az: jet ? 2.15 : .55, el: .28, z: jet ? .6 : .55, ex: jet ? [.36 * t.L, -.19 * t.L, sd * .13 * t.L] : [-(e.e[5] === 'tp' ? .12 : .30) * t.L, sd * .05 * t.L, 0] });
+  if (A.radar && x.rad) L.push({ k: 'radar', pid: 4, part: 1, at: A.radar, t: 'Радар', az: .42, el: .2, z: .5 }); else if (A.laser && x.laser) L.push({ k: 'laser', part: 1, at: A.laser, t: 'Лазер', az: .42, el: .16, z: .46 });
+  L.push({ k: 'cockpit', pid: 6, part: 15, at: A.cockpit, t: 'Кабина', az: .8, el: .5, z: .44 });
+  if (A.gun && p.guns.length) L.push({ k: 'gun', pid: 7, part: 14, at: A.gun, t: p.guns.length > 1 || p.guns[0][1] > 1 ? 'Пушки' : 'Пушка', az: .7, el: -.12, z: .48 });
+  L.push({ k: 'wing', pid: 18, part: 3, at: w, t: 'Крыло', az: 1.05, el: .5, z: .72 });
   if (W) L.push({ k: 'pylon', part: 8, at: A.pylon || [w[0] - .25, w[1] * .52, w[2] - .28], t: 'Подвеска', az: .95, el: -.1, z: .58 });
-  if (x.cm) L.push({ k: 'flare', part: A.flare && A.flare[1] > 1 ? 3 : 0, at: A.flare || [t.L * .8, .3, A.engine[2]], t: 'Ловушки', az: 2.2, el: .4, z: .55 });
-  if (x.rwr) L.push({ k: 'rwr', part: 4, at: [A.fin[0] + .25, A.fin[1], A.fin[2] + .35], t: 'СПО', az: 2.0, el: .22, z: .6 });
+  if (x.cm) L.push({ k: 'flare', pid: 9, part: A.flare && A.flare[1] > 1 ? 3 : 0, at: A.flare || [t.L * .8, .3, A.engine[2]], t: 'Ловушки', az: 2.2, el: .4, z: .55 });
+  if (x.rwr) L.push({ k: 'rwr', pid: 14, part: 4, at: [A.fin[0] + .25, A.fin[1], A.fin[2] + .35], t: 'СПО', az: 2.0, el: .22, z: .6 });
   if (x.rad && x.rad.ir && A.irst) L.push({ k: 'irst', part: 2, at: A.irst, t: 'ОЛС', az: .5, el: .3, z: .4 });
-  if (A.armor || p.id.indexOf('il-2') === 0) L.push({ k: 'armor', part: 0, at: A.armor || [3.2, .5, .1], t: 'Броня', az: .75, el: .1, z: .46 });
+  if (A.armor || p.id.indexOf('il-2') === 0) L.push({ k: 'armor', pid: 17, part: 0, at: A.armor || [3.2, .5, .1], t: 'Броня', az: .75, el: .1, z: .46 });
   return L;
 }
+/* как открывается фонарь: slide назад, side вправо, left влево, иначе вверх на задней петле */
+var HOOD = { side: /^(bf109|me262|mig21|mig25|su25|yak38|l39|hawk|he219|bv155|mb326|yak130)/, left: /^f104/, slide: /^(mig15|mig17|mig19|q5|la174|yak30|f86|f84g|f89|f11|su7|su11|su15|yak28|harrier|av8b|hunter|seahawk|attacker|meteor|strikemaster|seavixen|buccaneer|j29|md450|p59)/ };
+X.hood = function (b, jet) { return HOOD.side.test(b) ? 'side' : HOOD.left.test(b) ? 'left' : HOOD.slide.test(b) || !jet ? 'slide' : 'back'; };
+var ACTS = [['eng', 'Мотор', '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="1.9"/><path d="M12 10.100C11.600 7.600 12.400 5.300 14.200 3.700M13.650 11.050C15.600 9.450 18 8.980 20.300 9.750M13.650 12.950C16 13.850 17.600 15.700 18.100 18M12 13.900C12.400 16.400 11.600 18.700 9.800 20.300M10.350 12.950C8.400 14.550 6 15.020 3.700 14.250M10.350 11.050C8 10.150 6.400 8.300 5.900 6"/>'],
+  ['gear', 'Шасси', '<path d="M7.500 3l4.200 9.500M4.500 3h7M9.700 8.200l4.600-3.200"/><circle cx="13.400" cy="16.200" r="4.800"/><circle cx="13.400" cy="16.200" r="1.300"/>'],
+  ['flap', 'Закрылки', '<path d="M2 11.500C4.500 7.600 10.500 7 15 10.300V12.700C10.500 13.300 5 13.200 2 11.500Z"/><path d="M16.300 11.300L22 17.500 15.900 13.900Z"/>'],
+  ['brake', 'Тормоз', '<path d="M2.500 18.500h19M10 18.500L16.500 8M10 18.500h3.600"/><path d="M2.500 9.500h6.500M2.500 13.200h5M6.800 7.300L9 9.500 6.800 11.700"/>'],
+  ['hood', 'Фонарь', '<path d="M2.500 19h19M5 19c.6-2.200 2-3.600 4-4.200M20 18.500C19.500 11.500 14.500 6.800 7.800 6.200 9.300 11 13.500 15.600 20 18.500Z"/>'],
+  ['stick', 'Рули', '<path d="M5.500 20.500h13M12 20.500v-9.300M10 11.200h4l.6-6.200a1.500 1.500 0 0 0-1.500-1.700h-2.200A1.500 1.500 0 0 0 9.400 5Z"/><path d="M8 15.500c-2 .2-3.300.8-3.300.8M16 15.500c2 .2 3.300.8 3.300.8"/>']];
 X.plane3d = function (el, p, o) {
   o = o || {}; el.classList.add('wait');
   return Promise.all([X.three(), X.json('m/meta.json')]).then(function (q) {
     if (!el.isConnected) return null;
-    var b = K.bin[p.id], t = q[1][b], e = K.eng(p), jet = JET.test(e.e[5]), op = { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, jet: jet, crew: p.crew > 1 ? 2 : 1, sil: (q[1]._sil || []).indexOf(p.id) >= 0 }, k;
+    var b = K.bin[p.id], t = q[1][b], e = K.eng(p), jet = JET.test(e.e[5]), op = { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, hood: X.hood(b, jet), jet: jet, crew: p.crew > 1 ? 2 : 1, sil: (q[1]._sil || []).indexOf(p.id) >= 0, ck: { jet: jet, year: +String((K.type(p) || {}).year || '').replace(/\D+/g, '').slice(0, 4) || 1950, c: p.c, rad: p.x && p.x.rad && !p.x.rad.ir, hud: p.h >= 9.7 } }, k;
     if (o.pins !== false) op.spots = spots(p, t);
     for (k in o) op[k] = o[k];
-    var api = V3D.mount(el, op); api.t = t;
-    api.nutro = api.ready.then(function () { return INS.fit(api, { skel: 'm/s/' + b + '.bin', A: t.A, E: t.E, F: t.F, W: t.W, L: t.L, jet: jet, crew: p.crew > 1 ? 2 : 1, eng: { t: e.e[5], L: e.e[6], R: e.e[7] }, rad: p.x && p.x.rad ? { pd: p.x.rad.pd } : null, gun: gunKind(p) }); }).catch(function (r) { console.warn(r); });
+    (K.mt = K.mt || {})[p.id] = t; var api = V3D.mount(el, op); api.t = t;
+    api.ready.then(function () { if (window.LIVE) LIVE.fit(api, { G: t.G, B: t.B, E: t.E, P: t.P, F: t.F, W: t.W, c: p.c, jet: jet, eng: e.e[5] }); if (api.onlive) api.onlive(); });
+    api.nutro = api.ready.then(function () { return SYS.fit(api, { G: t.G, J: t.J, c: p.c, armor: /^(a_10|su_25|su_39|il[-_]|hs-129|il_)/.test(p.id) || !!t.A.armor, rwr: p.x && p.x.rwr, skel: 'm/s/' + b + '.bin', A: t.A, E: t.E, F: t.F, W: t.W, L: t.L, jet: jet, crew: p.crew > 1 ? 2 : 1, eng: { t: e.e[5], L: e.e[6], R: e.e[7] }, rad: p.x && p.x.rad ? { pd: p.x.rad.pd } : null, gun: gunKind(p) }); }).catch(function (r) { console.warn(r); });
     return api;
   });
 };
 
 /* что за деталь */
 function dl(L) { return '<dl class="kv">' + L.filter(function (l) { return l && l[1]; }).map(function (l) { return '<dt>' + l[0] + '</dt><dd>' + l[1] + '</dd>'; }).join('') + '</dl>'; }
+var EH = { tj: 'Компрессор сжимает воздух, в камерах горит керосин, горячий газ крутит турбину и вылетает назад. Турбина сидит на одном валу с компрессором, поэтому мотор держит сам себя.', tf: 'Воздух делится. Меньшая часть идёт в огонь, большая обтекает его по второму контуру. Струя выходит холоднее и толще: тяги столько же, керосина меньше, тепловой ракете труднее.', tp: 'Внутри та же реактивная турбина, только почти вся сила уходит на винт. На малой скорости так выгоднее.', rk: 'Воздух не нужен совсем: окислитель возит с собой. Тяга огромная, топлива хватает на несколько минут.', v12: 'Двенадцать цилиндров в два ряда. Бензин горит по очереди, поршни толкают один вал, вал через шестерни крутит винт. Цилиндры остужает вода, поэтому где‑то торчит радиатор.', i12: 'Двенадцать цилиндров висят вниз головой. Так винт выше от земли, лётчику лучше видно вперёд, и пушку можно поставить между рядами. Остужает вода.', h24: 'По сути два плоских мотора друг на друге, 24 цилиндра. Вместо клапанов ходят гильзы.' };
+EH.ab = EH.tj + ' На форсаже керосин льют ещё и за турбину: тяги больше в полтора раза, топлива уходит втрое больше.'; EH.fa = EH.tf + ' На форсаже керосин льют ещё и в саму струю за турбиной.'; EH.r9 = EH.r14 = EH.r18 = EH.r28 = 'Цилиндры стоят звездой вокруг вала, их остужает встречный воздух. Воды и радиатора нет, поэтому одна пуля такой мотор не убьёт.';
 function part(p, k) {
   var x = p.x || {}, e, r, g;
-  if (k === 'engine') { e = K.eng(p); var tp = JET.test(e.e[5]) ? 'Тяга' : 'Сила'; return [e.e[2], '<p>' + e.e[9] + '</p>' + dl([['Сколько', e.n > 1 ? e.n + ' ' + pl(e.n, 'штука', 'штуки', 'штук') : 'один'], [tp, e.e[8]], ['Кто сделал', e.e[3]]]), '<a class="btn" href="#e/' + e.k + '">Разобрать двигатель</a>']; }
-  if (k === 'radar') { r = K.radar(p); return ['Радар ' + (r.n && !/^\d/.test(r.n) ? K.nb(r.n) : ''), '<p>' + r.L.slice(0, 3).join(' ') + '</p>' + dl([['Видит', 'до ' + nf(r.r, 0) + ' км'], ['По сторонам', '±' + r.az + '°']]), '<a class="btn" href="#l/radar">Научиться</a>']; }
+  if (k === 'engine') { e = K.eng(p); var tp = JET.test(e.e[5]) ? 'Тяга' : 'Сила', oth = K.withEng(e.k).filter(function (q) { return q !== p; }).slice(0, 5); return { n: e.e[2], t: '<p>' + e.e[9] + '</p>' + dl([['Сколько', e.n > 1 ? e.n + ' ' + pl(e.n, 'штука', 'штуки', 'штук') : 'один'], [tp, e.e[8]]]), how: '<p>' + (EH[e.e[5]] || '') + '</p>', who: dl([['Фирма', e.e[3]], ['Первый запуск', e.e[4]]]) + (oth.length ? '<p>С этим же мотором: ' + oth.map(function (q) { return '<a class="lnk" href="#p/' + q.id + '">' + esc(K.name(q)) + '</a>'; }).join(', ') + '.</p>' : ''), more: '<a class="btn" href="#e/' + e.k + '">Запустить двигатель</a>' }; }
+  if (k === 'radar') { r = K.radar(p); var D = K.rdr ? K.rdr(p) : null; return { n: D ? D.n : 'Радар ' + (r.n && !/^\d/.test(r.n) ? K.nb(r.n) : ''), t: (D && D.t ? '<p>' + D.t + '</p>' : '') + '<p>' + r.L.slice(0, 2).join(' ') + '</p>' + dl([['Видит', 'до ' + nf(r.r, 0) + ' км'], ['По сторонам', '±' + r.az + '°']]), how: D ? '<p>' + D.how + '</p>' : '', who: D && D.who ? D.who : '', more: '<a class="btn" href="' + (D ? '#r/' + D.k : '#l/radar') + '">' + (D ? 'Включить радар' : 'Научиться') + '</a>' }; }
   if (k === 'laser') return ['Лазер в носу', '<p>За стеклом стоит лазер. Светит только вперёд, поэтому нос держи на танке, пока ракета не прилетит.</p><p>Включается на [2].</p>', '<a class="btn" href="#l/laser">Урок про лазер</a>'];
   if (k === 'cockpit') return ['Кабина', '<p>' + (p.crew > 1 ? (p.cls === 'exp_bomber' ? 'Экипаж ' + p.crew + '. Стрелки сами отбиваются от тех, кто подлетел сзади.' : 'Экипаж ' + p.crew + '.') : 'Ты тут один: летишь, целишься и следишь за всем сам.') + (p.r >= 5 ? ' Кресло с ракетой: дёрнул ручку, и тебя выкинуло раньше, чем самолёт развалился.' : ' Катапульты нет, прыгать придётся самому.') + '</p><p>Посмотреть изнутри: [V].</p>', p.r >= 5 ? '<a class="lnk" href="#keys">Все кнопки</a>' : ''];
   if (k === 'gun') { g = K.guns(p); return [g.map(function (q) { return K.nb(q.n) + (q.q > 1 ? ' ×' + q.q : ''); }).slice(0, 2).join(' и '), '<p>' + gunText(g[0]) + '</p>' + dl([['Калибр', nf(g[0].i.c) + ' мм'], ['Длина', nf(g[0].i.L, 2) + ' м']]), '<a class="btn" href="#w/' + encodeURIComponent('g:' + g[0].n) + '">Разобрать пушку</a>']; }
@@ -56,24 +68,45 @@ function gunText(g) { return GT[g.i.t] || GT.can; }
 X.gunText = gunText; X.dl = dl; X.MODES = MODES;
 
 /* ---------- первый экран с моделью: общий для самолёта, оружия, двигателя, танка ---------- */
+var ICO = { full: '<svg viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg>', back: '<svg viewBox="0 0 24 24"><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5"/></svg>', plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', minus: '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>' };
 X.stage = function (box, o) {
-  /* o: title, sub, modes, make(el)->Promise(api), part(k)->[t,html,links], off */
-  var R = X.el('<section class="st1"><div class="ttl"><h1>' + o.title + '</h1><p>' + (o.sub || '') + '</p></div><div class="stg wait" role="img" aria-label="' + esc(o.alt || '') + '"><p class="nogl">Твой браузер не показывает 3D. Всё остальное работает.</p></div><div class="bar"></div></section>');
+  /* o: title, sub, modes, make(el)->Promise(api), part(k)->[t,html,links] | {n,t,how,who,more}, find(h)->то же по детали, name(h), off */
+  var R = X.el('<section class="st1"><div class="ttl"><h1>' + o.title + '</h1><p>' + (o.sub || '') + '</p></div><div class="stg wait" role="img" aria-label="' + esc(o.alt || '') + '"><p class="nogl">Твой браузер не показывает 3D. Всё остальное работает.</p></div><div class="tls"><button type="button" class="ic" data-z="full" aria-label="На весь экран">' + ICO.full + '</button><button type="button" class="ic" data-z="in" aria-label="Ближе">' + ICO.plus + '</button><button type="button" class="ic" data-z="out" aria-label="Дальше">' + ICO.minus + '</button></div><div class="bar"></div></section>');
   box.appendChild(R);
-  var st = $('.stg', R), bar = $('.bar', R), api = null, dead = false, prt = null, sl = X.el('<input class="sld" type="range" min="0" max="100" value="100" aria-label="Насколько раскрыть" hidden>');
+  var st = $('.stg', R), bar = $('.bar', R), tls = $('.tls', R), api = null, dead = false, prt = null, mode = 'paint', full = false, iso = null, sl = X.el('<input class="sld" type="range" min="0" max="100" value="100" aria-label="Насколько раскрыть" hidden>');
+  var ph = function () { return innerWidth < 720; };
+  var acts = X.el('<div class="acts" role="group" aria-label="Оживить" hidden></div>'); bar.appendChild(acts);
+  var lay = X.el('<div class="acts lay" role="group" aria-label="Что показать" hidden></div>'); bar.appendChild(lay);
+  function live() {
+    if (!api || !o.acts) return; var L = ACTS.filter(function (q) { return api.can(q[0]); }); if (!L.length) return;
+    acts.innerHTML = L.map(function (q) { return '<button type="button" data-a="' + q[0] + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">' + q[2] + '</svg>' + q[1] + '</button>'; }).join(''); rows(); api.refit();
+  }
+  function rows() { var x = mode === 'xray' && lay.firstChild; acts.hidden = !acts.firstChild || !!x || mode === 'ink' || mode === 'explode'; lay.hidden = !x; }
+  acts.onclick = function (e) { var b = e.target.closest('button'); if (b && api) api.act(b.dataset.a); };
+  lay.onclick = function (e) { var b = e.target.closest('button'); if (!b || !api) return; iso = iso === b.dataset.s ? null : b.dataset.s; $$('button', lay).forEach(function (q) { q.setAttribute('aria-pressed', q.dataset.s === iso ? 'true' : 'false'); }); card(null); api.focus(null); api.iso(iso); };
+  function layers() { if (!api || !window.SYS || !api.sys) return; var have = {}; api.sys.R.forEach(function (r) { have[SYS.PID[r.pid][1]] = 1; }); lay.innerHTML = SYS.LIST.filter(function (q) { return q[2].some(function (n) { return api.sys.R.some(function (r) { return r.pid === n; }); }); }).map(function (q) { return '<button type="button" data-s="' + q[0] + '" aria-pressed="false" style="--c:#' + ('00000' + SYS.COL[q[0]].toString(16)).slice(-6) + '"><i></i>' + q[1] + '</button>'; }).join(''); rows(); if (mode === 'xray') api.refit(); }
+  function onact(k, v) { var b = $('[data-a="' + k + '"]', acts); if (b) b.setAttribute('aria-pressed', v > .5 ? 'true' : 'false'); }
   bar.appendChild(sl);
   var seg = X.seg(o.modes || MODES, 'paint', function (m) { set(m); }, 'Как показать'); bar.appendChild(seg);
-  function set(m) { if (!api || !api.mode) return; api.mode(m); R.classList.toggle('dark', m === 'xray'); sl.hidden = !(m === 'cut' || m === 'explode'); sl.value = 100; sl.style.setProperty('--v', '100%'); if (o.onmode) o.onmode(m); }
+  function dark() { var on = mode === 'xray' && R.getBoundingClientRect().bottom > 70 && !dead; document.documentElement.classList.toggle('dk', on); }
+  function set(m) { if (!api || !api.mode) return; mode = m; if (iso) { iso = null; $$('button', lay).forEach(function (q) { q.setAttribute('aria-pressed', 'false'); }); api.iso(null); } api.mode(m); R.classList.toggle('dark', m === 'xray'); sl.hidden = !(m === 'cut' || m === 'explode'); sl.value = 100; sl.style.setProperty('--v', '100%'); rows(); dark(); api.refit(); if (o.onmode) o.onmode(m); }
   sl.oninput = function () { sl.style.setProperty('--v', sl.value + '%'); if (api) api.amount(sl.value / 100); };
-  function card(s) {
-    if (prt) { prt.remove(); prt = null; } if (!s) return; var q = o.part(s.k, s); if (!q) return;
-    prt = X.el('<div class="prt" role="region" aria-live="polite" data-t><button type="button" class="ic x" aria-label="Закрыть">' + X.I.x + '</button><h3>' + q[0] + '</h3>' + X.k(q[1]) + (q[2] ? '<div class="more">' + q[2] + '</div>' : '') + '</div>');
-    R.appendChild(prt); X.terms(prt.parentNode === R ? { querySelectorAll: function () { return [prt]; } } : prt);
-    $('.x', prt).onclick = function () { api.focus(null); card(null); };
+  function norm(q) { return !q ? null : Array.isArray(q) ? { n: q[0], t: q[1], more: q[2], how: q[3] ? (q[3][0] === '<' ? q[3] : '<p>' + q[3] + '</p>') : '', who: q[4] || '' } : q; }
+  function card(s, h) {
+    if (prt) { prt.remove(); prt = null; } if (!s && !h) { if (api) api.shift(0, 0); return; } var q = norm(s ? o.part(s.k, s) : o.find(h)); if (!q) return;
+    var T = [['t', 'Что это'], ['how', 'Как работает'], ['who', 'Кто сделал']].filter(function (z) { return q[z[0]]; });
+    prt = X.el('<div class="prt" role="region" aria-live="polite" data-t><button type="button" class="ic x" aria-label="Закрыть">' + X.I.x + '</button><h3>' + q.n + '</h3><div class="pt"></div>' + (q.more ? '<div class="more">' + q.more + '</div>' : '') + '</div>');
+    var pt = $('.pt', prt); function show(k) { pt.innerHTML = X.k(q[k]); X.terms({ querySelectorAll: function () { return [pt]; } }); }
+    if (T.length > 1) { var sg = X.seg(T, 't', show, 'О детали'); sg.classList.add('sm'); prt.insertBefore(sg, pt); prt.classList.add('tb'); }
+    R.appendChild(prt); show('t'); $('.x', prt).onclick = function () { api.focus(null); card(null); };
+    if (!ph() || full) api.shift(-Math.min(.2, (prt.offsetWidth * .5) / R.offsetWidth), 0);
   }
-  var ph = function () { return innerWidth < 720; };
-  o.make(st, { onpick: card, top: function () { return ph() ? 4 : $('.ttl', R).offsetTop + $('.ttl', R).offsetHeight - 14; }, bot: function () { return ph() ? 6 : R.offsetHeight - bar.offsetTop + 6; } }).then(function (a) { if (!a) return; if (dead) { a.destroy(); return; } api = a; R.api = a; if (o.ready) o.ready(a, R); if (o.start) { seg.set(o.start); a.ready.then(function () { set(o.start); }); } }).catch(function (e) { console.warn(e); st.classList.add('v3-no'); });
-  return { el: R, set: function (m) { seg.set(m); set(m); }, off: function () { dead = true; if (api) api.destroy(); } };
+  tls.onclick = function (e) { var b = e.target.closest('button'); if (!b || !api) return; var z = b.dataset.z; if (z === 'full') wide(!full); else api.zoom(z === 'in' ? .72 : 1.38); };
+  function wide(v) { full = v; R.classList.toggle('full', v); document.documentElement.classList.toggle('lock', v); $('[data-z=full]', tls).innerHTML = v ? ICO.back : ICO.full; $('[data-z=full]', tls).setAttribute('aria-label', v ? 'Свернуть' : 'На весь экран'); if (api) { api.free(v); if (!v) { api.focus(null); card(null); } setTimeout(function () { if (api) api.refit(); }, 30); } }
+  function key(e) { if (e.key === 'Escape' && full) wide(false); }
+  addEventListener('keydown', key); addEventListener('scroll', dark, { passive: true });
+  o.make(st, { onact: onact, onpick: card, onpart: o.find ? function (h) { card(null, h); } : null, name: o.name || null, top: function () { return ph() && !full ? 4 : $('.ttl', R).offsetTop + $('.ttl', R).offsetHeight - 14; }, bot: function () { return ph() && !full ? 6 : R.offsetHeight - bar.offsetTop + 6; } }).then(function (a) { if (!a) return; if (dead) { a.destroy(); return; } api = a; R.api = a; R.set = function (m) { seg.set(m); set(m); }; a.onlive = live; if (a.nutro) a.nutro.then(function () { if (!dead) layers(); }); if (o.ready) o.ready(a, R); if (o.start) { seg.set(o.start); a.ready.then(function () { set(o.start); }); } }).catch(function (e) { console.warn(e); st.classList.add('v3-no'); });
+  return { el: R, set: function (m) { seg.set(m); set(m); }, off: function () { dead = true; removeEventListener('keydown', key); removeEventListener('scroll', dark); document.documentElement.classList.remove('dk', 'lock'); if (api) api.destroy(); } };
 };
 
 /* ---------- карточка самолёта ---------- */
@@ -104,8 +137,9 @@ X.route('planes', function (a, m) {
 X.route('p', function (id, m) {
   var p = K.by[id]; if (!p) { location.hash = '#planes'; return; }
   var t = K.type(p), e = K.eng(p), x = K.tx(p), f = K.firm(t.firm), tr = K.traits(p), S = K.sets(p), pr = K.price(p), jet = JET.test(e.e[5]), nt = (GUIDE.notes || {})[id] || {}, W = K.arms(p), R = K.radar(p), Q = K.rwr(p);
-  var st = X.stage(m, { title: esc(K.name(p)), alt: 'Модель самолёта ' + p.n, sub: (p.prem ? 'Премиум' : '6 ранг') + ', ' + K.CLS[p.cls] + ', ' + K.C[p.c] + ', рейтинг ' + K.br(p.g || p.h), part: function (k) { return part(p, k); },
-    make: function (el, o) { return X.plane3d(el, p, { onpick: o.onpick, top: o.top, bot: o.bot, side: X.edge(), az: .62, el: .2, pad: 1.22 }); }, ready: function (a) { a.ready.then(function () { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) a.intro(1.9); }); } });
+  var st = X.stage(m, { title: esc(K.name(p)), alt: 'Модель самолёта ' + p.n, sub: (p.prem ? 'Премиум' : '6 ранг') + ', ' + K.CLS[p.cls] + ', ' + K.C[p.c] + ', рейтинг ' + K.br(p.g || p.h), part: function (k) { return part(p, k); }, find: function (h) { if (h.pid === 1 || h.part === 6 && !h.pid && !/^(v12|i12|h24|r\d+)$/.test(e.e[5])) return part(p, 'engine'); if (h.pid === 4) return part(p, 'radar'); if (h.pid === 6) return part(p, 'cockpit'); if (h.pid === 7 || h.part === 10) return p.guns.length ? part(p, 'gun') : null; if (h.pid === 9) return part(p, 'flare'); if (h.pid === 14) return part(p, 'rwr'); if (h.pid === 17) return part(p, 'armor'); if (h.part === 14 && p.x && p.x.rad && p.x.rad.ir) return part(p, 'irst'); return PARTS.find(p, h); },
+    name: function (h) { return h.pid === 1 ? 'Двигатель' : h.pid === 4 ? 'Радар' : h.pid === 6 ? 'Кабина' : h.pid === 7 ? 'Пушка' : h.pid === 9 ? 'Ловушки' : h.pid === 14 ? 'Антенны СПО' : h.pid === 17 ? 'Броня' : PARTS.name(p, h); },
+    acts: 1, make: function (el, o) { return X.plane3d(el, p, { onpick: o.onpick, onact: o.onact, onpart: o.onpart, name: o.name, top: o.top, bot: o.bot, side: X.edge(), az: .62, el: .2, pad: 1.22 }); }, ready: function (a) { a.ready.then(function () { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) a.intro(1.9); }); } });
   var sub = X.el('<div class="sub"><div class="wrap"><b>' + esc(K.name(p)) + '</b><a href="#who" data-to="who">Кто это</a>' + (S.length ? '<a href="#set" data-to="set">Наборы</a>' : '') + (W.length || p.guns.length ? '<a href="#arm" data-to="arm">Оружие</a>' : '') + (R || Q ? '<a href="#eye" data-to="eye">Радар</a>' : '') + '<a href="#kin" data-to="kin">Родня</a></div></div>'); m.appendChild(sub);
   var spd = p.spd ? nf(Math.round(p.spd / 10) * 10, 0) + ' км/ч' : '';
   m.appendChild(X.el('<section class="sec" id="who"><div class="wrap"><div class="who"><div data-t class="rv"><p class="big">' + t.hist + '</p>' + (x[2] ? '<p>' + x[2] + '</p>' : '') + '</div><dl class="fx rv" style="--i:1">' + [

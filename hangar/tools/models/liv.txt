@@ -1,0 +1,388 @@
+gladiator_mk2_tuck|gladiator|5d666b,4f5a50/a9b0b2|raf|n=b08a50@.075
+pby-5a_raf|pby|565e61/dcdeda|raf|
+swordfish_mk2|swordfish|50575c,5d6a5b/dfe0da|raf|line=.1
+wirraway|wirraway|5e4a35,46523a/b5c0b8|aus|
+avenger_mk1|tbf|50575c,5d6a5b/b7c4b4|raf|
+beaufighter_mk1_40mm|beaufighter|5e4a35,46523a/8fa7b0|raf|
+boomerang_mki|boomerang|5e4a35,46523a/a9b5b0|aus|
+boomerang_mkii|boomerang|5e4a35,3f4a34/a9b5b0|aus|
+boston_mk_1|a20|5e4a35,46523a/9fa8a2|raf|
+corsair_fmk2|f4u|50575c,5f6a56/b7c4b4|raf|
+d_520|d520|6d7a80,6a4a38,4c5a40/9fb0b8|fr|
+d_521|d520|3a403a,646b6a/aab2b2|fr|pat=digi inv=1
+db_7|a20|4b5a4a,6a4a3c,6f7d86/8fb2c2|fr|
+f4f-4_martlet_mk4|f4f|50575c,5f6a56/b7c4b4|raf|
+hudson_mk_v|hudson|50575c,3f4a3c/9fb0a0|raf|
+hurricane_mk1_late_ep|hurricane|5f676e,46523f/98a1a8|raf|
+intruder_mk_1|a20|2f2f3a|rafn|
+spitfire_mk5b_float|spit5f|5e4a35,46523a/d9a520|raf|
+spitfiremkiia_ep|spit2|6a5438,46523a/b7c4b4|raf|
+hellcat_fmk1|f6f|5c646a,6d7a70/c3cec6|raf|
+p-51b|p51b|7a7a4c,5d7480/b4a24a|raf|sp=c4202e le=d9b02a
+spitfire_mk9c_4cannons|spit9|6a5438,46523a/98a1a8|raf|sp=2b2d30
+thunderbolt_mk1|p47r|5f676e,46523f/98a1a8|raf|
+typhoon_mk1b|typhoon|565e64,46523f/98a1a8|raf|sp=c9ccc4 le=d2ab2c
+whirlwind_p9|whirlwind|5e4a35,46523a/dba61f|raf|sp=b9bcbe
+hornet_mk1|hornet|7f97a8|raf|sp=a9b4bb
+mb_5|mb5|5f676e,46523f/dba61f|raf|sp=3a3f44
+spitfire_fr_mk14e|spit14|5a626a,3f4a34/9aa3aa|raf|sp=d8442a le=d2ab2c
+spitfire_ix_plagis|spit9|5a626a,46523f/9aa3aa|raf|sp=c9ccc4 le=d2ab2c
+spitfire_mk14c|spit14|565e64,3f4a34/9aa3aa|raf|sp=c9ccc4 le=d2ab2c
+strikemaster_mk88|strikemaster|2f3c3c,4c3c34|nz|
+wyvern_s4|wyvern|59626a/a9bda4|raf6|line=.55
+attaker_fb2|attacker|5d666d/b0c4b0|raf6|line=.35
+dh_110_sea_vixen|seavixen|38424c/e6e8e6|raf6|line=-.3 rad=2b2f34
+hawk_t1a|hawk|1b1c1f|raf6|
+marut_mk1|marut|5c5f60|ind|
+meteor_fmk8_reaper|meteor|ad1420|raf6|
+buccaneer_s1|buccaneer|e6e6e0|raf6|num=636:1b1c1f:n rad=e6e6e0
+harrier_gr1|harrier|50575c,46523a/b9bfc1|raf6|rad=8f9ba0
+hunter_f9_rhodesia|hunter|85857a,46523f,5a4c40/a0a5a2|rho|rad=2b2f2e
+lightning_f53|lightning|a4aaae|sau|sil=1
+f-4jk|f4|a3a79f/dcdcd6|raf6|rad=a3a79f
+harrier_t10|av8b:seats=2|4a5156,424a47|raf6|
+jaguar_is|jaguar|8593a8/a9b3c0|ind|
+cf_188a_canada|f18|7f888f,727b83/98a1a7|can|rad=8f989e
+mig-21_bison|mig21:big=1|5a6676/8a96a4|ind|
+mig_29k_india|mig29|94968f,85877f|ind|rad=8a8c86
+d_510c|d510|969da0|roc|sil=1
+h-75m_china|h75m|7a7a40/9aa0a2|roc|
+hawk_iii|hawk3|7c7f44|roc|
+ki-45_hei_tei_china|ki45|3f6a55,a9b5a8/b4bab4|roc|blade=7a4032 sc=1.5
+p-40c_china|p40|5a5238,6e5e3e,55603c/9aa0a0|roc|shark=1 sp=7a4a34
+a6m2_zero_china|a6m|3f3f30/6a6a5a|roc|n=202224@.13
+a6m5_zero_china|a6m5|2f3d30/5f665a|roc|n=202224@.13
+f_47n_25_re_china|p47n|b2b7bb|roc|sil=1 ag=565640
+p-51c-11-nt_china|p51b|a7b0b8|roc|sil=1 ag=565640
+ki_84_ko_china|ki84|5e4430/8a8678|roc|sp=d2ab2c le=d2ab2c
+quing_6|be6:tp=1|46446e|chn|
+f-84g-31-re_china|f84g|b2b7bb|roc|sil=1 n=b5262c@.05 num=070:1b1c1f:n
+f_100f_china|f100|6f7d7c,667466|roc|n=1f2123@.04 ag=3f4643
+f_6c_pakistan|mig19|a0a29e|pak|
+mig-17_f5|mig17|b2b7bb|chn|sil=1
+q_5d|q5|6f6446/8f8a70|chn|num=30190:f0f0ec:m
+a_5c|q5|9a8a5a,5a5e3c,7a5238/9fb6c4|pak|n=8a4c40@.09
+j_7d|mig21:big=1|a5c0ce|chn|rad=2f8a4f
+j_15|su27:can=1|8c9494,7f8888|chn|rad=5a6063 num=100:2b2f34:n
+jh_7a_prototype|jh7a|e4e4df/e4e4df|chn|top2=1f2f48 num=811:b5262c:n rad=1f2226
+su_30mkk|su27:seats=2|5f7078/8fa0a8|chn|rad=6a777d
+d_371_hs9|d371|a2a9ad|fr|sil=1
+d_510|d510|a2a9ad|fr|sil=1 band=0,.3,5a6a54
+late_298d|late298|8fa0a8/b0bcc0|fr|
+mb_151c1|mb152|4f4e3a,6a4c3a,646f73/98a6ae|fr|
+pby-5a_late_france|pby|76828a/e4e6e2|fr|
+mb_152c1|mb152|4f5a4a,6a4c3a,646f7a/98a6ae|fr|
+p-40f-5_france_ep|p40e|8a7f50,6a5a3a/8fa9b5|fr|sp=a5402e
+r_38_belgium|r38|4c4c3e/6a6c62|bel|
+p-39q_25_france|p39|464b40/8d9499|fr|sp=d8c02a
+p-47d_22_re_france|p47r|585c42/8d9499|fr|band=.6,.68,d2ab2c
+p-51c-10_france|p51b|a7b0b8|fr|sil=1 sp=d8c02a ag=565640
+sb_25j_netherlands|b25|4c4c3c/7d8486|nl|
+yak-3_france|yak3|5f6b74,414b54/8fb0c4|frr|sp=e6e8ea
+yak-9t_france|yak9|565f66,3c444c/8fb0c4|ru|sp=dfe3e6
+douglas_ad_4na_france|ad|b9b9ae|fr|n=2b2f34@.05 tip=2f7a4a
+fw-190a-8_france|fw190a|3f5038,364430/8ca3a8|fr|
+so_8000_narval|narval|b2b7bb|fr|sil=1
+sea_hawk_fga50_netherlands|seahawk|66664e/a9b9a9|nl|num=131:1b1c1f:n line=-.1
+f-84f_iaf|f84f|b2b7bb|fr6|sil=1 n=b5262c@.045 tail=b5262c num=1-NX:1b1c1f:n
+mirage_milan|mirage3:milan=1|5f6a70,56665a/98a4a8|fr6|
+so_4050_vautour_2a_iaf|vautour:b=1|85795a,5a6a48,8a8f80/a9b3b5|isr|num=29:f0f0ec:n
+so_4050_vautour_2n|vautour|4c5866|fr6|band=.42,.47,d2ab2c
+jaguar_e|jaguar:seats=2|a07a50,c3a070/b9a98a|fr6|
+mirage_f1c_200|miragef1|b9a076,5e4c3c/aab0b0|fr6|rad=3f4a4a
+nf_5a_netherlands|f5|5e5c40,46523a/8a9090|nl|
+f_16a_block_5_netherlands|f16|858d92,767e84/98a1a7|nl|rad=6f777c
+f_16am_block_20_mlu_netherlands|f16|858d92,7b8388/98a1a7|nl|rad=6f777c
+mirage_2000_9ead_uae|m2000|9a9f9a,8a908c|uae|rad=8a908c
+mirage_2000c_s4|m2000|8aa5bc,a5b8c8/b4c2cc|fr6|rad=8fa3b4
+arado-196a-3|ar196|3f4a42,4c5846/86a3ac|de|pat=splinter tipb=d2ab2c sp=b5262c
+bf-109a_1|bf109a|aab2b0|de|sp=b9bfbd
+bf-109c_1_promo|bf109a|363431|de|sp=2a2826
+fiat_cr42_marcolin|cr42|23252b|it40|
+fw-189a-1|fw189|5a665c,4c5850/98a9b1|de|pat=splinter
+he51b_2w|he51w|8a9296|de|
+ju-87r-2_snake|ju87|b9965f/8fb0c0|de|mot=4a5a3a mott=1
+bf-109e-3_tl|bf109e|3c3c2c/6a6c58|de|sp=d2ab2c
+bf-109e-7|bf109e|5b646a,6f777c/98a9b1|de|pat=splinter n=d8b32a@.16 mot=5b646a
+bf-110c-6|bf110|7a6a5c,968a80/a9a8a0|de|mot=5a4e44 sp=b5605a sc=1.6
+bf_109t_2|bf109t|4f5648,5f6656/9aa8a4|de|mot=4f5648
+bv-238|bv238|3a4f4a,2f433a/7d98a0|de|pat=splinter
+fw_189c_0|fw189c|4c463c,5a5346|de|
+h-75a-2_finland|p36|46523a,2e2e2a/8fb0c4|fin|n=d8b32a@.12 tipb=d8b32a
+he_112b_1|he112|5a6a50,6a5a48/9fb5ba|hun|
+he_112b_2|he112|5a6a50,84764e/9fb5ba|rom|n=d8b32a@.22
+il_2_1942_luftwaffe|il2|46523a,2c342b/7fa6c0|de|band=.62,.68,d2ab2c tipb=d2ab2c
+wellington_mk1c_luftwaffe|wellington|4e4232,3f4a34/d9a520|de|
+yak-1b_luftwaffe|yak1b|4c5c3e,30382f/7fa6c0|de|band=.62,.69,d2ab2c
+bf-109g-2_romania|bf109g|4f585e,606a70/98a9b1|rom|pat=splinter sp=e6e6e0 tipb=d8b32a band=.6,.66,d8b32a
+bv-155b-1|bv155|6a7a5c,5a4a5a/a9bcc0|de|pat=splinter
+fw_190a_5_u14|fw190a|a9b0b2,9aa2a5|de|sp=1b1c1f
+fw_190a_8_mistel|mistel|35443e,42544c/86a3ac|de|pat=splinter
+hs-129b-2_romania|hs129|35443c/8aa3a5|rom|n=d8b32a@.16
+ju_88g_1_mistel|mistel|35443e,42544c/86a3ac|de|pat=splinter
+la-5fn_luftwaffe|la5|44525e/7fa6c0|de|sp=1b1c1f
+p-47d_16_re_germany|p47r|4c4c38/dba61f|de|tail=dba61f
+p-47d_luftwaffe|p47r|4c4c38/dba61f|de|tail=dba61f
+ta_154a_1|ta154|9fb0b8,667680/a9b5ba|de|sc=1.1
+bf-109z|bf109z|d4dadc,5b646a/b4bfc3|de|sc=1.3 sp=2f6a4a
+do_335b_2|do335|4c4638,5e4c3e/8a9a90|de|pat=splinter
+fw-190c|fw190c|5a5f48,5f5f6a/98a9b1|de|pat=splinter sp=30343a
+fw-190d-13|fw190d|565f58,667068/98a9b1|de|pat=splinter sp=2f8a4f mot=565f58
+he-177a-3|he177|4c4c42,6a6a5a|de|sc=1.4
+he_219a_7|he219|aeb4b5|de|mot=6a7276 mott=1
+ia_58a_pucara|pucara|5a7a58,a5603c/a9b5ae|arg|sc=3
+ju-288c|ju288|4f5a50,5c675c/98a9b1|de|pat=splinter
+ju-388j|ju388|55605a,687268/98a9b1|de|mot=48524c
+tempest_mkv_luftwaffe|tempest|4c5862/dba61f|de|tail=dba61f sp=2f7a4a
+arado_234b_2_mt|ar234|4c543c,6c644c,8c866c/9fb0b0|de|
+fiat_g91_r4_german|g91|e0b32a,1f2022|bun|pat=tiger n=a8302c@.07 fr=2.6
+he-162a-1|he162|46564c/ccd2ce|de|line=.05 n=d0342c@.05 sp=d8b32a
+me-262a-2a|me262|3f6a48,8fb59a/a9b9b0|de|sc=.9 n=c4302c@.035
+sea_hawk_mk100|seahawk|4c5c6c/dde2dc|bun|line=.1
+alpha_jet_a_jabog41|alphajet|5c543c,424636,6a5c4a/8a9088|bun|
+ffa_p16|p16|a9aaa8|swi|tail=a81e22 n=a81e22@.05
+mig-21_sps_k|mig21|e6e6e2|bun|shark=1 rad=2f8a4f num=22+02:1b1c1f:n tail=d2ab2c
+f-4f|f4|4f5540,5e645e/9aa29f|bun|pat=splinter shark=1 rad=26282a
+mig-21_bis_lazur|mig21:big=1|64805f,7a7468/9ab8c4|ddr|num=872:b5262c:n rad=2f8a4f
+mig_23mf_germany|mig23|8fa99c,7a8a70/a9c3cf|ddr|rad=a9b5b5
+su_22m4_de_wtd61|su17|5c5c36,8a6c40,3f4a34/8fb0c4|ddr|n=2b2d2a@.03
+tornado_ids_de_wtd61|tornado|464b3e,323534/464b3e|bun|rad=232528 band=.18,.21,d8702a tail=2a2c2a
+f_4f_kws_lv_wtd61|f4|6c7176,5a645e/9aa29f|bun|rad=c9ccce
+fa_18c_switzerland|f18|7f888f,727b83/98a1a7|swi|rad=8f989e num=008:4c555d:n
+tornado_ids_de_mfg|tornado|454f58/b9c0c2|bun|rad=2b2f34 line=-.1
+spitfire_lf_mk9c_cw_greece|spit9|5a5f4c,46523f/9aa3aa|gre|sp=1f4fa0 shark=1
+spitfire_lf_mk9e_weisman|spit9|1f2022|isr|sp=c4202e tail=c4202e
+md_450b_ouragan_iaf_29|md450|8a6a45,52666e/8fa3ac|isr|shark=1 num=29:f0f0ec:m
+meteor_frmk9_iaf|meteor|a2a7aa|isr|sil=1
+a_4e_late_iaf|a4|b98d62,6d7a4e,d2b98f/a9c3d2|isr|num=232:1b1c1f:n n=1f2123@.04
+f-84f_israel_iaf|f84f|b2b7bb|fr6|sil=1 n=b5262c@.045 tail=b5262c num=1-NX:1b1c1f:n
+a_7e_greece|a7|6f5c42,46523a,58643e/a9b0ae|gre|
+kfir_c2|mirage3:can=1;k=1;nose=1|a4b4c0,94a5b3|isr|n=1f2123@.03
+kfir_canard|mirage3:can=1;k=1|cbb98f,6d7a4e,a8835c/b9c6cc|isr|n=1f2123@.03
+f_16a_block_10_netz_mod|f16|a8795f,8c6c52,6f7d5e/a9b5b8|isr|rad=8a8f90
+kfir_c10_colombia|mirage3:can=1;k=1;nose=1|585c60,6a6e72|col|rad=6a6e72
+ba_65_a80|ba65|d2ab2c/b9b9a0|it40|mot=4c6a3a mott=1
+cr_32_bis|cr32|b9a36f/a4aba4|it40|mot=4c6a3a mott=1
+fiat_cr42_marcolin_italy|cr42|23252b|it40|
+he_112b_1_italy|he112|8c9aa2|rom|n=d8b32a@.24 le=d8b32a
+iar_81c|iar81|5c5c4a,6f7d86/8fa9b5|rom|n=d8b32a@.14
+mc-202_d|mc202|4c5c50/98a5a8|it40|mot=8a8464 mott=1
+re_2000_ga_ep|re2000|a9986b/98a5a8|it40|mot=3f4a34 mott=1 n=2b2d2a@.13
+re_2001_serie1_ep|re2001|94835f/98a5a8|it40|mot=4a5240 mott=1 sp=e6e6e0
+ro_57_quadriarma|ro57|66766c/a4aba4|it40|
+bf-109f-4_hungary|bf109f|ccd0ce|hun|n=d8b32a@.17 sp=d8b32a tail=f0f0ec
+bf_110g_4_hungary|bf110|a9b0b2|hun|mot=6f777c mott=1
+hs-129b-2_romania_italy|hs129|35443c/8aa3a5|rom|n=d8b32a@.16
+iar_81c_db_605|iar81i|4f5240,6a5f48/8fa3a5|rom|n=d8b32a@.2 sp=1f2022
+spitfire_mk5b_italy|spit2|b08a55,64502f/6fa0b8|raf|sp=a5302c
+bf-109g-2_hungary|bf109g|d8dbd9|hun|sp=e6e6e0
+g_55s|g55|6a866f/a4b0aa|it40|mot=4c6a54 mott=1
+re_2005_vdm|re2005|444b3e/8a9290|it40|
+fiat_g91_r4|g91|7c7258,56604e/a4aba8|ita|
+mb_326b|mb326|d0602a|ita|
+ariete|ariete|b2b7bb|ita|sil=1
+iar_93b|j22|5c543a,4c5c3c,7c6442/8fb0c4|rom|num=220:f0f0ec:m n=a8302c@.03
+amx_a_1a_brazil|amx|2f6a4a,55825e/a9b7ba|bra|
+f-104s_cb|f104|5c645c,70756d/b2b7bb|ita|n=d8d8d2@.1
+mig_29_9_12_sniper|mig29|2f7fae,3a93c4/2a5f86|rom|rad=8a969c
+a5m4_hagiri|a5m|b4b7ae|jp|tail=c4202e
+ki-27_otsu_ep|ki27|a9b0a5,4f6a48/b4b9ae|jp|le=d2ab2c sc=1.1
+a7he1|he112|b7b7ac|jp|tail=c4202e
+bf-109e-3_japan|bf109e|5f6e6e,6e7e74/a4b0aa|jp|le=d2ab2c sp=1f2022
+f4u-1a_japan|f4u|24384f/c9d0d2|jp|line=-.25
+h8k3|h8k|33462f/33462f|jp|blade=6a2a2c
+ki_21_1hei|ki21|b4bab0,4f6a50|jp|sc=1.0 le=d2ab2c blade=7a4032
+ki_44_1_ep|ki44|b6bbbe|jp|sil=1 le=c4202e tail=c4202e
+ki_44_2_otsu|ki44|a2a9ad,4c6654|jp|sc=.8 sp=c4202e tail=c4202e le=d2ab2c blade=7a4032
+ki_48_2_otsu|ki48|4c4c3c/b4b9ae|jp|le=d2ab2c blade=7a4032
+me_210_v22_japan|me210|a9adab|jp|mot=6a6e6c mott=1
+b7a2_homare_23|b7a|2f4132/a4aba6|jp|le=d2ab2c blade=7a4032
+b_26b_indonesia_kalong|a26|5a5f62|idn|n=2f4f9a@.18 shark=1
+ki-96|ki96|b6bbbe|jp|sil=1 sp=d2ab2c blade=7a4032
+ki_100_2|ki100|3f4f3c/a4aba6|jp|le=d2ab2c blade=8a4a42
+p-51c-11-nt_japan|p51b|b2b7bb|jp|sil=1 ag=565640 shark=1
+sb2c_5_thailand|sb2c|26282a|tha|
+a6m5ko|a6m5|3a4632/a4aba6|jp|n=202224@.13 le=d2ab2c blade=7a4032
+a6m6c|a6m5|2f4132/a4aba6|jp|n=202224@.13 le=d2ab2c blade=7a4032
+a7m1|a7m|d98a2b|jp|blade=7a4032
+b-17e_japan|b17|464b3c/6a6f70|jp|
+fw-190a-5_japan|fw190a|55604c/8ca3a8|jp|sp=1f2022
+j2m4_kai|j2m|2f4a3a/a4aba6|jp|le=d2ab2c blade=8a4a42 sp=8a4a42
+j2m5_30mm|j2m|2f4a3a/b2b7b4|jp|le=d2ab2c blade=8a4a42 sp=8a4a42
+j6k1|j6k|2f4a3a/a4aba6|jp|le=d2ab2c blade=8a4a42 sp=8a4a42
+ki_61_1a_hei_ep|ki61|4c5c50/b2b7b4|jp|le=d2ab2c sp=d2ab2c blade=8a4a42
+ki_87|ki87|a2a9ad|jp|sil=1 le=d2ab2c
+ki_94_2|ki94|364a36/d98a2b|jp|
+f-86f-40_japan_blue_impulse|f86|b99a78,4f5a48/c9c4b8|jpm|n=a5402e@.03
+av_8s_thailand|harrier|a9a99c,8f8f82|tha|rad=2b2d2a
+t2_early|t2j|e4e6e4|jpm|num=102:1b1c1f:n rad=6a7074
+f-4ej_adtw|f4|1f1f1d|jpm|band=.52,.55,b08a40 rad=1f1f1d
+hawk_209_indonesia|hawk:seats=1|8a8c88,6e706c|idn|
+f_16bm_indonesia|f16:seats=2|858d90,727a7e/98a1a7|idn|rad=727a7e
+f_2a_adtw|f2j|e4e4de|jpm|top2=2f7ac0 tail=e07a2a rad=1f2123 num=502:1b1c1f:n
+arado-196a-5|ar196|565e5a,3f4744/98a9ac|sw|pat=splinter
+gladiator_j8a_iacobi|gladiator|a4aba4,4c5c4a|sw|sc=.8 n=b08a50@.075
+fokker_d21_mod20|d21|3f4744/8fa0a8|fin|
+j9_early|j9|4c5444/8fa0a8|sw|
+morko_morane|ms406|4c5c3e,30382f/98a9ac|fin|
+vl_myrsky_2_late|myrsky|4c5444,2f3230/98a9ac|fin|n=d8b32a@.12 band=.62,.69,d8b32a tipb=d8b32a
+mosquito_j30_sweden|mosquito|4f5452,424845/6a7074|sw|sp=3a9ac0
+p-51b_7_sweden|p51b|565c4a/8d9499|sw|sp=e6e6e0
+pyorremyrsky|pyorre|46523f,30382f/98a9ac|fin|sp=1f2022
+bf-109g-6_finland|bf109g|4c5c44,30382f/98a9ac|fin|sp=6ac08a shark=1
+saab_105oe|saab105|a4aaae|aut|sil=1 tail=a4aaae
+saab_j29d|j29|b2b7bb|sw|sil=1 n=d8c02a@.05
+saab_a32a_red_adam|a32|b2b7bb|sw|sil=1 rad=d0602a n=d0602a@.09
+saab_j35a|j35|c4c2ba|sw|rad=2b2b2a num=13:1b1c1f:n
+f-5ag_norway|f5|66706e,727c7a|nor|
+saab_ajs37_early|ja37|b4b2aa|sw|rad=26282a num=52:1b1c1f:t
+saab_j35xs|j35|5a5c40,4c5038/8a9088|fin|rad=4c4e42
+saab_ja37di_f21|ja37|b9b9b2|sw|rad=c9c9c4 tail=3a93c4 num=21:4c555d:n
+saab_jas39_pre_serie|jas39|b4b9b8|sw|rad=1f2123 band=.24,.26,d8c02a
+b_10b|b10|2f6aa0|usa40|wtop=dba61f
+f2a-1_thach|f2a|b2b7bb|usa40|sil=1 wtop=dba61f n=2f8a3f@.12
+f3f-2_galer|f3f|b2b7bb|usa40|sil=1 wtop=dba61f n=e0c02a@.15
+p-26a_34|p26|6a6a50|usa40|n=2f3f66@.13
+p-36a_rasmussen|p36|b2b7bb|usa40|sil=1
+p-36c_rb|p36|6a746c/8d9499|usa40|
+ki_43_2_late|ki43|b2b7bb|us43|sil=1 le=d2ab2c blade=7a4032 ag=3f4a3c
+ki_61_1a_otsu_usa|ki61|b2b7bb|us43|sil=1 sp=8a4a42 blade=8a4a42
+p-38g_metal|p38|b2b7bb|us43|sil=1 sp=b5262c
+p-40c|p40|b2b7bb|usa40|sil=1
+p-40e_td|p40e|8a9096,2b2b30/a9aeb2|usa42|sp=1f2022 sc=3
+p-43a-1|p43|66664c/8d9499|usa42|
+p-51a_tl|p51a|1f2024/c42a4a|usa42|sp=e0304a wtop=c42a4a blade=e0304a
+pbm_3|pbm|66757f/aeb9be|us43|
+yp-38|p38|b2b7bb|usa40|sil=1
+a6m2_zero_usa|a6m|464b44/6a6f68|us43|sp=2b2d2a
+bf-109f-4_usa|bf109f|66664e/8d9499|us43|
+btd-1|btd|33475a/c9d0d2|us43|line=-.2
+fr_1_fireball|fr1|24384f|us43|
+p-61a_1|p61|5a5f48/8d9499|us43|sp=d8702a
+p-63c-5_kingcobra_animal_version|p63|2e2c28|us43|
+pbm_5a|pbm|2f3338|usa|
+pv_2d|pv2|3f4c5a|us43|n=e6e6e0@.05
+xf5f|xf5f|b2b7bb|usa40|sil=1 wtop=dba61f
+xp-50|xp50|b2b7bb|usa40|sil=1
+xp-55|xp55|66704a/9aa39a|us43|
+a-26c|a26|26282a|usa|n=26282a@.05 cow=b5262c
+a-26c-45-dt|a26|26282a|usa|cow=b5262c
+douglas_a_1h|ad|c4c4b8/dcdcd4|usa|num=505:1b1c1f:n
+f2g-1|f2g|2f4358|usa|
+f4u-4b_vmf_214|f4u4|2a3e54|usa|cow=b5262c
+f4u-6_au-1|f4u4|b4bab4|usa|
+f7f3|f7f|22344c|usa|
+fw-190a-8_usa|fw190a|c4241f|us43|sp=1f2022
+p-38j_marge|p38|b2b7bb|us43|sil=1 sp=b5262c
+p-38k|p38|585c42/8d9499|us43|sp=c9ccc4
+p-47m-1-re|p47d|1f3f7a,2f62ad/b2b7bb|us43|cow=c4302c sc=2 inv=1
+p-47m-1-re_boxted|p47d|2f4358/b2b7bb|us43|cow=c4302c inv=1
+p-51d-10|p51d|b2b7bb|us43|sil=1 n=2f8a4f@.17 sp=2f8a4f num=CS:1b1c1f:t
+p-51d-20-na|p51d|b2b7bb|us43|sil=1 ag=565640 inv=1
+p-59a|p59|a2a7aa|us43|sil=1
+spitfire_ix_usa|spit9|b08a55,64502f/8fa9b5|usa42|sp=c9ccc4 tipb=d2ab2c
+xa_38|xa38|b2b7bb|us43|sil=1
+xf5u_1|xf5u|2a3440|us43|
+a2d|a2d|c4c6c4|usa|cow=d8b32a sp=d8b32a
+f-86f-35|f86|c9ccce|usa|sil=1 n=b5262c@.04 tail=b5262c band=.55,.6,1f3f8a
+f-89b|f89|8a8e90|usa|sil=1 rad=26282a
+f-89d|f89:d=1|7f8385|usa|sil=1 rad=26282a
+a_10a_early|a10|5a6a60,4c5a56,747a70|usagrey|shark=1
+av_8a|harrier|5f6a60,46523a/dcdcd4|usa|rad=8f9b9a
+b_52h|b52|565850|usagrey|
+f11f_1_late|f11|dfe0dc|usa|rad=6a777d top2=8a9aa0
+f4d_1|f4d|c9c9be/e6e6e0|usa|rad=26282a tail=c4402a
+f_106a_1972|f106|b4b6b4|usa|rad=26282a
+fj_4b_agm_12b|f86:fj=1|c4c4ba/e6e6e0|usa|band=.55,.62,b5262c num=6:1b1c1f:n
+a_6e_tram|a6|b9b9ae/e6e6e0|usa|rad=c9c9c4
+a_7k|a7:seats=2|565a42,464b36|usagrey|
+av_8b_na|av8b|4a4f55,3f444a|usagrey|
+f-4s|f4|8f979a,828a8e/a9b0b2|usagrey|rad=9aa1a4
+f-5a|f5|b2b7bb|usa|sil=1 band=.27,.37,e06a1f tail=e06a1f rad=3f4a4c
+f-5c|f5|a07a5c,56704c,46523a/c4c6c4|usa|rad=6a7a50
+f_14a_iriaf|f14|a5c0c8,7a9298/a9c0c8|ira|rad=9aa9ac
+f_14d|f14|858d92,757d83/98a1a7|usagrey|rad=8f979a num=105:4c555d:n
+f_16xl|f16xl|8f9599|usagrey|tail=c4302c rad=8f9599
+f_20a|f5:one=1|2f3f5c|usa|rad=26303f
+fa_18c_early|f18|7f888f,727b83/98a1a7|usagrey|rad=8f989e num=404:4c555d:n
+fa_18d_late|f18:seats=2|7f888f,727b83/98a1a7|usagrey|rad=8f989e num=01:4c555d:n
+db_lk|dblk|64753c/8aa9b5|ru|
+hp52_hampden_tbmk1_ussr_utk1|hampden|5e4e36,3f4a34/3a3a36|ru|
+i-153_m62_zhukovskiy|i153|c4c9cc|ru|sil=1
+i-15bis_krasnolutsky|i15bis|64753c/8ab4c4|ru|
+mbr-2|mbr2|4c5c32,2c342b/8aa9b5|ru|
+pby-5a_ussr|pby|3f4c58/9aa9b4|ru|
+po-2m|po2f|6a6048,4c5a3c/8ab4c4|ru|
+tandem_mai|tandem|4c5c44/8ab4c4|ru|
+tb_3_m17_32|tb3|4c5c44,40503c/8ab4c4|ru|
+hurricanemkii_ussr|hurricane|465240,5e4a35/8fb0c0|ru|sp=e6e6e0
+i-153p|i153|4f5a5a,46523f/98a9b0|ru|tail=c4402a
+i-16_type28|i16|5a7a2c/6a8a3a|ru|sp=e6e6e0
+i_180|i180|b5302a|ru|sp=b5302a
+i_29|i29|a81c28|ru|sp=a81c28
+il_2_m82|il2r|46563a,30382c/8ab4c4|ru|
+lagg-3-23|lagg3|66703c,3f4a34/8ab4c4|ru|sp=d8c02a
+lagg-3-34|lagg3|56603c,3a4232/8ab4c4|ru|sp=26282a
+lagg-3-4|lagg3|66705a,46523f/8ab4c4|ru|
+lagg-i-301|lagg3|6a1f1c|ru|sp=6a1f1c
+p-39k_1|p39|4c5246/8d9499|ru|sp=c4342c finr=c4342c
+p-40e_ussr|p40e|5a7050,4c6048/8ab4c4|ru|
+yak_1_litvyak|yak1|d0cec4,b9b9ae/8fb0c4|ru|sp=2b2d2a
+a_20g_30_ussr|a20g|5c6448/8d9a9a|ru|finr=c4342c
+b_25j_30_vvs_ussr|b25|3f4a3c/6a7a80|ru|
+il-2m_mstitel|il2|4c5c40,2f382c/8ab4c4|ru|sp=66763c
+il_8_1944|il8|5a6a4c,40503c/8ab4c4|ru|
+itp_m1|itp|4f6040,2c342b/8ab4c4|ru|sp=26282a
+p-39n_su|p39|464b44/8d9499|ru|sp=d0402a finr=c4342c
+p-39q_15|p39|464b44/8d9499|ru|sp=dfe3e0
+p-47d_ussr|p47d|4c5040/8d9499|ru|
+p-63a-5_ussr|p63|4c5040/8d9499|ru|sp=4c5040
+pe-2-205|pe2|66803f,50663a/8ab4c4|ru|sp=dfe3e0
+tis_ma|tis|5f6d76,46525c/8ab4c4|ru|
+tu-2_early|tu2|5c7a34/8ab4c4|ru|sp=b5262c
+yak-3_eremin|yak3|707880,565f68/98b4c4|ru|sp=5a6268
+yak-9m|yak9|3a4148,2c3238/8aa9b9|ru|sp=dfe3e0
+be_6|be6|66683f/7f98a0|ru|
+fw-190d-9_ussr|fw190d|5f6860,6f787a/a4b0b4|ru|pat=splinter sp=1f2022
+la-11|la11|b2b9be|ru|sil=1 sp=c4342c
+la-7_dolgushin|la5|5a6a74,46545e/8ab4c4|ru|n=b0302c@.2 sp=b0302c tail=e6e6e0
+p-63a-10_ussr|p63|4c5040/8d9499|ru|sp=b5262c finr=b5262c
+p-63c-5_ussr|p63|4c5040/8d9499|ru|sp=dfe3e0
+spitfire_ix_ussr|spit9|4c5a30,5a5f3a/9aa3aa|ru|sp=dfe3e0
+su-8|su8|56663a,46523a/8ab4c4|ru|
+su_6_single|su6|4c5c32/8ab4c4|ru|
+tu-1|tu1|7a8690/98b0bc|ru|
+yak-3_vk107|yak3|5f6d76,414b54/8ab4c4|ru|
+yak-3t|yak3|5f6d76,414b54/8ab4c4|ru|
+bi|bi|5c7a44,26302a/8ab4c4|ru|
+l_39za|l39|5e5434,4c4a30/8a8f80|cze|
+la_174|la174|b2b9be|ru|sil=1 finr=b5262c
+mig-15bis_ish|mig15|b2b9be|ru|sil=1
+su-11|su11e|aab0b4|ru|sil=1
+j_22m1a|j22|565a3c,484c36/8a9290|srb|
+mig-17|mig17|b2b9be|ru|sil=1
+mig-17_cuba|mig17|8fa998,7a9284/9ab8c4|cub|
+mig-19pt|mig19|b2b9be|ru|sil=1 n=3f9a4c@.06 rad=2f8a4f
+mig-21_f13|mig21:sp=0|b2b9be|ru|sil=1 rad=2f8a4f
+mig-21_pfm|mig21|c4b48a,6a7a4c,8a7a50/9ab8c4|ru|rad=2f8a4f sc=3
+mig-21_s|mig21|b2b9be|ru|sil=1 rad=2f8a4f num=23:c4342c:n band=.62,.65,c4342c
+su-7b|su7|b2b2aa|ru|sil=1 rad=2f7a4a
+su-7bkl|su7|b2b2aa|ru|sil=1 rad=2f7a4a
+su-7bmk|su7|c9ab7a,8a6a4c/a9b9c0|egy|rad=2f7a4a
+su_15tm|su15|b9b6ae|ru|rad=2f7a4a n=2f7a4a@.115 num=05:1b1c1f:m
+su_25|su25|5a644c,46523f,6e6450/8fb0c0|ru|
+su_25k|su25|5a644c,46523f,6e6450/8fb0c0|ru|
+tu_95m|tu95|bdbbb4|ru|sil=1 num=44:c4342c:n
+yak-28b|yak28|a5a2b0|ru|sil=1
+yak-30d|yak30|a5acb5|ru|sil=1
+yak-38|yak38|1f5f7a/2f6a4a|ru|rad=1f5f7a
+yak-38m|yak38|a9adab/98a9b0|ru|rad=a9adab
+yak_130_early|yak130|2f6a40,8a3f34,26302a|ru|sc=2
+mig_23ml|mig23|a9b0b4,9aa1a6/b4bcc0|ru|rad=c9ccce
+mig_25pd|mig25|a4a8a8|ru|rad=3a3f3c n=3a3f3c@.12
+su_22m4_iriaf|su17|7ab02a,1f2a1f,b06a2a/8fb0c4|ira|pat=digi px=.7 sc=2.4
+su_25_558arz|su25|b09a6a,56704f,3f6a5a/8fb0c0|blr|num=10:d2ab2c:n
+su_25t|su25:hump=1|6a5a5a,56645a/8fb0c0|ru|
+su_25tm|su25:hump=1|4a80c0,2f5f9a,6a9ad0/8fb4d4|ru|
+mig_29m2_egypt|mig29:seats=2|d09a3c,e0cfa4/e0cfa4|egy|rad=6a6e70
+su_30mk2v_venezuela|su27:seats=2|b9c0b8,98a59c/c4c9c4|ven|rad=dfe0dc

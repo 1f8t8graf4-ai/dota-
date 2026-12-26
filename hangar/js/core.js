@@ -17,7 +17,7 @@ X.pimg = function (p, big) { return big ? '<img src="img/b/' + p.id + '.webp" al
 var js = {};
 X.js = function (u) { return js[u] = js[u] || new Promise(function (ok, no) { var s = D.createElement('script'); s.src = u + '?' + V; s.onload = ok; s.onerror = function () { delete js[u]; no(new Error(u)); }; D.head.appendChild(s); }); };
 X.json = function (u) { return js[u] = js[u] || fetch(u + '?' + V).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }).catch(function (e) { delete js[u]; throw e; }); };
-X.three = function () { return X.js('js/three.min.js').then(function () { return X.js('js/v3d.js'); }).then(function () { return Promise.all([X.js('js/inside.js'), X.js('js/ord.js').then(function () { return X.js('data/ordspec.js'); })]); }); };
+X.three = function () { return X.js('js/three.min.js').then(function () { return X.js('js/v3d.js'); }).then(function () { return Promise.all([X.js('js/fit.js'), X.js('js/live.js')]); }).then(function () { return Promise.all([X.js('js/inside.js').then(function () { return X.js('js/sys.js'); }), X.js('js/ord.js').then(function () { return X.js('data/ordspec.js'); })]); }); };
 
 /* бегунок */
 X.seg = function (L, cur, cb, label) {
