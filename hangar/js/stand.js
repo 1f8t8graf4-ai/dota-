@@ -206,54 +206,5 @@ X.route('s', function (id, m) {
   return { t: N.n, off: function () { if (window.SND) SND.tone('stw', 0); B.off(); } };
 });
 
-/* ================= мотор ================= */
-var ETY = { tj: 'турбореактивный', ab: 'турбореактивный с форсажем', tf: 'двухконтурный', fa: 'двухконтурный с форсажем', tp: 'турбовинтовой', r9: 'звезда, один ряд', r14: 'двойная звезда', r18: 'двойная звезда, 18 цилиндров', r28: 'четыре ряда, 28 цилиндров', v12: 'V‑образный, 12 цилиндров', i12: 'перевёрнутый, 12 цилиндров', rk: 'ракетный', h24: '24 цилиндра буквой Н' };
-var STR = ['<b>Рабочий ход.</b> Искра, огонь, газ толкает поршень вниз. Только этот такт и крутит винт.', '<b>Выпуск.</b> Поршень идёт вверх и выталкивает дым в патрубок.', '<b>Впуск.</b> Поршень идёт вниз и засасывает воздух с бензином.', '<b>Сжатие.</b> Поршень идёт вверх. Смесь становится плотной и горячей, сейчас рванёт.'], SC = ['#ff8a3a', '#a79c95', '#5fb4ff', '#a590ff'], SN = ['Ход', 'Выпуск', 'Впуск', 'Сжатие'];
-X.route('e', function (k, m) {
-  var e = EN.filter(function (q) { return q[0] === k; })[0]; if (!e) { location.hash = '#planes'; return; }
-  var L = K.withEng(k), ty = e[5], jet = /^(tj|ab|tf|fa)$/.test(ty), pis = /^(r\d+|v12|i12|h24)$/.test(ty), rk = ty === 'rk', hasAb = /^(ab|fa)$/.test(ty), GM = hasAb ? .84 : 1, S = { on: true, n: 0, f: 0, ab: 0, g: 0, t0: 0, slow: false, snd: false, pk: 0 }, run = null, B, st0 = 0;
-  B = bench(m, { title: e[2], sub: e[3] + ', ' + e[4], alt: 'Двигатель ' + e[2], ar: .95, load: function () {
-    return Promise.resolve({ up: innerWidth < 1200 ? 90 : 20, opt: { flat: 0, make: INS.engine(ty, e[6], e[7]), spots: null, side: 0, az: .95, el: .20, pad: 1.4, drop: .12, onpick: function (s) { if (s) { S.pk = 9; B.tell('<b>' + s.t + '.</b> ' + s.d, ''); } else S.pk = 0; } },
-      start: function (api) { run = api.made.run; st0 = performance.now() / 1000; if (pis) { bw.hidden = false; } var base = api.made.tick; api._tick = base; },
-      tick: function (dt, t) {
-        var id = pis ? .26 : .30, tn = S.on ? id + (1 - id) * Math.min(1, S.g / GM) : 0, ta = S.on && hasAb && S.g > GM + .01 && S.n > .93 ? (S.g - GM) / (1 - GM) * .5 + .5 : 0;
-        if (rk) { S.n = S.on ? 1 : 0; S.f += ((S.on ? .4 + .6 * S.g : 0) - S.f) * (1 - Math.exp(-dt * 4)); }
-        else { if (S.on && S.n < .13) { S.n += dt * (pis ? .16 : .075); S.f += (0 - S.f) * (1 - Math.exp(-dt * 6)); } else { var v = (tn - S.n) * (pis ? 1.9 : S.on ? .85 : .42); S.n += cl(v, -.5, pis ? .7 : .24) * dt; S.f += ((S.on ? .32 + .68 * Math.max(0, (S.n - id) / (1 - id)) + (tn - S.n > .04 ? .18 : 0) : 0) - S.f) * (1 - Math.exp(-dt * 3)); } }
-        S.ab += (ta - S.ab) * (1 - Math.exp(-dt * 3.4)); run.n = S.n; run.f = cl(S.f, 0, 1.15); run.ab = S.ab; run.slow = S.slow ? .055 : 1; B.api._tick(dt, t);
-        if (S.snd && window.SND) { SND.set('jet', jet ? .10 + .55 * S.n * (S.n > .05 ? 1 : 0) : 0, .55 + .6 * S.n); SND.set('ab', S.ab > .05 ? .7 * S.ab : 0, 1); }
-        if (S.pk > 0) { S.pk -= dt; return; } B.tell(txt(), S.on ? S.ab > .1 ? 'y' : '' : '');
-      }, screen: function (c, W, H) { dials(c, W, H); } });
-  } });
-  function txt() {
-    if (S.slow && pis) return STR[run.k || 0]; if (rk) return S.on ? 'Кислота и керосин встречаются в камере и вспыхивают сами. Воздух не нужен, поэтому тянет на любой высоте.' : 'Заглох. Тяги нет совсем, дальше самолёт просто планирует.';
-    if (!S.on) return S.n > .03 ? 'Топливо перекрыли. Огонь погас, а ротор ещё долго крутится сам.' : 'Стоит. Нажми «Завести».';
-    if (S.n < .13) return pis ? 'Стартёр проворачивает вал. Огня ещё нет.' : 'Стартёр раскручивает компрессор. Огня ещё нет, только воздух.';
-    if (S.n < (pis ? .22 : .26)) return pis ? 'Первые вспышки. Схватил и крутится сам.' : 'Дали керосин и искру. Горячий газ ударил в турбину, и она сама потянула компрессор.';
-    if (S.ab > .1) return 'Форсаж. Керосин льют ещё и за турбину, прямо в струю. Створки сопла разошлись. Тяги в полтора раза больше, топливо уходит втрое быстрее.';
-    var tg = S.g / GM; if (hasAb && S.g > GM + .01) return 'Сейчас загорится форсаж, мотор набирает полные обороты.'; if (tg < .04) return pis ? 'Холостой ход. Прибавь газ.' : 'Малый газ: мотор держит сам себя, тяги почти нет. Прибавь.';
-    if (tg - (S.n - .3) / .7 > .08) return pis ? 'Больше смеси, вспышки сильнее, вал быстрее.' : 'Керосина стало больше, а ротор тяжёлый и догоняет не сразу. Поэтому газ убирают и дают заранее.';
-    return tg > .95 ? (pis ? 'Полный газ. Долго так нельзя: закипит вода и масло.' : hasAb ? 'Максимум без форсажа. Веди дальше вправо.' : 'Полная тяга. Форсажа у него нет.') : pis ? 'Нагнетатель сзади вгоняет в цилиндры больше воздуха, чем они могут вдохнуть сами.' : ty === 'tf' || ty === 'fa' ? 'Голубой поток идёт мимо огня, оранжевый через камеру. Сзади они смешиваются, и струя выходит прохладнее.' : 'Голубое — холодный воздух, оранжевое — горячий газ. Турбина сзади крутит компрессор спереди.';
-  }
-  function dials(c, W, H) {
-    var u = W / 260, cx = W / 2, cy = H * .40, R = W * .335, i, a0 = PI * .75, a1 = PI * 2.25, n = cl(S.n, 0, 1.05), hot = S.f; c.lineCap = 'round';
-    c.beginPath(); c.arc(cx, cy, R, a0, a1); c.lineWidth = 9 * u; c.strokeStyle = 'rgba(255,255,255,.10)'; c.stroke(); c.beginPath(); c.arc(cx, cy, R, a0, a0 + (a1 - a0) * Math.max(.002, n / 1.1)); c.strokeStyle = S.ab > .1 ? '#ffb340' : '#e9f2ec'; c.stroke();
-    for (i = 0; i <= 11; i++) { var a = a0 + (a1 - a0) * i / 11; c.beginPath(); c.moveTo(cx + Math.cos(a) * R * .84, cy + Math.sin(a) * R * .84); c.lineTo(cx + Math.cos(a) * R * .76, cy + Math.sin(a) * R * .76); c.lineWidth = 2 * u; c.strokeStyle = i > 9 ? '#ff7a5c' : 'rgba(255,255,255,.4)'; c.stroke(); }
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.font = '800 ' + 46 * u + 'px "Roboto Condensed",sans-serif'; c.fillText(Math.round(n * 100) + ' %', cx, cy - 2 * u); c.fillStyle = 'rgba(255,255,255,.62)'; c.font = '500 ' + 14 * u + 'px "Fira Sans",sans-serif'; c.fillText('обороты', cx, cy + 30 * u);
-    var thr = rk ? S.f : Math.pow(cl((S.n - .28) / .72, 0, 1), 1.7) * (hasAb ? .66 + .34 * S.ab : 1), bar = function (y, l, v, g) { c.textAlign = 'left'; c.fillStyle = 'rgba(255,255,255,.72)'; c.font = '500 ' + 14.5 * u + 'px "Fira Sans",sans-serif'; c.fillText(l, 20 * u, y); c.beginPath(); c.moveTo(74 * u, y); c.lineTo(W - 24 * u, y); c.lineWidth = 8 * u; c.strokeStyle = 'rgba(255,255,255,.10)'; c.stroke(); if (v > .01) { c.beginPath(); c.moveTo(74 * u, y); c.lineTo(74 * u + (W - 98 * u) * cl(v, 0, 1), y); c.strokeStyle = g; c.stroke(); } };
-    if (S.slow && pis) { SN.forEach(function (s, i) { var q = [1, 3, 0, 2][i], x = 36 * u + q * (W - 72 * u) / 3, on = (run.k || 0) === i; c.beginPath(); c.arc(x, H * .80, (on ? 9 : 6) * u, 0, 7); c.fillStyle = on ? SC[i] : 'rgba(255,255,255,.16)'; c.fill(); c.textAlign = 'center'; c.fillStyle = on ? '#fff' : 'rgba(255,255,255,.5)'; c.font = '500 ' + 12.5 * u + 'px "Fira Sans",sans-serif'; c.fillText(s, x, H * .90); }); }
-    else { bar(H * .80, pis || ty === 'tp' ? 'Сила' : 'Тяга', thr, '#a6f5c0'); var lg = c.createLinearGradient(74 * u, 0, W - 24 * u, 0); lg.addColorStop(0, '#5fb4ff'); lg.addColorStop(.5, '#ffb340'); lg.addColorStop(1, '#ff5a3c'); bar(H * .91, 'Жар', cl(hot * .8 + S.ab * .2, 0, 1), lg); }
-  }
-  var r1 = B.row(), sl = X.el('<label class="gaz" style="--v:0%"><span>Газ</span><input class="sld" type="range" min="0" max="100" value="0" aria-label="Газ"><span>' + (hasAb ? 'Форсаж' : 'Полный') + '</span></label>'), inp = $('input', sl); if (hasAb) sl.style.setProperty('--ab', GM * 100 + '%');
-  var b1 = X.el('<button type="button" class="btn a sml">Заглушить</button>'), bw = X.el('<button type="button" class="btn o sml" aria-pressed="false" hidden>Показать такты</button>'), be = X.el('<button type="button" class="btn o sml" aria-pressed="false">По частям</button>'), bs = jet ? X.el('<button type="button" class="btn o sml" aria-pressed="false">Звук</button>') : null; r1.appendChild(sl); var r2 = B.row(); r2.appendChild(b1); r2.appendChild(bw); r2.appendChild(be); if (bs) r2.appendChild(bs);
-  inp.oninput = function () { S.g = inp.value / 100; sl.style.setProperty('--v', inp.value + '%'); S.pk = 0; if (!S.on && S.g > .02) tog(); }; function tog() { S.on = !S.on; S.pk = 0; b1.textContent = S.on ? 'Заглушить' : 'Завести'; if (!S.on) { S.g = 0; inp.value = 0; sl.style.setProperty('--v', '0%'); } } b1.onclick = tog;
-  bw.onclick = function () { S.slow = !S.slow; S.pk = 0; bw.setAttribute('aria-pressed', S.slow); bw.textContent = S.slow ? 'Обычная скорость' : 'Показать такты'; if (B.api) { if (S.slow) B.api.focus('pis', .6); else B.api.focus(null); } };
-  be.onclick = function () { if (!B.api) return; var x = B.api.modeName !== 'explode'; B.api.mode(x ? 'explode' : 'paint'); be.setAttribute('aria-pressed', x); be.textContent = x ? 'Собрать' : 'По частям'; };
-  if (bs) bs.onclick = function () { S.snd = !S.snd; bs.setAttribute('aria-pressed', S.snd); bs.textContent = S.snd ? 'Без звука' : 'Звук'; X.js('js/snd.js').then(function () { SND.boot(); if (!S.snd) SND.quiet(); }); };
-  var by = e[3].split(',')[0].split(' и ')[0], oth = EN.filter(function (q) { return q !== e && q[3].indexOf(by) === 0; });
-  m.appendChild(X.el('<section class="sec"><div class="wrap"><div class="who"><div data-t class="rv"><p class="big">' + e[9] + '</p></div><dl class="fx rv" style="--i:1"><div><dt>Что за тип</dt><dd>' + ETY[ty] + '</dd></div><div><dt>' + (jet ? 'Тяга' : 'Сила') + '</dt><dd>' + e[8] + '</dd></div><div><dt>Первый</dt><dd>' + e[4] + '</dd></div><div><dt>Кто сделал</dt><dd>' + e[3] + '</dd></div></dl></div></div></section>'));
-  if (oth.length) m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><h2 class="rv">Ещё моторы ' + by + '</h2><ul class="mls rv">' + oth.map(function (q) { return '<li><a href="#e/' + q[0] + '"><strong>' + q[2] + '</strong><span>' + q[4] + ', ' + ETY[q[5]] + '</span></a></li>'; }).join('') + '</ul></div></section>'));
-  if (L.length) m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><h2 class="rv">Кто на нём летает</h2><div class="gp">' + L.map(X.cp).join('') + '</div></div></section>'));
-  return { t: e[2], off: function () { if (window.SND) SND.quiet(); B.off(); } };
-});
 X.STAND = { bench: bench, mini: mini, land: land, beam: beam, aim: aim, pole: pole, ring: ring, rings: rings, echo: echo, sit: sit, foe: foe, line: line, init: function () { T = window.THREE; } };
 })();
