@@ -91,6 +91,11 @@ def main():
             buf += b
     flush()
 
+    # номера версий в адресах тут не нужны: у артефакта каждая версия и так своя
+    c = open(O + 'js/core.js', encoding='utf-8').read()
+    assert c.count("u + '?' + V") == 2
+    open(O + 'js/core.js', 'w', encoding='utf-8').write(c.replace("u + '?' + V", 'u'))
+
     lost = [os.path.join(r, f)[len(S):] for d in ('img', 'm') for r, _, fs in os.walk(S + d) for f in fs]
     lost = [f for f in lost if f not in IX and not os.path.exists(O + f)]
     assert not lost, lost[:10]

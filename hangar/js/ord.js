@@ -122,7 +122,7 @@ var NOSE={ // нос: доли радиуса и длина в радиусах
  g:function(l){return arc(l||1);}, bl:function(l){return arc(l||1);}, og:function(l){var q=[],i,n=14;for(i=0;i<=n;i++){var t=i/n;q.push([t*l,Math.sqrt(1-Math.pow(1-t,1.9))*.985+.015*t]);}q[0][1]=.02;return q;}, co:function(l){return [[0,.03],[l*.04,.09],[l,1]];}, fl:function(l){return [[0,.0],[0,.72],[l*.5,.92],[l,1]];}, sp:function(l){return [[0,.03],[l*.5,.06],[l*.52,.2],[l,1]];}, fu:function(l){return [[0,.10],[l*.10,.13],[l*.16,.20],[l*.17,.24],[l*.36,.55],[l*.62,.84],[l,1]];}, tr:function(l){return [[0,.55],[l*.12,.78],[l*.5,.95],[l,1]];}, st:function(l){return [[0,.46],[l*.55,.46],[l*.56,.62],[l,1]];} };
 function arc(l){var q=[],i,n=12;for(i=0;i<=n;i++){var a=i/n*PI/2;q.push([l*(1-Math.cos(a)),Math.sin(a)]);}return q;}
 /* ---------- сборка ---------- */
-function make(a,o){ o=o||{}; return function(U){ var sp=ORD.spec(a),L=sp.L,D=sp.D,R=D/2,G=new T.Group(),IN=new T.Group(),mats=[],tk=[],spots=[],P=[],i,k; if(sp.torp)return torp(sp,U); if(sp.gun)return GUN.make(sp,U);
+function make(a,o){ o=o||{}; return function(U){ var sp=ORD.spec(a),L=sp.L,D=sp.D,R=D/2,G=new T.Group(),IN=new T.Group(),mats=[],tk=[],spots=[],P=[],i,k; if(sp.torp)return torp(sp,U); if(sp.loo)return loo(sp,U); if(sp.gun)return GUN.make(sp,U);
   TH=sp.plus?.78:PI/2; HA=.72; U.uPrim.value.set(sp.prim||0xb8bcae); U.uBx.value.set(-1e4,1e4,0,0);
   // профиль
   var ns=NOSE[sp.n[0]](sp.n[1]*(sp.nr||1)),nr=R*(sp.nr||1),nl=ns[ns.length-1][0]*R; ns.forEach(function(q){P.push([q[0]*R,q[1]*nr]);}); (sp.b||[]).forEach(function(q){P.push([q[0]*L,q[1]*R]);}); if(P[P.length-1][0]<L-1e-4)P.push([L,P[P.length-1][1]]);
@@ -175,5 +175,41 @@ function torp(sp,U){ var L=sp.L,D=sp.D,R=D/2,G=new T.Group(),IN=new T.Group(),ma
   for(i=0;i<4;i++){var f=new T.Mesh(fin(.80*L,.12*L,.05*L,R*.75,.07*L,R*.75,.01,i*PI/2),mk({color:0x6b7278,roughness:.4,metalness:.5,side:T.DoubleSide},6,0));f.userData={part:6,ex:[off(5),up+Math.cos(i*PI/2)*D*.6,Math.sin(i*PI/2)*D*.6]};G.add(f);}
   X.forEach(function(s,i){var g=S[s[0]](s[1]*L,s[2]*L,R*.93,{th:.05},tk);g.userData.ex=[off(i),-D*.5,0];IN.add(g);});
   return {skin:G,inner:IN,mats:mats,center:[L/2,0,0],xh:D*4,cut:[0,.9*L,TH,HA],tick:function(dt,t){tk.forEach(function(f){f(dt,t);});},spots:X.map(function(s,i){var t=TX[s[0]];return {k:s[0]+i,part:i+1,raw:1,at:[(s[1]+s[2]/2)*L,0,R],t:t[0],d:t[1],ex:[off(i),-D*.5,0],c:s[0]};}),sp:sp}; }
+/* тот самый унитаз с «Мидуэя»: в файлах игры модель так и называется, unitaz. Ось x от взрывателя к хвосту, y вверх */
+function loo(sp,U){ var G=new T.Group(),IN=new T.Group(),mats=[],cx=.215,ax=1.28,az=.98,i,g,ex,V2=function(q){return new T.Vector2(q[0],q[1]);},V3=function(q){return new T.Vector3(q[0],q[1],q[2]);},
+    W={color:0xf4f3ee,roughness:.13,metalness:0,envMapIntensity:1.15},ST={color:0x8d959b,roughness:.38,metalness:.85},BR={color:0xc29a45,roughness:.3,metalness:.9},OLV={color:0x6d7552,roughness:.5,metalness:.25},
+    add=function(g,p,q,ex,cut){var m=V3D.gm(Object.assign({side:T.DoubleSide},p),q,U,cut),o=new T.Mesh(g,m);mats.push(m);o.userData={part:q,ex:ex};G.add(o);return o;},
+    oval=function(P,n){var c=new T.SplineCurve(P.map(V2)).getPoints(n),g=new T.LatheGeometry(c,72);g.scale(ax,1,az);g.translate(cx,0,0);return g;},
+    slab=function(sh,d,b,x,y,z,up){var g=new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:4,curveSegments:40});g.translate(0,0,-d/2);if(up)g.rotateX(-PI/2);g.translate(x,y,z);return g;},
+    poly=function(P){var s=new T.Shape();P.forEach(function(q,i){s[i?'lineTo':'moveTo'](q[0],q[1]);});s.closePath();return s;};
+  TH=PI/2;HA=.72;U.uPrim.value.set(0xe9e7df);
+  // чаша: наружу, через край и внутрь
+  add(oval([[.100,-.048],[.126,-.008],[.156,.046],[.176,.104],[.183,.148],[.180,.170],[.166,.181],[.153,.172],[.147,.140],[.128,.082],[.088,.012],[.056,-.026],[.030,-.040],[0,-.043]],90),W,1,[0,0,0],1);
+  // нога и задняя полка
+  add(oval([[.103,-.044],[.089,-.082],[.086,-.118],[.100,-.156],[.121,-.180],[.127,-.192],[.120,-.198],[0,-.198]],40),W,1,[0,-.09,0],1);
+  add(slab(poly([[.315,-.186],[.490,-.186],[.490,.160],[.352,.160],[.352,.075],[.330,.0],[.300,-.075]]),.150,.012,0,0,0),W,1,[.14,-.05,0],1);
+  // сиденье
+  var se=new T.Shape(),ho=new T.Path(); se.absellipse(0,0,.184*ax,.184*az,0,PI*2,false,0); ho.absellipse(-.012,0,.122*ax,.112*az,0,PI*2,true,0); se.holes.push(ho); add(slab(se,.010,.006,cx,.196,0,1),{color:0x7a4a28,roughness:.42,metalness:0},2,[0,.11,0],0);
+  [-.07,.07].forEach(function(z){g=new T.CylinderGeometry(.013,.013,.05,18);g.rotateX(PI/2);g.translate(.452,.204,z);add(g,ST,2,[0,.11,0],0);});
+  // взрыватель с вертушкой
+  ex=[-.24,0,0]; g=cyl(.036,.036,.012,32);g.translate(-.032,.095,0);add(g,ST,3,ex,0); g=cyl(.017,.026,.052,28);g.translate(-.084,.095,0);add(g,BR,3,ex,0); g=cyl(.004,.013,.022,20);g.translate(-.112,.095,0);add(g,BR,3,ex,0);
+  for(i=0;i<4;i++){g=new T.BoxGeometry(.004,.044,.020);g.translate(0,.030,0);g.rotateY(.6);g.rotateX(i*PI/2+.4);g.translate(-.093,.095,0);add(g,BR,3,ex,0);}
+  // хвост: труба и четыре пера
+  ex=[.30,0,0]; g=cyl(.030,.030,.205,30);g.translate(.485,.045,0);add(g,ST,4,ex,0); g=cyl(.052,.052,.012,36);g.translate(.500,.045,0);add(g,ST,4,ex,0);
+  for(i=0;i<4;i++){var a=PI/4+i*PI/2;g=fin(.560,.125,.095,.115,.035,.030,.004,a);g.translate(0,.045,0);add(g,OLV,4,[.30+.05,Math.cos(a)*.08,Math.sin(a)*.08],0);}
+  g=new T.CylinderGeometry(.118,.118,.050,48,1,true);g.rotateZ(PI/2);g.translate(.655,.045,0);add(g,OLV,4,[.42,0,0],0);
+  // рама, за которую он висел
+  ex=[0,.17,0]; g=new T.BoxGeometry(.470,.022,.046);g.translate(.225,.262,0);add(g,ST,5,ex,0);
+  [.010,.440].forEach(function(x){g=new T.BoxGeometry(.022,.150,.046);g.translate(x,.180,0);add(g,ST,5,ex,0);}); [.150,.300].forEach(function(x){g=new T.TorusGeometry(.018,.006,10,26);g.translate(x,.285,0);add(g,{color:0x30353a,roughness:.4,metalness:.85},5,ex,0);});
+  // нутро
+  var wm=new T.MeshStandardMaterial({color:0x4f9fd0,roughness:.05,metalness:.1,transparent:true,opacity:.8,side:T.DoubleSide}),pm=new T.MeshStandardMaterial({color:0xb7c6cc,roughness:.3,metalness:.05}),w=new T.Group(),q=new T.Group(),h=new T.Group();
+  g=new T.LatheGeometry([[0,-.040],[.030,-.038],[.054,-.025],[.080,.004],[.080,.006],[0,.006]].map(V2),56);g.scale(ax,1,az);g.translate(cx,0,0);w.add(me(g,wm)); w.userData.ex=[0,.04,0];
+  w.add(me(new T.TubeGeometry(new T.CatmullRomCurve3([[.215,-.036,0],[.245,-.082,0],[.300,-.092,0],[.338,-.050,0],[.352,.006,0]].map(V3)),50,.024,18),wm));
+  q.add(me(new T.TubeGeometry(new T.CatmullRomCurve3([[.205,-.030,0],[.238,-.084,0],[.302,-.098,0],[.342,-.052,0],[.366,.030,0],[.404,.044,0],[.424,-.010,0],[.420,-.100,0],[.420,-.190,0]].map(V3)),90,.033,22),pm)); q.children[0].material.transparent=true;pm.opacity=.55; q.userData.ex=[.30,-.20,0];
+  h.add(me(cyl(.032,.032,.120,30),'he',[.160,-.150,0]),me(cyl(.034,.034,.010,30),'st',[.152,-.150,0]),me(cyl(.034,.034,.010,30),'st',[.278,-.150,0]),me(cyl(.009,.009,.022,14),'rd',[.131,-.150,0])); h.userData.ex=[-.22,-.14,0];
+  IN.add(w,q,h);
+  var S_=[['cup',1,[.06,.085,.150],'Чаша','Корабельный фаянс. Унитаз был уже списанный, его собирались выбросить за борт.',[0,0,0]],['seat',2,[.300,.206,.135],'Сиденье','Аэродинамике не помогает.',[0,.11,0]],['fuze',3,[-.084,.095,.026],'Взрыватель','Моряки приделали в нос взрыватель, как у обычной бомбы.',[-.24,0,0]],['tail',4,[.655,.045,.118],'Хвост','Четыре пера в кольце, чтобы летел чашей вперёд.',[.42,0,0]],['rack',5,[.225,.262,.023],'Рама','За неё он висел под правым крылом. С мостика успели спросить по радио, что это там такое.',[0,.17,0]],
+    ['trap',1,[.372,.020,.034],'Сифон','Колено, в котором стоит вода. Поэтому из трубы не пахнет. В бою бесполезно.',[.30,-.20,0]],['tnt',1,[.220,-.150,.034],'Заряд','Игра положила в него килограмм тротила. Танк от такого не сломается, а обидно будет.',[-.22,-.14,0]]];
+  return {skin:G,inner:IN,mats:mats,center:[.30,.035,0],xh:1.04,cut:[-1,1,TH,1.12],spots:S_.map(function(s){return {k:s[0],part:s[1],raw:1,at:s[2],t:s[3],d:s[4],ex:s[5],c:'loo'};}),sp:sp}; }
 window.ORD={make:make,S:S,TX:TX,solid:solid,tube:tube,grain:grain,me:me,cyl:cyl,fin:fin,merge:merge,shell:shell,board:board,mat:M_,spec:null,setCut:function(a,b){TH=a;HA=b;}};
 })();

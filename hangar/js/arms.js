@@ -33,7 +33,7 @@ X.route('arms', function (a, m) {
 /* шкала дальностей: где берёт танк, где точку, откуда бить */
 function scale(a) {
   var k = a.k, L = [], mx, from = K.from(a), r = [];
-  if (/^(agt|agi|gbt)$/.test(k)) { if (a.see) L.push([a.see, 'Танк', 'здесь она цепляется за саму машину', 'ac']); if (a.sur > a.see) L.push([a.sur, 'Точка на земле', 'здесь запоминает место, но не танк', 'te']); }
+  if (/^(agt|agi|gbt)$/.test(k)) { if (a.see) L.push([a.see, 'Танк или зенитка', 'цепляется за саму машину, даже если та едет', 'ac']); if (a.sur > a.see) L.push([a.sur, 'Точка на земле', 'запоминает место: база или тот, кто стоит', 'te']); }
   else if (k === 'ash') { if (a.see) L.push([a.see, 'Свой радар', 'включает его на последних километрах', 'ac']); }
   else if (/^(agl|gbl)$/.test(k)) { if (a.see) L.push([a.see, 'Видит лазер', 'с этого расстояния ловит пятно', 'ac']); }
   else if (k === 'arm') { if (a.see) L.push([Math.min(a.see, a.d / 1000), 'Слышит радар', '', 'ac']); }
@@ -50,7 +50,7 @@ var RT = { ir: 'С какого расстояния видит', sarh: 'Как 
 /* числа */
 function facts(a, F) {
   var k = a.k, L = [];
-  if (F) L.push(['Кто сделал', F[2]], ['Год', F[3]]);
+  if (F) L.push(['Кто сделал', F[2]], typeof F[3] === 'number' ? ['Первая такая', F[3] + ' год'] : ['Год', F[3]]);
   L.push(['Вес', a.m ? nf(a.m, 0) + ' кг' : ''], ['Размер', a.L ? nf(a.L, 2) + ' м, калибр ' + nf(a.C, 0) + ' мм' : a.C ? 'калибр ' + nf(a.C, 0) + ' мм' : '']);
   if (a.e && k !== 'np' && k !== 'cl') L.push(['Взрывчатка', nf(a.e) + ' кг']); if (k === 'np') L.push(['Огнесмесь', nf(a.e || a.m, 0) + ' кг']);
   if (a.pen >= 60) L.push(['Пробивает', nf(a.pen, 0) + ' мм']); if (a.V) L.push(['Скорость', nf(a.V) + ' Маха']); if (a.G) L.push(['Поворот', nf(a.G, 0) + 'g']);
@@ -65,7 +65,7 @@ X.route('w', function (id, m) {
   if (id.indexOf('g:') === 0) return gunPage(id.slice(2), m);
   var i = +id, a = K.A[i]; if (!a) { location.hash = '#arms'; return; }
   var g = AGOF(a.k), F = AFOF(a), U = K.P.filter(function (p) { return p.w.some(function (w) { return w[0] === i; }); }).sort(function (x, y) { return (y.prem - x.prem) || (y.g || y.h) - (x.g || x.h); }), sib = K.A.map(function (q, j) { return { i: j, a: q }; }).filter(function (q) { return q.i !== i && q.a.k === a.k; }).sort(function (x, y) { return Math.abs(val(x.a) - val(a)) - Math.abs(val(y.a) - val(a)); }), seen = {}, near3 = sib.filter(function (q) { var f = AFOF(q.a), z = f && f[2] + f[3]; if (seen[z]) return false; seen[z] = 1; return true; }).slice(0, 3);
-  var st = X.stage(m, { title: esc(K.nb(a.n)), alt: a.n, sub: g[2] + (F ? ', ' + F[2] + ', ' + F[3] : ''), part: function (k, s) { return [s.t, '<p>' + (s.d || '') + '</p>', '']; }, modes: [['paint', 'Краска'], ['ink', 'Чертёж'], ['cut', 'Вырез'], ['xray', 'Рентген'], ['explode', 'По частям']],
+  var st = X.stage(m, { title: esc(K.nb(a.n)), alt: a.n, sub: [g[2], F && F[2], F && typeof F[3] === 'string' ? F[3] : ''].filter(Boolean).join(', '), part: function (k, s) { return [s.t, '<p>' + (s.d || '') + '</p>', '']; }, modes: [['paint', 'Краска'], ['ink', 'Чертёж'], ['cut', 'Вырез'], ['xray', 'Рентген'], ['explode', 'По частям']],
     make: function (el, o) { return X.three().then(function () { if (!el.isConnected) return null; return V3D.mount(el, { make: ORD.make(a), onpick: o.onpick, top: o.top, bot: o.bot, side: X.edge(), az: 1.05, el: .22, pad: 1.4 }); }); }, start: 'cut' });
   var sc = scale(a), n = near(a);
   m.appendChild(X.el('<section class="sec"><div class="wrap"><div class="who"><div class="rv" data-t><p class="big">' + (F ? F[4] : g[4]) + '</p>' + (n ? '<p>' + n + '</p>' : '') + (a.bd && /^(np|bm)$/.test(a.k) ? '<p>По базе бьёт на ' + nf(a.bd, 2) + ' т, если считать в тротиле. База на высоких рангах держит примерно три с половиной' + (a.k === 'np' ? ': огонь для баз лучшее, что есть' : '') + '.</p>' : '') + '</div><dl class="fx rv" style="--i:1">' + facts(a, F).map(function (q) { return '<div><dt>' + q[0] + '</dt><dd>' + q[1] + '</dd></div>'; }).join('') + '</dl></div></div></section>'));
