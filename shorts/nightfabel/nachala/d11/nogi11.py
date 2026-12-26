@@ -80,8 +80,8 @@ def tufla(g, M, m=TUFM, pod=PODM, l=0.285, shnur=None):
     n = 30
     s = np.linspace(0, 1, n)
     R = np.stack([(sm(W_, s) + 0.005), S_y(s) * 1.012], 1)
-    P = np.vstack([R, (R * [-1, 1])[::-1]])
-    g.prism([tuple(p) for p in P[::-1]], 0.006, 0.024, pod, (np.eye(4) if M is None else M))
+    P = np.vstack([R, (R * [-1, 1])[::-1]]) * [1, -1]
+    g.prism([tuple(p) for p in P], 0.006, 0.024, pod, (np.eye(4) if M is None else M) @ R_("x", 90))  # подошва лежит: контур в x–y, толщина по z
     g.box((0, 0.048, 0.010), (0.062, 0.062, 0.020), pod, M, ch=0.003)
     c = shnur or mat2("c8b0a0", "8c7468", "3c2c34", "100a10", "ffffff", "9c8088", hard=0, line=0.2)
     for i in range(4):  # шнурки
