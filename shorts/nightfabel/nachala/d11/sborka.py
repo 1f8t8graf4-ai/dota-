@@ -1,5 +1,6 @@
 """Склейка ролика из кусков: KUSKI=папка python sborka.py выход.mp4 звук.wav  (или «план» вместо выхода).
-Куски идут по порядку K; пересчитанные места — в Z или в ZAM="[(имя, начало, сдвиг)]", они перекрывают прежние кадры.
+Куски идут по порядку K; пересчитанные места — в Z или в ZAM="[(имя, начало, сдвиг)]", они перекрывают прежние кадры
+(вместо секунды можно номер кадра ролика: ("i2", 1401, "кадр")).
 С голосом (KARTA=karta.json) место куска берётся из карты времени, сдвиг не нужен."""
 import sys, subprocess, math, os, json, cv2, numpy as np
 V = os.environ.get("KUSKI", "kuski") + "/"
@@ -9,7 +10,7 @@ K = [("a", 0, 4.15, 0), ("b", 4.15, 12.54, 0), ("c", 12.54, 19.635, 0), ("d", 19
      ("q", 112.26, 117.68, 26.045), ("r", 117.68, 121.88, 26.045), ("s", 121.88, 127.30, 26.045), ("t", 127.30, 133.86, 26.045), ("u", 159.54, 162.93, 51.725)]
 Z = eval(os.environ.get("ZAM", "[]"))
 KT = json.load(open(os.environ["KARTA"]))["t"] if os.environ.get("KARTA") else None
-n0 = lambda a, s: next(i for i, t in enumerate(KT) if t >= a - 0.02) if KT else math.ceil((a - s) / T * 30 - 1e-6)
+n0 = lambda a, s: a if s == "кадр" else next(i for i, t in enumerate(KT) if t >= a - 0.02) if KT else math.ceil((a - s) / T * 30 - 1e-6)
 def cnt(f):
     c = cv2.VideoCapture(V + f + ".mp4"); return int(c.get(cv2.CAP_PROP_FRAME_COUNT))
 kto = {}

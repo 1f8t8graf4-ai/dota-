@@ -5,6 +5,7 @@ from okno import Layer
 from go import Near
 from lyudi11 import *
 from t04p import OCH, ochki_na_lice, PETLYA
+from ploskiy import proj
 from kab11 import DZ, DOMA, PX, PY, PWD, PHT
 
 T3 = at("а шеф") - 0.05
@@ -57,7 +58,8 @@ def shef1(t, v):
     p = seated(kto("shef"), z=0.415, foot=0.30, lean=-4 + 9 * d + 7 * g + br, tw=6 - 6 * d)
     w = io_(t, T3 + 0.05, T3 + 0.55)
     p.look(own(KM, vlerp((-0.9, -1.2, 1.0), (0.03, -2.4, 1.22), w)), 0.92, roll=0)
-    p.arm("R", own(KM, (fp[0] - 0.01, fp[1] + 0.155, DZ + 0.060)), el=(1, -0.45, -0.1), hand="flat", dir_=(-0.20, 1, -0.16), palm=(0, 0.05, -1))
+    uh = io_(t, T4 - 0.42, T4 - 0.05)  # договор отдан: обе руки уходят к себе, к склейке их в кадре уже нет
+    p.arm("R", own(KM, vlerp((fp[0] - 0.01, fp[1] + 0.155, DZ + 0.060), (-0.26, -0.40, DZ + 0.060), uh)), el=(1, -0.45, -0.1), hand="flat", dir_=(-0.20, 1, -0.16), palm=(0, 0.05, -1))
     on = at("на пенсию")
     P = dict(
         bare=1, puzo=1.8, sheya1=1, dx=mix(-0.9, 0.0, w) + 0.5 * a - 0.5 * d, look=mix(-0.55, 0.0, w) + 0.30 * gorb(t, on - 0.05, on + 0.45), lookY=-0.18 * gorb(t, on - 0.05, on + 0.45),
@@ -73,7 +75,7 @@ def shef1(t, v):
         A = mezhdu(A0, LEZH, io_(t, OFF[0] + 0.1, DN[1] - 0.04))
         c0 = A0[:3, 3] + A0[:3, :3] @ PETLYA * U
         c = vlerp(c0, c0 + np.array([0.03, -0.135, -0.090]), a)
-        c = vlerp(c, G3, d) + np.array([0.01, -0.05, 0.0]) * sin(pi * d)
+        c = vlerp(c, G3, d) + np.array([0.01, -0.05, 0.0]) * sin(pi * d) + np.array([0.05, 0.36, 0.0]) * uh
         A[:3, 3] = c - A[:3, :3] @ PETLYA * U
     c = A[:3, 3] + A[:3, :3] @ PETLYA * U
     ps = [("pen", 0.55), ("relax", 0.45)]
@@ -81,7 +83,27 @@ def shef1(t, v):
     r["W"] = c - shchepot(ps, r["fing"], r["back"], True) + np.array([0, 0, 0.012]) * d
     m.ruki([r])
     m.veshi = OCH.sloi(m.v, A, U, m.z if t < OFF[1] - 0.1 else None, ten=(DZ + 0.006, (-0.62, -0.68, 0.38)) if d > 0.9 else None)
+    if t >= OFF[0]:  # снятые очки — перед рукавом, а пальцы поверх дужки; стол закрывает их по их собственной глубине
+        gl = proj(m.v, (np.concatenate(OCH.st + OCH.du) * U) @ A[:3, :3].T + A[:3, 3])[1].min() - 0.02
+        m.veshi = [(2.4, f, gl) if z > 0 else (z, f, Z) for z, f, Z in m.veshi] + [(2.6, kist_poverh(m, m.arms[-1][0]), gl)]
     return m, A
+
+
+def kist_poverh(m, R):
+    """Кисть с манжетой ещё раз, уже поверх вещи, которую она держит."""
+
+    def f(c):
+        c.saveLayer(None, None)
+        R.draw(c)
+        c.saveLayer(None, skia.Paint(BlendMode=skia.BlendMode.kDstIn))
+        for nm in ("hand", "cuff"):
+            if nm in R.fill:
+                c.drawPath(R.fill[nm], skia.Paint(AntiAlias=True, Style=skia.Paint.kStrokeAndFill_Style, StrokeWidth=float(0.5 * R.sc), StrokeJoin=skia.Paint.kRound_Join))
+        c.restore()
+        m.svet(c, m, "ruka")
+        c.restore()
+
+    return f
 
 
 def gorod(v, soft=2.6):

@@ -88,7 +88,11 @@ def job_k(a):
     """Кадр по карте времени: n — номер кадра в ролике."""
     k, n, z = a
     G.OPEN = OPEN0 * KARTA["sp"][n]
-    im = job((k, KARTA["t"][n], z, False))
+    t, c = KARTA["t"][n], G.clip(k)
+    q = c.at(t)
+    if len(q) == 1:  # выдержка последнего кадра перед склейкой целиком до неё: иначе рывок на миг застывает
+        t = max(min(t, q[0][2] - G.OPEN / FPS_), max(s[1] for s in c.S if s[1] <= t + 1e-6))
+    im = job((k, t, z, False))
     return im if "NOCAP" in os.environ else titry(im, n / FPS_)
 
 
