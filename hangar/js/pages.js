@@ -71,7 +71,8 @@ X.stage = function (box, o) {
     R.appendChild(prt); X.terms(prt.parentNode === R ? { querySelectorAll: function () { return [prt]; } } : prt);
     $('.x', prt).onclick = function () { api.focus(null); card(null); };
   }
-  o.make(st, { onpick: card, top: 150, bot: 118 }).then(function (a) { if (!a) return; if (dead) { a.destroy(); return; } api = a; R.api = a; if (o.ready) o.ready(a, R); if (o.start) { seg.set(o.start); a.ready.then(function () { set(o.start); }); } }).catch(function (e) { console.warn(e); st.classList.add('v3-no'); });
+  var ph = function () { return innerWidth < 720; };
+  o.make(st, { onpick: card, top: function () { return ph() ? 4 : $('.ttl', R).offsetTop + $('.ttl', R).offsetHeight - 14; }, bot: function () { return ph() ? 6 : R.offsetHeight - bar.offsetTop + 6; } }).then(function (a) { if (!a) return; if (dead) { a.destroy(); return; } api = a; R.api = a; if (o.ready) o.ready(a, R); if (o.start) { seg.set(o.start); a.ready.then(function () { set(o.start); }); } }).catch(function (e) { console.warn(e); st.classList.add('v3-no'); });
   return { el: R, set: function (m) { seg.set(m); set(m); }, off: function () { dead = true; if (api) api.destroy(); } };
 };
 
