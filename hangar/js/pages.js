@@ -25,7 +25,7 @@ X.plane3d = function (el, p, o) {
   o = o || {}; el.classList.add('wait');
   return Promise.all([X.three(), X.json('m/meta.json')]).then(function (q) {
     if (!el.isConnected) return null;
-    var b = K.bin[p.id], t = q[1][b], e = K.eng(p), jet = JET.test(e.e[5]), op = { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, jet: jet, crew: p.crew > 1 ? 2 : 1 }, k;
+    var b = K.bin[p.id], t = q[1][b], e = K.eng(p), jet = JET.test(e.e[5]), op = { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, jet: jet, crew: p.crew > 1 ? 2 : 1, sil: (q[1]._sil || []).indexOf(p.id) >= 0 }, k;
     if (o.pins !== false) op.spots = spots(p, t);
     for (k in o) op[k] = o[k];
     var api = V3D.mount(el, op); api.t = t;
