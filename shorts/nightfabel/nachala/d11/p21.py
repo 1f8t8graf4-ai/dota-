@@ -138,7 +138,7 @@ def s1(t):
     y = doroga(t)
     dr = np.array([0.0010 * sin(t * 23), 0, 0.0014 * sin(t * 31)])
     E = np.array([CX + 0.018 - 0.012 * k, y - 0.045 + 0.055 * io_(k, 0, 1), 1.062]) + dr
-    A = np.array([CX + 0.002, y + YP, 1.052 + 0.006 * k]) + 0.5 * dr
+    A = np.array([CX + 0.002, y + YP, 1.037 + 0.002 * k]) + 0.5 * dr
     v = (E, A, 44, 1.2 * sin(t * 2.2))
     X, ov = ulica(t, y, v, dozhd=1.0, seed=12, n=22, v0=9.0, skor=11.0)
     n = t - T0

@@ -11,7 +11,8 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt, fftconvolve, resample_poly
 
 R = 48000
-TEMPO, SDVIG2 = 1.18, 26.045  # после 61,6 с сцены пропускают кусок слов: общая шкала = ролик + SDVIG2
+TEMPO, SDVIG2, SDVIG3 = 1.18, 26.045, 51.725  # после 61,6 с и перед финалом сцены пропускают куски слов: общая шкала = ролик + сдвиг
+KONEC = 2828 / 30  # весь ролик, с
 ZAP = os.environ.get("ZAP", "zapisi")
 KESH = os.environ.get("KESH", "/tmp")
 q = np.random.default_rng(11)
@@ -140,7 +141,7 @@ class Lenta:
 
 
 def vr(t):
-    return (t - (SDVIG2 if t > 75.0 else 0.0)) / TEMPO
+    return (t - (SDVIG3 if t > 150.0 else SDVIG2 if t > 75.0 else 0.0)) / TEMPO
 
 
 def gromkost(x, p="/tmp/zv11_l.wav"):
@@ -157,7 +158,7 @@ def pishi(p, x):
 
 def ogran(x, top=db(-3.0)):
     """Мягкий ограничитель пиков, взгляд вперёд 4 мс."""
-    a = np.abs(x).max(1)
+    a = np.abs(resample_poly(x, 4, 1, axis=0)).max(1).reshape(-1, 4).max(1)  # пики и между отсчётами
     n = int(0.004 * R)
     from scipy.ndimage import maximum_filter1d, uniform_filter1d
 
@@ -329,15 +330,12 @@ def klub(L, t0, t1, g, hi):
 
 
 def main(out, do=None):
-    dur = vr(do) if do else vr(136.7)
-    L = Lenta(dur)
+    L = Lenta(vr(do) if do else KONEC)
     vse(L)
-    try:
+    if do is None or do > 50:
         import zvuk11b
 
         zvuk11b.vse(L)
-    except ImportError:
-        pass
     x = szhat(fil(L.svod().T, 28).T)
     for _ in range(3):
         i, p = gromkost(x)
@@ -348,4 +346,5 @@ def main(out, do=None):
 
 
 if __name__ == "__main__":
+    sys.modules["zvuk11"] = sys.modules["__main__"]  # чтобы вторая половина брала те же записи из памяти
     main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else None)
