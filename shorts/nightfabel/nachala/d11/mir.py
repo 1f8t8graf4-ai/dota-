@@ -440,6 +440,28 @@ def merge(p, h):
     p.B, p.K, p.LT = list(p.B) + h.B, list(p.K) + h.K, list(p.LT) + h.LT
 
 
+PYL_ = mat2("8c98c8", "66729f", "3c4674", "262e54", "b4c0ea", "5c689c", hard=0, hiw=0.0, line=0)
+
+
+def melkaya_pyl(P):
+    """Крупные «ватные» шары пыли и дыма → много мелких и тёмных, ниже к земле."""
+    B, K = [], []
+    q = rnd(5)
+    for b, m in zip(P.B, P.K):
+        x, y, z, r, *c = b
+        u = q.random((9, 4))
+        if r < 0.10:
+            B.append(b), K.append(m)
+            continue
+        niz = z < 1.6  # у земли пыль стелется
+        n = 9 if r > 0.30 else 5
+        for a, e, g, w in u[:n]:
+            al, k = 2 * pi * a, r * (0.35 + 0.75 * e)
+            zz = z * (0.42 if niz else 1.0) + (0.30 * r * g if niz else r * 0.7 * (g - 0.5))
+            B.append((x + k * cos(al), y + k * sin(al), max(0.02, zz), r * (0.15 + 0.17 * w), *c)), K.append(PYL_)
+    P.B, P.K = B, K
+
+
 def mir(t):
     D = init()
     f = FR(t)
@@ -456,6 +478,7 @@ def mir(t):
             r = tankr.scene(f, house=(T_(0, 0, -900), T_(0, 0, -900), 0.0), view=VID[0])
         else:
             r = tankr.scene(f)
+        melkaya_pyl(r[1])
         merge(r[1], h)
         H = tankr.R.house_m(f)[0]
         p = r[0]
