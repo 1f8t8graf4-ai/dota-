@@ -10,7 +10,7 @@ X.el = function (h) { var t = D.createElement('template'); t.innerHTML = h.trim(
 X.I = { x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', find: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>' };
 X.wkey = function (i) { return String(i).replace(/^g:/, 'g_').replace(/[^A-Za-zА-Яа-яЁё0-9_-]/g, '_'); };
 X.wimg = function (i) { return '<img src="img/w/' + encodeURIComponent(X.wkey(i)) + '.webp" alt="" loading="lazy" decoding="async">'; };
-X.pimg = function (p, big) { return '<img src="img/' + (big ? 'b' : 's') + '/' + p.id + '.webp" alt="" loading="lazy" decoding="async">'; };
+X.pimg = function (p, big) { return big ? '<img src="img/b/' + p.id + '.webp" alt="" loading="lazy" decoding="async">' : '<img src="img/s/' + p.id + '.webp" srcset="img/s/' + p.id + '.webp 440w, img/b/' + p.id + '.webp 1280w" sizes="(min-width:1240px) 292px, (min-width:900px) 326px, (min-width:600px) 46vw, 92vw" alt="" loading="lazy" decoding="async">'; };
 
 /* тяжёлое грузим, только когда понадобилось */
 var js = {};
@@ -36,6 +36,8 @@ X.seg = function (L, cur, cb, label) {
 
 /* появление блоков */
 var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (a) { a.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' }) : null;
+/* левый край содержимого в пикселях */
+X.edge = function () { var w = document.documentElement.clientWidth, g = Math.max(18, Math.min(56, w * .042)); return Math.max(g, (w - 1320) / 2 + g); };
 /* первые ряды карточек, остальное по кнопке */
 X.rows = function (g, n) {
   var C = [].slice.call(g.children), all = false, b = document.createElement('button'); b.type = 'button'; b.className = 'btn o al'; b.textContent = 'Показать все ' + C.length;
@@ -131,6 +133,7 @@ function index() {
   EN.forEach(function (e) { ix.push({ h: '#e/' + e[0], n: e[2], s: 'Двигатель, ' + e[3], q: norm(e[2]), w: 1 }); });
   Object.keys(MK).forEach(function (k) { ix.push({ h: '#f/' + k, n: MK[k][0], s: 'Фирма. ' + MK[k][1], q: norm(MK[k][0]), w: 1 }); });
   Object.keys(W.DICT || {}).forEach(function (k) { ix.push({ h: '#dict/' + k, n: DICT[k].t, s: 'Словарь', q: norm(DICT[k].t), w: 2 }); });
+  [['t72', 'Т‑72', 'т72|танк'], ['leo', 'Леопард 2', 'леопард2|leopard|танк'], ['abrams', 'Абрамс', 'абрамс|abrams|m1|танк'], ['pantsir', 'Панцирь‑С1', 'панцирьс1|pantsir|зенитка'], ['tung', 'Тунгуска', 'тунгуска|2с6|зенитка']].forEach(function (v) { ix.push({ h: '#v/' + v[0], n: v[1], s: 'Куда бить', q: v[2], w: 2 }); });
   (W.LS || []).forEach(function (l) { ix.push({ h: '#l/' + l.k, n: l.n, s: 'Урок', q: norm(l.n + '|' + l.s), w: 1 }); });
 }
 X.find = function () {
@@ -145,6 +148,7 @@ X.find = function () {
     };
     ip.oninput = draw;
     ip.onkeydown = function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); sd.close(); return; } /* поле поиска само съедает первый Esc */
       var a = $$('a', ul);
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!a.length) return; sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach(function (q, i) { q.classList.toggle('on', i === sel); if (i === sel) q.scrollIntoView({ block: 'nearest' }); }); }
       if (e.key === 'Enter' && a[sel]) a[sel].click();

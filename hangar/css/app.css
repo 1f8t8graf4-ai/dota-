@@ -88,7 +88,7 @@ main{transition:opacity .32s,transform .42s var(--ez)}
 /* страница самолёта и оружия: первый экран */
 .st1{position:relative;height:calc(100svh - var(--hd));min-height:560px;max-height:1100px;transition:color .5s}
 .st1 .stg{position:absolute;inset:0}
-.st1 .ttl{position:absolute;z-index:3;left:var(--g);top:clamp(10px,2.6vh,30px);pointer-events:none;max-width:calc(100% - 2*var(--g))}
+.st1 .ttl{position:absolute;z-index:3;left:max(var(--g),calc((100% - 1320px)/2 + var(--g)));top:clamp(10px,2.6vh,30px);pointer-events:none;max-width:calc(100% - 2*var(--g))}
 .st1 .ttl h1{font-size:clamp(44px,8.6vw,124px);transition:color .5s}
 .st1 .ttl p{color:var(--gr);margin-top:8px;font-size:clamp(15px,1.5vw,18px)}
 .st1 .bar{position:absolute;z-index:4;left:0;right:0;bottom:clamp(14px,3vh,32px);display:flex;flex-direction:column;align-items:center;gap:8px;padding-inline:12px}
@@ -101,7 +101,7 @@ main{transition:opacity .32s,transform .42s var(--ez)}
  .prt{position:relative;right:auto;bottom:auto;width:auto;margin:14px var(--g) 0;max-height:none}.st1.dark .ttl h1{color:var(--ink)}.st1.dark .ttl p{color:var(--gr)}.dark .seg{background:rgba(24,34,42,.08)}.dark .seg button{color:var(--tx)}.dark .seg button[aria-pressed=true]{color:var(--ink)}}
 
 /* вторая строка: разделы страницы */
-.sub{position:sticky;top:var(--hd);z-index:30;background:rgba(236,238,234,.96);box-shadow:0 1px 0 var(--ln)}
+.sub{position:sticky;top:var(--hd);z-index:30;background:rgba(236,238,234,.86);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:0 1px 0 var(--ln)}
 .sub .wrap{display:flex;align-items:center;gap:6px;height:54px;overflow-x:auto;scrollbar-width:none}.sub .wrap::-webkit-scrollbar{display:none}
 .sub b{font:800 20px/1 var(--h);color:var(--ink);margin-right:auto;white-space:nowrap;padding-right:18px}
 .sub a{padding:8px 11px;text-decoration:none;font-size:15px;font-weight:500;color:var(--gr);white-space:nowrap;border-radius:99px}.sub a:hover,.sub a.on{color:var(--ink)}
@@ -172,17 +172,18 @@ dialog::backdrop{background:rgba(20,28,34,.42)}
 #pop{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));background:#fcfdfb;border-radius:20px;padding:20px 22px;box-shadow:0 0 0 1px var(--ln),0 26px 60px -16px rgba(24,34,42,.42);animation:pin .28s var(--ez)}
 #pop h4{font-size:24px;padding-right:34px}#pop p{margin-top:8px;font-size:16px;line-height:1.46}#pop .x{position:absolute;right:8px;top:8px}#pop .more{margin-top:12px}#pop canvas{width:100%;border-radius:14px;margin-top:12px}
 
-.foot{margin-top:40px;border-top:1px solid var(--ln);padding:30px var(--g) 46px;color:var(--gr);font-size:14.5px;display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}.foot p{max-width:46em}
+.foot{margin-top:40px;border-top:1px solid var(--ln);padding:30px max(var(--g),calc((100% - 1320px)/2 + var(--g))) 46px;color:var(--gr);font-size:14.5px;display:grid;gap:10px}.foot p{max-width:46em}.foot summary{cursor:pointer;font-weight:500;color:var(--ink);width:max-content;padding:6px 0;list-style:none}.foot summary::-webkit-details-marker{display:none}.foot summary::after{content:'+';margin-left:.5em;color:var(--ac)}.foot details[open] summary::after{content:'−'}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}.rv{opacity:1;transform:none}}
 
 /* главная: самолёт едет вместе с прокруткой */
 .hs{height:400vh;position:relative;margin-top:calc(-1*var(--hd))}
 .hk{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .hk .stg{position:absolute;inset:0}
-.ht{position:absolute;z-index:3;left:var(--g);bottom:clamp(28px,7vh,72px);max-width:min(680px,calc(100% - 2*var(--g)));opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s var(--ez);pointer-events:none}
+.ht{position:absolute;z-index:3;left:max(var(--g),calc((100% - 1320px)/2 + var(--g)));bottom:clamp(28px,7vh,72px);max-width:min(680px,calc(100% - 2*var(--g)));opacity:0;transform:translateY(24px);transition:opacity .45s,transform .6s var(--ez);pointer-events:none}
 .ht.on{opacity:1;transform:none;pointer-events:auto}
 .ht h1{font-size:clamp(50px,8.2vw,122px)}.ht h2{font-size:clamp(48px,7.6vw,112px)}
 .ht .lead{margin-top:16px;max-width:27em}
+@media(min-width:1100px){.h0 .lead{max-width:17em}}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .h0{top:calc(var(--hd) + clamp(10px,3.4vh,36px));right:var(--g);max-width:none;display:flex;flex-direction:column;justify-content:space-between}.h0.on{pointer-events:none}.h0>div{pointer-events:auto;max-width:25em}.h0 .lead{max-width:19em}
 @media(max-width:719px){.hs{height:340vh}.hk .stg{inset:0}.ht h1{font-size:clamp(46px,14vw,64px)}.ht:not(.h0){bottom:auto;top:calc(var(--hd) + 20px)}}
@@ -221,6 +222,7 @@ dialog::backdrop{background:rgba(20,28,34,.42)}
 .gh .stp li{font-size:17px;padding-bottom:18px}
 .df{margin-top:14px;max-width:62em}.df b{color:var(--ink);font-weight:600}
 .al{margin-top:20px}
+.wv{margin-top:14px;font-size:17px;color:var(--gr)}.wv:empty{display:none}.wv .lnk{margin-left:12px}
 @media(max-width:859px){.gh{grid-template-columns:1fr}}
 .hw{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,96px);align-items:start}
 @media(max-width:859px){.hw{grid-template-columns:1fr}}
