@@ -22,9 +22,9 @@ KLEI = lum("ffffff", 0.0, tex=1, cut=1)
 VYV = mat2("ffffff", "d0c8c0", "605870", "10101c", "ffffff", "a8a0a8", tex=1, hard=0, hiw=0.4, line=0.5)
 LAMPA = lum("f4ffd0", 1.0)
 KAPL = mat2("c4ff5c", "7ce438", "2c7c34", "0c2c18", "f8ffd8", "a0f048", hard=0, emit=0.45, hiw=1.0, line=0.3)
-DERN = mat2("74a860", "4c7c50", "203c40", "0c1c24", "d0f0a0", "5c8c60", hard=0, hiw=0, line=0)
-DERD = mat2("5c9054", "3c6848", "183238", "0c1c24", "b0d890", "4c7858", hard=0, hiw=0, line=0)
-KORN = mat2("a87c5c", "745044", "30202c", "180e18", "e0b890", "886454", hard=0, hiw=0.2, line=0.3)
+DERN = mat2("b0a468", "7c7050", "3c3440", "1c1824", "f0e4a8", "88805c", hard=0, hiw=0, line=0)
+DERD = mat2("7c7850", "545040", "282838", "14141f", "c8c088", "605c48", hard=0, hiw=0, line=0)
+KORN = mat2("6c5c5c", "443c48", "201a28", "100c18", "a89898", "584c58", hard=0, hiw=0.2, line=0.3)
 KAMN = [mat2(a, b, d, "181428", e, f, hard=0, hiw=0.3, line=0.35) for a, b, d, e, f in (("a49cac", "746c88", "3c385c", "e0dcf0", "807898"), ("b8a48c", "887468", "443848", "f0e0c8", "94807c"), ("8c94a8", "5c6484", "2c3054", "ccd8f0", "68749c"))]
 _K = {}
 
@@ -97,7 +97,7 @@ def razrez(c):
     """Рисунок среза 36 × 36,5 м: слои, камни, корни, трубы, бетонная коробка склада."""
     q = rnd(21)
     c.translate(-TX0, TZ1), c.scale(1, -1)
-    lay = [(HS + 0.4, "54483c"), (HS - 0.55, "4c3434"), (HS - 1.9, "80503c"), (HS - 4.2, "a87c4c"), (HS - 6.1, "8c6c5c"), (HS - 8.2, "64607c"), (HF - 2.4, "504c70"), (HF - 7.0, "3c3c60")]
+    lay = [(HS + 0.4, "4a4438"), (HS - 0.55, "33282c"), (HS - 1.9, "463230"), (HS - 4.2, "544834"), (HS - 6.1, "3a3236"), (HS - 8.2, "343248"), (HF - 2.4, "2c2a44"), (HF - 7.0, "24243c")]
 
     def kr(z, s, a=0.35):  # неровная граница слоя
         return [(x, z + a * sin(x * 0.55 + s) + 0.5 * a * sin(x * 1.7 + 2 * s) + 0.18 * a * sin(x * 5.3 + s)) for x in np.linspace(TX0, TX0 + TW_, 90)]
@@ -123,9 +123,20 @@ def razrez(c):
         col = ("8c84a0", "a8907c", "746c8c")[int(q.integers(3))]
         c.drawPath(kit.curve(K + K[:1]), pt("180f28", 0.5, 0.07)), c.drawPath(kit.curve(K + K[:1]), pt(col))
         c.drawPath(kit.curve([(p[0] * 0.55 + x * 0.45 - r * 0.2, p[1] * 0.5 + z * 0.5 + r * 0.28) for p in K[:4]]), pt("ffffff", 0.35, r * 0.18))
-    for _ in range(26):  # норы и пузыри воды в песке
-        x, z = q.uniform(TX0, TX0 + TW_), q.uniform(HS - 6.0, HS - 4.5)
-        c.drawPath(ell(x, z, q.uniform(0.2, 0.7), 0.10), pt("5c94c4", 0.55)), c.drawPath(ell(x, z + 0.03, q.uniform(0.1, 0.3), 0.03), pt("d8f0ff", 0.6))
+    for _ in range(46):  # выжженные пятна и пузыри отравы
+        x, z, r = q.uniform(TX0, TX0 + TW_), q.uniform(HC + 2.4, HS - 0.8), q.uniform(0.35, 1.5)
+        c.drawPath(ell(x, z, r * 1.5, r), pt("0c0a14", 0.42, blur=0.35 * r))
+    for _ in range(60):
+        x, z, r = q.uniform(TX0, TX0 + TW_), q.uniform(HC + 2.4, HS - 1.4), q.uniform(0.05, 0.22)
+        c.drawPath(ell(x, z, r * 1.4, r), pt("4c8c28", 0.8)), c.drawPath(ell(x - r * 0.3, z + r * 0.3, r * 0.5, r * 0.3), pt("d0ff90", 0.8))
+    for _ in range(9):  # кости
+        x, z, l = q.uniform(-16, 16), q.uniform(HC + 3.0, HS - 1.6), q.uniform(0.7, 1.3)
+        c.save(), c.translate(x, z), c.rotate(q.uniform(0, 180))
+        for col, d in (("120c18", 0.07), ("cfc6b0", 0.0)):
+            c.drawPath(rr(-l / 2, -0.09 - d, l, 0.18 + 2 * d, 0.06), pt(col))
+            for e in (-1, 1):
+                c.drawCircle(e * l / 2, -0.11, 0.14 + d, pt(col)), c.drawCircle(e * l / 2, 0.11, 0.14 + d, pt(col))
+        c.restore()
     # бетонная коробка вокруг проёма
     a, b, z0, z1 = X0 - 1.0, X1 + 1.0, HF - 1.3, HC + 2.3
     c.drawRect(skia.Rect.MakeLTRB(a - 0.25, z0 - 0.25, b + 0.25, z1 + 0.25), pt("140f24", 0.75))
@@ -186,6 +197,19 @@ def bochka_(c, col, d):
         c.drawPath(ell(q.uniform(0, 24), q.uniform(0, 11.5), q.uniform(0.05, 0.32), q.uniform(0.04, 0.16)), pt(d, q.uniform(0.2, 0.7)))
     for x in (0, 12):
         c.save(), c.translate(x + 6, 5.9), c.scale(1.15, 1.15), c.translate(-1.5, -2.0), yarlyk(c), c.restore()
+    for _ in range(34):  # ржавчина: снизу, у обручей и пятнами поверх краски и наклейки
+        x, y = q.uniform(0, 24), float(q.choice([0.3, 3.9, 7.7, 11.2])) + q.normal(0, 0.35)
+        P = [(x + q.uniform(0.5, 2.0) * cos(a) * q.uniform(0.6, 1.1), y + q.uniform(0.25, 0.85) * sin(a) * q.uniform(0.6, 1.1)) for a in np.linspace(0, 2 * pi, 12)[:-1]]
+        c.drawPath(kit.curve(P + P[:1]), pt("3c1c14", 0.80)), c.save(), c.translate(x, y), c.scale(0.78, 0.74), c.translate(-x, -y), c.drawPath(kit.curve(P + P[:1]), pt("7c3c1c", 0.85)), c.restore()
+        for _ in range(10):
+            c.drawPath(ell(x + q.normal(0, 0.8), y + q.normal(0, 0.35), q.uniform(0.03, 0.12), q.uniform(0.03, 0.09)), pt("c4743c" if q.random() < 0.5 else "241010", 0.8))
+    for _ in range(46):
+        x, y, l = q.uniform(0, 24), float(q.choice([0.0, 3.7, 7.6])), q.uniform(0.8, 3.4)
+        c.drawRect(skia.Rect.MakeXYWH(x, y, q.uniform(0.05, 0.28), l), pt(sh=lin(0, y, 0, y + l, [C("4c2414", 0.85), C("4c2414", 0.0)])))
+    for x in q.uniform(0, 24, 5):  # отрава подтекает из-под крышки
+        l, w = q.uniform(3.0, 8.5), q.uniform(0.16, 0.30)
+        c.drawPath(rr(x - w * 1.35, -0.5, w * 2.7, l + 0.62, w), pt("183810", 0.85)), c.drawPath(rr(x - w, -0.5, 2 * w, l + 0.5, w), pt("7ce438")), c.drawPath(ell(x, l - w, w * 1.45, w * 1.7), pt("7ce438"))
+        c.drawPath(rr(x - w * 0.55, 0.2, w * 0.4, l * 0.7, w * 0.2), pt("e8ffb0", 0.9))
 
 
 def snaryad(tx, m):
@@ -367,7 +391,7 @@ def vesh(tx):
     tx.add("пол", 10, 10, lambda c: beton_(c, sd=3, pol=1), 90)
     tx.add("балка", 28.8, 1.9, balka, 120), tx.add("щит", 9, 5, tabl, 110)
     tx.add("ярлык", 3, 4, yarlyk, 70), tx.add("треуг", 4, 2.8, lambda c: treug(c, 2, 1.55, 1.15), 90)
-    for i, (a, b) in enumerate((("d8a42c", "6c3c20"), ("4c7c8c", "2c2c3c"), ("b45434", "3c1c24"))):
+    for i, (a, b) in enumerate((("c4942c", "5c3018"), ("4c6c70", "2c2428"), ("8c4430", "341818"))):
         tx.add(f"бочка{i}", 24, 11.5, lambda c, a=a, b=b: bochka_(c, a, b), 32)
 
 
@@ -421,6 +445,17 @@ def init():
     D["щит"] = g.done()
     D["цист"] = cisterna(tx)
     D["пролёты"] = [skleit(a) for a in L]
+    q = rnd(17)
+    K = []
+    for x, z in ((-10.6, 33.0), (-7.4, 30.2), (-3.4, 32.4), (-0.6, 29.6), (1.6, 33.4), (5.6, 30.8), (8.2, 33.2), (10.6, 29.8), (-15.6, 31.0), (15.8, 32.2)):
+        K.append((bo[int(q.integers(3))], T_(x, 0.02, z) @ R_("y", q.uniform(-125, 125)) @ R_("x", q.uniform(-16, 16)) @ R_("z", q.uniform(-20, 20)) @ S_(1.75) @ T_(0, 0, -0.57)))
+    D["клад"] = skleit(K)
+    g = Geo()
+    for x, y, r in ((0.55, 3.4, 0.55), (-0.75, 5.2, 0.42), (0.35, 7.6, 0.75), (-0.5, 11.0, 0.6), (3.9, 0.7, 0.5), (-4.1, 0.5, 0.45)):
+        a = np.linspace(0, 2 * pi, 49)[:-1]
+        e = r * (1 + 0.13 * np.sin(2 * a + x) + 0.09 * np.sin(3 * a + y) + 0.06 * np.sin(5 * a))
+        g.face([(x + 1.25 * k * cos(b), y + 0.85 * k * sin(b), HF + 0.012) for b, k in zip(a, e)], KAPL)
+    D["лужи"] = g.done()
     p = Place.__new__(Place)
     p.__dict__.update(M["pls"][1].__dict__)
     p.SK = mir.nebo(1.0)
@@ -430,6 +465,67 @@ def init():
     p.hgt = 60.0
     D["pl"] = p
     return D
+
+
+def zhily():
+    """Трещины с отравой: растут от склада вверх, к траве. [(линия, длины, откуда начинать, толщина)]"""
+    if "жилы" in _K:
+        return _K["жилы"]
+    q = rnd(44)
+    out = []
+
+    def vetka(p, d, s0, w, top, gl):
+        P, S = [p], [0.0]
+        while P[-1][1] < top and len(P) < 40:
+            d = 0.70 * d + q.normal(0, 0.46)
+            l = q.uniform(0.28, 0.62)
+            P.append((P[-1][0] + l * sin(d), P[-1][1] + l * max(0.15, cos(d))))
+            S.append(S[-1] + l)
+            if gl < 2 and len(P) > 2 and q.random() < (0.22, 0.10)[gl]:
+                vetka(P[-1], d + q.choice([-1, 1]) * q.uniform(0.7, 1.2), s0 + S[-1], w * 0.62, P[-1][1] + q.uniform(0.8, 2.6), gl + 1)
+        out.append((np.array(P), np.array(S), s0, w))
+
+    for x in (-13.2, -10.9, -8.0, -5.2, -1.9, 1.1, 5.4, 8.2, 10.9, 14.0):
+        vetka((x + q.uniform(-0.5, 0.5), HC + 2.15), q.normal(0, 0.2), 0.0, q.uniform(0.10, 0.17), HS - 0.15, 0)
+    _K["жилы"] = out
+    return out
+
+
+def _para():
+    """Череп из пара: путь с дырами глаз, носа и зубов; размер 1 — половина ширины."""
+    if "пар" not in _K:
+        U = skia.Op(ell(0, -0.26, 0.74, 0.68), rr(-0.44, 0.08, 0.88, 0.56, 0.20), skia.PathOp.kUnion_PathOp)
+        for s in (-1, 1):
+            U = skia.Op(U, ell(s * 0.30, -0.16, 0.21, 0.24), skia.PathOp.kDifference_PathOp)
+        U = skia.Op(U, poly([(0, 0.02), (0.11, 0.24), (-0.11, 0.24)]), skia.PathOp.kDifference_PathOp)
+        for x in (-0.20, 0.0, 0.20):
+            U = skia.Op(U, rr(x - 0.030, 0.40, 0.060, 0.26, 0.02), skia.PathOp.kDifference_PathOp)
+        _K["пар"] = U
+    return _K["пар"]
+
+
+def cherep_par(c, x, y, r, a, u, f=0.0):
+    """Клуб зелёного пара с черепом внутри. a — сила, u — возраст 0…1, f — своя фаза."""
+    if a <= 0.01 or r < 1.5:
+        return
+    q = rnd(int(f * 97) % 997)
+    c.save(), c.translate(x, y), c.rotate(9 * sin(f * 7 + 5 * u)), c.scale(r, r)
+    for i in range(7):  # клубы вокруг и хвост вниз
+        b = q.uniform(0, 2 * pi)
+        k = q.uniform(0.55, 1.0) * (1 + 0.5 * u)
+        X_, Y_ = 0.75 * cos(b) * (1 + 0.4 * u), 0.25 + 0.95 * abs(sin(b)) * (1.0 + 0.7 * u) - 0.25
+        c.drawPath(ell(X_, Y_, k * 0.78, k * 0.62), pt("58c83c", 0.26 * a, blur=0.22))
+    c.drawPath(ell(0, 0, 0.95 + 0.25 * u, 0.98 + 0.2 * u), pt("2c7c34", 0.62 * a, blur=0.16))
+    bl = 0.028 + 0.10 * u ** 2
+    c.drawPath(_para(), pt("b8ff70", 0.92 * a, blur=bl))
+    c.drawPath(ell(-0.20, -0.52, 0.34, 0.20), pt("f4ffd8", 0.50 * a, blur=0.09))
+    c.restore()
+
+
+def rozhd(t, shag, zhizn, sdvig=0.0):
+    """Кто из пара сейчас в воздухе: [(номер, возраст 0…1)]."""
+    k1 = int(np.floor((t - sdvig) / shag))
+    return [(k, (t - sdvig - k * shag) / zhizn) for k in range(k1 - int(zhizn / shag) - 1, k1 + 1) if 0 <= (t - sdvig - k * shag) / zhizn < 1]
 
 
 def naverhu(X, t):

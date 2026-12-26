@@ -4,6 +4,7 @@ import kino, gorod7, tvoi11 as TV
 from go import Near
 from lyudi11 import *
 from lyudi9 import *
+from ves11 import Tyazh
 
 T0 = at("шеф находит") - 0.05
 LIFT = at("находит") - 0.06, at("на твоём") + 0.30  # папка пошла вверх
@@ -14,29 +15,27 @@ DUR = at("Но уволит") - 0.05
 
 
 def papka_m(t):
-    """Папка: ближний край приподняли и потянули к себе."""
-    g, k = io_(t, LIFT[0] - 0.12, LIFT[0] + 0.04), io_(t, LIFT[0], LIFT[1])
-    return T_(0.25 * k, -0.62 * k, -0.012 * io_(k, 0.55, 0.8)) @ TV.PAP @ R_("z", -26 * k) @ T_(0, 0.155, 0) @ R_("x", 5.0 * g) @ T_(0, -0.155, 0)
+    """Папку прижали ладонью и отодвинули влево, к себе."""
+    k = io_(t, LIFT[0], LIFT[1])
+    return T_(-0.385 * k, -0.150 * k, -0.0165 * io_(k, 0.30, 0.55)) @ TV.PAP @ R_("z", 5 + 19 * k)
 
 
 def ruka_(t, v):
-    """Рука шефа держит папку за ближний край: виден рукав, манжета и кисть."""
+    """Рука шефа: ладонь легла на папку и сдвигает её в сторону; локоть согнут."""
     M = T_(0, 0, TV.Z0) @ papka_m(t)
-    G_ = (M @ np.array([0.045, -0.150, 0.0175, 1]))[:3]  # за что держит
-    f = out(t, T0 - 0.14, LIFT[0] - 0.02, 2.0)
-    G_ = G_ + np.array([0.10, -0.22, 0.09]) * (1 - f)
-    fi, ba = un(np.array([-0.34, 0.90, -0.30])), un(np.array([0.06, 0.32, 0.95]))
-    ps = [("pen", 0.45), ("press", 0.55)]
-    H = 1.0
-    wr = G_ - shchepot(ps, fi, ba, False, H)
-    el = wr + np.array([0.115, -0.235, 0.075])
-    sh = el + np.array([0.12, -0.26, 0.16])
-    r = Ruka10(cam(v), "shef", sh, el, wr, ps, fi, ba, left=False, L=(-0.45, 0.30, 0.84), r=(0.060, 0.050, 0.0385), kist_=H, sc=16.0, rim="8cb8ff", warm="ffe0b8")
-    return Ruki(v, G_ + np.array([0, 0.02, 0.0]), [r], svet=svet_pov("ffe2b4", "7c9cff"))
+    f = out(t, T0 - 0.20, LIFT[0] - 0.03, 2.0)
+    da = 0.0035 * exp(-max(0, t - LIFT[0] + 0.03) * 16) * (f >= 1)
+    W_ = (M @ np.array([0.012, -0.092, 0.0175, 1]))[:3] + np.array([0, 0, 0.027 - da]) + np.array([-0.05, -0.10, 0.12]) * (1 - f)
+    k = io_(t, LIFT[0], LIFT[1])
+    fi, ba = un(np.array([0.34 - 0.30 * k, 0.92, -0.16 - 0.10 * (1 - f)])), un(np.array([0.06, 0.16, 1.0]))
+    el = W_ + np.array([-0.118 + 0.05 * k, -0.192, 0.050])
+    sh = el + np.array([-0.03, -0.18, 0.17])
+    r = Ruka10(cam(v), "shef", sh, el, W_, [("press", 0.62), ("relax", 0.38)], fi, ba, left=True, L=(-0.45, 0.30, 0.84), r=(0.060, 0.050, 0.0385), kist_=1.0, sc=16.0, rim="8cb8ff", warm="ffe0b8")
+    return Ruki(v, W_ + np.array([0, 0.02, 0.0]), [r], svet=svet_pov("ffe2b4", "7c9cff"))
 
 
 def s1(t):
-    """Папку потянули к себе, под ней пакетик; лампа бьёт на него, камера ныряет вниз."""
+    """Папку отодвинули ладонью, под ней пакетик; лампа бьёт на него, камера ныряет вниз."""
     TV.init()
     X = Kucha()
     n = t - SNOW
@@ -52,7 +51,8 @@ def s1(t):
 
     v = kam(t)
     try:
-        m = [ruka_(t, v).sloy(141, v)]
+        r = ruka_(t, v)
+        m = [Tyazh.kontakt(r, 141, v, TV.Z0 + papka_m(t)[2, 3] + 0.0008), r.sloy(141, v)]
     except ValueError:  # рука уже за кадром
         m = []
     kino.look(vin=0.32, con=0.20, sat=1.08, bloom=0.10)

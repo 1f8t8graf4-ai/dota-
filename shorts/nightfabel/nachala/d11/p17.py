@@ -195,17 +195,17 @@ def s2(t):
     k = cl((t - T1) / (T2 - T1))
     y = 0.0
     sh = shake(t, [(LAND, 0.010, 5.5)])
-    E = np.array([CX + 0.06 - 0.02 * k, y - 0.40 - 0.10 * k, 1.075 - 0.02 * k]) + sh
-    A = np.array([CX + Sa.SX + 0.02, y - 1.30, 0.665]) + 0.6 * sh
+    E = np.array([CX + 0.06 - 0.02 * k, y - 0.32 - 0.09 * k, 1.115 - 0.02 * k]) + sh
+    A = np.array([CX + Sa.SX + 0.035, y - 1.27, 0.612]) + 0.6 * sh
     v = (E, A, 54, mix(-3.5, -1.5, k))
     M0 = Sa.mesto(z, 183 + 16 * f)
 
     def vesh(X, M):
         skok = 0.030 * sin(pi * cl(n / 0.20)) if n > 0 else 0.012 * f
         g = cl(n / 0.34)
-        P = vlerp((0.10, -0.05, 0.215), (0.215, -0.205, 0.028), g)
+        P = vlerp((0.10, -0.05, 0.215), (0.150, -0.222, 0.026), g)
         P = P + np.array([0, 0, 0.17 * 4 * g * (1 - g)])
-        pc = M @ M0 @ T_(*P) @ R_("x", 200 * io_(g, 0, 1) * 0 + 24 * sin(pi * g)) @ R_("z", 14 + 40 * g) @ S_(1.0) if n > 0 else M @ M0 @ T_(0.10, -0.05, 0.215 + skok) @ R_("z", 14)
+        pc = M @ M0 @ T_(*P) @ R_("x", 200 * io_(g, 0, 1) * 0 + 24 * sin(pi * g)) @ R_("z", 14 + 40 * g) @ S_(Sa.KP) if n > 0 else M @ M0 @ T_(0.10, -0.05, 0.215 + skok) @ R_("z", 14) @ S_(Sa.KP)
         Sa.sumka(X, M @ M0 @ R_("y", 9 * f), birka=False, skok=skok, pach=pc, sq=sq)
 
     kino.look(vin=0.36, con=0.15, sat=1.08, bloom=0.14)
@@ -236,8 +236,8 @@ def s4(t):
     tug = io_(n, 0.0, 0.10) if n > 0 else 0.0
     y = 40.0 + 10 * (t - T3)
     press = 1.0 + (0.10 * tug + 0.12 * exp(-n * 9) * sin(n * 30) if n > 0 else 0)
-    E = np.array([CX + 0.03, y - 0.50 - 0.13 * io_(k, 0, 1), 1.035]) + (shake(t, [(KLIK, 0.004, 7.0)]) if n > 0 else 0)
-    A = np.array([CX + Sa.SX, y - 1.27, 0.610])
+    E = np.array([CX + 0.03, y - 0.31 - 0.12 * io_(k, 0, 1), 1.075]) + (shake(t, [(KLIK, 0.004, 7.0)]) if n > 0 else 0)
+    A = np.array([CX + Sa.SX, y - 1.24, 0.590])
     v = (E, A, 50, mix(1.5, 0.0, k))
     M0 = Sa.mesto(-0.034 * press + 0.006)
 

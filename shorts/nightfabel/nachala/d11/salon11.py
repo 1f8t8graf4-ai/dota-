@@ -1,6 +1,7 @@
 """Салон купе, слой d11: панель с руками часовщика — кожа, строчка, хром; задний диван в стёжку ромбом; сумка с деньгами, которая его проминает.
 Метры, машина в нуле: x вправо, вперёд +y, водитель слева, глаз водителя около (−0.36, −0.30, 1.17)."""
 from forma import *
+import json, os
 import cv2
 import stol11 as S11
 import sumka as SU, dengi as DG
@@ -9,6 +10,8 @@ import mixkit as MX
 _K = {}
 KOGN = mat2("ffffff", "e0b4a4", "54344c", "1c0c14", "ffe6c4", "9c5a50", hard=0, tex=1, hiw=0.55, line=0.22)
 KOGT = mat2("ffffff", "d8aca4", "4c3048", "14080e", "ffd8b0", "744048", hard=0, tex=1, hiw=0.50, line=0.30)
+SIDK = mat2("ffffff", "bcb4d0", "4c4668", "0c0a18", "dfe0ff", "4c4870", hard=0, tex=1, hiw=0.42, line=0.10)  # кожа дивана: тёмная, спокойная
+SIDT = mat2("565066", "3a3650", "181628", "08060e", "b4b0dc", "343050", hard=0, hiw=0.45, line=0.22)  # кант и бока дивана
 TEMN = mat2("ffffff", "b8b8d8", "484870", "060610", "b8bce8", "34386c", hard=0, tex=1, hiw=0.55, line=0.28)
 PLAS = mat2("3c3e58", "20223a", "0a0a18", "040408", "a8b0e0", "2c305c", hard=0, hiw=0.55, line=0.35, ref=0.05)
 ROYAL = mat2("2c2c44", "14142a", "060610", "030306", "ffffff", "2c3468", hard=0, hiw=1.0, line=0.30, ref=0.22)
@@ -39,7 +42,7 @@ def zerno(w, h, shag, seed, lo=0.80, big=0.10):
     return np.clip(lo + (1 - lo) * b + big * (scr(w, h, seed, 160, 4) - 0.5) * 2, 0, 1)
 
 
-KC = dict(к="b9683e", т="80462f", ч="4a4a68", п="7c7896", о="3e3c56", р="44486a", б="ffffff")  # коньяк, тёмный коньяк, чёрная кожа, потолок, ковёр, ремень
+KC = dict(д="453f4e", к="b9683e", т="80462f", ч="4a4a68", п="7c7896", о="3e3c56", р="44486a", б="ffffff")  # коньяк, тёмный коньяк, чёрная кожа, потолок, ковёр, ремень
 
 
 def kart(a, w, h, col="ffffff"):
@@ -138,8 +141,41 @@ def zerkalo(c):
     c.drawPath(poly([(0, 0), (9, 0), (3, 7), (0, 7)]), pt("ffffff", 0.10))
 
 
+VAL = 0.0775  # ширина валика, м
+
+
+def valik(x, a=0.013):
+    """Валики вдоль дивана: высота в точке x."""
+    return a * np.abs(np.sin(pi * (np.asarray(x) / VAL + 0.5))) ** 0.55
+
+
+def rebra(w, h, k, seed, poyas=None):
+    """Кожа с прямыми валиками: зерно, тень в канавке, редкая тихая строчка. poyas — где поперечный шов (от верха, м)."""
+    fon = kart(zerno(int(w * k), int(h * k), 8, seed, 0.86, 0.07), w, h, KC["д"])
+
+    def f(c):
+        fon(c)
+        c.save(), c.clipRect(skia.Rect.MakeWH(w, h))
+        n = int(w / VAL / 2) + 2
+        for i in range(-n, n):
+            x = w / 2 + (i + 0.5) * VAL
+            c.drawLine(x, 0, x, h, pt("100c18", 0.34, 0.016, blur=0.006)), c.drawLine(x, 0, x, h, pt("08060e", 0.75, 0.0032))
+            p = pt("b89c94", 0.42, 0.0017)
+            p.setPathEffect(skia.DashPathEffect.Make([0.0065, 0.0050], 0))
+            c.drawLine(x + 0.0072, 0, x + 0.0072, h, p)
+        if poyas is not None:
+            c.drawRect(skia.Rect.MakeWH(w, poyas), pt("%02x%02x%02x" % tuple(int(int(KC["д"][j : j + 2], 16) * 0.96) for j in (0, 2, 4)), 0.96))
+            c.drawLine(0, poyas, w, poyas, pt("100c18", 0.40, 0.020, blur=0.007)), c.drawLine(0, poyas, w, poyas, pt("08060e", 0.8, 0.0036))
+            p = pt("b89c94", 0.45, 0.0017)
+            p.setPathEffect(skia.DashPathEffect.Make([0.0065, 0.0050], 0))
+            c.drawLine(0, poyas - 0.0085, w, poyas - 0.0085, p)
+        c.restore()
+
+    return f
+
+
 def draw(tx):
-    tx.add("спина", BW, BH, romb(BW, BH, 10, 5, 1050, 3), 1050), tx.add("сид", CW, CD, romb(CW, CD, 10, 4, 1050, 4), 1050)
+    tx.add("спина", BW, BH, rebra(BW, BH, 1050, 3, 0.115), 1050), tx.add("сид", CW, CD, rebra(CW, CD, 1050, 4), 1050)
     z = zerno(1100, 770, 9, 5)
     tx.add("кож", 1.0, 0.7, kart(z, 1.0, 0.7, KC["к"]), 1100), tx.add("кот", 1.0, 0.7, kart(z, 1.0, 0.7, KC["т"]), 1100)
     tx.add("тём", 1.6, 0.6, kart(zerno(1760, 660, 7, 6, 0.70), 1.6, 0.6, KC["ч"]), 1100)
@@ -161,7 +197,7 @@ class Sbor(list):
 
 def gotovo(g, tx):
     """Точкам без рисунка — ровное пятно цвета своей краски."""
-    KR = {KOGN: "к", KOGT: "т", TEMN: "ч", POTOL: "п", KOVER: "о", REMEN: "р"}
+    KR = {SIDK: "д", KOGN: "к", KOGT: "т", TEMN: "ч", POTOL: "п", KOVER: "о", REMEN: "р"}
     for a, m in zip(g.U, g.G):
         q = a[:, 0] < 0
         if q.any() and len(m):
@@ -388,20 +424,21 @@ def spinka():
         x = (u - 0.5) * BW
         s = (v - 0.5) * BH
         d = 0.075 * (1 - np.abs(2 * v - 1) ** 7) * (1 - 0.55 * np.abs(2 * u - 1) ** 14)
-        d = d + tuft(x, s, BW, BH, 10, 5, 0.022, 0.10) * np.clip(6 * (1 - np.abs(2 * v - 1)), 0, 1)
+        niz = np.clip((1 - v) * BH / 0.03 - 0.115 / 0.03, 0, 1)  # под поперечным швом — валики, над ним гладко
+        d = d - 0.010 + valik(x) * niz * np.clip(6 * v, 0, 1) + 0.010 * (1 - niz) - 0.009 * np.exp(-((((1 - v) * BH - 0.115) / 0.007) ** 2))
         d = d - 0.016 * (np.exp(-(((np.abs(x) - 0.205) / 0.007) ** 2)))
         return x, -1.420 + (v * BH) * up[1] + d * no[1], 0.455 + (v * BH) * up[2] + d * no[2]
 
-    grid(g, f, 250, 130, KOGN, rect(tx, "спина"), flip=True)
+    grid(g, f, 290, 130, SIDK, rect(tx, "спина"), flip=True)
     B = T_(0, -1.420, 0.455) @ R_("x", 19.6)
-    g.box((0, -0.045, BH / 2), (BW + 0.02, 0.09, BH + 0.01), KOGT, B, ch=0.02)
+    g.box((0, -0.045, BH / 2), (BW + 0.02, 0.09, BH + 0.01), SIDT, B, ch=0.02)
     for x in (-0.205, 0.205):  # кант между местами
-        g.tube([(B @ np.array([x, 0.062 * (1 - abs(2 * v - 1) ** 7) + 0.004, v * BH, 1.0]))[:3] for v in np.linspace(0.02, 0.98, 30)], 0.0050, KOGT, 8)
-    g.tube([(B @ np.array([x, 0.012, BH + 0.012, 1.0]))[:3] for x in np.linspace(-BW / 2, BW / 2, 20)], 0.024, KOGT, 14)
+        g.tube([(B @ np.array([x, 0.062 * (1 - abs(2 * v - 1) ** 7) + 0.004, v * BH, 1.0]))[:3] for v in np.linspace(0.02, 0.98, 30)], 0.0050, SIDT, 8)
+    g.tube([(B @ np.array([x, 0.012, BH + 0.012, 1.0]))[:3] for x in np.linspace(-BW / 2, BW / 2, 20)], 0.024, SIDT, 14)
     for s in (-1, 1):  # подголовники
         for e in (-1, 1):
             g.tube([(B @ np.array([s * 0.40 + e * 0.055, -0.03, BH - 0.02, 1.0]))[:3], (B @ np.array([s * 0.40 + e * 0.055, -0.03, BH + 0.10, 1.0]))[:3]], 0.0062, HROM, 10)
-        rbox(g, (s * 0.40, -0.02, BH + 0.150), (0.265, 0.105, 0.165), 0.045, KOGN, B, n=6, warp=lambda V, N: V + np.stack([0 * V[..., 0], 0.012 * np.clip(N[..., 1], 0, 1) * np.cos(np.clip((V[..., 0]) / 0.14, -1, 1) * pi / 2), 0 * V[..., 0]], -1))
+        rbox(g, (s * 0.40, -0.02, BH + 0.150), (0.265, 0.105, 0.165), 0.045, SIDK, B, n=6, warp=lambda V, N: V + np.stack([0 * V[..., 0], 0.012 * np.clip(N[..., 1], 0, 1) * np.cos(np.clip((V[..., 0]) / 0.14, -1, 1) * pi / 2), 0 * V[..., 0]], -1))
     # полка, боковины, стойки, крыша у стекла
     rbox(g, (0, -1.845, 0.985), (1.26, 0.36, 0.050), 0.016, TEMN)
     for s in (-1, 1):
@@ -422,9 +459,9 @@ def spinka():
     g.tube([(x, -1.450 + 0.03 * (x / 0.5) ** 2, 1.303) for x in np.linspace(-0.51, 0.51, 16)], 0.020, POTOL, 12)
     g.tube([(x, -1.990 + 0.03 * (x / 0.62) ** 2, 1.004) for x in np.linspace(-0.63, 0.63, 16)], 0.013, PLAS, 10)
     g.face([(-0.8, 0.0, 0.16), (0.8, 0.0, 0.16), (0.8, -1.0, 0.16), (-0.8, -1.0, 0.16)][::-1], KOVER, tx.uv("ков", (0, 0), (1, 0), (1, 0.62), (0, 0.62))[::-1])
-    g.face([(-0.62, -0.945, 0.16), (0.62, -0.945, 0.16), (0.62, -0.945, 0.40), (-0.62, -0.945, 0.40)][::-1], KOGT)
+    g.face([(-0.62, -0.945, 0.16), (0.62, -0.945, 0.16), (0.62, -0.945, 0.40), (-0.62, -0.945, 0.40)][::-1], SIDT)
     # замки ремней из щели
-    for x, a in ((SX - 0.335, 6), (SX + 0.36, -8)):
+    for x, a in ((SX - 0.392, 6), (SX + 0.398, -8)):
         zamok(g, T_(x, -1.375, 0.485) @ R_("y", a) @ R_("x", -38))
     D["спинка"] = gotovo(g, tx)
     return D["спинка"]
@@ -456,18 +493,18 @@ def podushka(press=0.0):
         def f(u, v):
             x, q = (u - 0.5) * CW, pr(v)
             y, z = q[..., 0], q[..., 1]
-            t = tuft(x, (v - 0.5) * CD, CW, CD, 10, 4, 0.022, 0.10) * np.clip((1 - np.abs(2 * u - 1)) * 14, 0, 1)
+            t = (valik(x) - 0.010) * np.clip((1 - np.abs(2 * u - 1)) * 14, 0, 1)
             z = z + t * np.clip(v * 7, 0.2, 1) + 0.014 * np.clip(v * 5, 0, 1) - 0.014 * np.exp(-(((np.abs(x) - 0.205) / 0.007) ** 2))
             z = z - 0.05 * np.abs(2 * u - 1) ** 24
-            r = np.sqrt(((x - SX) / 0.262) ** 2 + ((y - SY) / 0.150) ** 2)
-            a = np.arctan2(y - SY, x - SX)
+            r = np.sqrt(((x - SX) / 0.318) ** 2 + ((y - SB) / 0.180) ** 2)
+            a = np.arctan2(y - SB, x - SX)
             z = z - k / 40 * (0.034 * np.exp(-(np.clip(r - 0.75, 0, 9) / 0.42) ** 2) - 0.0042 * np.sin(13 * a) * np.exp(-(((r - 1.32) / 0.22) ** 2)))
             return x, y, z
 
-        grid(g, f, 250, 120, KOGN, rect(tx, "сид"), flip=True)
+        grid(g, f, 290, 120, SIDK, rect(tx, "сид"), flip=True)
         for x in (-0.205, 0.205):
             q = [f(np.array(x / CW + 0.5), np.array(v)) for v in np.linspace(0.04, 0.96, 26)]
-            g.tube([(float(a), float(b), float(c) + 0.008) for a, b, c in q], 0.0050, KOGT, 8)
+            g.tube([(float(a), float(b), float(c) + 0.008) for a, b, c in q], 0.0050, SIDT, 8)
         D["под", k] = gotovo(g, tx)
         for z in [z for z in D if isinstance(z, tuple) and z[0] == "под"][:-14]:
             D.pop(z)
@@ -480,8 +517,9 @@ def sumka_(tx):
     k1, k2 = dict(DG._B), dict(SU._G)
     DG._B.clear(), SU._G.clear()
     _K["сумка"] = SU.bag(tx, 0.44)
-    L = Sbor()
-    DG.pile(L, tx, np.eye(4), lambda x: 1.0, None)
+    L, J = Sbor(), json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kucha11.json")))
+    for i, m in enumerate(J["m"]):  # места пачек: kucha11.py
+        L.add(DG.bundle(tx, i % 3), np.array(m) @ S_(J["k"]))
     _K["деньги"] = skleit(L)
     _K["пачка"] = [DG.bundle(tx, v) for v in range(3)]
     DG._B.clear(), DG._B.update(k1), SU._G.clear(), SU._G.update(k2)
@@ -497,14 +535,19 @@ def sumka(X, M, birka=True, skok=0.0, pach=None, sq=1.0):
     M = M @ S_(2 - sq, 2 - sq, sq) if sq != 1 else M
     X.add(D["сумка"], M), X.add(D["деньги"], M @ T_(0, 0, -0.012 + skok))
     if birka:
-        X.add(D["бирка"], M @ T_(-0.012, -0.040, 0.238 + skok) @ R_("z", -5) @ R_("x", 34) @ R_("y", 1))
+        X.add(D["бирка"], M @ T_(-0.020, -0.052, 0.236 + skok) @ R_("z", -5) @ R_("x", 34) @ R_("y", 1) @ S_(0.86))
     if pach is not None:
         X.add(D["пачка"][1], pach)
 
 
+KS = 1.22  # сумка больше прежней: дорожная, 62 см, занимает половину дивана
+KP = 1.18  # пачки ещё крупнее, чем сумка
+SB = SY + 0.032  # середина сумки: спинка дивана её не режет
+
+
 def mesto(z=0.0, a=183, dx=0.0):
     """Сумка на диване: дно на подушке, лицом к водителю."""
-    return T_(SX + dx, SY, 0.502 + z) @ R_("x", 5.5) @ R_("z", a)
+    return T_(SX + dx, SB, 0.502 + z) @ R_("x", 5.5) @ R_("z", a) @ S_(KS)
 
 
 def remen(k, tug=1.0):
@@ -513,13 +556,13 @@ def remen(k, tug=1.0):
     n = 90
     u = np.linspace(pi - 0.30, 2 * pi + 0.30, n)
     P = []
-    for z, o in ((0.088, 0.020), (0.134, 0.022)):  # гладкий обвод чуть шире сумки
+    for z, o in ((0.090, 0.020), (0.130, 0.022)):  # гладкий обвод чуть шире сумки
         P.append(np.stack([(SU.A0 + 0.010) * SU.se(np.cos(u), 0.42), (SU.B0 + o) * SU.se(np.sin(u), 0.42), np.full(n, z)], -1))
     P = np.stack(P, 1)
     no = np.stack([np.cos(u) * 0.6, np.sin(u), 0 * u], -1)
     no /= np.linalg.norm(no, axis=1, keepdims=True)
     P = P + no[:, None] * (0.004 + 0.022 * (1 - tug) * np.sin(np.linspace(0, pi, n))[:, None, None])
-    A, B = np.array([-0.345, 0.130, -0.006]), np.array([0.345, 0.130, -0.006])
+    A, B = np.array([-0.324, 0.140, -0.006]), np.array([0.324, 0.140, -0.006])
     kr = lambda a, b, m: np.stack([a + (b - a) * i / m for i in range(m)])
     w = np.array([0, 0, 0.022])
     P = np.concatenate([np.stack([kr(A - w * 0, P[0, 0], 10), kr(A + 2 * w, P[0, 1], 10)], 1), P, np.stack([kr(P[-1, 0], B, 10), kr(P[-1, 1], B + 2 * w, 10)], 1)])

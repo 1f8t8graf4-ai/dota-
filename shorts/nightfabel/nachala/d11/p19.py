@@ -55,7 +55,7 @@ def s1(t):
     y = 3.0
     E = np.array([CX + 0.060 - 0.050 * io_(k, 0.1, 0.9), y - 0.300 - 0.190 * io_(k, 0.05, 0.85), 1.165 - 0.045 * io_(k, 0, 0.8)])
     nk = io_(t, TYAN - 0.30, STOY - 0.10)  # наклон вниз: рука над титрами
-    A = np.array([CX + Sa.SX + 0.030 - 0.9 * bros, y - 1.26 + 0.3 * bros, 0.700 + 0.03 * bros - 0.235 * nk])
+    A = np.array([CX + Sa.SX + 0.030 - 0.9 * bros, y - 1.26 + 0.3 * bros, 0.655 + 0.03 * bros - 0.195 * nk])
     v = (E, A, 50, mix(-2.5, 1.0, k) + 5 * bros)
     M0 = Sa.mesto(-0.034 * 1.08 + 0.006)
 
@@ -153,11 +153,11 @@ def s3(t):
     dr = (0.0022 if n > 0.10 else 0.0007) * np.array([sin(t * 83), 0, sin(t * 97)])
     M = T_(PX, y + 0.30, 0.22)
     sh = shake(t, [(GAZ + 0.12, 0.0060, 7.0)])
-    az, el, R_k = rad_(30 - 5 * k), rad_(15), 0.62 - 0.045 * io_(k, 0, 1)
-    C0 = np.array([PX, y + 0.372, 0.338])
+    az, el, R_k = rad_(31 - 6 * k), rad_(20), 0.600 - 0.055 * io_(k, 0, 1)
+    C0 = np.array([PX, y + 0.468, 0.318])
     E = C0 + R_k * np.array([cos(az) * cos(el), -sin(az) * cos(el), sin(el)]) + sh + dr
     A = C0 + 0.6 * sh
-    v = (E, A, 45, mix(3.0, 1.0, k))
+    v = (E, A, 52, mix(3.0, 1.0, k))
     X = Heap()
     Pd.polozhi(X, M, ug)
     X.light((PX + 0.42, y + 0.16, 0.78), "ffd09c", 1.7, 1.55), X.light((PX - 0.34, y + 0.60, 0.62), "7c9cff", 1.5, 1.35), X.light((PX + 0.10, y + 0.66, 0.50), "ff6450", 1.1, 0.45 + 0.55 * naj)
