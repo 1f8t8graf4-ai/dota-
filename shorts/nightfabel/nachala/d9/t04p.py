@@ -1,53 +1,10 @@
 """23,5–30,3 с: шеф плоским рисунком nightB в объёмном кабинете. Сцены, камера, папка и время — из ../d7/t04m.py; кукла там заменена рисунком (ploskiy.py)."""
 import t04m as q
 from t04m import *
-from lyudi7 import pre
 from okno import Layer
-from ploskiy import Chel, Kucha, Ochki, U, cam, shchepot, un
-
-FPS_ = FPS
-kadr = lambda t: math.floor(t * FPS_ + 1e-4) / FPS_  # человек рисуется один раз на кадр
-gorb = lambda t, a, b: sin(pi * cl((t - a) / (b - a))) if a < t < b else 0.0
-morg = lambda t, *T: min([1.0] + [min(1.0, abs(t - x) / 0.085) for x in T])  # 1 — глаза открыты
-_O = {}
-
-
-def _once(k, f):
-    if k not in _O:
-        if len(_O) > 8:
-            _O.clear()
-        _O[k] = f()
-    return _O[k]
-
-
-def ruka(p, M, q_, sd, ps, dir_, palm, **k):
-    """Рука рисунка по суставам позы: запястье, куда пальцы, куда тыльная сторона."""
-    R = M[:3, :3] / np.linalg.norm(M[:3, 0])
-    return dict(side=sd, W=(M @ np.r_[p.at("wrist." + q_), 1])[:3], ps=ps, fing=un(R @ np.asarray(dir_, "f8")), back=-un(R @ np.asarray(palm, "f8")), left=q_ == "L", **k)
-
-
-def podborodok(p, M, dz=0.0):
-    """Где у позы подбородок: сюда встаёт рисунок."""
-    return (M @ headH(p) @ np.array([0, 0.055, -0.118 + dz, 1]))[:3]
-
-
-def okna(teplo="ffcf9a", holod="6f7cff", niz="1a1030"):
-    """Свет кабинета на рисунке: слева тёплая лампа, справа холодное окно, книзу темнее."""
-    h = lambda s, a: skia.Color4f(int(s[:2], 16) / 255, int(s[2:4], 16) / 255, int(s[4:], 16) / 255, a).toColor()
-
-    def f(c, m, nm="telo"):
-        if nm == "vesh":
-            return
-        a = m.M.mapPoints([skia.Point(-24, -26), skia.Point(24, 10), skia.Point(0, 12), skia.Point(0, 70)])
-        r = skia.Rect.MakeWH(W, H)
-        c.drawRect(r, skia.Paint(BlendMode=skia.BlendMode.kSrcATop, Shader=skia.GradientShader.MakeLinear([a[0], a[1]], [h(teplo, 0.14), h(teplo, 0.0), h(holod, 0.07 if nm == "ruka" else 0.10)], [0, 0.5, 1])))
-        c.drawRect(r, skia.Paint(BlendMode=skia.BlendMode.kSrcATop, Shader=skia.GradientShader.MakeLinear([a[2], a[3]], [h(niz, 0.0), h(niz, 0.12 if nm == "ruka" else 0.40)], [0, 1])))
-
-    return f
-
+from lyudi9 import *
 
 OCH = Ochki()
-KANT = ("#c9b8ff", -2.4, 1.6, 0.45)  # холодный край рукава от окна
 
 
 def ochki_na_lice(m, P):
@@ -131,23 +88,9 @@ def s3(t):
 
     v = q_kam(t)
     tq = kadr(t)
-    m = _once(("3", tq), lambda: shef3(tq, q_kam(tq), M)[0])
+    m = odin(("3", tq), lambda: shef3(tq, q_kam(tq), M)[0])
     X.shade = m.ten()
     return [gorod7.okno(v, gorod7.moskva(2.0, False), 6.0, turn=12, zoom=0.72), Near((pl, X, v, (L7(0, -2.9, 1.0), 1.7)), line=0.010, key=91), m.sloy(91, v)]
-
-
-def mezhdu(A, B, k):
-    """Между двумя положениями вещи: место по прямой, поворот по кратчайшей дуге."""
-    from scipy.spatial.transform import Rotation, Slerp
-
-    if k <= 0 or k >= 1:
-        return A if k <= 0 else B
-    R = np.eye(4)
-    Z = np.diag([1.0, -1.0, 1.0])  # оси очков — левая тройка: для поворота переворачиваем среднюю
-    n = lambda M_: M_[:3, :3] / np.linalg.norm(M_[:3, :3], axis=0) @ Z
-    R[:3, :3] = Slerp([0, 1], Rotation.from_matrix([n(A), n(B)]))(k).as_matrix() @ Z
-    R[:3, 3] = A[:3, 3] * (1 - k) + B[:3, 3] * k
-    return R
 
 
 def _lezhat():
@@ -187,7 +130,7 @@ def s4(t):
         arms = [ruka(p, M, n, s_, [("relax", 0.6), ("press", 0.4)], (-s_ * 0.7 * -1 if n == "L" else -0.7, 1, -0.08), (0, 0, -1), pole=(s_, 0.3, -0.5)) for n, s_ in (("R", -1), ("L", 1))]
         return Chel(v0, "shef", podborodok(p, M, -0.050), P, arms, k=k, svet=okna(niz="140c28"), L=(-0.62, -0.42, 0.66), rim=KANT)
 
-    m = _once(("4", tq), sdelay)
+    m = odin(("4", tq), sdelay)
     X.light((-10.0, 14.0, 20.0), "ffdcb4", 46.0, 1.15)
     return [Layer((pl, X, v, ((0, 10.0, 4.0), 24.0)), S=2048, key=95), m.sloy(95, v, S=2048)]
 
@@ -197,11 +140,6 @@ s4.build = t04.init4
 
 # ------------------------------------------------------------ «Одобришь, и моё кресло твоё»
 SLOGI = [(28.45, 0.55), (28.60, 0.85), (28.76, 0.35), (28.97, 0.35), (29.16, 0.55), (29.31, 0.45), (29.51, 0.55), (29.68, 0.45), (29.87, 0.70), (30.04, 0.60)]
-
-
-def rech(t, S=SLOGI, w=0.075):
-    """Рот на слогах: (середина слога, насколько открыт)."""
-    return max([0.0] + [a * max(0.0, 1 - ((t - c - 0.05) / (w * 1.35)) ** 2) for c, a in S])
 
 
 def kreslo(t):
@@ -223,8 +161,8 @@ def shef5(t, v):
     dR, pR = vlerp((0, 0.3, -1), (-0.62, 0.78, 0.05), o), vlerp((-1, 0, 0), (-0.25, 0.1, 1), o)
     p.arm("R", vlerp((0.27, 0.10, 0.88), own(M, L7(-0.36, -2.50, 1.10)), o), el=(1, -0.6, -0.5), hand="flat", dir_=dR, palm=pR)
     k = io_(t, TURN9[1] - 0.3, TURN9[1])
-    P = dict(ty=78, nogi=126, puzo=1.8, sheya1=1, dx=1.0 * gorb(t, TURN9[0], TURN9[1]), look=0.30 * gorb(t, TURN9[0], TURN9[1]), tilt=0.02 + 0.03 * sin(t * 3.0) - 0.05 * k, nod=0.6 * rech(t) + 0.4 * k,
-             talk=rech(t), open=0.44 * morg(t, 28.95, 29.98), browUp=1 if t > at("твоё». Ради") - 0.1 else 0, by=-0.3 * k, mouth="smirk")
+    P = dict(ty=78, nogi=126, puzo=1.8, sheya1=1, dx=1.0 * gorb(t, TURN9[0], TURN9[1]), look=0.30 * gorb(t, TURN9[0], TURN9[1]), tilt=0.02 + 0.03 * sin(t * 3.0) - 0.05 * k, nod=0.6 * rech(t, SLOGI) + 0.4 * k,
+             talk=rech(t, SLOGI), open=0.44 * morg(t, 28.95, 29.98), browUp=1 if t > at("твоё». Ради") - 0.1 else 0, by=-0.3 * k, mouth="smirk")
     arms = [
         ruka(p, M, "R", -1, [("relax", 1 - o), ("open2", o)], dR, pR, pole=(-1, 0.15, -0.7)),
         ruka(p, M, "L", 1, [("relax", 0.7), ("press", 0.3)], (-0.75, 0.62, -0.15), (0, -0.05, -1), pole=(1, -0.2, -0.5)),
@@ -255,7 +193,7 @@ def s5(t):
 
     v = kam(t)
     tq = kadr(t)
-    m = _once(("5", tq), lambda: shef5(tq, kam(tq)))
+    m = odin(("5", tq), lambda: shef5(tq, kam(tq)))
     X.shade = m.ten()
     return [gorod7.okno(v, gorod7.moskva(2.0, False), 6.0, turn=12, zoom=0.72), Near((pl, X, v, (L7(0, -2.7, 1.0), 2.2)), line=0.011, key=93), m.sloy(93, v)]
 
