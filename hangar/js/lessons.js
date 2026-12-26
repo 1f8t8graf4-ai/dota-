@@ -209,5 +209,6 @@ L.arm = { plane: 'su_25tm', arm: 358, kinds: ['arm'], arms: [358, 284, 440], wit
       *demo(g, H) { const f = T0(g); yield* H.fly(() => f.C, () => g.arT === f, 8, 6); yield* H.fly(() => f.C, () => 0, .4, 6); yield* H.key('Space'); yield* H.press('W'); const lo = () => { const x1 = g.me.P.x + g.me.d.x * 700, z1 = g.me.P.z + g.me.d.z * 700; return v3(g.me.P.x - 700, W.height(x1, z1) + 90, g.me.P.z + 520); }; yield* H.fly(lo, () => f.dead, 26, 6); yield* H.lift('W'); yield* H.wait(1.6); },
       ok: g => T0(g).dead, tip: g => g.n === 2 ? (g.arT ? '[Пробел]!' : 'Нос на него') : T0(g).see ? 'Вниз, за хребет' : '', bad: g => gone(g) ? ['Мимо', 'Наведи нос точнее, чтобы ромб загорелся.'] : null, after: 6 },
   ] };
+['rockets', 'bombs', 'cam', 'gbt', 'laser', 'beam', 'arm'].forEach(k => { L[k].past = 1; }); // пролетел цель — заново
 return L;
 })();
