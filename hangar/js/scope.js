@@ -10,7 +10,7 @@ function plane(c, x, y, r, rot, col) { c.save(); c.translate(x, y); c.rotate(rot
 /* Квадратный экран радара.
    s: on, title, zone:[ширина,высота], km, az (предел экрана), sweep -1..1, scan:[от,до] град, el (центр слоя), elh, bar, targets:[{az,km,fr,sel,lock,age,vx,name,red}], acm:[ширина,высота], lz:[мин,верно,макс] км, irst, v */
 function radar(c, x, y, w, h, s) {
-  var u = w / 320, A = s.az || 60, X = function (a) { return x + w / 2 + a / A * w / 2; }, Y = function (k) { return y + h - k / s.km * h; }, i;
+  var u = w / 320, fs = s.fs || 1, A = s.az || 60, X = function (a) { return x + w / 2 + a / A * w / 2; }, Y = function (k) { return y + h - k / s.km * h; }, i;
   c.save();
   if (s.on === false) { c.fillStyle = 'rgba(8,30,16,.8)'; c.fillRect(x, y, w, h); tx(c, 'ВЫКЛ', x + w / 2, y + h / 2, 22 * u, GD, 'center'); c.restore(); return; }
   c.fillStyle = BG; c.fillRect(x, y, w, h);
@@ -30,7 +30,7 @@ function radar(c, x, y, w, h, s) {
     c.globalAlpha = 1;
   });
   if (s.elh) { var ey = function (e) { return y + h / 2 - e / 60 * h * .42; }, ex = x - 8 * u; c.strokeStyle = '#38c6ff'; c.lineWidth = 3 * u; c.beginPath(); c.moveTo(ex, ey(s.el + s.elh / 2)); c.lineTo(ex - 11 * u, ey(s.el + s.elh / 2)); c.lineTo(ex - 11 * u, ey(s.el - s.elh / 2)); c.lineTo(ex, ey(s.el - s.elh / 2)); c.stroke(); if (s.bar != null) { c.fillStyle = '#c9ffd8'; c.fillRect(ex - 3 * u, ey(s.el + (s.bar - .5) * s.elh) - 2.5 * u, 13 * u, 5 * u); } [60, 0, -60].forEach(function (e) { ln(c, x, ey(e), x + 9 * u, ey(e), 2 * u); }); }
-  if (s.big !== false) { tx(c, s.title || 'ПСК ИД', x + w / 2, y - 33 * u, 20 * u, G, 'center'); if (s.zone) tx(c, s.zone[0] + '°x' + s.zone[1] + '°', x, y - 13 * u, 14 * u); tx(c, s.kmt || s.km + ' км', x + w, y - 13 * u, 14 * u, G, 'right'); tx(c, '-' + A + '°', x + 6 * u, y + 12 * u, 12 * u, 'rgba(150,255,180,.85)'); tx(c, A + '°', x + w - 6 * u, y + 12 * u, 12 * u, 'rgba(150,255,180,.85)', 'right'); tx(c, s.zt || '0 км', x + w, y + h + 13 * u, 13 * u, G, 'right'); }
+  if (s.big !== false) { tx(c, s.title || 'ПСК ИД', x + w / 2, y - 33 * u * fs, 20 * u * fs, G, 'center'); if (s.zone) tx(c, s.zone[0] + '°x' + s.zone[1] + '°', x, y - 13 * u * fs, 14 * u * fs); tx(c, s.kmt || s.km + ' км', x + w, y - 13 * u * fs, 14 * u * fs, G, 'right'); tx(c, '-' + A + '°', x + 6 * u, y + 12 * u * fs, 12 * u * fs, 'rgba(150,255,180,.85)'); tx(c, A + '°', x + w - 6 * u, y + 12 * u * fs, 12 * u * fs, 'rgba(150,255,180,.85)', 'right'); tx(c, s.zt || '0 км', x + w, y + h + 13 * u * fs, 13 * u * fs, G, 'right'); }
   else { tx(c, s.title || 'ПСК ИД', x + 3 * u, y - 11 * u, 17 * u); tx(c, s.km + ' км', x + w, y - 11 * u, 17 * u, G, 'right'); }
   if (s.info) { s.info.forEach(function (q, j) { tx(c, q, x, y + h + (13 + j * 18) * u, 14 * u); }); }
   c.restore();
@@ -59,7 +59,7 @@ window.SCOPE = { radar: radar, spo: spo, plane: plane, tx: tx, ln: ln, G: G, RD:
 /* живые картинки на страницах */
 if (window.X) X.scopes = function (root, p) {
   var L = X.$$('canvas.sc', root), live = true; if (!L.length) return null;
-  var rw = p && K.rwr(p), rd = p && p.x && p.x.rad, km = rd ? [10, 20, 40, 75, 150].filter(function (k) { return k >= rd.r * .8; })[0] || 150 : 40, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var rw = p && K.rwr(p), dq = p && K.rdr ? K.rdr(p) : null, rd = dq ? { r: dq.r, az: dq.az, pd: dq.kd === 'd' || dq.kd === 'a', sm: dq.kd === 'r' } : p && p.x && p.x.rad, km = rd ? [10, 20, 40, 75, 150].filter(function (k) { return k >= rd.r * .8; })[0] || 150 : 40, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   L.forEach(function (c) { c._v = true; if ('IntersectionObserver' in window) { c._v = false; c._o = new IntersectionObserver(function (a) { c._v = a[a.length - 1].isIntersecting; }); c._o.observe(c); } });
   function frame(ms) {
     if (!live) return; if (!still) requestAnimationFrame(frame); var t = ms / 1000;
@@ -70,7 +70,7 @@ if (window.X) X.scopes = function (root, p) {
         spo(g, W / 2, H * .45, H * .36, { type: ty, t: t, th: gone ? [] : [{ a: a, l: 'F16', st: st }].concat(ty === 'let' && q < 12 ? [{ a: -1.1, l: 'S1', st: 'search', r: .82 }] : []) });
         g.font = '600 ' + W * .042 + 'px "Fira Sans",sans-serif'; g.textAlign = 'center'; g.fillStyle = q >= 8 && !gone ? '#ff8d7c' : '#cfe9d6'; g.fillText(gone ? 'Встал боком: он тебя потерял' : q < 4 ? 'F‑16 ищет' : q < 8 ? 'F‑16 захватил тебя' : q < 10 ? 'Пустил ракету!' : 'Поворачивай боком', W / 2, H * .925);
       } else {
-        var z = t % 14, lk = z > 7, sw = Math.sin(t * 1.5), kk = km, d1 = kk * (.72 - z * .018), sm = rd && rd.az <= 16, T = [{ az: sm ? 3 : -14 + z * .5, km: d1, sel: z > 4, lock: lk, hdg: PI * .92 }]; if (!sm) T.push({ az: 24, km: kk * .46, fr: 1 }, { az: -38, km: kk * .3 });
+        var z = t % 14, lk = z > 7, sw = Math.sin(t * 1.5), kk = km, d1 = kk * (.72 - z * .018), sm = rd && (rd.sm || rd.sm == null && rd.az <= 16), T = [{ az: sm ? 3 : -14 + z * .5, km: d1, sel: z > 4, lock: lk, hdg: PI * .92 }]; if (!sm) T.push({ az: 24, km: kk * .46, fr: 1 }, { az: -38, km: kk * .3 });
         radar(g, W * .13, H * .15, W * .76, H * .62, { title: lk ? 'СПР ИД' : rd && !rd.pd ? 'ПСК' : 'ПСК ИД', zone: sm ? [10, 10] : [rd ? Math.min(120, rd.az * 2) : 120, 14], km: kk, az: sm ? 20 : 60, sweep: sw, locked: lk, targets: lk ? T.slice(0, 1) : T, el: 0, elh: 14, bar: (Math.floor(t * .5) % 4) / 3, lz: lk ? [kk * .06, kk * .3, kk * .56] : null });
         g.font = '600 ' + W * .042 + 'px "Fira Sans",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#cfe9d6'; g.fillText(z < 4 ? 'Каждая чёрточка — самолёт' : z < 7 ? 'Две палочки по бокам: выбран' : 'Рамка: радар держит его сам', W / 2, H * .925);
       }

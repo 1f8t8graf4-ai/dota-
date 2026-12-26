@@ -86,5 +86,7 @@ function fit(api,o){ var geo=api.geo,f=geo.f; if(!f)return; var G=new T.Group(),
     if(e){ if(e.t>0||e.v>0)engines(); ev=e.v; tt+=dt; var pr=(o.P||[]).length; if(ev>.002){run=true; if(pr){U.uPa.value=(U.uPa.value+dt*Math.pow(ev,1.6)*34)%(PI*2);var d=hide?0:sm(.30,.85,ev);U.uPv.value=d*.90;PRP.forEach(function(m){m.visible=d>.02;m.material.opacity=d;m.rotation.x+=dt*2.1;});} var gw=sm(.05,.6,ev);GLW.forEach(function(m){m.material.opacity=gw*.55*(1-cur.k);});FLM.forEach(function(q){var v=q.ab?sm(.55,1,ev):sm(.4,1,ev)*q.k;q.m.visible=v>.01;q.m.material.uniforms.uT.value=tt;q.m.material.uniforms.uV.value=v;q.m.material.uniforms.uD.value=cur.x;q.m.scale.set(.35+.65*v,1,1);}); } else {U.uPv.value=0;PRP.forEach(function(m){m.visible=false;});FLM.forEach(function(q){q.m.visible=false;});GLW.forEach(function(m){m.material.opacity=0;});} }
     return run; }
   api.live={can:can,tick:tick,g:G}; return api.live; }
-window.LIVE={fit:fit,wheel:wheel,leg:leg};
+/* отдельное пламя: r радиус сопла, h длина. set(сила 0..1, время) */
+function flame(r,h){ var g=new T.CylinderGeometry(r*.22,r*.86,h,30,18,true);g.translate(0,h/2,0);g.rotateZ(-PI/2);var f=flameMat(),m=new T.Mesh(g,f),g2=new T.CylinderGeometry(r*.05,r*.46,h*.55,22,12,true);g2.translate(0,h*.275,0);g2.rotateZ(-PI/2);var m2=new T.Mesh(g2,f);m.add(m2);m.userData.nopick=m2.userData.nopick=1;m.userData.set=function(v,t){m.visible=v>.02;f.uniforms.uV.value=v;f.uniforms.uT.value=t;m.scale.set(.5+.5*v,1,1);};return m; }
+window.LIVE={fit:fit,wheel:wheel,leg:leg,flame:flame};
 })();
