@@ -1,8 +1,8 @@
 #!/bin/bash
 # Как ../d7/pusk.sh, но сцены с людьми nightB берутся отсюда. Нужен node (рисунок лиц) и те же пакеты Python, что в d7.
-#   bash pusk.sh лист kusok2n 24.0,25.4,25.7 list.jpg 0.4 3
-#   bash pusk.sh черновик kusok2n ch.mp4 0.5 30 23.5 28.4 4
-#   bash pusk.sh чисто kusok2n out.mp4 23.5 28.4
+#   bash pusk.sh лист kusok4p 24.2,25.5,27.9 list.jpg 0.4 3
+#   bash pusk.sh черновик kusok4p ch.mp4 0.5 30 23.5 30.3 4
+#   bash pusk.sh чисто kusok4p out.mp4 23.5 30.3
 set -e
 D9=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); N=$(dirname "$D9"); D=$N/d7
 NABOR=${NABOR:-$N/nabor}

@@ -93,7 +93,13 @@ function dNeck(c,S,F,G,o={}){const n=G.neck,b=o.b||4.4,y1=o.y||4.4;
   gP(c,p);c.fillStyle=F.ss;c.fill();gIn(c,p,()=>{c.fillStyle=F.sk;gP(c,['M',-n-3,-5,'L',-1.2,-5,'L',-1.6,12,'L',-n-3,12,'Z']);c.fill();
     c.fillStyle=rgba(F.sd,.62);gP(c,['M',-n-3,-5,'L',n+3,-5,'L',n+3,G.cy+1.6,'C',n*.4,G.cy+3.4,-n*.4,G.cy+3.2,-n-3,G.cy+1.2,'Z']);c.fill();});gP(c,p);gInk(c,S,null,.8);return p;}
 // пиджак; W — ширина плеч (доля), o: lap — лацканы, tie, vee — глубина выреза, sq — платок, btn — где пуговица
+function dNogi(c,S,P,w){const jk=P.jk,t=P.ty,y=P.nogi; // брюки: две штанины со стрелкой, тень между ними и под полой
+  const L=['M',-15.6*w,t-6,'C',-16*w,t+14,-14.6*w,y-14,-13.4*w,y,'L',-1.4*w,y,'C',-1.6*w,y-16,-.6*w,t+18,0,t+9,'L',0,t-6,'Z'],R=['M',15.6*w,t-6,'C',16*w,t+14,14.6*w,y-14,13.4*w,y,'L',1.8*w,y,'C',1.8*w,y-16,.8*w,t+18,0,t+9,'L',0,t-6,'Z'];
+  gP(c,R);gInk(c,S,jk.s,.9);gP(c,L);c.fillStyle=jk.c;c.fill();gIn(c,L,()=>{c.fillStyle=jk.s;gP(c,['M',-4.4*w,t-8,'C',-6*w,t+16,-5*w,y-12,-4.6*w,y+2,'L',2,y+2,'L',2,t-8,'Z']);c.fill();});gP(c,L);gInk(c,S,null,.9);
+  gLine(c,S,['M',-8.6*w,t+8,'C',-9*w,t+20,-8.2*w,y-10,-7.8*w,y],.55,rgba(jk.d,.8));gLine(c,S,['M',7.6*w,t+8,'C',8*w,t+20,7.4*w,y-10,7.2*w,y],.55,rgba(jk.d,.8));
+  c.fillStyle=rgba(jk.d,.65);gP(c,['M',-17*w,t-6,'L',17*w,t-6,'L',16.4*w,t+7,'C',8*w,t+9.5,-8*w,t+9.5,-16.4*w,t+6,'Z']);c.fill();}
 function dSuit(c,S,P,o){const F=P.F,jk=P.jk,ty=P.ty,w=P.wide||1,v=o.vee||28;
+  if(P.nogi)dNogi(c,S,P,w);
   c.save();c.scale(w,1);gTorsoN(c,S,{...P,cx:0},jk);c.restore();
   const n=P.G.neck+1.3,sh=P.shirt,shS=P.shirtS;
   const vee=['M',-n,3.6,'C',-n+1.6,12,-3.4,v-6,-.4,v,'C',2.4,v-6,n-2.4,12,n-.6,3.6,'Z'];gP(c,vee);gInk(c,S,sh,.8);
@@ -105,6 +111,11 @@ function dSuit(c,S,P,o){const F=P.F,jk=P.jk,ty=P.ty,w=P.wide||1,v=o.vee||28;
   gLine(c,S,['M',-.6,v+1.8,'C',-.9,v+10,-1,ty-6,-1,ty+3],.7,rgba(jk.d,.95));
   [v+6,v+14].forEach(y=>{if(y<ty){c.fillStyle=jk.d;c.beginPath();c.arc(.9,y,.72,0,TAU);c.fill();c.fillStyle=rgba('#ffffff',.18);c.beginPath();c.arc(.7,y-.2,.24,0,TAU);c.fill();}});
   if(o.sq){const x=-n-5.6,y=19.6;gP(c,['M',x-3.6,y+.6,'L',x-2.8,y-2.6,'L',x-1.2,y-.9,'L',x+.2,y-3,'L',x+1.6,y-.8,'L',x+3.2,y-2.2,'L',x+3.6,y,'Z']);gInk(c,S,o.sq,.7);gLine(c,S,['M',x-4,y+.8,'L',x+4,y+.1],.8);}
+  if(P.noarm&&ty>54){ // ниже пуговицы: карманы, полы расходятся, складки живота
+    const pk=(k)=>{const q=['M',k*6.6*w,46.6,'L',k*15.4*w,45.2,'L',k*15.7*w,48.2,'L',k*6.8*w,49.6,'Z'];gP(c,q);gInk(c,S,k<0?jk.c:jk.s,.7);gLine(c,S,['M',k*6.4*w,46.2,'L',k*15.6*w,44.7],.55,rgba(jk.d,.9));};pk(-1);pk(1);
+    gLine(c,S,['M',-2.2,v+7,'C',-6,v+6.6,-9,v+8,-12.4*w,v+11.4,'M',-2,v+8.6,'C',-4.6,v+9.6,-6.6,v+11.4,-8.4,v+14,'M',3,v+7.2,'C',6,v+7,8.6,v+8,11.6*w,v+11],.5,rgba(jk.d,.75));
+    if(P.nogi){c.fillStyle=jk.d;gP(c,['M',-1,ty-15,'C',-1.6,ty-8,-3.4,ty-2,-5.4,ty+3.4,'L',4.2,ty+3.4,'C',2.4,ty-2,-.4,ty-8,-1,ty-15,'Z']);c.fill();gLine(c,S,['M',-w*17.6,ty+2.8,'C',-w*12,ty+3.8,-9,ty+3.8,-5.4,ty+3.2,'M',4.2,ty+3.2,'C',8,ty+3.8,w*12,ty+3.8,w*17.6,ty+2.8],.9);}
+  }
   // складки: от лацкана к боку и на животе
   gLine(c,S,['M',-w*15.4,30,'C',-w*11,32,-8,33.4,-4.4,33.8,'M',w*14.6,29,'C',w*11,31.6,8,33,4.8,33.6],.55,rgba(jk.d,.8));}
 function dCollar(c,S,P,o={}){const n=P.G.neck+1.1,a=o.open||0;
@@ -127,8 +138,8 @@ const ochki=(c,S)=>{const y=-13.6;[-1,1].forEach(k=>{const x=k*3.95;c.beginPath(
   c.beginPath();c.moveTo(-.9,y+1.5);c.quadraticCurveTo(0,y+.8,.9,y+1.5);c.lineWidth=.62;c.strokeStyle='#15120f';c.stroke();};
 LYUDI.shef=(c,S0,P)=>{const S=D9S(S0),G=MER.shef;P={F:{sk:'#d9a48d',ss:'#8c5c56',sd:'#5a3a3a',rim:'#ffd2a6'},jk:{c:'#343b56',l:'#3b4362',s:'#1b2033',d:'#0d101c'},shirt:'#ece8df',shirtS:'#a29d9a',wide:1.17,waist:19.6,brow:'#3d3a40',lines:1,...P,G};
   dSuit(c,S,P,{vee:29,tie:dTie('#6d2f4c','#94557a','#2c1022'),sq:'#e8e6ea'});dNeck(c,S,P.F,G);
-  // второй подбородок
-  c.save();c.translate((P.hx||0)*.6,(P.nod||0)*.5);const j=['M',-7.4,-2.4,'C',-7.2,2,-3.6,4,.2,4,'C',4,4,7.4,2,7.4,-2.4,'Z'];gP(c,j);gInk(c,S,P.F.sk,.7);gIn(c,j,()=>{c.fillStyle=P.F.ss;c.fillRect(-.6,-4,12,12);c.fillStyle=rgba(P.F.sd,.45);gP(c,['M',-9,-3,'L',9,-3,'L',9,1.2,'C',4,2.6,-4,2.6,-9,1,'Z']);c.fill();});gP(c,j);gInk(c,S,null,.7);c.restore();
+  // второй подбородок; P.sheya1 — без него, одна чистая шея
+  if(!P.sheya1){c.save();c.translate((P.hx||0)*.6,(P.nod||0)*.5);const j=['M',-7.4,-2.4,'C',-7.2,2,-3.6,4,.2,4,'C',4,4,7.4,2,7.4,-2.4,'Z'];gP(c,j);gInk(c,S,P.F.sk,.7);gIn(c,j,()=>{c.fillStyle=P.F.ss;c.fillRect(-.6,-4,12,12);c.fillStyle=rgba(P.F.sd,.45);gP(c,['M',-9,-3,'L',9,-3,'L',9,1.2,'C',4,2.6,-4,2.6,-9,1,'Z']);c.fill();});gP(c,j);gInk(c,S,null,.7);c.restore();}
   dCollar(c,S,P);dOn(c,P,()=>dHead(c,S,{...P,hair:hairShef,front:P.bare?null:ochki,inside:(c,S)=>{ // брыли
     c.fillStyle=rgba(P.F.ss,.34);gP(c,['M',-9.8,-5.6,'C',-8.4,-3.4,-6.6,-1.8,-4.6,-.6,'L',-5.4,1,'L',-11,1,'Z']);c.fill();gLine(c,S,['M',-6.2,-3.4,'C',-5.6,-2,-5.2,-1.2,-4.4,-.5],.45,rgba(P.F.sd,.7));}}));};
 // ---------- босс из Парижа: длинное лицо, серебро назад, усы ниткой, шёлковый платок вместо галстука
