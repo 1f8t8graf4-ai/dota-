@@ -125,7 +125,7 @@ def s2(t):
     d = 0.50 * (17.0 / 0.50) ** k  # отлёт ровный на глаз
     E = np.array([-0.10 + 0.05 * u + 6.0 * k ** 2.4, TV.YG + d, TV.ZF + 1.34 - 6.5 * k ** 2.2])
     A = np.array([mix(0.0, 1.5, k ** 1.3), mix(0.33, TV.YG, k), TV.ZF + mix(1.04, 2.7, k ** 1.4)])
-    v = (E, A, mix(54, 60, k), mix(1.5, -3.0, k))
+    v = (E, A, mix(54, 60, k) - 7.0 * max(0.0, t - GAS[1]) ** 1.5, mix(1.5, -3.0, k))  # после темноты кадр не замирает
     kino.look(vin=0.32, con=0.20, sat=1.10, bloom=0.14)
     return [gorod7.okno(v, gorod7.moskva(2.0, False), 4.0, turn=180, zoom=1.0, soft=1.4), Near((D["pl_"], X, v, ((0, 0.4, TV.ZF + 1.2), mix(2.2, 20.0, k))), line=0.004 if k < 0.3 else 0.012, key=142), lambda c: steklo(c, v, 1, 1 - 0.7 * k)]
 

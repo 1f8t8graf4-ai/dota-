@@ -6,13 +6,14 @@
 Время событий — в секундах сцен (как в p01…), в ролик они встают через TEMPO; высота звука при этом не меняется.
 Синтезом сделаны только низ у тяжёлых ударов и глухой бит за стеной клуба.
 """
-import os, subprocess, sys
+import json, os, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfiltfilt, fftconvolve, resample_poly
 
 R = 48000
 TEMPO, SDVIG2, SDVIG3 = 1.18, 26.045, 51.725  # после 61,6 с и перед финалом сцены пропускают куски слов: общая шкала = ролик + сдвиг
-KONEC = 2828 / 30  # весь ролик, с
+KARTA = json.load(open(os.environ["KARTA"])) if os.environ.get("KARTA") else None  # темп по записи диктора, см. karta.py
+KONEC = (len(KARTA["t"]) if KARTA else 2828) / 30  # весь ролик, с
 ZAP = os.environ.get("ZAP", "zapisi")
 KESH = os.environ.get("KESH", "/tmp")
 q = np.random.default_rng(11)
@@ -140,7 +141,14 @@ class Lenta:
         return o[: s.n]
 
 
+_B = [np.array([(t, i / 30) for i, (t, b) in enumerate(zip(KARTA["t"], KARTA["b"])) if b == k]).T for k in range(3)] if KARTA else None
+
+
 def vr(t):
+    """Секунда сцены → секунда ролика."""
+    if KARTA:
+        T, U = _B[2 if t > 150.0 else 1 if t > 75.0 else 0]
+        return U[0] + (t - T[0]) / 1.1 if t < T[0] else U[-1] + (t - T[-1]) / 1.1 if t > T[-1] else float(np.interp(t, T, U))
     return (t - (SDVIG3 if t > 150.0 else SDVIG2 if t > 75.0 else 0.0)) / TEMPO
 
 
@@ -319,14 +327,13 @@ def klub(L, t0, t1, g, hi):
     """Толпа и глухой бит: чем дальше от зала, тем меньше верха."""
     L.fon(t0, t1, "3515", 11.0, -27 + g, 160, min(hi, 6500), 0.12, 0.12, zal=-8, pan=-0.25)
     L.fon(t0, t1, "0480", 6.6, -29 + g, 160, min(hi, 6500), 0.12, 0.12, zal=-10, pan=0.35)
-    b = 0.46  # доля в секундах сцен, как свет в klub11
-    n = int((t1 - t0) / b) + 1
-    for i in range(n):
-        t = t0 + b * i
-        if t < t1 - 0.05:
-            L.put(t, niz(96, 46, 0.26, 0.07), -11 + 0.6 * g, 0, -18, -20)
+    b, u0, u1 = 0.40, vr(t0), vr(t1)  # ровная доля в секундах ролика: темп сцены под голосом плавает, бит — нет
+    for i in range(int((u1 - u0) / b) + 1):
+        u = u0 + b * i
+        if u < u1 - 0.05:
+            L.put(u, niz(96, 46, 0.26, 0.07), -11 + 0.6 * g, 0, -18, -20, True)
             if hi > 5000 and i % 2:
-                L.put(t, rec("3523", 3.02, 3.14, 1.0, 900, hi), -25, 0, -18, -12)
+                L.put(u, rec("3523", 3.02, 3.14, 1.0, 900, hi), -25, 0, -18, -12, True)
 
 
 def main(out, do=None):

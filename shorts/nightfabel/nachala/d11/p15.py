@@ -97,7 +97,8 @@ def s1(t):
     E = vlerp((0.10, -6.55, 1.45), (0.03, -3.35, 1.36), a)
     A = vlerp((0.02, YD, 1.18), (0.0, CH[1], 0.67), a)
     E = vlerp(E, (0.08, -2.78, 1.24), b)
-    v = (np.asarray(E), np.asarray(A), mix(33, 38, a), 0.8 * (1 - a))
+    E = np.asarray(E, "f8") + [0, 0.32 * (1 - a) * (t - T0), 0]
+    v = (E, np.asarray(A), mix(33, 38, a), 0.8 * (1 - a))
     kino.look(vin=0.40, con=0.18, sat=1.08, bloom=0.20)
     f = luch(t)
     return [gorod(v), Near((D["pl15"], X, v, ((0, -1.6, 1.0), 2.6), None, f), line=0.006, key=151)]
