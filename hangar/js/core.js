@@ -126,10 +126,12 @@ D.addEventListener('click', function (e) {
 /* поиск */
 var sd = $('#sr'), ix = null;
 var norm = function (s) { return String(s).toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9|]/g, ''); };
+/* как это зовут по‑русски */
+var ALS = [[/^AIM-120|^RB 99/, 'амраам|слэммер'], [/^Firestreak/, 'файрстрик'], [/^Red Top/, 'редтоп'], [/^Skyflash|^RB71/, 'скайфлэш'], [/^Derby/, 'дерби'], [/^Python/, 'питон'], [/Magic/, 'мажик|мэджик'], [/^MICA/, 'мика'], [/^AGM-88/, 'харм|harm'], [/^Hydra/, 'гидра'], [/^Zuni/, 'зуни'], [/^SPICE/, 'спайс'], [/^HS 293/, 'хеншель'], [/^PC 1400/, 'фрицикс|фриц'], [/^GBU-39/, 'сдб|sdb'], [/JDAM/, 'джедам|джидам'], [/^Х-25/, 'х25'], [/^Aspid/, 'аспид'], [/^Mistel/, 'мистель'], [/^Спецбоеприпас/, 'унитаз|туалет|толчок|toilet']];
 function index() {
   ix = [];
   K.P.forEach(function (p) { var t = K.type(p) || {}, x = K.tx(p); ix.push({ h: '#p/' + p.id, n: K.name(p), s: K.CLS[p.cls] + ', ' + K.C[p.c] + ', ' + K.br(p.g || p.h), im: 'img/s/' + p.id + '.webp', q: norm([p.n, p.f, p.id, x[0], t.nato, t.idx].join('|')), w: 3 }); });
-  K.A.forEach(function (a, i) { var g = AGOF(a.k); var u = /^Спецбоеприпас/.test(a.n); ix.push({ h: '#w/' + i, n: K.nb(a.n), s: u ? 'Унитаз с авианосца' : g ? g[2] : '', im: 'img/w/' + i + '.webp', q: norm(a.n + (u ? '|унитаз|туалет|толчок|toilet' : '')), w: 2 }); });
+  K.A.forEach(function (a, i) { var g = AGOF(a.k); var F = AFOF(a), z = F && !/^(Red Top|Derby|Aspid|Skyflash|RB71)/.test(a.n) && /^«([^»]+)»/.exec(F[4]), u = /^Спецбоеприпас/.test(a.n); /* прозвище стоит первым словом истории */ ix.push({ h: '#w/' + i, n: K.nb(a.n), s: u ? 'Унитаз с авианосца' : (z ? '«' + z[1] + '». ' : '') + (g ? g[2] : ''), im: 'img/w/' + i + '.webp', q: norm(a.n + (z ? '|' + z[1] : '') + ALS.reduce(function (s, q) { return q[0].test(a.n) ? s + '|' + q[1] : s; }, '')), w: 2 }); });
   Object.keys(GUN.G).forEach(function (g) { ix.push({ h: '#w/' + encodeURIComponent('g:' + g), n: K.nb(g), s: 'Пушки и пулемёты', im: 'img/w/' + encodeURIComponent(X.wkey('g:' + g)) + '.webp', q: norm(g), w: 1 }); });
   EN.forEach(function (e) { ix.push({ h: '#e/' + e[0], n: e[2], s: 'Двигатель, ' + e[3], q: norm(e[2]), w: 1 }); });
   Object.keys(MK).forEach(function (k) { ix.push({ h: '#f/' + k, n: MK[k][0], s: 'Фирма. ' + MK[k][1], q: norm(MK[k][0]), w: 1 }); });

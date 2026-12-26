@@ -44,7 +44,7 @@ kbd{font:600 13px/1 var(--f);display:inline-block;padding:5px 8px 5px;border-rad
 .ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none}.ic:hover{background:rgba(24,34,42,.07)}
 .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .brg{display:none}
-@media(max-width:719px){.top{gap:4px;padding-right:8px}.top #find{margin-right:0}.top nav{display:none}.brg{display:grid}.logo{margin-right:auto}
+@media(max-width:719px){.top{gap:4px;padding-right:8px;background:rgba(238,240,236,.96)}.sub{background:rgba(236,238,234,.96)!important}.top #find{margin-right:0}.top nav{display:none}.brg{display:grid}.logo{margin-right:auto}
  .menu .top nav{display:flex;position:fixed;inset:var(--hd) 0 0;flex-direction:column;margin:0;padding:18px var(--g);gap:0;background:#eceeea}
  .menu .top nav a{font:800 40px/1 var(--h);color:var(--ink);padding:18px 0;border-radius:0;border-bottom:1px solid var(--ln);background:none!important}.menu{overflow:hidden}}
 
@@ -67,6 +67,9 @@ main{transition:opacity .32s,transform .42s var(--ez)}
 .v3s.far i{opacity:.35}.v3s.far{color:var(--gr)}
 .v3s.on i,.v3s.sel i,.v3s:hover i{background:var(--ac);transform:scale(1.35)}.v3s.sel,.v3s:hover{color:var(--ac)}
 .v3s.rt span{position:absolute;right:0;top:3px;transform:none}.v3s.rt{width:auto}
+/* подпись может лечь на модель: подложка цвета бумаги держит её читаемой */
+.v3s.lf span,.v3s.rt span{border-radius:5px;background:rgba(233,236,231,.82);box-shadow:4px 0 0 rgba(233,236,231,.82),-4px 0 0 rgba(233,236,231,.82)}.v3s.rt span{line-height:17px;top:4px}.v3s.lf span{display:inline-block;line-height:17px}
+.v3-x .v3s.lf span,.v3-x .v3s.rt span{background:rgba(11,17,25,.72);box-shadow:4px 0 0 rgba(11,17,25,.72),-4px 0 0 rgba(11,17,25,.72)}
 .v3s:not(.lf):not(.rt){width:0;height:0}.v3s:not(.lf):not(.rt) i{width:26px;height:26px;margin:-13px;background:var(--cd);box-shadow:0 0 0 1.5px var(--ink),0 2px 8px rgba(0,0,0,.14)}.v3s:not(.lf):not(.rt) i::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--ink)}
 .v3s:not(.lf):not(.rt).sel i{box-shadow:0 0 0 2px var(--ac)}.v3s:not(.lf):not(.rt).sel i::after{background:var(--ac)}.v3s:not(.lf):not(.rt) span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .v3-x .v3s{color:#dce9f2}.v3-x .v3s.far{color:#7f93a3}.v3-x .v3l path{stroke:#9fd4ff;opacity:.5}.v3-x .v3s i{background:#bfe6ff;box-shadow:0 0 0 3px rgba(9,16,24,.8)}.v3-x .v3s.sel,.v3-x .v3s:hover{color:#ff9a72}.v3-x .v3s.sel i,.v3-x .v3s.on i{background:#ff7a4c}
