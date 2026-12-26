@@ -30,15 +30,21 @@ var ACTS = [['eng', 'Мотор', '<circle cx="12" cy="12" r="8.6"/><circle cx="
   ['brake', 'Тормоз', '<path d="M2.500 18.500h19M10 18.500L16.500 8M10 18.500h3.600"/><path d="M2.500 9.500h6.500M2.500 13.200h5M6.800 7.300L9 9.500 6.800 11.700"/>'],
   ['hood', 'Фонарь', '<path d="M2.500 19h19M5 19c.6-2.200 2-3.600 4-4.200M20 18.500C19.500 11.500 14.500 6.800 7.800 6.200 9.300 11 13.500 15.600 20 18.500Z"/>'],
   ['stick', 'Рули', '<path d="M5.500 20.500h13M12 20.500v-9.300M10 11.200h4l.6-6.200a1.500 1.500 0 0 0-1.500-1.700h-2.200A1.500 1.500 0 0 0 9.400 5Z"/><path d="M8 15.500c-2 .2-3.300.8-3.300.8M16 15.500c2 .2 3.300.8 3.300.8"/>']];
+/* что нужно, чтобы собрать самолёт: файлы, кабина, подвижные части. Одно и то же для страницы и для полёта */
+X.planeOpts = function (p, q) {
+  var b = K.bin[p.id], t = q[b], e = K.eng(p), jet = JET.test(e.e[5]);
+  return { t: t, e: e, jet: jet, b: b, op: { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, hood: X.hood(b, jet), jet: jet, crew: p.crew > 1 ? 2 : 1, sil: (q._sil || []).indexOf(p.id) >= 0, ck: { jet: jet, year: +String((K.type(p) || {}).year || '').replace(/\D+/g, '').slice(0, 4) || 1950, c: p.c, rad: p.x && p.x.rad && !p.x.rad.ir, hud: p.h >= 9.7 } },
+    live: { G: t.G, B: t.B, E: t.E, P: t.P, F: t.F, W: t.W, c: p.c, jet: jet, eng: e.e[5] } };
+};
 X.plane3d = function (el, p, o) {
   o = o || {}; el.classList.add('wait');
   return Promise.all([X.three(), X.json('m/meta.json')]).then(function (q) {
     if (!el.isConnected) return null;
-    var b = K.bin[p.id], t = q[1][b], e = K.eng(p), jet = JET.test(e.e[5]), op = { bin: 'm/g/' + b + '.bin', tex: 'm/t/' + p.id + '.webp', meta: t, hood: X.hood(b, jet), jet: jet, crew: p.crew > 1 ? 2 : 1, sil: (q[1]._sil || []).indexOf(p.id) >= 0, ck: { jet: jet, year: +String((K.type(p) || {}).year || '').replace(/\D+/g, '').slice(0, 4) || 1950, c: p.c, rad: p.x && p.x.rad && !p.x.rad.ir, hud: p.h >= 9.7 } }, k;
+    var z = X.planeOpts(p, q[1]), b = z.b, t = z.t, e = z.e, jet = z.jet, op = z.op, k;
     if (o.pins !== false) op.spots = spots(p, t);
     for (k in o) op[k] = o[k];
     (K.mt = K.mt || {})[p.id] = t; var api = V3D.mount(el, op); api.t = t;
-    api.ready.then(function () { if (window.LIVE) LIVE.fit(api, { G: t.G, B: t.B, E: t.E, P: t.P, F: t.F, W: t.W, c: p.c, jet: jet, eng: e.e[5] }); if (api.onlive) api.onlive(); });
+    api.ready.then(function () { if (window.LIVE) LIVE.fit(api, z.live); if (api.onlive) api.onlive(); });
     api.nutro = api.ready.then(function () { return SYS.fit(api, { G: t.G, J: t.J, c: p.c, armor: /^(a_10|su_25|su_39|il[-_]|hs-129|il_)/.test(p.id) || !!t.A.armor, rwr: p.x && p.x.rwr, skel: 'm/s/' + b + '.bin', A: t.A, E: t.E, F: t.F, W: t.W, L: t.L, jet: jet, crew: p.crew > 1 ? 2 : 1, eng: { t: e.e[5], L: e.e[6], R: e.e[7] }, rad: p.x && p.x.rad ? (function (d) { return d ? { pd: d.kd === 'd' || d.kd === 'a', sm: d.kd === 'r' } : { pd: p.x.rad.pd }; })(K.rdr(p)) : null, gun: gunKind(p) }); }).catch(function (r) { console.warn(r); });
     return api;
   });
