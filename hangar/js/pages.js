@@ -140,51 +140,26 @@ X.route('p', function (id, m) {
   var st = X.stage(m, { title: esc(K.name(p)), alt: 'Модель самолёта ' + p.n, sub: (p.prem ? 'Премиум' : '6 ранг') + ', ' + K.CLS[p.cls] + ', ' + K.C[p.c] + ', рейтинг ' + K.br(p.g || p.h), part: function (k) { return part(p, k); }, find: function (h) { if (h.pid === 1 || h.part === 6 && !h.pid && !/^(v12|i12|h24|r\d+)$/.test(e.e[5])) return part(p, 'engine'); if (h.pid === 4) return part(p, 'radar'); if (h.pid === 6) return part(p, 'cockpit'); if (h.pid === 7 || h.part === 10) return p.guns.length ? part(p, 'gun') : null; if (h.pid === 9) return part(p, 'flare'); if (h.pid === 14) return part(p, 'rwr'); if (h.pid === 17) return part(p, 'armor'); if (h.part === 14 && p.x && p.x.rad && p.x.rad.ir) return part(p, 'irst'); return PARTS.find(p, h); },
     name: function (h) { return h.pid === 1 ? 'Двигатель' : h.pid === 4 ? 'Радар' : h.pid === 6 ? 'Кабина' : h.pid === 7 ? 'Пушка' : h.pid === 9 ? 'Ловушки' : h.pid === 14 ? 'Антенны СПО' : h.pid === 17 ? 'Броня' : PARTS.name(p, h); },
     acts: 1, make: function (el, o) { return X.plane3d(el, p, { onpick: o.onpick, onact: o.onact, onpart: o.onpart, name: o.name, top: o.top, bot: o.bot, side: X.edge(), az: .62, el: .2, pad: 1.22 }); }, ready: function (a) { a.ready.then(function () { if (!matchMedia('(prefers-reduced-motion:reduce)').matches) a.intro(1.9); }); } });
-  var sub = X.el('<div class="sub"><div class="wrap"><b>' + esc(K.name(p)) + '</b><a href="#who" data-to="who">Кто это</a>' + (S.length ? '<a href="#set" data-to="set">Наборы</a>' : '') + (W.length || p.guns.length ? '<a href="#arm" data-to="arm">Оружие</a>' : '') + (R || Q ? '<a href="#eye" data-to="eye">Радар</a>' : '') + '<a href="#kin" data-to="kin">Родня</a></div></div>'); m.appendChild(sub);
+  var sub = X.el('<div class="sub"><div class="wrap"><b>' + esc(K.name(p)) + '</b><a href="#who" data-to="who">Кто это</a>' + (W.length || p.guns.length ? '<a href="#set" data-to="set">' + (W.length ? 'Подвесы' : 'Оружие') + '</a>' : '') + (R || Q ? '<a href="#eye" data-to="eye">Радар</a>' : '') + '<a href="#kin" data-to="kin">Родня</a></div></div>'); m.appendChild(sub);
   var spd = p.spd ? nf(Math.round(p.spd / 10) * 10, 0) + ' км/ч' : '';
   m.appendChild(X.el('<section class="sec" id="who"><div class="wrap"><div class="who"><div data-t class="rv"><p class="big">' + t.hist + '</p>' + (x[2] ? '<p>' + x[2] + '</p>' : '') + '</div><dl class="fx rv" style="--i:1">' + [
     ['Прозвище', x[0] && nmDiff(x[0], p) ? x[0] : ''], ['Имя в НАТО', t.nato && String(x[0]).indexOf(t.nato) < 0 ? t.nato : ''], ['На заводе', t.idx], ['Фирма', f ? '<a class="lnk" href="#f/' + f.k + '">' + f.n + '</a>' : ''], ['Первый полёт', t.year], ['Двигатель', '<a class="lnk" href="#e/' + e.k + '">' + e.e[2] + (e.n > 1 ? ' ×' + e.n : '') + '</a>'], ['Скорость', spd], ['Цена', pr[0] + (pr[1] ? ', ' + pr[1] : '')]
   ].filter(function (q) { return q[1]; }).map(function (q) { return '<div><dt>' + q[0] + '</dt><dd>' + q[1] + '</dd></div>'; }).join('') + '</dl></div><div class="pc" data-t><div class="rv"><h3><i>+</i>Сильный</h3><ul>' + tr.good.map(li).join('') + '</ul></div><div class="m rv" style="--i:1"><h3><i>−</i>Слабый</h3><ul>' + tr.bad.map(li).join('') + '</ul></div></div></div></section>'));
-  if (S.length) sets(p, S, m, nt);
-  if (W.length || p.guns.length) arsenal(p, W, m);
+  var bay = W.length ? X.bay(m, p, S, nt) : null;
+  if (!W.length && p.guns.length) m.appendChild(X.el('<section class="sec" id="set"><div class="wrap"><h2 class="rv">Оружие</h2><p class="lead rv">Под крыло ничего не вешается, бьёшь только тем, что внутри.</p><div class="gw rv" style="margin-top:34px">' + K.guns(p).map(function (g) { return '<a class="cw" href="#w/' + encodeURIComponent('g:' + g.n) + '">' + X.wimg('g:' + g.n) + '<strong>' + esc(K.nb(g.n)) + (g.q > 1 ? ' ×' + g.q : '') + '</strong><small>' + nf(g.i.c) + ' мм' + (g.mg ? ', пулемёт' : '') + '</small></a>'; }).join('') + '</div></div></section>'));
   var RD = K.rdr(p), QS = K.spo ? K.spo(p) : null, ra = RD ? '#r/' + RD.k + '/' + p.id : '#l/radar'; if (R || Q) m.appendChild(X.el('<section class="sec" id="eye"><div class="wrap"><h2 class="rv">Что он видит и слышит</h2><div class="two">' + (R ? '<div class="rv" data-t><a class="cvl" href="' + ra + '" aria-label="Включить радар"><canvas class="sc" data-s="radar" width="640" height="640"></canvas></a><h3>' + R.n + '</h3>' + (RD ? '<p>' + RD.t + '</p>' : '') + R.L.map(function (l) { return '<p>' + X.k(l) + '</p>'; }).join('') + '<p class="cta"><a class="btn" href="' + ra + '">Включить</a><a class="lnk" href="#l/radar">Как читать экран</a></p></div>' : '') + (Q ? '<div class="rv" data-t style="--i:1"><a class="cvl" href="#s/' + p.id + '" aria-label="Включить СПО"><canvas class="sc" data-s="spo" width="640" height="640"></canvas></a><h3>' + (QS ? QS.n : 'СПО') + '</h3><p>СПО: слышит чужие радары и пищит.</p>' + Q.L.map(function (l) { return '<p>' + l + '</p>'; }).join('') + '<p class="cta"><a class="btn" href="#s/' + p.id + '">Включить</a><a class="lnk" href="#l/spo">Понять, кто пищит</a></p></div>' : '') + '</div></div></section>'));
   var kin = K.kin(p), fam = K.planesOf(t.firm).filter(function (q) { return q !== p && kin.indexOf(q) < 0; }).sort(function (a, b) { return Math.abs(a.h - p.h) - Math.abs(b.h - p.h); }), KL = kin.slice(0, 8), rest = fam.slice(0, Math.max(0, 8 - KL.length));
   if (KL.length + rest.length) m.appendChild(X.el('<section class="sec" id="kin"><div class="wrap"><h2 class="rv">' + (f ? f.n : 'Родня') + '</h2>' + (f ? '<p class="lead rv" data-t>' + f.t + '</p>' : '') + '<div class="gp">' + KL.concat(rest).map(X.cp).join('') + '</div>' + (f && fam.length + kin.length > 8 ? '<p style="margin-top:34px"><a class="btn o" href="#f/' + f.k + '">Все самолёты фирмы</a></p>' : '') + '</div></section>'));
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (a) { a.forEach(function (q) { if (q.isIntersecting) $$('.sub a', m).forEach(function (l) { l.classList.toggle('on', l.dataset.to === q.target.id); }); }); }, { rootMargin: '-30% 0px -60% 0px' }) : null;
   if (io) $$('section[id]', m).forEach(function (s) { io.observe(s); });
   var sc = X.scopes ? X.scopes(m, p) : null;
-  return { t: p.n, off: function () { st.off(); if (io) io.disconnect(); if (sc) sc(); } };
+  return { t: p.n, off: function () { st.off(); if (bay) bay.off(); if (io) io.disconnect(); if (sc) sc(); } };
 });
 function li(s) { return '<li>' + X.k(s) + '</li>'; }
 function nmDiff(a, p) { var n = function (s) { return String(s).toLowerCase().replace(/[^a-zа-я0-9]/g, ''); }; return n(a) !== n(p.n); }
 
-/* готовые наборы: полоса точек, список, шаги */
-function sets(p, S, m, nt) {
-  var sec = X.el('<section class="sec" id="set"><div class="wrap"><h2 class="rv">Что хочешь сделать?</h2><div class="go rv" style="margin-top:26px"></div><div class="bd"></div></div></section>'), bd = $('.bd', sec);
-  m.appendChild(sec);
-  function draw(g) {
-    var s = S.filter(function (q) { return q.g === g; })[0], L = K.sum(s), lead = L[0], pyl = '';
-    if (s.all) {
-      var by = {}; s.L.forEach(function (l) { (by[l.t] = by[l.t] || []).push(l); }); var T = s.all.filter(function (q) { return q[0] >= 0; }), mx = 0;
-      pyl = '<div class="row" aria-hidden="true">' + T.map(function (q) { var z = by[q[0]], pod = (s.pod || []).indexOf(q[0]) >= 0, h = z ? z[0] : null; return '<div class="' + (z || pod ? 'f' : '') + '"><em>' + q[0] + '</em><div class="v">' + (h ? '<i style="background-image:url(img/w/' + encodeURIComponent(X.wkey(h.i)) + '.webp)"></i>' : pod ? '<span>камера</span>' : '') + '</div><b>' + (h ? (h.q > 1 ? '×' + h.q : '') : '') + '</b></div>'; }).join('') + '</div>';
-    }
-    var steps = K.steps(lead.a, p), note = g === 'tank' ? nt.land : g === 'air' ? nt.air : '';
-    bd.innerHTML = '<div class="set"><div><p class="lead" data-t>' + K.idea(p, s) + '</p>' + (pyl ? '<div class="pyl" style="margin-top:24px">' + pyl + '<p class="cap" style="margin-top:12px">Точки под самолётом слева направо. Номера те же, что в ангаре игры.</p></div>' : '') + '<ul class="wl">' + L.map(function (q, i) { return '<li><a href="#w/' + q.i + '">' + X.wimg(q.i) + '<span><strong>' + esc(K.nb(q.a.n)) + '</strong><small>' + K.role(q, s, i === 0) + '</small></span><span class="q">×' + q.q + '</span></a></li>'; }).join('') + (s.pod && s.pod.length ? '<li><a href="#dict/tgp"><span></span><span><strong>Камера под крыло</strong><small>держит танк и лазер на отвороте</small></span><span class="q">×1</span></a></li>' : '') + '</ul></div><div data-t><h3 style="margin-bottom:22px">' + esc(K.nb(lead.a.n)) + ': как попасть</h3><ol class="stp">' + steps.map(function (q) { return '<li>' + X.k(q) + '</li>'; }).join('') + '</ol>' + (note ? '<p style="margin:4px 0 22px 50px">' + note + '</p>' : '') + '<p style="margin-left:50px"><a class="btn a" href="#l/' + X.lessonOf(lead.a) + '/' + p.id + '/' + lead.i + '">Попробовать</a></p></div></div>';
-    X.terms(bd);
-  }
-  $('.go', sec).appendChild(X.seg(S.map(function (s) { return [s.g, s.n]; }), S[0].g, draw, 'Задача')); draw(S[0].g);
-}
 X.lessonOf = function (a) { var k = a.k; return { agt: 'cam', agi: 'cam', gbt: 'gbt', agl: 'laser', beam: 'beam', cmd: 'cmd', gbl: 'gbl', gbs: 'point', arm: 'arm', rk: 'rockets', bm: 'bombs', cl: 'bombs', np: 'bombs', ir: 'heat', sarh: 'radarm', arh: 'radarm', cmd_aa: 'heat', gun: 'guns', ash: 'radarm', tp: 'bombs' }[k] || 'fly'; };
 
-/* всё оружие самолёта по группам */
-function arsenal(p, W, m) {
-  var G = AG.map(function (g) { return { g: g, L: W.filter(function (w) { return g[1].indexOf(w.k) >= 0; }) }; }).filter(function (q) { return q.L.length; });
-  var gu = K.guns(p), h = '';
-  if (gu.length) h += '<div class="ag rv" data-t><div><h3>Пушки и пулемёты</h3><p>Стоят всегда, их выбирать не надо.</p></div><div class="gw">' + gu.map(function (g) { return '<a class="cw" href="#w/' + encodeURIComponent('g:' + g.n) + '">' + X.wimg('g:' + g.n) + '<strong>' + esc(K.nb(g.n)) + (g.q > 1 ? ' ×' + g.q : '') + '</strong><small>' + nf(g.i.c) + ' мм' + (g.mg ? ', пулемёт' : '') + '</small></a>'; }).join('') + '</div></div>';
-  h += G.map(function (q) { return '<div class="ag rv" data-t><div><h3>' + q.g[2] + '</h3><p>' + q.g[4] + '</p></div><div class="gw">' + q.L.sort(function (a, b) { return val(b.a) - val(a.a); }).map(function (w) { return X.cw(w.i, w.a, 'до ' + w.q + ' ' + pl(w.q, 'штуки', 'штук', 'штук')); }).join('') + '</div></div>'; }).join('');
-  m.appendChild(X.el('<section class="sec" id="arm"><div class="wrap"><h2 class="rv">Всё, что можно взять</h2>' + h + '</div></section>'));
-}
-function val(a) { return (a.see || 0) + (a.sur || 0) / 4 + (a.front || 0) / 500 + (a.m || 0) / 200 + (a.d || 0) / 20000; }
 X.cw = function (i, a, q) { return '<a class="cw" href="#w/' + i + '">' + X.wimg(i) + '<strong>' + esc(K.nb(a.n)) + '</strong><small>' + K.short(a) + (q ? '<br>' + q : '') + '</small></a>'; };
 
 /* ---------- двигатель ---------- */
