@@ -79,7 +79,7 @@ X.route('learn', function (a, m) {
 X.route('l', function (a, m) {
   var q = a.split('/'), l = LS.filter(function (z) { return z.k === q[0]; })[0]; if (!l) { location.hash = '#learn'; return; }
   var dead = false, g = null; m.innerHTML = '<div class="gm wait"></div>';
-  Promise.all([X.three(), X.js('js/tank.js'), X.json('m/meta.json')]).then(function () { return X.js('js/world.js'); }).then(function () { return X.js('js/game.js'); }).then(function () { return X.js('js/lessons.js'); }).then(function () { if (!dead) g = GAME.open($('.gm', m), l, q[1] || '', q[2] || ''); }).catch(function (e) { console.error(e); if (!dead) $('.gm', m).innerHTML = '<div class="wrap sec"><h2>' + esc(l.n) + '</h2><p class="lead">3D здесь не запускается. Обнови страницу или открой её в другом браузере.</p></div>'; });
+  Promise.all([X.three(), X.js('js/snd.js')]).then(function () { return X.js('js/world.js'); }).then(function () { return X.js('js/game.js'); }).then(function () { return X.js('js/lessons.js'); }).then(function () { if (!dead) g = GAME.open($('.gm', m), l, q[1] || '', q[2] || ''); }).catch(function (e) { console.error(e); if (!dead) $('.gm', m).innerHTML = '<div class="wrap sec"><h2>' + esc(l.n) + '</h2><p class="lead">3D здесь не запускается. Обнови страницу или открой её в другом браузере.</p></div>'; });
   return { t: l.n, off: function () { dead = true; if (g) g.close(); } };
 });
 })();

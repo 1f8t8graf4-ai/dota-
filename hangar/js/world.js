@@ -1,181 +1,219 @@
-// Трёхмерный мир для тренажёров: земля, небо, самолёт, ракеты, техника, дым. Нужен THREE.
-window.World=(()=>{
-const T=THREE,V3=T.Vector3,PI=Math.PI;
-const cl=(v,a,b)=>v<a?a:v>b?b:v,mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+/* Мир для уроков: земля, лес, дома, небо, дым, взрывы, техника. Одна формула рельефа и для картинки, и для «видно ли за холмом» */
+window.World = (function () {
+'use strict';
+const T = THREE, V3 = T.Vector3, PI = Math.PI;
+const cl = (v, a, b) => v < a ? a : v > b ? b : v, mix = (a, b, t) => a + (b - a) * t, sm = (a, b, x) => { x = cl((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, rnd = (a, b) => a + Math.random() * (b - a);
 
-// ---------- рельеф: одна формула и для картинки, и для расчёта «видно ли за холмом» ----------
-const hs=(x,y)=>{let h=Math.imul(x,374761393)+Math.imul(y,668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
-const noise=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return(hs(i,j)*(1-a)+hs(i+1,j)*a)*(1-b)+(hs(i,j+1)*(1-a)+hs(i+1,j+1)*a)*b};
-const fbm=(x,y,o)=>{let s=0,a=.5,n=0;for(let i=0;i<o;i++){s+=a*noise(x,y);n+=a;x=x*2.03+17.1;y=y*2.03+9.2;a*=.5}return s/n};
-const HILL=[[-2600,3200],[2600,4200],560,760]; // хребет, за которым прячемся от зенитки: два конца, высота, ширина
-const hillD=(x,z)=>{const[[ax,az],[bx,bz]]=HILL,dx=bx-ax,dz=bz-az,t=cl(((x-ax)*dx+(z-az)*dz)/(dx*dx+dz*dz),0,1);return Math.hypot(x-ax-dx*t,z-az-dz*t)};
-const height=(x,z)=>{
-  let h=30+70*fbm(x/3400,z/3400,3);
-  const m=Math.max(sm(17000,28000,Math.abs(z)),sm(15000,26000,x));
-  if(m>0){const r=1-Math.abs(2*fbm(x/5200+4,z/5200+8,5)-1);h+=m*(120+2300*r*r*r)}
-  const d=hillD(x,z);if(d<2600)h+=HILL[2]*Math.exp(-((d/HILL[3])**2))*(.8+.45*fbm(x/700,z/700,3));
-  const s=sm(11500,14500,-x+3800*(fbm(z/5200,x/9000,3)-.5));return s>0?mix(h,-70,s):h;
+/* ---------- рельеф ---------- */
+const hs = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v); return (hs(i, j) * (1 - a) + hs(i + 1, j) * a) * (1 - b) + (hs(i, j + 1) * (1 - a) + hs(i + 1, j + 1) * a) * b; };
+const fbm = (x, y, o) => { let s = 0, a = .5, n = 0; for (let i = 0; i < o; i++) { s += a * noise(x, y); n += a; x = x * 2.03 + 17.1; y = y * 2.03 + 9.2; a *= .5; } return s / n; };
+const HILL = [[-2700, 3300], [2500, 4100], 520, 780]; // хребет, за которым прячемся от зенитки
+const hillD = (x, z) => { const [[ax, az], [bx, bz]] = HILL, dx = bx - ax, dz = bz - az, t = cl(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz), 0, 1); return Math.hypot(x - ax - dx * t, z - az - dz * t); };
+let ridge = true, PADS = [];
+const raw = (x, z) => {
+  let h = 34 + 78 * fbm(x / 3100, z / 3100, 3);
+  const m = Math.max(sm(15000, 27000, Math.abs(z)), sm(14000, 25000, x)); if (m > 0) { const r = 1 - Math.abs(2 * fbm(x / 5200 + 4, z / 5200 + 8, 5) - 1); h += m * (120 + 2300 * r * r * r); }
+  if (ridge) { const d = hillD(x, z); if (d < 2600) h += HILL[2] * Math.exp(-((d / HILL[3]) ** 2)) * (.8 + .45 * fbm(x / 700, z / 700, 3)); }
+  const s = sm(12500, 15500, -x + 3800 * (fbm(z / 5200, x / 9000, 3) - .5)); return s > 0 ? mix(h, -70, s) : h;
 };
+const height = (x, z) => { let h = raw(x, z); for (const p of PADS) { const d = Math.hypot(x - p[0], z - p[1]); if (d < p[2] * 1.7) h = mix(p[3], h, sm(p[2], p[2] * 1.7, d)); } return h; };
+const los = (a, b) => { const n = Math.min(60, Math.max(8, Math.hypot(b.x - a.x, b.z - a.z) / 160 | 0)); for (let i = 1; i < n; i++) { const t = i / n; if (height(mix(a.x, b.x, t), mix(a.z, b.z, t)) > mix(a.y, b.y, t) + 2) return false; } return true; };
 
-// ---------- холст, свет, небо ----------
-let R,scene,cam,ground,sea,skyM,env,cloud;
-const SUN=new V3(-.62,.24,.72).normalize();
-// предзакатный свет: как на стоянках сайта
-const DAY={hor:new T.Color('#f0a262'),mid:new T.Color('#7f8aa0'),zen:new T.Color('#1b2e50'),fog:new T.Color('#b98b70'),sun:new T.Color('#ffbd74')};
-const skyShader=()=>new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{uSun:{value:SUN},uH:{value:DAY.hor},uM:{value:DAY.mid},uZ:{value:DAY.zen},uS:{value:DAY.sun},uC:{value:1}},
-vertexShader:'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-fragmentShader:`varying vec3 vD;uniform vec3 uSun,uH,uM,uZ,uS;uniform float uC;
+/* ---------- сцена ---------- */
+let R, scene, cam, sun, hemi, env, skyM, cloud, ground, low = false, Q = 1;
+const SUN = new V3(-.46, .56, -.62).normalize(), W = {}, IN = 8400, CZ = 600; // внутренний квадрат земли
+const C = { hor: '#e4e6df', mid: '#a9c3d6', zen: '#4d7ba6', fog: '#cdd6da', sun: '#fff0d2' };
+const tex = (w, h, f, lin) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); if (!lin) t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
+const skyShader = () => new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: { uSun: { value: SUN }, uH: { value: new T.Color(C.hor) }, uM: { value: new T.Color(C.mid) }, uZ: { value: new T.Color(C.zen) }, uS: { value: new T.Color(C.sun) }, uC: { value: 1 } },
+  vertexShader: 'varying vec3 vD;void main(){vD=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `varying vec3 vD;uniform vec3 uSun,uH,uM,uZ,uS;uniform float uC;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float f(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+vec2(13.7,7.1);a*=.5;}return s;}
 void main(){vec3 d=normalize(vD);float y=max(d.y,0.),k=max(dot(d,uSun),0.);
-vec3 c=mix(uH,uM,smoothstep(0.,.26,y));c=mix(c,uZ,smoothstep(.12,.75,y));c+=uS*(.30*pow(k,6.)+.5*pow(k,60.));
-if(uC>0.&&d.y>.012){vec2 p=d.xz/(d.y+.16)*1.25+3.;float a=f(p),b=f(p+uSun.xz*.22);float m=smoothstep(.47,.74,a)*smoothstep(.012,.12,d.y);vec3 lit=mix(vec3(.62,.62,.70),vec3(1.05,.97,.88),clamp((a-b)*4.+.62,0.,1.));c=mix(c,lit,m*.86);}
-c+=vec3(1.6,1.35,1.)*smoothstep(.9994,.9998,k)*3.;gl_FragColor=vec4(c,1.);
+vec3 c=mix(uH,uM,smoothstep(0.,.22,y));c=mix(c,uZ,smoothstep(.10,.80,y));c+=uS*(.16*pow(k,8.)+.45*pow(k,90.));
+if(uC>0.&&d.y>.012){vec2 p=d.xz/(d.y+.16)*1.1+5.;float a=f(p),b=f(p+uSun.xz*.2);float m=smoothstep(.50,.78,a)*smoothstep(.012,.14,d.y);vec3 lit=mix(vec3(.72,.76,.82),vec3(1.10,1.09,1.06),clamp((a-b)*4.+.62,0.,1.));c=mix(c,lit,m*.72);}
+c+=vec3(1.6,1.5,1.3)*smoothstep(.9994,.9998,k)*3.;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
-}`});
-const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t};
-const TX={};
-const init=(canvas,base)=>{
-  R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.95;R.setClearColor(DAY.fog);
-  scene=new T.Scene();scene.fog=new T.Fog(DAY.fog,3500,34000);
-  cam=new T.PerspectiveCamera(58,16/9,1.5,70000);
-  scene.add(new T.HemisphereLight('#b3c4e0','#6e5844',.92));const sun=new T.DirectionalLight('#ffc583',3.7);sun.position.copy(SUN);scene.add(sun);
-  const dome=new T.Mesh(new T.SphereGeometry(52000,48,24),skyM=skyShader());dome.onBeforeRender=()=>{dome.position.copy(cam.position);dome.updateMatrixWorld()};dome.renderOrder=-10;dome.frustumCulled=false;scene.add(dome);World.dome=dome;
-  { const s=new T.Scene(),m=skyShader();m.uniforms.uC.value=0;s.add(new T.Mesh(new T.SphereGeometry(50,24,16),m));const f=new T.Mesh(new T.CircleGeometry(49,24),new T.MeshBasicMaterial({color:'#8d8468'}));f.rotation.x=-PI/2;f.position.y=-2;s.add(f);const p=new T.PMREMGenerator(R);env=p.fromScene(s,.02).texture;scene.environment=env;p.dispose()}
-  TX.puff=tex(256,256,(g,w)=>{for(let i=0;i<46;i++){const a=i*2.399,r=Math.sqrt(i/46)*70,x=w/2+Math.cos(a)*r,y=w/2+Math.sin(a)*r*.62+8,q=34+hs(i,7)*34,l=g.createRadialGradient(x,y,0,x,y,q);l.addColorStop(0,'rgba(255,255,255,.17)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(0,0,w,w)}});
-  TX.spark=tex(32,32,(g,w)=>{const l=g.createRadialGradient(16,16,0,16,16,16);l.addColorStop(0,'rgba(255,255,255,1)');l.addColorStop(.4,'rgba(225,240,255,.8)');l.addColorStop(1,'rgba(200,225,255,0)');g.fillStyle=l;g.fillRect(0,0,w,w)});
-  TX.glow=tex(128,128,(g,w)=>{const l=g.createRadialGradient(64,64,0,64,64,64);l.addColorStop(0,'rgba(255,255,255,1)');l.addColorStop(.18,'rgba(255,240,205,.85)');l.addColorStop(.45,'rgba(255,170,80,.28)');l.addColorStop(1,'rgba(255,120,40,0)');g.fillStyle=l;g.fillRect(0,0,w,w)});
-  land(base);clouds();return World;
+}` });
+const TX = {};
+/* клуб дыма: плотность, наклон поверхности вбок и вверх. 2×2 варианта */
+const puffs = () => { const N = 256, S = N * 2, d = new Uint8Array(S * S * 4); for (let v = 0; v < 4; v++) { const D = new Float32Array(N * N), B = []; for (let i = 0; i < 26; i++) { const a = hs(i, v * 7 + 1) * 6.28, r = Math.sqrt(hs(i, v * 7 + 2)) * .56; B.push([Math.cos(a) * r, Math.sin(a) * r, .16 + hs(i, v * 7 + 3) * .24]); }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * 2 - 1, w = y / N * 2 - 1; let s = 0; for (const b of B) { const q = ((u - b[0]) ** 2 + (w - b[1]) ** 2) / (b[2] * b[2]); if (q < 1) s = Math.max(s, Math.sqrt(1 - q) * b[2] * 2.1 + s * .35); } const n = fbm(x / 30 + v * 9, y / 30, 4); D[y * N + x] = Math.max(0, s * (.62 + .76 * n)) * sm(1, .78, Math.hypot(u, w)); }
+  const ox = (v & 1) * N, oy = (v >> 1) * N; for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const g = (a, b) => D[cl(b, 0, N - 1) * N + cl(a, 0, N - 1)], c = g(x, y), i = ((oy + y) * S + ox + x) * 4; d[i] = cl(c * 300, 0, 255); d[i + 1] = cl(128 + (g(x - 3, y) - g(x + 3, y)) * 420, 0, 255); d[i + 2] = cl(128 + (g(x, y - 3) - g(x, y + 3)) * 420, 0, 255); d[i + 3] = 255; } }
+  const t = new T.DataTexture(d, S, S, T.RGBAFormat); t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
+const detail = () => { const N = 256, d = new Uint8Array(N * N * 4), nt = (x, y, p) => { const i = Math.floor(x), j = Math.floor(y), u = x - i, v = y - j, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), m = q => ((q % p) + p) % p; return (hs(m(i), m(j)) * (1 - a) + hs(m(i + 1), m(j)) * a) * (1 - b) + (hs(m(i), m(j + 1)) * (1 - a) + hs(m(i + 1), m(j + 1)) * a) * b; };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = (y * N + x) * 4, a = nt(x / 2, y / 2, 128) * .5 + nt(x / 4, y / 4, 64) * .3 + nt(x / 9.1428, y / 9.1428, 28) * .2, b = nt(x / 8, y / 8, 32) * .5 + nt(x / 16, y / 16, 16) * .3 + nt(x / 4, y / 4, 64) * .2, c = nt(x / 32, y / 32, 8) * .55 + nt(x / 16, y / 16, 16) * .3 + nt(x / 8, y / 8, 32) * .15; d[i] = a * 255; d[i + 1] = b * 255; d[i + 2] = c * 255; d[i + 3] = 255; }
+  const t = new T.DataTexture(d, N, N, T.RGBAFormat); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
+/* крона: круг из комков листьев, альфа и мелкая фактура */
+const crown = () => tex(512, 512, (g, w) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, w); for (let v = 0; v < 4; v++) { const ox = (v & 1) * 256 + 128, oy = (v >> 1) * 256 + 128, B = []; for (let i = 0; i < 9; i++) { const a = hs(i, v + 3) * 6.28, r = Math.sqrt(hs(i, v + 5)) * 58; B.push([Math.cos(a) * r, Math.sin(a) * r * .9, 34 + hs(i, v + 7) * 30]); } B.push([0, 6, 74]);
+  for (let i = 0; i < 1500; i++) { const b = B[i % B.length], a = hs(i, v + 11) * 6.28, r = Math.pow(hs(i, v + 21), .42) * b[2], x = b[0] + Math.cos(a) * r, y = b[1] + Math.sin(a) * r, q = 5 + hs(i, v + 31) * 8, lit = .5 - (y - b[1]) / b[2] * .32 - (x - b[0]) / b[2] * .1, l = cl((lit * .7 + hs(i, v + 41) * .5) * 255, 26, 255) | 0; g.fillStyle = 'rgb(' + l + ',255,0)'; g.beginPath(); for (let k = 0; k < 6; k++) { const c = k / 6 * 6.28 + hs(i, 9), s = q * (.55 + hs(i * 6 + k, v + 51) * .75); g.lineTo(ox + x + Math.cos(c) * s, oy + y + Math.sin(c) * s); } g.fill(); } } }, 1);
+
+const U = { uT: { value: 0 }, uFoc: { value: new V3() }, uFr: { value: 4200 }, uSunV: { value: new V3() }, uFog: { value: new T.Color(C.fog) }, uTh: { value: 0 } };
+W.init = (canvas, o) => {
+  o = o || {}; low = !!o.low; Q = low ? .55 : 1; ridge = o.ridge !== false; PADS = (o.pads || []).map(p => [p[0], p[1], p[2], raw(p[0], p[1]) + (p[3] || 0)]); chunks.length = 0;
+  R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02; R.setClearColor(C.fog); R.shadowMap.enabled = !low; R.shadowMap.type = T.PCFSoftShadowMap; R.autoClear = true;
+  scene = new T.Scene(); scene.fog = new T.Fog(C.fog, 2600, 33000); cam = new T.PerspectiveCamera(56, 16 / 9, 1.2, 60000);
+  hemi = new T.HemisphereLight('#c9dcef', '#8b8266', 1.05); sun = new T.DirectionalLight('#fff0d6', 3.5); sun.castShadow = !low; sun.shadow.mapSize.set(2048, 2048); const sc = sun.shadow.camera; sc.left = sc.bottom = -110; sc.right = sc.top = 110; sc.near = 100; sc.far = 1500; sun.shadow.bias = -.0004; sun.shadow.normalBias = .25; scene.add(hemi, sun, sun.target);
+  const dome = new T.Mesh(new T.SphereGeometry(48000, 48, 24), skyM = skyShader()); dome.onBeforeRender = () => { dome.position.copy(cam.position); dome.updateMatrixWorld(); }; dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome); W.dome = dome;
+  { const s = new T.Scene(), m = skyShader(); m.uniforms.uC.value = 0; s.add(new T.Mesh(new T.SphereGeometry(50, 24, 16), m)); const f = new T.Mesh(new T.CircleGeometry(49, 24), new T.MeshBasicMaterial({ color: '#8a8468' })); f.rotation.x = -PI / 2; f.position.y = -2; s.add(f); const p = new T.PMREMGenerator(R); env = p.fromScene(s, .02).texture; scene.environment = env; p.dispose(); }
+  TX.puff = puffs(); TX.det = detail(); TX.crown = crown();
+  TX.glow = tex(128, 128, (g, w) => { const l = g.createRadialGradient(64, 64, 0, 64, 64, 64); l.addColorStop(0, 'rgba(255,255,255,1)'); l.addColorStop(.16, 'rgba(255,255,255,.72)'); l.addColorStop(.42, 'rgba(255,255,255,.2)'); l.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = l; g.fillRect(0, 0, w, w); });
+  const wait = [land(), points()]; clouds(); FX.init(); return Promise.all(wait).then(() => W);
 };
-const land=base=>{
-  const n=innerWidth<700?220:300,S=68000,g=new T.PlaneGeometry(S,S,n,n);g.rotateX(-PI/2);const p=g.attributes.position,rk=new Float32Array(p.count);
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=height(x,z);p.setY(i,h);rk[i]=cl(sm(300,1100,h)+sm(26,-20,h)*.9,0,1)}
-  g.setAttribute('rk',new T.BufferAttribute(rk,1));g.computeVertexNormals();
-  let ok;World.ground=new Promise(r=>ok=r);const t=new T.TextureLoader().load(base+'img/ground.webp',()=>{World.dirty=true;ok()},undefined,ok);t.wrapS=t.wrapT=T.RepeatWrapping;t.colorSpace=T.SRGBColorSpace;t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy());
-  const m=new T.MeshStandardMaterial({map:t,roughness:1,envMapIntensity:.35});
-  m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float rk;varying float vRk;varying vec3 vW;').replace('#include <begin_vertex>','#include <begin_vertex>\nvRk=rk;vW=position;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vRk;varying vec3 vW;').replace('#include <map_fragment>',`vec2 q=vW.xz/3600.;vec3 g1=texture2D(map,q).rgb,g2=texture2D(map,q.yx*.231+.37).rgb;float d=smoothstep(3000.,15000.,-vViewPosition.z*-1.);
-vec3 gr=mix(g1,g2,.22+.33*d);float l=dot(g2,vec3(.33));vec3 rock=mix(vec3(.20,.155,.11),vec3(.42,.34,.25),clamp(l*3.2,0.,1.));diffuseColor.rgb*=mix(gr,rock,vRk);`)};
-  ground=new T.Mesh(g,m);ground.receiveShadow=false;scene.add(ground);World.ground=ground;
-  sea=new T.Mesh(new T.PlaneGeometry(40000,70000),new T.MeshStandardMaterial({color:'#2f6480',roughness:.24,metalness:.1,envMapIntensity:1.1}));sea.rotation.x=-PI/2;sea.position.set(-30000,0,0);scene.add(sea);
-  // деревья и дома: только там, где летаем низко
-  const N=innerWidth<700?2600:5200,tr=new T.InstancedMesh(new T.ConeGeometry(4.2,13,5),new T.MeshStandardMaterial({color:'#ffffff',roughness:1,envMapIntensity:.3}),N),hN=260,ho=new T.InstancedMesh(new T.BoxGeometry(11,7,8),new T.MeshStandardMaterial({color:'#e7dcc8',roughness:.9}),hN),ro=new T.InstancedMesh(new T.ConeGeometry(8.6,5,4,1),new T.MeshStandardMaterial({color:'#9a4b36',roughness:.9}),hN);
-  const M=new T.Matrix4(),q=new T.Quaternion(),s=new V3(),v=new V3(),c=new T.Color();let k=0,i=0;
-  while(k<N&&i<N*9){i++;const x=(hs(i,11)-.5)*17000,z=(hs(i,23)-.5)*22000;if(noise(x/420+50,z/420)<.60)continue;const y=height(x,z);if(y<18)continue;const e=.7+hs(i,31)*.9;M.compose(v.set(x,y+5.4*e,z),q.identity(),s.set(e,e*(.8+hs(i,5)*.5),e));tr.setMatrixAt(k,M);tr.setColorAt(k++,c.setHSL(.24+hs(i,9)*.05,.32,.13+hs(i,2)*.09))}
-  tr.count=k;for(k=0,i=0;k<hN&&i<9000;i++){const a=hs(i>>5,77)*9000-4500,b=hs(i>>5,78)*14000-7000,x=a+(hs(i,1)-.5)*420,z=b+(hs(i,3)-.5)*420,y=height(x,z);if(y<20||hillD(x,z)<1200)continue;q.setFromAxisAngle(v.set(0,1,0),hs(i>>5,5)*3);M.compose(v.set(x,y+3,z),q,s.set(1,1,1));ho.setMatrixAt(k,M);q.multiply(new T.Quaternion().setFromAxisAngle(new V3(0,1,0),PI/4));M.compose(v.set(x,y+8.6,z),q,s.set(1,1,.78));ro.setMatrixAt(k++,M)}
-  ho.count=ro.count=k;for(const o of[tr,ho,ro]){o.frustumCulled=false;scene.add(o)}World.props=[tr,ho,ro];
+let HT = null, HN = 0;
+const land = () => {
+  const n = low ? 190 : 300, mk = (S, n, cx, cz, f) => { const g = new T.PlaneGeometry(S, S, n, n); g.rotateX(-PI / 2); const p = g.attributes.position, rk = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz, h = height(x, z); p.setXYZ(i, x, f(x, z, h), z); rk[i] = cl(sm(330, 1100, h) + sm(26, -20, h) * .9, 0, 1); } g.setAttribute('rk', new T.BufferAttribute(rk, 1)); g.computeVertexNormals(); g.computeBoundingSphere(); return g; };
+  const st = IN * 2 / n, near = mk(IN * 2, n, 0, CZ, (x, z, h) => Math.max(Math.abs(x), Math.abs(z - CZ)) > IN - st * .5 ? h - 90 : h), big = 72000, m = low ? 110 : 150, far = mk(big, m, 0, CZ, (x, z, h) => Math.max(Math.abs(x), Math.abs(z - CZ)) < IN - big / m * 2 ? h - 140 : h);
+  { HN = n + 1; const p = near.attributes.position, d = new Float32Array(HN * HN); for (let i = 0; i < d.length; i++) d[i] = height(p.getX(i), p.getZ(i)); HT = new T.DataTexture(d, HN, HN, T.RedFormat, T.FloatType); HT.needsUpdate = true; }
+  const mt = new T.MeshStandardMaterial({ roughness: 1, envMapIntensity: .32 }); mt.onBeforeCompile = s => { s.uniforms.uDet = { value: TX.det }; s.uniforms.uTh = U.uTh;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float rk;varying float vRk;varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRk=rk;vW=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRk;varying vec3 vW;uniform sampler2D uDet;uniform float uTh;').replace('#include <map_fragment>', `vec2 w=vW.xz;vec3 g1=texture2D(map,w/3600.).rgb;float lm=dot(texture2D(map,w/26280.+.31).rgb,vec3(.33));float ds=length(vViewPosition);
+vec3 d1=texture2D(uDet,w/11.).rgb,d2=texture2D(uDet,w/67.).rgb,d3=texture2D(uDet,w.yx/470.).rgb;float n1=1.-smoothstep(90.,900.,ds),n2=1.-smoothstep(500.,5200.,ds);
+float dt=1.+(d1.r-.5)*1.05*n1+(d2.g-.5)*.62*n2+(d3.b-.5)*.26;vec3 gr=g1*dt*(.86+.62*lm);gr=mix(gr,gr*vec3(.92,1.0,.90),.6*(d3.g-.5)+.3);
+vec3 rock=mix(vec3(.17,.155,.13),vec3(.40,.37,.32),clamp(d3.b*.9+d2.g*.5-.15,0.,1.));diffuseColor.rgb*=mix(gr,rock,vRk*.92);if(uTh>.5)diffuseColor.rgb*=.55;`); };
+  mt.defines = { USE_UV: '' }; ground = new T.Mesh(near, mt); ground.receiveShadow = true; const g2 = new T.Mesh(far, mt); scene.add(ground, g2); W.ground = ground;
+  const sea = new T.Mesh(new T.PlaneGeometry(40000, 72000), new T.MeshStandardMaterial({ color: '#3d7088', roughness: .2, metalness: .1, envMapIntensity: 1.0 })); sea.rotation.x = -PI / 2; sea.position.set(-31500, 0, CZ); scene.add(sea);
+  return new Promise(ok => { const t = new T.TextureLoader().load('img/ground.webp', () => ok(), undefined, ok); t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = Math.min(8, R.capabilities.getMaxAnisotropy()); mt.map = t; mt.needsUpdate = true; });
 };
-const clouds=()=>{
-  const n=innerWidth<700?90:170,b=new T.PlaneGeometry(1,1),g=new T.InstancedBufferGeometry();g.index=b.index;g.attributes.position=b.attributes.position;g.attributes.uv=b.attributes.uv;
-  const a=new Float32Array(n*4),h=new Float32Array(n);for(let i=0;i<n;i++){const c=i/8|0,x=(hs(c,41)-.5)*30000,z=(hs(c,43)-.5)*36000,y=3300+hs(c,47)*1500,s=900+hs(i,3)*1300;a.set([x+(hs(i,5)-.5)*2600,y+(hs(i,6)-.35)*420,z+(hs(i,8)-.5)*1900,s],i*4);h[i]=hs(i,6)}
-  g.setAttribute('a',new T.InstancedBufferAttribute(a,4));g.setAttribute('h',new T.InstancedBufferAttribute(h,1));g.instanceCount=n;
-  cloud=new T.Mesh(g,new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:TX.puff},uF:{value:DAY.fog}},vertexShader:'attribute vec4 a;attribute float h;varying vec2 u;varying float d,k;void main(){u=uv;k=h;vec4 m=modelViewMatrix*vec4(a.xyz,1.);m.xy+=position.xy*vec2(a.w,a.w*.62);d=-m.z;gl_Position=projectionMatrix*m;}',fragmentShader:'uniform sampler2D t;uniform vec3 uF;varying vec2 u;varying float d,k;void main(){float a=texture2D(t,u).a*smoothstep(150.,1400.,d)*(1.-smoothstep(15000.,24000.,d))*.8;vec3 c=mix(vec3(.60,.60,.68),vec3(1.05,.98,.9),clamp(u.y*.9+k*.35,0.,1.));gl_FragColor=vec4(mix(c,uF,smoothstep(5000.,22000.,d)),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
-  cloud.frustumCulled=false;cloud.renderOrder=3;scene.add(cloud);World.cloud=cloud;
+/* ---------- лес и дома: точки сняты с картинки земли ---------- */
+const chunks = [];
+const points = () => fetch('img/ground.bin').then(r => r.arrayBuffer()).then(ab => {
+  const h = new Uint32Array(ab, 0, 18), n = h[0], m = h[1], A = new Uint16Array(ab, 72, n * 4), P = new Uint16Array(ab, 72 + n * 8, m * 3), S = 3600, quad = new T.PlaneGeometry(2, 2);
+  const ib = new T.InstancedInterleavedBuffer(A, 4), mat = new T.ShaderMaterial({ side: T.DoubleSide, uniforms: Object.assign({ map: { value: TX.crown }, uH: { value: HT }, uHb: { value: new T.Vector4(-IN, CZ - IN, IN * 2, HN) }, uSun: { value: SUN }, uFg: { value: new T.Vector2(2600, 33000) } }, U), alphaToCoverage: true,
+    vertexShader: `attribute vec4 a;uniform sampler2D uH;uniform vec4 uHb;uniform vec3 uFoc;uniform float uFr;varying vec2 u;varying vec3 vN;varying float vC,vD,vK;
+float ht(vec2 p){vec2 q=(p-uHb.xy)/uHb.z*(uHb.w-1.);vec2 i=clamp(floor(q),vec2(0.),vec2(uHb.w-2.)),f=q-i;ivec2 k=ivec2(i);float a0=texelFetch(uH,k,0).r,b=texelFetch(uH,k+ivec2(1,0),0).r,c=texelFetch(uH,k+ivec2(0,1),0).r,d=texelFetch(uH,k+ivec2(1,1),0).r;return f.x+f.y<1.?a0+(b-a0)*f.x+(c-a0)*f.y:d+(c-d)*(1.-f.x)+(b-d)*(1.-f.y);}
+void main(){vec2 p=a.xy*3600.+vec2(modelMatrix[3].x,modelMatrix[3].z);float s=a.z*2.;vec3 c=vec3(p.x,0.,p.y);float d=min(distance(p,cameraPosition.xz),distance(p,uFoc.xz)*1.0);float k=1.-smoothstep(uFr*.78,uFr,d);float r=9.2*s*k;c.y=ht(p)+r*.72;vec4 v=viewMatrix*vec4(c,1.);v.xy+=position.xy*r*vec2(1.,1.08);v.z+=r*.35;gl_Position=projectionMatrix*v;if(k<.02)gl_Position=vec4(2.,2.,2.,1.);
+float id=floor(a.w*4.);u=(uv+vec2(mod(id,2.),floor(id/2.)))*.5;vN=vec3(position.xy,0.);vC=fract(a.w*37.);vD=-v.z;vK=s;}`,
+    fragmentShader: `uniform sampler2D map;uniform vec3 uSun,uFog;uniform vec2 uFg;uniform float uTh;varying vec2 u;varying vec3 vN;varying float vC,vD,vK;void main(){vec4 t=texture2D(map,u);float al=clamp((t.g-.5)/max(fwidth(t.g),.0001)+.5,0.,1.);if(al<.05)discard;float tl=clamp(t.r/max(t.g,.05),0.,1.);
+vec3 n=normalize(vec3(vN.xy,sqrt(max(.05,1.-dot(vN.xy,vN.xy)))));vec3 w=normalize((vec4(n,0.)*viewMatrix).xyz);float l=max(dot(w,uSun),0.),up=w.y*.5+.5;vec3 al1=mix(vec3(.030,.058,.020),vec3(.075,.098,.030),vC);al1=mix(al1,vec3(.10,.085,.028),step(.93,vC)*.8);float tx=tl*tl;
+vec3 c=al1*(mix(vec3(.22,.24,.18),vec3(.62,.74,.86),up)+vec3(3.0,2.6,2.0)*l)*(.30+1.25*tx);if(uTh>.5)c*=.6;c=mix(c,uFog,smoothstep(uFg.x,uFg.y,vD));gl_FragColor=vec4(c,al);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` });
+  let o = 0; const G = []; for (let k = 0; k < 16; k++) { const c = h[2 + k], g = new T.InstancedBufferGeometry(); g.index = quad.index; g.attributes.position = quad.attributes.position; g.attributes.uv = quad.attributes.uv; const b = new T.InstancedInterleavedBuffer(new Uint16Array(ab, 72 + o * 8, c * 4), 4); g.setAttribute('a', new T.InterleavedBufferAttribute(b, 4, 0, true)); g.instanceCount = low ? Math.ceil(c * .5) : c; G.push(g); o += c; }
+  for (let i = -3; i < 3; i++) for (let j = -3; j < 3; j++) for (let k = 0; k < 16; k++) { const x = (i + ((k & 3) + .5) / 4) * S, z = (j + ((k >> 2) + .5) / 4) * S; if (Math.abs(x) > IN - 520 || Math.abs(z - CZ) > IN - 520) continue; const e = new T.Mesh(G[k], mat); e.position.set(i * S, 0, j * S); e.updateMatrixWorld(); e.matrixAutoUpdate = false; e.frustumCulled = false; e.visible = false; scene.add(e); chunks.push({ e, x, z, y: height(x, z) }); }
+  // дома
+  const H = houses(), L = []; for (let i = -3; i < 3; i++) for (let j = -3; j < 3; j++) for (let k = 0; k < m; k++) { if (hs(i * 31 + k, j * 17 + 5) < .28) continue; const x = (i + P[k * 3] / 65535) * S, z = (j + P[k * 3 + 1] / 65535) * S; if (Math.abs(x) > IN - 200 || Math.abs(z - CZ) > IN - 200 || PADS.some(q => Math.hypot(x - q[0], z - q[1]) < q[2] * 1.15)) continue; L.push([x, z, P[k * 3 + 2] / 65535 * 2 * PI, hs(k, i * 7 + j)]); }
+  H.forEach((geo, v) => { const l = L.filter(q => (q[3] * 97 | 0) % H.length === v), I = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ vertexColors: true, roughness: .9, envMapIntensity: .5 }), l.length), M = new T.Matrix4(), q = new T.Quaternion(), c = new T.Color(); l.forEach((p, i) => { const s = .85 + p[3] * .4; q.setFromAxisAngle(new V3(0, 1, 0), -p[2]); M.compose(new V3(p[0], height(p[0], p[1]) - .4, p[1]), q, new V3(s, s, s)); I.setMatrixAt(i, M); I.setColorAt(i, c.setHSL(.09, .12 + .2 * hs(i, 3), .72 + .24 * hs(i, 9))); }); I.castShadow = !low; I.receiveShadow = true; I.frustumCulled = false; scene.add(I); }); W.homes = L;
+}).catch(e => console.warn(e));
+/* куски с одним цветом на кусок, слитые в одну сетку */
+const kit = () => { const P = [], N = [], K = [], c = new T.Color(); return { add(g, col, m) { g = g.index ? g.toNonIndexed() : g.clone(); if (m) g.applyMatrix4(m); g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal; c.set(col); for (let i = 0; i < p.count; i++) { P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n.getX(i), n.getY(i), n.getZ(i)); K.push(c.r, c.g, c.b); } return this; }, geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); return g; } }; };
+const at = (x, y, z, rx, ry, rz, sx, sy, sz) => new T.Matrix4().compose(new V3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, ry || 0, rz || 0)), new V3(sx || 1, sy || sx || 1, sz || sx || 1));
+const box = (x, y, z) => new T.BoxGeometry(x, y, z);
+const gable = (l, w, h, o) => { const s = new T.Shape(); s.moveTo(-w / 2 - o, 0); s.lineTo(0, h); s.lineTo(w / 2 + o, 0); s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: l + o * 2, bevelEnabled: false }); g.translate(0, 0, -l / 2 - o); g.rotateY(PI / 2); return g; };
+const houses = () => { const a = kit(), b = kit(), c = kit(), R1 = '#a4553b', R2 = '#6e6a66';
+  a.add(box(11, 5, 8), '#efe6d3', at(0, 2.5, 0)).add(gable(11, 8, 3.6, .5), R1, at(0, 5, 0)).add(box(.9, 2.4, .9), '#8c5a45', at(3, 8, 1.6)); for (const s of [1, -1]) { a.add(box(1.3, 1.4, .1), '#3a4a55', at(-3, 2.8, 4.03 * s)).add(box(1.3, 1.4, .1), '#3a4a55', at(2.8, 2.8, 4.03 * s)); } a.add(box(1.2, 2.2, .1), '#6b4a34', at(0, 1.1, 4.04));
+  b.add(box(18, 6, 10), '#c9b79a', at(0, 3, 0)).add(gable(18, 10, 4.2, .6), R2, at(0, 6, 0)).add(box(4, 4.4, .12), '#5a4634', at(0, 2.2, 5.05));
+  c.add(box(9, 6.4, 8), '#f3ecdf', at(0, 3.2, 0)).add(box(6, 4, 6), '#e4d9c4', at(6.8, 2, .6)).add(gable(9, 8, 3.8, .5), '#8f4a36', at(0, 6.4, 0)).add(gable(6, 6, 2.6, .4), '#8f4a36', at(6.8, 4, .6)); for (const s of [1, -1]) c.add(box(1.2, 1.5, .1), '#3a4a55', at(-2, 4.4, 4.03 * s)).add(box(1.2, 1.5, .1), '#3a4a55', at(2, 4.4, 4.03 * s)).add(box(1.2, 1.5, .1), '#3a4a55', at(-2, 1.9, 4.03 * s));
+  return [a.geo(), b.geo(), c.geo()]; };
+const clouds = () => {
+  const n = low ? 70 : 150, b = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry(); g.index = b.index; g.attributes.position = b.attributes.position; g.attributes.uv = b.attributes.uv;
+  const a = new Float32Array(n * 4), h = new Float32Array(n * 2); for (let i = 0; i < n; i++) { const c = i / 9 | 0, x = (hs(c, 41) - .5) * 34000, z = (hs(c, 43) - .5) * 38000, y = 3600 + hs(c, 47) * 1500, s = 900 + hs(i, 3) * 1500; a.set([x + (hs(i, 5) - .5) * 3000, y + (hs(i, 6) - .35) * 460, z + (hs(i, 8) - .5) * 2100, s], i * 4); h.set([hs(i, 6), i % 4], i * 2); }
+  g.setAttribute('a', new T.InstancedBufferAttribute(a, 4)); g.setAttribute('h', new T.InstancedBufferAttribute(h, 2)); g.instanceCount = n;
+  cloud = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: Object.assign({ t: { value: TX.puff } }, U), vertexShader: 'attribute vec4 a;attribute vec2 h;varying vec2 u;varying float d,k;void main(){u=(uv+vec2(mod(h.y,2.),floor(h.y/2.)))*.5;k=h.x;vec4 m=modelViewMatrix*vec4(a.xyz,1.);m.xy+=position.xy*vec2(a.w,a.w*.6);d=-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform sampler2D t;uniform vec3 uFog,uSunV;varying vec2 u;varying float d,k;void main(){vec4 q=texture2D(t,u);vec2 rr=fract(u*2.)*2.-1.;float a=smoothstep(.0,.9,q.r)*smoothstep(1.,.15,length(rr))*smoothstep(150.,1400.,d)*(1.-smoothstep(15000.,25000.,d))*.8;if(a<.004)discard;vec3 n=normalize(vec3((q.gb-.5)*2.4,.7));float l=clamp(dot(n,uSunV)*.5+.55,0.,1.);vec3 c=mix(vec3(.66,.71,.79),vec3(1.12,1.10,1.06),l);gl_FragColor=vec4(mix(c,uFog,smoothstep(5000.,23000.,d)),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' }));
+  cloud.frustumCulled = false; cloud.renderOrder = 3; scene.add(cloud);
 };
 
-// ---------- сборка моделей из кусков: всё сливается в одну сетку с цветами ----------
-const kit=()=>{const P=[],N=[],C=[],Q=[],c=new T.Color();return{pt:0,
-  add(g,col,m){if(!g.attributes.normal)g.computeVertexNormals();g=g.index?g.toNonIndexed():g.clone();if(m)g.applyMatrix4(m);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);P.push(x,y,z);N.push(n.getX(i),n.getY(i),n.getZ(i));c.set(typeof col==='function'?col(x,y,z):col);C.push(c.r,c.g,c.b);Q.push(this.pt)}return this},
-  mesh(o){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('pt',new T.Float32BufferAttribute(Q,1));return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.52,metalness:.12,...o}))}}};
-const at=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new V3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new V3(sx,sy,sz));
-// тело по сечениям [x, y, z, полуширина, верх, низ, «квадратность»], нос вперёд по +x
-const loft=(S,M=60,N=32,capF,capB)=>{
-  const P=[],I=[],n=S.length,f=x=>{let i=0;while(i<n-2&&x<S[i+1][0])i++;const a=S[i],b=S[i+1],h=b[0]-a[0],t=cl((x-a[0])/h,0,1),pa=S[Math.max(0,i-1)],pb=S[Math.min(n-1,i+2)];return a.map((v,k)=>{if(!k)return x;let m0=(b[k]-pa[k])/((b[0]-pa[0])||1)*h,m1=(pb[k]-v)/((pb[0]-a[0])||1)*h;const d=b[k]-v;if(!d||m0*d<0)m0=0;if(!d||m1*d<0)m1=0;const l=3*Math.abs(d);m0=cl(m0,-l,l);m1=cl(m1,-l,l);const q=t*t,c=q*t;return(2*c-3*q+1)*v+(c-2*q+t)*m0+(3*q-2*c)*b[k]+(c-q)*m1})};
-  for(let i=0;i<=M;i++){const s=f(mix(S[0][0],S[n-1][0],i/M)),e=2/s[6];for(let j=0;j<N;j++){const a=j/N*2*PI,c=Math.cos(a),q=Math.sin(a);P.push(s[0],s[1]+(q>0?s[4]:s[5])*Math.sign(q)*Math.abs(q)**e,s[2]+s[3]*Math.sign(c)*Math.abs(c)**e)}}
-  for(let i=0;i<M;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;I.push(a,c,b,b,c,d)}
-  const cap=(i,fl)=>{const s=S[i?n-1:0],k=P.length/3;P.push(s[0],s[1]+(s[4]-s[5])/2*0,s[2]);const o=i*N;for(let j=0;j<N;j++){const a=o+j,b=o+(j+1)%N;fl?I.push(k,b,a):I.push(k,a,b)}};
-  if(capF)cap(0,false);if(capB)cap(M,true);
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g;
-};
-// крыло по сечениям [z, x передней кромки, x задней, y, толщина]
-const wing=(S,flip)=>{const K=9,P=[],I=[],L=[];for(let k=0;k<=K;k++)L.push([(1-Math.cos(k/K*PI))/2,1]);for(let k=K-1;k>0;k--)L.push([(1-Math.cos(k/K*PI))/2,-1]);const N=L.length;
-  for(const[z,a,b,y,th]of S)for(const[t,s]of L){const e=th*(1.4845*Math.sqrt(t)-.63*t-1.758*t*t+1.4215*t**3-.518*t**4);P.push(a+(b-a)*t,y+s*e,flip?-z:z)}
-  for(let i=0;i<S.length-1;i++)for(let j=0;j<N;j++){const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N;flip?I.push(a,c,b,b,c,d):I.push(a,b,c,b,d,c)}
-  const o=(S.length-1)*N;for(let j=1;j<N-1;j++)flip?I.push(o,o+j+1,o+j):I.push(o,o+j,o+j+1);
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();return g};
-const cyl=(r1,r2,l,n=16,open)=>{const g=new T.CylinderGeometry(r1,r2,l,n,1,!!open);g.rotateZ(-PI/2);return g}; // r1 спереди (+x)
-const box=(x,y,z)=>new T.BoxGeometry(x,y,z);
-const wrap=(...m)=>{const i=new T.Group(),o=new T.Group();i.rotation.y=-PI/2;m.forEach(a=>i.add(a));o.add(i);o.inner=i;return o}; // нос по +z
+/* ---------- дым, огонь, искры ---------- */
+const FX = W.FX = (() => {
+  let S, G, A, nS, nG; const M = {}, fire = 'vec3 ramp(float h){return h<.33?mix(vec3(.05,.012,.004),vec3(.85,.16,.02),h*3.):h<.66?mix(vec3(.85,.16,.02),vec3(2.6,1.05,.18),h*3.-1.):mix(vec3(2.6,1.05,.18),vec3(5.,3.8,2.2),h*3.-2.);}';
+  const mesh = (n, add) => { const b = new T.PlaneGeometry(1, 1), g = new T.InstancedBufferGeometry(); g.index = b.index; g.attributes.position = b.attributes.position; g.attributes.uv = b.attributes.uv; const a = new Float32Array(n * 4), c = new Float32Array(n * 4), m = new Float32Array(n * 4); const D = [a, c, m].map((q, i) => { const r = new T.InstancedBufferAttribute(q, 4); r.setUsage(T.DynamicDrawUsage); g.setAttribute('i' + 'acm'[i], r); return r; }); g.instanceCount = 0;
+    const mt = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: add ? T.CustomBlending : T.NormalBlending, blendSrc: add ? T.OneFactor : T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: Object.assign({ t: { value: add ? TX.glow : TX.puff }, uFg: { value: new T.Vector2(2600, 33000) } }, U),
+      vertexShader: 'attribute vec4 ia,ic,im;varying vec2 u,r;varying vec4 c;varying vec3 m;varying float d;void main(){c=ic;m=im.yzw;float s=sin(im.x),k=cos(im.x);r=vec2(k,s);vec2 p=mat2(k,s,-s,k)*position.xy;' + (add ? 'u=uv;' : 'float id=floor(im.w);u=(uv+vec2(mod(id,2.),floor(id/2.)))*.5;') + 'vec4 v=viewMatrix*vec4(ia.xyz,1.);v.xy+=p*ia.w;d=-v.z;gl_Position=projectionMatrix*v;}',
+      fragmentShader: add ? 'uniform sampler2D t;varying vec2 u,r;varying vec4 c;varying vec3 m;varying float d;void main(){float a=texture2D(t,u).a*c.a;vec3 k=c.rgb*(1.1+1.6*a);gl_FragColor=vec4(k,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor=vec4(gl_FragColor.rgb*min(a,1.),min(a,1.)*.72);}'
+        : 'uniform sampler2D t;uniform vec3 uFog,uSunV;uniform vec2 uFg;uniform float uTh;varying vec2 u,r;varying vec4 c;varying vec3 m;varying float d;' + fire + 'void main(){vec4 q=texture2D(t,u);float a=smoothstep(m.y,m.y+.46,q.r)*c.a;if(a<.006)discard;vec2 b=(q.gb-.5)*2.4;b=mat2(r.x,r.y,-r.y,r.x)*b;vec3 n=normalize(vec3(b,.75));float l=clamp(dot(n,uSunV)*.62+.42,0.,1.);vec3 k=c.rgb*mix(vec3(.34,.37,.42),vec3(1.5,1.42,1.28),l);float h=m.x*smoothstep(m.y,.95,q.r+m.x*.25);k=mix(k,ramp(clamp(h,0.,1.)),smoothstep(.02,.35,h));if(uTh>.5)k+=m.x*vec3(2.);k=mix(k,uFog,smoothstep(uFg.x,uFg.y,d)*(1.-m.x));gl_FragColor=vec4(k,a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    const e = new T.Mesh(g, mt); e.frustumCulled = false; e.renderOrder = add ? 6 : 5; scene.add(e); return { e, g, a, c, m, D, n }; };
+  const F = { L: [], K: [],
+    init() { S = mesh(low ? 700 : 1500, false); G = mesh(low ? 400 : 900, true); F.L = []; F.K = []; F.lamp = new T.PointLight('#ffb066', 0, 900, 1.6); scene.add(F.lamp); ring(); streaks(); },
+    /* o: p, v, s0,s1 размер, life, c цвет, a прозрачность, h жар, dr тормоз, g тяжесть, up всплытие, er рыхлость, add */
+    add(o) { const l = o.add ? F.K : F.L, max = o.add ? G.n : S.n; if (l.length >= max) l.shift(); const c = M[o.c || '#fff'] || (M[o.c || '#fff'] = new T.Color(o.c || '#fff')); l.push({ x: o.p.x, y: o.p.y, z: o.p.z, vx: o.v ? o.v.x : 0, vy: o.v ? o.v.y : 0, vz: o.v ? o.v.z : 0, s0: o.s0, s1: o.s1, life: o.life, t: -(o.wait || 0), c, a: o.a == null ? 1 : o.a, h: o.h || 0, dr: o.dr || 0, g: o.g || 0, up: o.up || 0, er: o.er || 0, r: Math.random() * 6.28, w: o.spin == null ? (Math.random() - .5) * .5 : o.spin, id: Math.random() * 4 | 0, fl: o.fl || 0, floor: o.floor }); },
+    step(dt) {
+      const wind = 3.2; for (const [l, B, ad] of [[F.L, S, 0], [F.K, G, 1]]) { let j = 0, n = 0; for (let i = 0; i < l.length; i++) { const q = l[i]; q.t += dt; if (q.t >= q.life) continue; l[j++] = q; if (q.t < 0) continue; const e = Math.exp(-q.dr * dt); q.vx *= e; q.vy = q.vy * e - q.g * dt + q.up * dt; q.vz *= e; q.x += (q.vx + (ad ? 0 : wind * .5)) * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (q.floor && q.y < q.floor) { q.y = q.floor; q.vy *= -.3; q.vx *= .5; q.vz *= .5; }
+          const k = q.t / q.life, s = q.s0 + (q.s1 - q.s0) * (1 - (1 - k) * (1 - k)); q.r += q.w * dt; B.a.set([q.x, q.y, q.z, s * (q.fl ? 1 - q.fl * Math.random() : 1)], n * 4); B.c.set([q.c.r, q.c.g, q.c.b, q.a * (ad ? (1 - k) * (1 - k) : Math.min(1, k * 14) * (1 - k * k))], n * 4); B.m.set([q.r, q.h * Math.max(0, 1 - k * 2.6), q.er + k * .5, q.id], n * 4); n++; }
+        l.length = j; B.g.instanceCount = n; B.D.forEach(d => { d.needsUpdate = true; }); }
+      if (F.lamp.intensity > 0) F.lamp.intensity = Math.max(0, F.lamp.intensity * Math.exp(-dt * 5.5) - dt * 40); stepRing(dt); drawStreaks(); },
+    flash(p, k, s) { F.add({ add: 1, p, s0: s * .5, s1: s * 1.5, life: .16, c: '#fff1d0', a: 1.6 }); F.add({ add: 1, p, s0: s, s1: s * 2.6, life: .5, c: '#ff9a3c', a: .9 }); F.lamp.position.copy(p); F.lamp.position.y += 6; F.lamp.distance = 200 + 400 * k; F.lamp.intensity = Math.max(F.lamp.intensity, 9000 * k); },
+    boom(p, kind, k) { k = k || 1; const v = () => new V3(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)), n = low ? .55 : 1, gr = height(p.x, p.z), g = kind !== 'air';
+      if (kind === 'hit') { F.add({ add: 1, p, s0: 1.5 * k, s1: 4 * k, life: .1, c: '#ffd28a', a: 1.2 }); for (let i = 0; i < 3; i++) F.add({ p, v: v().multiplyScalar(4).add(new V3(0, 5, 0)), s0: 1.5 * k, s1: rnd(5, 9) * k, life: rnd(.8, 1.6), c: '#a5967c', a: .7, dr: 2, up: 1 }); for (let i = 0; i < 4; i++) F.streak(p, v().multiplyScalar(26).add(new V3(0, 18, 0)), .35, '#ffcf80', .12, 30); return; }
+      F.flash(p, k, 34 * k); if (g) F.ring(p, 46 * k);
+      for (let i = 0; i < 16 * n; i++) { const d = v(); if (g) d.y = Math.abs(d.y); F.add({ p: p.clone().addScaledVector(d, 3 * k), v: d.multiplyScalar(rnd(14, 34) * k), s0: 8 * k, s1: rnd(24, 40) * k, life: rnd(1.1, 2.0), c: '#3b3531', a: .95, h: rnd(.85, 1.25), dr: 2.6, up: 7, er: .02 }); }
+      for (let i = 0; i < 15 * n; i++) { const d = v(); if (g) d.y = Math.abs(d.y) * 1.3; F.add({ p: p.clone().addScaledVector(d, 5 * k), v: d.multiplyScalar(rnd(6, 17) * k).add(new V3(0, g ? 7 * k : 0, 0)), s0: 10 * k, s1: rnd(38, 66) * k, life: rnd(3.5, 7), c: i % 3 ? '#4a4440' : '#746a5e', a: .82, dr: .9, up: 1.6, wait: .08 }); }
+      if (g && kind !== 'tank') for (let i = 0; i < 18 * n; i++) { const a = rnd(0, 6.28), s = rnd(16, 38) * k, d = new V3(Math.cos(a), rnd(.05, .5), Math.sin(a)); F.add({ p: new V3(p.x, gr + 2, p.z), v: d.multiplyScalar(s), s0: 7 * k, s1: rnd(26, 44) * k, life: rnd(2.4, 4.6), c: '#a08d70', a: .72, dr: 1.5, up: .6 }); }
+      if (g && kind === 'bomb') for (let i = 0; i < 12 * n; i++) F.add({ p: new V3(p.x, gr + 1, p.z), v: new V3(rnd(-9, 9), rnd(38, 86), rnd(-9, 9)).multiplyScalar(k), s0: 5 * k, s1: rnd(20, 34) * k, life: rnd(1.8, 3.2), c: '#6d5c47', a: .9, dr: .8, g: 26 });
+      for (let i = 0; i < 26 * n; i++) { const d = v(); if (g) d.y = Math.abs(d.y); F.streak(p, d.normalize().multiplyScalar(rnd(40, 150) * Math.sqrt(k)), rnd(.5, 1.4), i % 3 ? '#ffb24a' : '#ffe2a8', .35 * k, 24); } },
+    napalm(p, dir, k) { const n = low ? 26 : 54, s = new V3(dir.x, 0, dir.z).normalize(); F.flash(p, k, 60 * k); for (let i = 0; i < n; i++) { const a = rnd(-12, 95) * k, b = rnd(-15, 15) * k, x = p.x + s.x * a - s.z * b, z = p.z + s.z * a + s.x * b, q = new V3(x, height(x, z) + 3, z); F.add({ p: q, v: new V3(s.x * rnd(4, 24), rnd(3, 11), s.z * rnd(4, 24)), s0: 9, s1: rnd(26, 44) * k, life: rnd(1.8, 4.4), c: '#2a2420', a: .95, h: rnd(1.1, 1.6), dr: 1, up: 7, wait: Math.max(0, a) * .006 }); if (i % 2) F.add({ p: q, v: new V3(0, 12, 0), s0: 14, s1: rnd(60, 90) * k, life: rnd(6, 10), c: '#26221f', a: .8, dr: .3, up: 1.6, wait: 1.2 + a * .006 }); } F.fire(p.clone().addScaledVector(s, 38 * k), 14, 2.2 * k); },
+    burn: [], fire(p, life, k, o) { F.burn.push({ p, t: 0, life, k: k || 1, n: 0, o }); },
+    burnStep(dt) { F.burn = F.burn.filter(b => { b.t += dt; b.n += dt * (low ? 5 : 10); const p = b.o ? b.o.getWorldPosition(new V3()) : b.p; while (b.n > 1) { b.n--; const q = new V3(p.x + rnd(-1.4, 1.4) * b.k, p.y + rnd(1, 2.4), p.z + rnd(-1.4, 1.4) * b.k); F.add({ p: q, v: new V3(0, rnd(4, 8), 0), s0: 2.4 * b.k, s1: rnd(5, 8) * b.k, life: rnd(.5, .95), c: '#201c1a', a: .95, h: 1.3, dr: .4 }); if (Math.random() < .6) F.add({ p: q.setY(q.y + 3), v: new V3(rnd(-1, 1), rnd(7, 11), rnd(-1, 1)), s0: 4 * b.k, s1: rnd(22, 36) * b.k, life: rnd(5, 9), c: '#2c2826', a: .74, dr: .16, up: .2 }); } return b.t < b.life; }); },
+    dust(p, k, c) { F.add({ p, v: new V3(rnd(-2, 2), rnd(1, 3), rnd(-2, 2)), s0: 2 * k, s1: rnd(7, 13) * k, life: rnd(1, 2.4), c: c || '#b7a788', a: .5, dr: 1.2 }); },
+    clear() { F.L.length = F.K.length = F.burn.length = 0; RG.forEach(r => { r.visible = false; }); ST.length = 0; F.lamp.intensity = 0; } };
+  /* кольцо ударной волны по земле */
+  const RG = []; const ring = () => { RG.length = 0; const g = new T.RingGeometry(.86, 1, 72); g.rotateX(-PI / 2); for (let i = 0; i < 4; i++) { const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: '#fff6e4', transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide })); m.visible = false; m.renderOrder = 4; scene.add(m); RG.push(m); } };
+  F.ring = (p, r) => { const m = RG.find(q => !q.visible) || RG[0]; m.visible = true; m.position.set(p.x, height(p.x, p.z) + 1.4, p.z); m._t = 0; m._r = r; }; const stepRing = dt => RG.forEach(m => { if (!m.visible) return; m._t += dt; const k = m._t / .55; if (k >= 1) { m.visible = false; return; } m.scale.setScalar(m._r * (.15 + 1.7 * Math.sqrt(k))); m.material.opacity = .5 * (1 - k); });
+  /* светящиеся полоски: снаряды и искры */
+  const ST = []; let SB; const streaks = () => { const n = 420, g = new T.InstancedBufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); const a = new Float32Array(n * 4), b = new Float32Array(n * 3), c = new Float32Array(n * 4), D = [[a, 4, 'a0'], [b, 3, 'a1'], [c, 4, 'ac']].map(q => { const r = new T.InstancedBufferAttribute(q[0], q[1]); r.setUsage(T.DynamicDrawUsage); g.setAttribute(q[2], r); return r; }); g.instanceCount = 0;
+    const m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, uniforms: { uR: W.res }, vertexShader: 'attribute vec4 a0,ac;attribute vec3 a1;uniform vec2 uR;varying vec4 c;varying vec2 u;void main(){c=ac;u=position.xy;vec4 p=viewMatrix*vec4(a0.xyz,1.),q=viewMatrix*vec4(a1,1.);if(p.z>-1.2)p=mix(q,p,(-1.2-q.z)/(p.z-q.z));if(q.z>-1.2)q=mix(p,q,(-1.2-p.z)/(q.z-p.z));vec4 A=projectionMatrix*p,B=projectionMatrix*q;vec2 d=(B.xy/B.w-A.xy/A.w)*uR;d=length(d)>1e-4?normalize(d):vec2(1.,0.);vec4 r=mix(A,B,position.x);float w=max(a0.w*projectionMatrix[1][1]*uR.y*.5/r.w,1.1);r.xy+=vec2(-d.y,d.x)*position.y*w*2./uR*r.w+d*(position.x-.5)*w*2./uR*r.w;gl_Position=r;}', fragmentShader: 'varying vec4 c;varying vec2 u;void main(){float k=(1.-u.y*u.y)*(.25+.75*u.x)*min(c.a,1.);gl_FragColor=vec4(c.rgb*(1.2+1.4*k),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\ngl_FragColor=vec4(gl_FragColor.rgb*k,k*.8);}' })); m.frustumCulled = false; m.renderOrder = 7; scene.add(m); SB = { g, a, b, c, D, n }; ST.length = 0; F.shots = []; };
+  F.streak = (p, v, life, c, w, g) => { if (ST.length < 300) ST.push({ x: p.x, y: p.y, z: p.z, vx: v.x, vy: v.y, vz: v.z, t: 0, life, c: M[c] || (M[c] = new T.Color(c)), w, g: g || 0 }); };
+  F.shots = []; F.sdt = 0; const drawStreaks = () => { const dt = F.sdt; let n = 0, j = 0; for (let i = 0; i < ST.length; i++) { const q = ST[i]; q.t += dt; if (q.t > q.life) continue; ST[j++] = q; q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; if (n < SB.n) { SB.a.set([q.x - q.vx * .035, q.y - q.vy * .035, q.z - q.vz * .035, q.w], n * 4); SB.b.set([q.x, q.y, q.z], n * 3); SB.c.set([q.c.r, q.c.g, q.c.b, 1 - q.t / q.life], n * 4); n++; } } ST.length = j;
+    for (const q of F.shots) { if (n >= SB.n) break; if (!q.tr) continue; SB.a.set([q.p.x - q.v.x * .028, q.p.y - q.v.y * .028, q.p.z - q.v.z * .028, q.w || .16], n * 4); SB.b.set([q.p.x, q.p.y, q.p.z], n * 3); const c = q.c || (q.c = new T.Color('#ffc46a')); SB.c.set([c.r, c.g, c.b, 1.5], n * 4); n++; } SB.g.instanceCount = n; SB.D.forEach(d => { d.needsUpdate = true; }); };
+  return F;
+})();
+W.res = { value: new T.Vector2(1000, 600) };
 
-const flameTex=()=>TX.flame||(TX.flame=tex(64,256,(g,w,h)=>{const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,'rgba(255,255,255,1)');l.addColorStop(.12,'rgba(210,225,255,.95)');l.addColorStop(.35,'rgba(255,196,120,.6)');l.addColorStop(1,'rgba(255,110,40,0)');g.fillStyle=l;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-in';const m=g.createLinearGradient(0,0,w,0);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(.5,'rgba(0,0,0,1)');m.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=m;g.fillRect(0,0,w,h)}));
-const flame=(r,l)=>{const g=new T.Group(),m=new T.MeshBasicMaterial({map:flameTex(),transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false});for(let i=0;i<3;i++){const p=new T.Mesh(new T.PlaneGeometry(r*2.3,l),m);p.geometry.translate(0,-l/2,0);p.geometry.rotateZ(-PI/2);p.rotation.x=i*PI/3;g.add(p)}const s=new T.Sprite(new T.SpriteMaterial({map:TX.glow,blending:T.AdditiveBlending,depthWrite:false,transparent:true,fog:false}));s.scale.setScalar(r*4.2);g.add(s);g.glow=s;return g};
-
-const NAVY='#1f3a63',WHITE='#eef0f1',DARK='#2a2c30',RED='#c8202b',STEEL='#8d8f93';
-const jh7=()=>{
-  const k=kit(),B=[[10.5,-.3,0,.02,.02,.02,2],[9.9,-.28,0,.2,.19,.2,2],[9.1,-.24,0,.41,.39,.41,2],[8.1,-.18,0,.62,.6,.64,2.1],[7.1,-.1,0,.76,.75,.8,2.3],[5.8,-.02,0,.86,.84,.95,2.5],[4.2,0,0,.92,.92,1,2.6],[2,0,0,1.02,.97,1.02,2.8],[-1,0,0,1.18,.96,1.02,3],[-4,0,0,1.28,.92,.98,3],[-6.2,.02,0,1.2,.82,.82,3.2],[-7.1,.04,0,1.12,.66,.64,3.6]];
-    k.pt=1;k.add(loft(B,96,40,false,true),WHITE);k.pt=0;
-  for(const s of[1,-1]){
-    k.add(loft([[3.75,.12,s*1.22,.42,.6,.68,7],[2.6,.12,s*1.24,.44,.62,.72,6],[.5,.1,s*1.22,.5,.64,.72,5],[-2.5,.05,s*1.05,.56,.62,.7,4],[-5.2,.02,s*.8,.5,.55,.6,3],[-6.4,.02,s*.7,.3,.4,.45,2.5]],40,28),WHITE);
-    k.add(loft([[3.86,.12,s*1.22,.45,.63,.71,7],[3.68,.12,s*1.22,.455,.635,.715,7]],1,28),RED);k.add(loft([[3.8,.12,s*1.22,.4,.57,.65,7],[3.79,.12,s*1.22,.4,.57,.65,7]],1,28,true),'#0b0c0e');
-    k.add(wing([[1.3,1.7,-4.7,.62,.34],[4.0,-1.2,-5.1,.28,.2],[4.02,-.95,-5.1,.28,.2],[6.1,-3.35,-5.45,.02,.1]],s<0),WHITE); // крыло
-    k.add(wing([[1.05,-5.9,-8.2,-.36,.16],[3.65,-8.55,-9.95,-.5,.07]],s<0),(x,y,z)=>WHITE); // стабилизатор
-    k.add(wing([[.8,-3.6,-6.1,0,.12],[1.78,-4.7,-6.35,0,.07]],false),NAVY,at(0,-.12,s*.42,PI/2+s*.16)); // кили снизу
-    k.add(cyl(.56,.5,1.5,24,true),STEEL,at(-7.1,.05,s*.58));k.add(cyl(.5,.47,.5,24,true),'#4a4744',at(-7.75,.05,s*.58));
-    k.add(cyl(.45,.45,.02,24),'#1a1512',at(-7.35,.05,s*.58));
-    for(const[z,x,y,l]of[[2.55,-1.6,.3,2],[3.75,-2.4,.14,1.7],[4.95,-3.3,.02,1.3]])k.add(box(l,.34,.09),'#dfe2e4',at(x,y-.2,s*z)); // пилоны
-    k.add(box(2.4,.08,.1),'#dfe2e4',at(-4.3,.02,s*6.18));
-  }
-  k.pt=2;k.add(wing([[.55,-2.6,-7.35,0,.26],[1.15,-4.05,-7.45,0,.22],[3.0,-6.75,-8.05,0,.1],[3.12,-7.05,-7.95,0,.05]],false),WHITE,at(0,0,0,-PI/2),k.pt=0); // киль
-  k.add(loft([[2.8,.86,0,.5,.2,.2,2],[0,.86,0,.42,.16,.2,2],[-4,.82,0,.3,.14,.2,2]],20,20),NAVY); // гаргрот
-  k.add(cyl(.012,.035,1.7,8),x=>(Math.floor(x*4)&1)?RED:'#f4f4f4',at(11.3,-.3,0));k.add(cyl(.03,.03,.5,6),'#d8d8d8',at(2.2,1.3,0,0,0,PI/2));
-  for(const x of[5.75,4.62,3.9])k.add(loft([[x+.06,.55,0,.53,x>5?.71:x>4.5?.76:.7,.1,2.1],[x-.06,.55,0,.53,x>5?.71:x>4.5?.76:.7,.1,2.1]],1,24),NAVY); // переплёт фонаря
-  const body=k.mesh({roughness:.42,metalness:.15,envMapIntensity:.9,side:T.DoubleSide});
-  body.material.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float pt;varying float vP;varying vec3 vO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=pt;vO=position;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vP;varying vec3 vO;').replace('#include <color_fragment>',`vec3 pc=vColor.rgb;vec3 nv=vec3(.0137,.0423,.1248),wh=vec3(.855,.871,.879),dk=vec3(.0232,.0252,.0296);
-if(vP>.5){float a;if(vP<1.5){float l=vO.x>3.?mix(.36,-.62,smoothstep(5.6,8.05,vO.x)):vO.x>-3.6?mix(.62,.36,smoothstep(-1.,3.,vO.x)):.62;a=smoothstep(-fwidth(vO.y)-.004,fwidth(vO.y)+.004,vO.y-l);pc=mix(wh,nv,a);pc=mix(pc,dk,smoothstep(-fwidth(vO.x)-.004,fwidth(vO.x)+.004,vO.x-8.05));}else{float l=(vO.y-.95)-.30*(-3.4-vO.x);a=smoothstep(-fwidth(l)-.004,fwidth(l)+.004,l);pc=mix(wh,nv,a);}}
-{vec3 w=fwidth(vO);float x=abs(mod(vO.x+.55,1.1)-.55),z=abs(mod(abs(vO.z)+.4,.8)-.4);float k=(1.-smoothstep(.004,.004+w.x*1.5,x))*(1.-smoothstep(.03,.09,w.x))+.7*(1.-smoothstep(.004,.004+w.z*1.5,z))*(1.-smoothstep(.02,.07,w.z));pc*=1.-.22*clamp(k,0.,1.);}
-diffuseColor.rgb*=pc;`)};
-  const glass=new T.Mesh(loft([[7.5,.42,0,.05,.02,.1,2],[6.9,.5,0,.36,.33,.1,2],[6.2,.55,0,.48,.6,.1,2.1],[5.4,.56,0,.51,.72,.1,2.1],[4.5,.56,0,.51,.74,.1,2.1],[3.6,.58,0,.47,.6,.1,2.1],[2.9,.62,0,.3,.36,.1,2]],30,28),new T.MeshStandardMaterial({color:'#16222f',roughness:.06,metalness:.65,envMapIntensity:1.6}));
-  const g=wrap(body,glass),F=[];for(const s of[1,-1]){const f=flame(.44,8);f.position.set(-7.9,.05,s*.58);g.inner.add(f);F.push(f)}g.flames=F;
-  // цифры и звезда на борту
-  const dec=(t,x0,y0,w,h,hw,yc,ht,n)=>{for(const s of[1,-1]){const q=new T.PlaneGeometry(w,h,10,6),p=q.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i)*s+x0,Y=p.getY(i)+y0,u=Math.min(.98,Math.abs(Y-yc)/ht);p.setXYZ(i,X,Y,s*(hw*(1-u**n)**(1/n)+.02))}q.computeVertexNormals();g.inner.add(new T.Mesh(q,new T.MeshStandardMaterial({map:t,transparent:true,roughness:.5,polygonOffset:true,polygonOffsetFactor:-2,side:T.DoubleSide})))}};
-  dec(tex(256,128,(c,w,h)=>{c.fillStyle=RED;c.font='900 118px "Arial Narrow",Arial,sans-serif';c.textAlign='center';c.textBaseline='middle';c.save();c.translate(w/2,h/2+6);c.scale(.95,1);c.fillText('811',0,0);c.restore()}),5.3,-.32,1.55,.74,.885,-.02,.95,2.5);
-  dec(tex(256,96,(c,w,h)=>{c.fillStyle='#d8222b';c.strokeStyle='#f2c230';c.lineWidth=5;c.fillRect(6,34,244,28);c.strokeRect(6,34,244,28);c.beginPath();for(let i=0;i<10;i++){const a=-PI/2+i*PI/5,r=i%2?18:45;c.lineTo(w/2+Math.cos(a)*r,h/2+3+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}),-4.6,-.18,1.7,.64,1.31,0,.95,3);
-  return g;
-};
-// чужой истребитель (F-16): один киль, один двигатель
-const f16=()=>{const k=kit(),A='#8f99a3',D='#707a85';
-  k.add(loft([[7.4,-.05,0,.02,.02,.02,2],[6,0,0,.32,.3,.3,2],[4.4,.05,0,.5,.45,.5,2.2],[2,.05,0,.72,.5,.75,2.4],[-2,.05,0,.85,.5,.7,2.4],[-5,.05,0,.6,.5,.55,2.2],[-6.8,.05,0,.5,.48,.48,2]],44,26,false,true),A);
-  k.add(loft([[2.6,-.75,0,.55,.35,.3,3],[-1,-.6,0,.6,.35,.35,3],[-4,-.3,0,.4,.3,.3,2.4]],18,20,true),D);k.add(cyl(.47,.42,1,18,true),'#4a4845',at(-7,.05,0));
-  for(const s of[1,-1]){k.add(wing([[.55,3.8,-3,.1,.12],[1.1,1.4,-3.1,.1,.2],[4.7,-1.6,-3.1,.1,.06]],s<0),A);k.add(wing([[.7,-4.6,-7,0,.1],[2.8,-6,-7.3,-.12,.05]],s<0),A);k.add(cyl(.06,.08,2.9,8),'#e8eaec',at(-1.6,.1,s*4.8));k.add(wing([[.3,-4.5,-6,0,.06],[1,-5.2,-6.1,0,.04]],false),D,at(0,-.1,s*.2,PI/2+s*.3))}
-  k.add(wing([[.3,-2.4,-6.3,0,.16],[.8,-3.6,-6.5,0,.16],[3.1,-5.9,-7,0,.06]],false),D,at(0,0,0,-PI/2));
-  const gl=new T.Mesh(loft([[4.9,.3,0,.05,.05,.1,2],[3.9,.36,0,.36,.52,.1,2],[2.6,.4,0,.38,.62,.1,2],[1.2,.42,0,.2,.2,.1,2]],16,20),new T.MeshStandardMaterial({color:'#2b2417',roughness:.08,metalness:.7}));
-  const g=wrap(k.mesh({roughness:.5}),gl),f=flame(.42,6);f.position.set(-7.4,.05,0);g.inner.add(f);g.flames=[f];return g};
-// ракета или бомба: длина, радиус, цвет, крылышки [x, размах, хорда]
-const rocket=(l,r,col,fins,o={})=>{const k=kit();k.add(cyl(r,r,l*.86,16),o.band?x=>{for(const[a,b,c]of o.band)if(x>a*l&&x<b*l)return c;return col}:col,at(-l*.07,0,0));k.add(loft([[l/2,0,0,.01,.01,.01,2],[l*.45,0,0,r*.6,r*.6,r*.6,2],[l*.36,0,0,r,r,r,2]],8,16),o.nose||col);k.add(cyl(r*.7,r*.7,.02,12),'#222',at(-l/2,0,0));
-  for(const[x,s,c,n=4]of fins)for(let i=0;i<n;i++)k.add(wing([[r*.8,x+c/2,x-c/2,0,.035],[r+s,x,x-c/2,0,.02]],false),o.fin||col,at(0,0,0,n===2?i*PI:i*PI/2+PI/4));
-  if(o.wings)for(const s of[1,-1])k.add(wing([[.05,.2,-.15,r+.05,.05],[1.35,-.15,-.42,r+.05,.03]],s<0),o.fin||col);
-  const g=wrap(k.mesh({roughness:.4}));if(o.fire){const f=flame(r*1.5,o.fire);f.position.x=-l/2;g.inner.add(f);g.flames=[f]}return g};
-const wheels=(k,xs,z,r)=>{for(const x of xs)for(const s of[1,-1]){const c=new T.CylinderGeometry(r,r,.5,14);c.rotateX(PI/2);k.add(c,'#1b1c1c',at(x,r,s*z));const h=new T.CylinderGeometry(r*.5,r*.5,.54,10);h.rotateX(PI/2);k.add(h,'#4d5344',at(x,r,s*z))}};
-const pantsir=()=>{const k=kit(),G='#66705a',D='#4c5544';wheels(k,[3.9,2.4,-1.6,-3.1],1.1,.62);k.add(box(9.6,.5,2.4),D,at(0,1.25,0));k.add(box(2.1,1.7,2.6),G,at(3.9,2.1,0));k.add(box(.06,.7,2.2),'#1c2833',at(4.97,2.45,0));k.add(box(6,.5,2.6),G,at(-1.4,1.75,0));
-  const t=kit();t.add(box(2.2,1.4,1.7),G,at(0,.7,0));t.add(box(.9,1.1,1.5),'#7b8570',at(.7,1.9,0,0,0,-.2));t.add(box(.35,1.3,2.2),'#8a947e',at(-.9,2.2,0,0,0,.12));for(const s of[1,-1]){for(let i=0;i<6;i++)t.add(cyl(.12,.12,3.1,10),'#7b8570',at(.3,.75+(i>>1)*.3,s*(1.15+(i&1)*.3),0,0,.42));t.add(cyl(.05,.05,2.8,8),'#33372f',at(1.2,.35,s*1.05,0,0,.1))}
-  const a=k.mesh({roughness:.8}),b=t.mesh({roughness:.75});b.position.set(-1.6,2,0);const g=wrap(a,b);g.turret=b;return g};
-const tor=()=>{const k=kit(),G='#5f6b4c',D='#3c4231';for(const s of[1,-1]){k.add(loft([[3.6,.75,s*1.25,.24,.4,.3,3],[2.8,.6,s*1.25,.26,.6,.6,3],[-2.8,.6,s*1.25,.26,.6,.6,3],[-3.6,.75,s*1.25,.24,.4,.3,3]],20,16,true,true),D)}k.add(box(6.6,.9,2.3),G,at(0,1.35,0));k.add(box(1.4,.5,2.6),G,at(2.6,1.6,0,0,0,-.2));
-  const t=kit();t.add(box(3,1.7,2.7),G,at(0,.85,0));t.add(box(.3,1.2,1.5),'#7d8866',at(1.7,1.1,0,0,0,.1));t.add(box(.25,.9,2.8),'#8a947e',at(-1.1,2.6,0,0,0,.35));t.add(box(.5,.9,.6),D,at(-1,1.9,0));const a=k.mesh({roughness:.85}),b=t.mesh({roughness:.8});b.position.set(-.2,1.8,0);const g=wrap(a,b);g.turret=b;return g};
-const tank=(G='#6d6a4e')=>{const k=kit(),D='#2b2c26';for(const s of[1,-1])k.add(loft([[3.5,.85,s*1.45,.29,.2,.2,3],[2.9,.6,s*1.45,.3,.5,.58,3],[-2.9,.6,s*1.45,.3,.5,.58,3],[-3.5,.85,s*1.45,.29,.2,.2,3]],22,16,true,true),D);k.add(loft([[3.4,.8,0,1.1,.05,.1,6],[2.4,.95,0,1.15,.35,.5,6],[-3.2,.95,0,1.15,.35,.5,6],[-3.4,.95,0,1.1,.3,.4,6]],20,20,true,true),G);k.add(box(5.6,.08,3.5),G,at(-.2,1.28,0));
-  const t=kit();t.add(loft([[1.9,.35,0,.5,.18,.25,4],[1.3,.38,0,1.15,.3,.35,4],[-.6,.4,0,1.25,.34,.38,4],[-1.7,.42,0,.95,.28,.3,4]],18,22,true,true),G);t.add(cyl(.075,.1,5.2,10),G,at(4.1,.42,0));t.add(cyl(.12,.12,.8,10),G,at(4.2,.42,0));t.add(box(.5,.35,.5),D,at(-.3,.85,.45));const a=k.mesh({roughness:.85}),b=t.mesh({roughness:.85});b.position.y=1.3;const g=wrap(a,b);g.turret=b;return g};
-
-// ---------- дым, вспышки, фольга ----------
-class Trail{ // лента дыма, всегда повёрнута к камере
-  constructor(o={}){this.n=o.n||150;this.w0=o.w0||3;this.w1=o.w1||26;this.life=o.life||7;this.a=o.a??.75;this.c=new T.Color(o.color||'#f4efe9');this.gap=o.gap||22;this.q=[];const g=new T.BufferGeometry();this.p=new Float32Array(this.n*6);this.k=new Float32Array(this.n*8);const I=[];for(let i=0;i<this.n-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2)}g.setAttribute('position',new T.BufferAttribute(this.p,3));g.setAttribute('color',new T.BufferAttribute(this.k,4));g.setIndex(I);
-    this.m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide}));this.m.frustumCulled=false;this.m.renderOrder=4;scene.add(this.m)}
-  add(v){const l=this.q[0];if(l&&l.v.distanceTo(v)<this.gap)return;this.q.unshift({v:v.clone(),t:0});if(this.q.length>this.n-1)this.q.pop()}
-  step(dt,head){for(const e of this.q)e.t+=dt;while(this.q.length&&this.q[this.q.length-1].t>this.life)this.q.pop();const A=head?[{v:head,t:0},...this.q]:this.q,d=new V3(),s=new V3(),e=new V3(),n=Math.min(A.length,this.n);
-    for(let i=0;i<n;i++){const a=A[i].v,b=A[Math.min(n-1,i+1)].v,c=A[Math.max(0,i-1)].v;d.subVectors(c,b);e.subVectors(cam.position,a);const D=e.length();s.crossVectors(d,e);if(s.lengthSq()<1e-6)s.set(1,0,0);s.normalize();const t=A[i].t/this.life,w=Math.max(mix(this.w0,this.w1,Math.sqrt(t)),D*.0011);this.p.set([a.x+s.x*w,a.y+s.y*w,a.z+s.z*w,a.x-s.x*w,a.y-s.y*w,a.z-s.z*w],i*6);const o=this.a*(1-t)*(1-t)*sm(50,260,D);for(let j=0;j<2;j++)this.k.set([this.c.r,this.c.g,this.c.b,o],i*8+j*4)}
-    const g=this.m.geometry;g.setDrawRange(0,Math.max(0,(n-1)*6));g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true}
-  kill(){scene.remove(this.m);this.m.geometry.dispose();this.m.material.dispose()}
+/* ---------- след ракеты: лента, повёрнутая к камере ---------- */
+class Trail {
+  constructor(o) { o = o || {}; this.n = o.n || (low ? 90 : 170); this.w0 = o.w0 || 1.2; this.w1 = o.w1 || 16; this.life = o.life || 9; this.gap = o.gap || 16; this.q = []; this.L = 0; const g = new T.BufferGeometry(), I = []; this.p = new Float32Array(this.n * 6); this.k = new Float32Array(this.n * 8); for (let i = 0; i < this.n - 1; i++) { const a = i * 2; I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } for (const [n, a, s] of [['position', this.p, 3], ['k', this.k, 4]]) { const b = new T.BufferAttribute(a, s); b.setUsage(T.DynamicDrawUsage); g.setAttribute(n, b); } g.setIndex(I);
+    this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: Object.assign({ t: { value: TX.det }, uC: { value: new T.Color(o.c || '#f4f1ea') }, uA: { value: o.a == null ? .85 : o.a }, uFg: { value: new T.Vector2(2600, 33000) } }, U), vertexShader: 'attribute vec4 k;varying vec4 v;varying float d;void main(){v=k;vec4 m=viewMatrix*vec4(position,1.);d=-m.z;gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform sampler2D t;uniform vec3 uC,uFog;uniform float uA;uniform vec2 uFg;varying vec4 v;varying float d;void main(){float s=v.x,e=1.-s*s;float n=texture2D(t,vec2(v.z*.011,s*.16+v.z*.002)).g*.62+texture2D(t,vec2(v.z*.034,s*.4)).r*.38;float a=smoothstep(v.y*.62,v.y*.62+.46,e*(.42+.95*n))*(1.-v.y)*(1.-v.y)*uA*v.w;if(a<.006)discard;vec3 c=uC*mix(vec3(.60,.64,.70),vec3(1.18,1.15,1.08),clamp(.55-s*.42+(n-.5)*.7,0.,1.));gl_FragColor=vec4(mix(c,uFog,smoothstep(uFg.x,uFg.y,d)),a);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); this.m.frustumCulled = false; this.m.renderOrder = 4; scene.add(this.m); }
+  add(v) { const l = this.q[0]; if (l) { const d = l.v.distanceTo(v); if (d < this.gap) return; this.L += d; } this.q.unshift({ v: v.clone(), t: 0, l: this.L, d: new V3(rnd(-.7, .7), rnd(-.2, .9), rnd(-.7, .7)) }); if (this.q.length > this.n - 1) this.q.pop(); }
+  step(dt, head) { for (const e of this.q) { e.t += dt; e.v.addScaledVector(e.d, dt); e.v.x += 1.6 * dt; } while (this.q.length && this.q[this.q.length - 1].t > this.life) this.q.pop(); const A = head && this.q.length ? [{ v: head, t: 0, l: this.L + this.q[0].v.distanceTo(head) }, ...this.q] : this.q, d = new V3(), s = new V3(), e = new V3(), n = Math.min(A.length, this.n); if (!n) { this.m.visible = false; return false; } this.m.visible = true;
+    for (let i = 0; i < n; i++) { const a = A[i].v, b = A[Math.min(n - 1, i + 1)].v, c = A[Math.max(0, i - 1)].v; d.subVectors(c, b); e.subVectors(cam.position, a); const D = e.length(); s.crossVectors(d, e); if (s.lengthSq() < 1e-6) s.set(1, 0, 0); s.normalize(); const t = A[i].t / this.life, w = Math.max(mix(this.w0, this.w1, Math.pow(t, .6)), D * .0008); this.p.set([a.x + s.x * w, a.y + s.y * w, a.z + s.z * w, a.x - s.x * w, a.y - s.y * w, a.z - s.z * w], i * 6); const o = sm(6, 60, D); this.k.set([1, t, A[i].l, o, -1, t, A[i].l, o], i * 8); }
+    const g = this.m.geometry; g.setDrawRange(0, Math.max(0, (n - 1) * 6)); g.attributes.position.needsUpdate = g.attributes.k.needsUpdate = true; return true; }
+  kill() { scene.remove(this.m); this.m.geometry.dispose(); this.m.material.dispose(); }
 }
-class FX{ // короткие спрайты: взрывы, ловушки, фольга
-  constructor(){this.l=[]}
-  s(tx,o){const m=new T.SpriteMaterial({map:TX[tx],transparent:true,depthWrite:false,blending:o.add?T.AdditiveBlending:T.NormalBlending,color:o.c||'#fff',opacity:o.a??1,rotation:Math.random()*6,fog:!o.add}),e=new T.Sprite(m);e.position.copy(o.p);e.scale.setScalar(o.s0);e.renderOrder=5;scene.add(e);this.l.push({e,o,t:0});return e}
-  boom(p,k=1){for(let i=0;i<3;i++)this.s('glow',{p,s0:20*k,s1:(90+i*50)*k,life:.35+i*.16,add:1,a:1});for(let i=0;i<14;i++){const v=new V3(Math.random()-.5,Math.random()*.9-.15,Math.random()-.5).multiplyScalar(60*k);this.s('puff',{p:p.clone().addScaledVector(v,.12),v,s0:12*k,s1:(60+Math.random()*50)*k,life:2.4+Math.random()*1.6,c:i%3?'#4a4441':'#8a7a6c',a:.85,drag:1.7})}for(let i=0;i<12;i++){const v=new V3(Math.random()-.5,Math.random()*.8,Math.random()-.5).multiplyScalar(190*k);this.s('glow',{p,v,s0:9*k,s1:2,life:.9+Math.random()*.7,add:1,g:60})}}
-  flare(p,v){this.s('glow',{p,v,s0:15,s1:9,life:3.2,add:1,g:22,drag:.55,smoke:1})}
-  chaff(p,v){for(let i=0;i<30;i++)this.s('spark',{p:p.clone().add(new V3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(14)),v:v.clone().multiplyScalar(.12).add(new V3(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(26)),s0:.5+Math.random()*.7,s1:.4,life:2.6+Math.random()*1.4,c:'#ffffff',drag:1.2,tw:1});this.s('puff',{p,v:v.clone().multiplyScalar(.06),s0:14,s1:70,life:3.4,c:'#eef6ff',a:.42,drag:1})}
-  step(dt){this.l=this.l.filter(x=>{const{e,o}=x;x.t+=dt;const t=x.t/o.life;if(t>=1){scene.remove(e);e.material.dispose();return false}if(o.v){o.v.multiplyScalar(Math.exp(-(o.drag||0)*dt));if(o.g)o.v.y-=o.g*dt;e.position.addScaledVector(o.v,dt)}e.scale.setScalar(mix(o.s0,o.s1,Math.sqrt(t))*(o.tw?.5+Math.random():1));e.material.opacity=(o.a??1)*(1-t*t);if(o.smoke&&Math.random()<dt*22)this.s('puff',{p:e.position,s0:3,s1:15,life:1.6,a:.4});return true})}
-  clear(){for(const{e}of this.l){scene.remove(e);e.material.dispose()}this.l=[]}
-}
-return{init,height,hillD,HILL,noise,fbm,cl,mix,sm,SUN,DAY,TX,tex,jh7,f16,rocket,pantsir,tor,tank,Trail,FX,flame,parts:{kit,at,loft,wing,cyl,box,wrap},get R(){return R},get scene(){return scene},get cam(){return cam}};
+W.Trail = Trail;
+
+/* ---------- самолёты, танки, оружие ---------- */
+const HOT = []; const std = (o, hot) => { const m = new T.MeshStandardMaterial(o); m.onBeforeCompile = s => { s.uniforms.uTh = U.uTh; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTh;').replace('#include <opaque_fragment>', 'if(uTh>.5)outgoingLight=vec3(' + (hot || '2.2') + ')*(.55+.45*abs(dot(normal,normalize(vViewPosition))));\n#include <opaque_fragment>'); }; m.customProgramCacheKey = () => 'h' + (hot || 2.2); return m; };
+const body = (bin, img, rough) => Promise.all([V3D.load(bin), V3D.tex(img)]).then(q => { const t = q[1], M = [std({ map: t, roughness: rough || .5, metalness: .04, side: T.DoubleSide }), std({ map: t, roughness: .36, metalness: .8, side: T.DoubleSide }), std({ map: t, roughness: .85, side: T.DoubleSide }), std({ color: 0x1d2a31, roughness: .05, metalness: .3, envMapIntensity: 1.4 })], m = new T.Mesh(q[0].g, M); m.castShadow = true; m.frustumCulled = false; return { m, h: q[0].h, g: q[0].g }; });
+const flameTex = () => TX.flame || (TX.flame = tex(64, 256, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); l.addColorStop(0, 'rgba(255,255,255,1)'); l.addColorStop(.1, 'rgba(214,226,255,.95)'); l.addColorStop(.32, 'rgba(255,190,116,.62)'); l.addColorStop(1, 'rgba(255,110,40,0)'); g.fillStyle = l; g.fillRect(0, 0, w, h); for (let i = 0; i < 5; i++) { const y = h * (.07 + i * .11), q = g.createRadialGradient(w / 2, y, 0, w / 2, y, 13 - i * 1.6); q.addColorStop(0, 'rgba(255,250,235,.95)'); q.addColorStop(1, 'rgba(255,230,190,0)'); g.fillStyle = q; g.fillRect(0, y - 14, w, 28); } g.globalCompositeOperation = 'destination-in'; const m = g.createLinearGradient(0, 0, w, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.5, 'rgba(0,0,0,1)'); m.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = m; g.fillRect(0, 0, w, h); }));
+const flame = (r, l) => { const g = new T.Group(), m = new T.MeshBasicMaterial({ map: flameTex(), transparent: true, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false }), f = new T.Group(); for (let i = 0; i < 3; i++) { const p = new T.Mesh(new T.PlaneGeometry(r * 2.1, l), m); p.geometry.translate(0, -l / 2, 0); p.geometry.rotateX(PI / 2); p.rotation.z = i * PI / 3; f.add(p); } const s = new T.Sprite(new T.SpriteMaterial({ map: TX.glow, color: '#ffb468', blending: T.AdditiveBlending, depthWrite: false, transparent: true, fog: false })); s.scale.setScalar(r * 5); g.add(f, s); g.renderOrder = 6; g.set = k => { g.visible = k > .02; f.scale.set(1, 1, k * rnd(.9, 1.08)); s.scale.setScalar(r * 5 * Math.min(1.3, .4 + k) * rnd(.92, 1.06)); }; return g; }; // пламя тянется к −z
+W.flame = flame;
+let META = null; W.meta = m => { META = m; };
+/* самолёт: нос к +z, центр в нуле */
+W.plane = p => { const bin = K.bin[p.id], a = META[bin]; return body('m/g/' + bin + '.bin', 'm/t/' + p.id + '.webp', .46).then(q => { const o = new T.Group(), i = new T.Group(), L = a.L; i.rotation.y = PI / 2; q.m.position.x = -L * .5; i.add(q.m); o.add(i); o.L = L; o.S = a.S; o.fl = []; const P = (x, y, z) => new V3(-y, z, L * .5 - x); // y — вправо
+  (a.E || []).forEach(e => { if (e[0] === 's' || e[0] === 'p' || e[0] === 'v') return; for (const s of e[2] ? [1, -1] : [1]) { const f = flame((e[4] || .45) * .92, 7.5); f.position.copy(P(e[1], e[2] * s, e[3])); o.add(f); o.fl.push(f); } });
+  const y = a.A.pylon || [L * .55, a.S * .2, -.4], gun = a.A.gun || [L * .2, 0, -.4]; o.pyl = [1, -1].map(s => P(y[0], y[1] * s, y[2] - .1)); o.pyl2 = [1, -1].map(s => P(y[0] + .8, Math.min(a.S * .4, y[1] * 1.5) * s, y[2] - .02)); o.gun = P(gun[0] - 1, gun[1], gun[2]); o.tip = [1, -1].map(s => { const w = a.W && a.W.length ? a.W[a.W.length - 1] : [a.S / 2, L * .7, 1, 0]; return P(w[1] + w[2], w[0] * s, w[3]); }); o.eye = P(a.A.cockpit[0], 0, a.A.cockpit[2] + .5); o.tail = P(L, 0, .2); o.mesh = q.m; o.mats = q.m.material; return o; }); };
+/* машина: перед к +z, гусеницы на земле */
+W.veh = k => body('m/v/' + k + '.bin', 'm/v/' + k + '.webp', .82).then(q => { const o = new T.Group(), i = new T.Group(), b = q.g.boundingBox; i.rotation.y = PI / 2; q.m.position.set(-(b.min.x + b.max.x) / 2, -b.min.y, 0); if (k === 't72' || k === 'leo' || k === 'abrams') q.m.position.x = -(b.max.x - 3.4); i.add(q.m); o.add(i); o.mats = q.m.material; o.mesh = q.m; o.H = b.max.y - b.min.y; o.k = k; const sh = new T.Mesh(new T.PlaneGeometry(9.6, 6.2), new T.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, opacity: .55, color: '#000' })); sh.rotation.x = -PI / 2; sh.rotation.z = PI / 2; sh.position.y = .12; sh.renderOrder = 1; o.add(sh); return o; });
+const blob = () => TX.blob || (TX.blob = tex(128, 128, (g, w) => { const l = g.createRadialGradient(64, 64, 14, 64, 64, 62); l.addColorStop(0, 'rgba(0,0,0,.95)'); l.addColorStop(.62, 'rgba(0,0,0,.55)'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(0, 0, w, w); }));
+/* ракета или бомба из описания */
+const AC = {}; W.arm = (i, fire) => { let g = AC[i]; if (!g) { const U1 = V3D.unif(1), q = ORD.make(K.A[i], { thumb: true })(U1), L = q.center[0] * 2; g = AC[i] = new T.Group(); q.skin.position.x = -L / 2; const n = new T.Group(); n.rotation.y = PI / 2; n.add(q.skin); g.add(n); g.userData = { L, D: q.sp && q.sp.D || .3 }; } const c = g.clone(); c.L = g.userData.L; c.D = g.userData.D; c.traverse(m => { if (m.isMesh) { m.castShadow = true; } }); if (fire) { c.f = flame(c.D * .62, Math.max(2.4, c.L * 1.1)); c.f.position.z = -c.L / 2; c.add(c.f); } return c; };
+/* склад для бомб: ангары, баки, грузовики */
+W.base = (x, z, r) => { const o = new T.Group(), k = kit(), y = height(x, z), con = '#b9b6ab', arc = (l, rd) => { const g = new T.CylinderGeometry(rd, rd, l, 26, 1, false, 0, PI); g.rotateZ(PI / 2); g.rotateX(-PI / 2); return g; };
+  k.add(box(r * 1.5, .3, r * 1.1), con, at(0, .12, 0)).add(box(r * 1.9, .24, 13), '#aeaba0', at(0, .1, r * .72));
+  for (const s of [-1, 0, 1]) k.add(arc(30, 9.5), '#7f8a80', at(s * r * .46, 0, -r * .22, 0, PI / 2)).add(box(17.6, 8.4, .5), '#5d665f', at(s * r * .46, 4, -r * .22 + 15.1));
+  for (let i = 0; i < 5; i++) { const g = new T.CylinderGeometry(6.4, 6.4, 8, 26); k.add(g, '#e2ded2', at(-r * .52 + i * 16, 4, r * .28)); const c = new T.ConeGeometry(6.6, 1.4, 26); k.add(c, '#c6c2b4', at(-r * .52 + i * 16, 8.7, r * .28)); }
+  for (let i = 0; i < 4; i++) k.add(box(7, 2.6, 2.5), '#5b6448', at(r * .3 + (i % 2) * 12, 2.2, r * .2 + (i >> 1) * 9)).add(box(2, 2.2, 2.4), '#4b543c', at(r * .3 + 5 + (i % 2) * 12, 1.9, r * .2 + (i >> 1) * 9));
+  k.add(box(12, 7, 9), '#d8cfba', at(r * .58, 3.5, -r * .1)).add(box(3, 15, 3), '#c9c0ab', at(r * .58 + 6, 7.5, -r * .1)).add(box(5, 3, 5), '#4a5a62', at(r * .58 + 6, 16, -r * .1));
+  const m = new T.Mesh(k.geo(), new T.MeshStandardMaterial({ vertexColors: true, roughness: .88, envMapIntensity: .6, side: T.DoubleSide })); m.castShadow = m.receiveShadow = true; o.add(m); o.position.set(x, y, z); o.mesh = m; return o; };
+
+/* ---------- кадр ---------- */
+W.size = (w, h, d) => { R.setPixelRatio(d); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); W.res.value.set(w * d, h * d); };
+const fr = new T.Frustum(), pm = new T.Matrix4(), sp = new T.Sphere();
+/* foc — точка, вокруг которой нужны тени и лес (цель в прицеле) */
+W.frame = (dt, foc) => {
+  U.uT.value += dt; const f = foc || cam.position; U.uFoc.value.copy(f); U.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse); cam.updateMatrixWorld(); U.uSunV.value.copy(SUN).transformDirection(cam.matrixWorldInverse);
+  if (sun.castShadow) { sun.target.position.copy(f); sun.position.copy(f).addScaledVector(SUN, 700); }
+  fr.setFromProjectionMatrix(pm.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); const D = U.uFr.value + 700; for (const c of chunks) { const d = Math.min(Math.hypot(c.x - cam.position.x, c.z - cam.position.z), Math.hypot(c.x - f.x, c.z - f.z)); sp.center.set(c.x, c.y, c.z); sp.radius = 720; c.e.visible = d < D && fr.intersectsSphere(sp); }
+};
+W.step = dt => { FX.sdt = dt; FX.burnStep(dt); FX.step(dt); };
+W.draw = () => R.render(scene, cam);
+W.thermal = on => { U.uTh.value = on ? 1 : 0; };
+W.far = v => { U.uFr.value = v; };
+W.dispose = () => { try { scene.traverse(o => { if (o.geometry && !o.geometry.__keep) o.geometry.dispose(); }); for (const k in TX) { TX[k].dispose && TX[k].dispose(); delete TX[k]; } for (const k in AC) delete AC[k]; R.dispose(); R.forceContextLoss && R.forceContextLoss(); } catch (e) { console.warn(e); } scene = null; };
+Object.assign(W, { height, los, cl, mix, sm, hs, noise, fbm, rnd, HILL, hillD, SUN, TX, tex, kit, at, box, blob });
+Object.defineProperties(W, { scene: { get: () => scene }, cam: { get: () => cam }, R: { get: () => R }, low: { get: () => low } });
+return W;
 })();
