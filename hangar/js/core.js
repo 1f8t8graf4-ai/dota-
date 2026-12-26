@@ -36,6 +36,12 @@ X.seg = function (L, cur, cb, label) {
 
 /* появление блоков */
 var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (a) { a.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' }) : null;
+/* первые ряды карточек, остальное по кнопке */
+X.rows = function (g, n) {
+  var C = [].slice.call(g.children), all = false, b = document.createElement('button'); b.type = 'button'; b.className = 'btn o al'; b.textContent = 'Показать все ' + C.length;
+  function f() { if (!g.isConnected) { removeEventListener('resize', f); return; } var c = getComputedStyle(g).gridTemplateColumns.split(' ').length, l = all ? C.length : c * n(c); if (C.length - l < 2) l = C.length; C.forEach(function (e, i) { e.hidden = i >= l; }); b.hidden = l >= C.length; }
+  g.after(b); b.onclick = function () { var y = C.filter(function (e) { return e.hidden; })[0]; all = true; f(); if (y) y.focus({ preventScroll: true }); }; addEventListener('resize', f); f();
+};
 X.reveal = function (r) { $$('.rv', r).forEach(function (e) { if (io) io.observe(e); else e.classList.add('on'); }); };
 
 /* слова: первое упоминание в блоке подчёркнуто */
