@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (r || D).querySelector(s); }, $$ = X.$$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
-var main = $('#main'), V = '301';
+var main = $('#main'), V = '310';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
 X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
@@ -128,6 +128,17 @@ X.out = function () { var e = X.exit; return e && e.k === 'p' ? ['#' + e.h, 'Н�
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
 var NV = { r: 'radars', s: 'radars', radars: 'radars', games: 'learn', tanks: 'planes', brif: 'learn', planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'planes', vint: 'planes', learn: 'learn', when: 'radars', l: 'learn', dict: 'dict', keys: 'keys' };
+/* запоминаем, где на экране была нажатая ссылка. Вернулся — держим её на том же месте, пока страница достраивается. Начал листать сам — отпускаем */
+var AN = {};
+function hold(h) {
+  var o = AN[h]; if (!o) return; var end = performance.now() + 7000, ok = 0, off = false, E = ['wheel', 'touchstart', 'pointerdown', 'keydown'], stop = function () { off = true; };
+  E.forEach(function (n) { addEventListener(n, stop, { passive: true, capture: true }); });
+  (function f() {
+    if (off || cur !== h || ok > 45 || performance.now() > end) { E.forEach(function (n) { removeEventListener(n, stop, { capture: true }); }); return; }
+    var e = $$('a[href="' + o.a + '"]', main)[o.i]; if (e) { var d = e.getBoundingClientRect().top - o.t; if (Math.abs(d) > 1) { scrollTo({ top: scrollY + d, behavior: 'instant' }); ok = 0; } else ok++; }
+    requestAnimationFrame(f);
+  })();
+}
 function go() {
   var h = decodeURIComponent(location.hash.slice(1)) || 'home', i = h.indexOf('/'), k = i < 0 ? h : h.slice(0, i), a = i < 0 ? '' : h.slice(i + 1), f = R[k];
   if (!f) { k = 'home'; a = ''; f = R.home; }
@@ -139,7 +150,7 @@ function go() {
     var r; try { r = f(a, main) || {}; } catch (e) { console.error(e); r = {}; main.innerHTML = '<div class="wrap sec"><h2>Здесь что‑то сломалось</h2><p class="lead">Обнови страницу. Не помогло — вернись в <a class="lnk" href="#planes">самолёты</a></p></div>'; }
     clean = r.off; if (k !== 'l') X.exit = { h: h, k: k, t: r.t || '' }; D.title = (r.t ? r.t + ' · ' : '') + 'Выкатка';
     $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); }); X.navi();
-    X.terms(main); X.reveal(main); scrollTo(0, back ? pos[h] || 0 : 0);
+    X.terms(main); X.reveal(main); scrollTo(0, back ? pos[h] || 0 : 0); if (back) hold(h);
     requestAnimationFrame(function () { main.classList.remove('go'); });
     if (!first && !back) main.focus({ preventScroll: true }); first = false;
   };
@@ -160,6 +171,7 @@ D.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   if (a.dataset.skip != null) { e.preventDefault(); main.focus(); return; }
   if (a.dataset.to != null) { e.preventDefault(); var t = D.getElementById(a.dataset.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (main.contains(a) && a.dataset.back == null) { var hr = a.getAttribute('href'); AN[cur] = { a: hr, i: $$('a[href="' + hr + '"]', main).indexOf(a), t: a.getBoundingClientRect().top }; }
   link = a.dataset.back == null; setTimeout(function () { link = false; }, 400); /* data-back: вернуться на то же место страницы */
   if (sd.open) sd.close(); if (a.hash === location.hash) { D.body.classList.remove('menu'); scrollTo({ top: 0, behavior: 'smooth' }); }
 });
