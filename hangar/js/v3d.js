@@ -35,7 +35,7 @@ function tex(url){ if(TX[url])return seen(TX,url); TX[url]=new Promise(function(
 function env(r,dk){
   var en=dk?'__envd':'__env'; if(r[en])return r[en]; var s=new T.Scene();
   s.add(new T.Mesh(new T.SphereGeometry(30,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-    fragmentShader:'varying vec3 p;void main(){float u=p.y;vec3 c=mix(vec3(.17,.18,.20),vec3(.30,.33,.37),smoothstep(-.1,.7,u));c=mix(c,vec3(.27,.265,.255),smoothstep(-.02,-.45,u));gl_FragColor=vec4(c'+(dk?'*.34':'*1.5')+',1.);}'})));
+    fragmentShader:'varying vec3 p;void main(){float u=p.y;vec3 c=mix(vec3(.17,.18,.20),vec3(.30,.33,.37),smoothstep(-.1,.7,u));c=mix(c,'+(dk?'vec3(.27,.30,.34)':'vec3(.70,.69,.665)')+',smoothstep(-.02,-.45,u));gl_FragColor=vec4(c'+(dk?'*.34':'*1.5')+',1.);}'})));
   function pan(w,h,x,y,z,k,c){var q=new T.Color(c||0xffffff).multiplyScalar(k),m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:q,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m);}
   // камера смотрит вдоль +x, справа +z. Большая панель сверху чуть позади, полосы по бокам, контровая сзади
   if(dk){pan(18,2.6,2,17,-3,13);pan(1.4,17,-10,7,-16,13,0xffedd6);pan(1.2,17,9,6,18,12,0xd6e8ff);pan(20,1.0,18,8,2,9,0xd6e8ff);pan(24,.8,-4,1.2,-19,3.4);pan(9,3,-19,10,6,1.6);} else {pan(20,7,3,17,-2,6.2); pan(3.2,15,-9,8,-16,4.6,0xfff4e6); pan(2.2,15,8,7,17,4.2,0xe4eeff); pan(14,2.2,18,7,2,3.4,0xe4eeff); pan(7,5,-19,9,7,1.3); pan(26,1.2,-6,2.2,-19,1.6);}
@@ -163,7 +163,7 @@ function decide(){ var b=null,w=0; ALL.forEach(function(q){if(q.zz||!q.px)return
 /* mount(el,{bin,tex | make, spots:[{k,part,reg,at,t}], onpick, name(hit), onpart(hit), meta}) */
 /* сколько точек рисовать. Пока крутишь — сколько тянет видеокарта, остановился — дорисовываем кадр в полную чёткость, на обычном экране даже с запасом */
 var QR=0;
-function pxr(w,h){ var d=window.devicePixelRatio||1,m=window.VQ?VQ.v:'auto',a=Math.max(1,w*h),p; if(LOW){p=Math.min(m==='mid'?1.5:m==='ultra'?3:2,d);return QR?p:p*(m==='ultra'?1:QF);} p=Math.min(d,2.5); if(m==='mid')return Math.min(p,Math.max(.75,Math.sqrt(2.2e6/a)))*(QR?1:QF); if(QR)return Math.max(p,Math.min(2.5,Math.sqrt((m==='ultra'?14e6:9e6)/a))); return m==='ultra'?p:p*(m==='high'?Math.max(.8,QF):QF); }
+function pxr(w,h){ var d=window.devicePixelRatio||1,m=window.VQ?VQ.v:'auto',a=Math.max(1,w*h),p; if(LOW){p=Math.min(m==='mid'?1.5:m==='ultra'?3:2,d);return QR?(m==='mid'?p:Math.min(2.6,d)):p*(m==='ultra'?1:QF);} p=Math.min(d,2.5); if(m==='mid')return Math.min(p,Math.max(.75,Math.sqrt(2.2e6/a)))*(QR?1:QF); if(QR)return Math.max(p,Math.min(2.5,Math.sqrt((m==='ultra'?14e6:9e6)/a))); return m==='ultra'?p:p*(m==='high'?Math.max(.8,QF):QF); }
 function mount(el,o){
   var r,cv,alive=true,sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.05,2000),mc=new T.PerspectiveCamera(24,1,.05,2000),root=new T.Group(),
     st={az:o.az==null?.62:o.az,el:o.el==null?.24:o.el,d:1,td:1,taz:null,tel:null,cx:0,cy:0,cz:0,tx:0,ty:0,tz:0,va:0,ve:0,sx:0,sy:0,ux:0,uy:0},auto=o.auto!==false,az0=st.az,tt=0,need=true,W=0,H=0,M=null,U=unif(1),geo=null,mesh=null,base=1,spots=[],last=0,drag=null,pins,svg,tag,inner=null,
@@ -325,13 +325,13 @@ function mount(el,o){
   var v=V(),v2=V(),tg=V();
   var rn=0,ft=0,fd=0,rt=0,qoff=window.VQ?VQ.on(function(){QF=1;QE=16;QN=-10;QR=0;size();need=true;}):null;
   function frame(t){ if(!alive)return; requestAnimationFrame(frame); if(!geo||!st.vis||api.zz||OWN!==api||document.hidden){last=t;return;} var gap=t-last,dt=Math.min(.05,gap/1000||.016);last=t; if(!window.NOQ&&rn&&!QR&&gap<260){QE+=(gap-QE)*.10;if(++QN>18&&QE>(LOW?41:27)&&QF>.5){QF=LOW?(QF>.9?.76:.58):Math.max(.45,QF*(QE>48?.66:.82));QE=16;QN=-6;size();}} if(hq&&!drag&&!o.grab&&t-hqt>55){hqt=t;var q=hq;hq=null;hover(at(q[0],q[1]));} if(QR&&(need||drag)&&!o.grab){QR=0;QN=-8;size();} step(dt,t/1000);
-    /* всё замерло: рисуем один чёткий кадр */ if(rn)rt=t;else if(!QR&&!drag&&!o.grab&&t-rt>160&&Math.abs(pxr(W,H)-(QR=1,pxr(W,H)))>.02){size();step(.0001,t/1000);need=false;} }
+    /* всё замерло: рисуем один чёткий кадр */ if(rn)rt=t;else if(!QR&&!drag&&!o.grab&&t-rt>160&&Math.abs(pxr(W,H)-(QR=1,pxr(W,H)))>.02){if(!LOW)QF=Math.min(1,QF*1.2);size();step(.0001,t/1000);need=false;} }
   var vb={x:0,y:0};
   var nk=0,nR=0;
   function nearOf(D){var z=D*.02;return nk>.01?z+(Math.max(z,D-nR)-z)*nk:z;}
   function lens(){ var D=base*st.d,bx=st.sx+vb.x,by=st.sy+vb.y; if(bx||by)cam.setViewOffset(W,H,-bx*W,-by*H,W,H);else cam.clearViewOffset(); cam.near=nearOf(D);cam.far=D*8;cam.updateProjectionMatrix(); }
   function step(dt,t){ if(OWN!==api){need=true;return;} var a=1-Math.exp(-dt*5.2);
-    if(auto&&!o.still&&tt<14.95){tt+=dt;st.az=az0+.16*Math.sin(tt*.42);need=true;} else az0=st.az,tt=0; if(!drag&&(Math.abs(st.va)>1e-4||Math.abs(st.ve)>1e-4)&&st.taz==null){st.az+=st.va;st.el=clamp(st.el+st.ve,-1.5,1.5);st.va*=.93;st.ve*=.9;need=true;}
+    if(auto&&!o.still&&tt<14.95){tt+=dt;st.az=az0+.16*Math.sin(tt*.42);need=true;if(tt>=14.95)auto=false;} else az0=st.az,tt=0; if(!drag&&(Math.abs(st.va)>1e-4||Math.abs(st.ve)>1e-4)&&st.taz==null){st.az+=st.va;st.el=clamp(st.el+st.ve,-1.5,1.5);st.va*=.93;st.ve*=.9;need=true;}
     if(st.taz!=null){var da=st.taz-st.az;st.az+=da*a;st.el+=(st.tel-st.el)*a;if(Math.abs(da)<.001&&Math.abs(st.tel-st.el)<.001)st.taz=null;need=true;} [['d','td'],['cx','tx'],['cy','ty'],['cz','tz'],['sx','ux'],['sy','uy']].forEach(function(k){var q=st[k[1]]-st[k[0]];if(Math.abs(q)>1e-4){st[k[0]]+=q*a;need=true;}});
     var ch=false; ['x','e','c','k'].forEach(function(k){var d=tgt[k]-cur[k];if(d){cur[k]=Math.abs(d)<.0025?tgt[k]:cur[k]+d*(k==='e'?1-Math.exp(-dt*3.6):a);ch=true;}}); if(wipe){wipe.t+=dt;var q=clamp(wipe.t/wipe.d,0,1),b=geo.box,x0=(geo.f?b.min.x:b.min.x+geo.c.x)-.05*geo.L,x1=(geo.f?b.max.x:b.max.x+geo.c.x)+.05*geo.L;q=q*q*(3-2*q);U.uW.value=wipe.f?x1+(x0-x1)*q:x0+(x1-x0)*q;if(wipe.t>=wipe.d){var w=wipe;wipe=null;U.uW.value=-1e4;if(!w.f){cur.k=tgt.k=0;ch=true;}if(w.cb)w.cb();}need=true;} if(ch){need=true;setx();}
     if(Math.abs(ht-hk)>.004){hk+=(ht-hk)*(1-Math.exp(-dt*12));need=true;} if(Math.abs(dt_-dm)>.004){dm+=(dt_-dm)*(1-Math.exp(-dt*9));need=true;} U.uHK.value=hk;U.uDm.value=dm; var nt=sel&&sel.pid&&deep()?1:0;if(Math.abs(nt-nk)>.002){nk+=(nt-nk)*(1-Math.exp(-dt*(nt?4:9)));need=true;}else nk=nt;if(el.classList.contains('v3-sel')!==!!sel)el.classList.toggle('v3-sel',!!sel); GR.forEach(function(g){[['k','t'],['q','d']].forEach(function(z){var w=g[z[1]]-g[z[0]];if(Math.abs(w)>.004){g[z[0]]+=w*(1-Math.exp(-dt*9));need=true;}});g.u.uSel.value=g.k;g.u.uFd.value=g.q;});
