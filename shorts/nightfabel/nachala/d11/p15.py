@@ -76,14 +76,16 @@ def luch(t):
         A, B = F(CH[0] - 0.62, CH[1] - 1.1, 2.75), F(CH[0] - 0.22, CH[1] - 1.1, 2.75)
         P = [A, B, F(CH[0] + 0.72, CH[1] - 0.15, 0.02), F(CH[0] - 0.66, CH[1] - 0.30, 0.02)]
         w_ = float(w.F / max(0.5, CH[1] - w.E[1]))
-        c.save(), c.clipPath(poly([F(-DVW / 2, YD, 0), F(DVW / 2, YD, 0), F(DVW / 2, YD, Q.DVH), F(-DVW / 2, YD, Q.DVH)]) if w.E[1] < YD - 0.1 else rr(0, 0, w.W, w.H, 0), True)
+        # вплотную к двери точки проёма улетают за предел холста, и обрезка гасила всю дымку на пять кадров
+        G = lambda *a: tuple(max(-6000.0, min(6000.0, q)) for q in F(*a))
+        c.save(), c.clipPath(poly([G(-DVW / 2, YD, 0), G(DVW / 2, YD, 0), G(DVW / 2, YD, Q.DVH), G(-DVW / 2, YD, Q.DVH)]) if w.E[1] < YD - 0.1 else rr(0, 0, w.W, w.H, 0), True)
         for g_, al in ((0.10, 0.10), (0.04, 0.10)):
             c.drawPath(poly(P), pt(sh=lin(A[0], A[1], P[2][0], P[2][1], [C("ffe9b8", al * o * 1.8), C("ffdc9c", al * o * 0.35)]), blur=g_ * w_))
         c.restore()
         if w.E[1] < YD - 0.1:  # пылинки — только в самом проёме, не поверх створки
             f_ = rad_(ugol(t))
             fx, fy = -DVW / 2 + DVW * cos(f_), YD + 0.03 + DVW * sin(f_)
-            c.clipPath(poly([F(fx, fy, 0), F(DVW / 2, YD, 0), F(DVW / 2, YD, Q.DVH), F(fx, fy, Q.DVH)]), True)
+            c.clipPath(poly([G(fx, fy, 0), G(DVW / 2, YD, 0), G(DVW / 2, YD, Q.DVH), G(fx, fy, Q.DVH)]), True)
         q = rnd(3)
         for i in range(70):
             x, y, z = q.uniform(-0.45, 0.5), q.uniform(YD, CH[1] - 0.2), q.uniform(0.2, 2.2)
