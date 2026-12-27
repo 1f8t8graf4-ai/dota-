@@ -1,8 +1,9 @@
 """«Получишь завтра. Помучайся». Смотри внимательно: вон он, в зеркале. Живым ты его больше не увидишь."""
 from forma import *
-import kino, ulitsa11 as Ul, spina11 as Sp
+import kino, ulitsa11 as Ul, spina11 as Sp, salon11 as Sa, gruz11 as Gr
 import mixkit as MX, night, go
 from beg10 import Zerk
+from p17 import mashina, fonari
 
 T0 = at("«Получишь") - 0.05
 POM = at("Помучайся")
@@ -63,33 +64,150 @@ def bryzgi(c, v, t, put, x, z0=0.04, sila=1.0):
             c.drawPath(ell(float(X_), float(Y_), float(r * 1.3), float(r)), pt("b8ccf4", 0.10 * sila * (1 - i / 16), blur=float(r * 0.55)))
 
 
+# ------------------------------------------------------------ он в луже: тень, отражение, круги
+SHAGN = T0 + 0.42  # поставил ногу и встал
+PV = np.array([CX - 0.62, -2.72])  # где стоит
+
+
+def _vid(c, v):
+    kk = c.getTotalMatrix().getScaleX()
+    return kk, go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3])
+
+
+def ovaly(c, view, kk, L, col, w=2.2):
+    """Круги на воде: [(x, y, радиус, прозрачность)] в метрах."""
+    for x, y, r, a in L:
+        q = np.linspace(0, 2 * pi, 25)
+        X_, Y_, Z_ = MX.p2(view, kk, np.stack([x + r * np.cos(q), y + r * np.sin(q), 0 * q], -1))
+        if min(Z_) < 0.3 or a < 0.02:
+            continue
+        p = poly(list(zip(X_.tolist(), Y_.tolist())))
+        c.drawPath(p, pt("0a1238", 0.55 * a, w * 1.6)), c.save(), c.translate(0, -1.4), c.drawPath(p, pt(col, a, w)), c.restore()
+
+
+def luzha(c, v, t, C, rx, ry, fig=None, seed=3.0, tem=0.16):
+    """Лужа: в ней перевёрнутая улица и он сам, по воде круги от дождя. C — середина на земле, fig — (рисунок, ox, oy, ppm, место)."""
+    kk, view = _vid(c, v)
+    a = np.linspace(0, 2 * pi, 73)[:-1]
+    r = 1 + 0.10 * np.sin(3 * a + seed) + 0.07 * np.sin(5 * a + 2 * seed) + 0.045 * np.sin(9 * a + 3 * seed) + 0.03 * np.sin(14 * a + seed)
+    X_, Y_, Z_ = MX.p2(view, kk, np.stack([C[0] + rx * r * np.cos(a), C[1] + ry * r * np.sin(a), 0 * a], -1))
+    if min(Z_) < 0.12:
+        return
+    g = poly(list(zip(X_.tolist(), Y_.tolist())))
+    yh = float(MX.p2(view, kk, np.array([v[0][0], v[0][1] + 4000.0, 0.0]))[1])
+    im = c.getSurface().makeImageSnapshot()
+    y0, y1 = max(0.0, float(min(Y_))), min(1920.0, float(max(Y_)))
+    c.drawPath(g, pt("060a22", 0.55, 9, blur=7))
+    n = 44
+    for k in range(n):  # вода чуть качает картинку: полосы со сдвигом
+        a_, b_ = y0 + (y1 - y0) * k / n, y0 + (y1 - y0) * (k + 1) / n
+        dx = (1.2 + 5.0 * k / n) * sin(k * 0.9 + t * 7.0) * 0.8
+        c.save(), c.clipPath(g, doAntiAlias=True), c.clipRect(skia.Rect.MakeLTRB(0, a_ - 0.4, 1080, b_ + 0.4))
+        c.save(), c.translate(dx, 2 * yh), c.scale(1 / kk, -1 / kk), c.drawImage(im, 0, 0, skia.SamplingOptions(skia.FilterMode.kLinear), skia.Paint(Alphaf=0.92)), c.restore()
+        if fig is not None:
+            i_, ox, oy, ppm, A, m, ug = fig
+            q = m / ppm
+            c.save(), c.translate(float(A[0]) + dx, float(A[1])), c.rotate(-ug), c.scale(q, -q), c.drawImage(i_, -ox, -oy, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), skia.Paint(Alphaf=0.86)), c.restore()
+        c.restore()
+    c.save(), c.clipPath(g, doAntiAlias=True)
+    c.drawPaint(pt(sh=lin(0, y0, 0, y1, [C_("0a1440", tem * 0.4), C_("050a28", tem * 2.6)])))
+    c.drawPath(g, pt("dfeaff", 0.55, 3.0, blur=0.8))
+    c.restore()
+
+
+C_ = lambda col, a: C(col, a)
+
+
+def krugi(t, C, rx, ry, n=60, seed=5, t0=None):
+    """Капли бьют в лужу: расходящиеся круги."""
+    L = []
+    for i, (a, b, o, e) in enumerate(rnd(seed).random((n, 4))):
+        T_k = 0.46 + 0.22 * e
+        j = math.floor(t / T_k + o)
+        ph = (t / T_k + o) % 1.0
+        x, y = (a + 0.618 * j) % 1.0 * 2 - 1, (b + 0.414 * j) % 1.0 * 2 - 1
+        if x * x + y * y > 0.92:
+            continue
+        L.append((C[0] + x * rx, C[1] + y * ry, 0.010 + 0.085 * ph**0.8, 0.70 * (1 - ph) ** 1.3))
+    return L
+
+
+def stoit(c, v, p, fig, key, rost=1.65, temno=0.0, h0=0.42):
+    """Рисунок в мир без отражения: сам рисунок и всё, что нужно луже. → (картинка, ox, oy, ppm, место, точек в метре, наклон)"""
+    kk, view = _vid(c, v)
+    X_, Y_, Z_ = MX.p2(view, kk, np.array([[p[0], p[1], 0.0], [p[0], p[1], rost]]))
+    A, B = np.array([X_[0], Y_[0]], "f8"), np.array([X_[1], Y_[1]], "f8")
+    m = float(np.linalg.norm(B - A) / rost)
+    F_ = Sp._F
+    if key not in F_:
+        while len(F_) > 6:
+            F_.pop(next(iter(F_)))
+        ppm = max(60.0, min(1400.0, m * kk))
+        w, h = int(2.6 * ppm), int(3.5 * ppm)
+        a = np.zeros((h, w, 4), "u1")
+        sf = skia.Surface.MakeRasterDirect(skia.ImageInfo.Make(w, h, skia.kBGRA_8888_ColorType, skia.kPremul_AlphaType), a)
+        k = sf.getCanvas()
+        fig(ppm, w, h)(k)
+        if temno:
+            y0, y1 = h / 2 - (1.95 - h0) * ppm, h / 2 + h0 * ppm
+            k.drawRect(skia.Rect.MakeWH(w, h), skia.Paint(BlendMode=skia.BlendMode.kSrcATop, Shader=skia.GradientShader.MakeLinear([(0, y0), (0, y1)], [Sp.argb("16245c", 0.25 * temno), Sp.argb("080c30", temno)])))
+        sf.flushAndSubmit()
+        F_[key] = skia.Image.fromarray(a, colorType=skia.kBGRA_8888_ColorType, alphaType=skia.kPremul_AlphaType, copy=True), w / 2, h / 2 + h0 * ppm, ppm
+    im, ox, oy, ppm = F_[key]
+    return im, ox, oy, ppm, A, m, math.degrees(math.atan2(B[0] - A[0], A[1] - B[1]))
+
+
 def s1(t):
-    """Машина уходит в дождь, он остаётся: руки раскинуты, потом хватается за голову."""
+    """Машина рванула; он успел сделать шаг и встал в луже. Руки раскинуты, потом хватается за голову."""
     X = Heap()
     Ul.town(X)
     y = 3.0 + way(t)
     n = t - T0
-    MX.drive(X, CX + 0.1, y, roll=-(y + 6 * exp(-2 * max(0, n))) / 0.35 * 57.3, brake=0.55, squat=1.8 * exp(-1.6 * max(0, n)), yaw=3.0 * sin(n * 7) * exp(-1.8 * max(0, n)))
+    MX.drive(X, CX + 0.35, y, roll=-(y + 6 * exp(-2 * max(0, n))) / 0.35 * 57.3, brake=0.55, squat=1.8 * exp(-1.6 * max(0, n)), yaw=3.0 * sin(n * 7) * exp(-1.8 * max(0, n)))
     Ul.svet(X, 8, 1)
     Ul.potok(X, t, seed=9, n=22, hole=(CX, 8, 60), eye=(CX, 0), v0=9.0)
     k = cl(n / (T2 - T0))
-    E = np.array([CX - 0.80 + 0.10 * k, -5.7 - 0.35 * k, 1.42]) + shake(t, [(T0, 0.03, 3.0)])
-    A = E + np.array([0.05 + 0.015 * k, 1.0, -0.170])
-    v = (E, A, 46, mix(-1.5, 0.5, k))
+    E = np.array([CX - 0.22 - 0.04 * k, PV[1] - 2.95 + 0.30 * io_(k, 0, 1), 0.46 - 0.06 * k]) + shake(t, [(T0, 0.022, 3.0), (SHAGN, 0.006, 6.0)])
+    A = E + np.array([0.030 - 0.02 * k, 1.0, 0.128 + 0.012 * k])
+    v = (E, A, 46, 0.0)
     kino.look(vin=0.36, con=0.16, sat=1.08, bloom=0.18)
     tq = kadr(t)
-    op = io_(tq, POM - 0.12, POM + 0.34)
-    P = (CX - 1.17, -2.72)
+    be = 1 - io_(tq, T0 - 0.02, SHAGN + 0.06)  # последний шаг за машиной
+    op = io_(tq, POM - 0.10, POM + 0.32)
+    P = (float(PV[0]), float(PV[1] - 0.70 * (1 - out(tq, T0 - 0.10, SHAGN + 0.04, 2.0))))
+    kr = max(0.0, 1 - max(0.0, n) / 1.1)  # красный свет фонарей на нём гаснет с расстоянием
+    Lc, Lx, Ly = np.array([PV[0] + 0.22, PV[1] - 0.42]), 1.06, 0.92
 
     def over(c, *a):
-        if len(a) >= 2:
-            c.save(), c.scale(1 / a[1], 1 / a[1]) if False else None
-        kk = c.getTotalMatrix().getScaleX()
-        bryzgi(c, v, t, lambda q: 3.0 + way(q), CX + 0.1)
-        fig = lambda ppm, w, h: (lambda k_: Sp.Spina(Zerk(3.2, ppm, w, h), op=op, drozh=0.8 * sin(tq * 9) * (1 - op), naklon=1.5 * sin(tq * 3) + 2.0 * op, dysh=sin(tq * 9), kiv=4 * op + 2 * sin(tq * 5)).draw(k_))
-        Sp.postavit(c, v, P, fig, ("ak", tq), temno=0.42)
-        view = go.View(*v[:3], int(round(W * kk)), int(round(H * kk)), v[3])
-        MX.rain(c, view, kk, t, n=420, seed=5, near=0.5, a=0.42)
+        bryzgi(c, v, t, lambda q: 3.0 + way(q), CX + 0.35)
+        ge = lambda ppm, w, h: (lambda k_: Sp.Spina(Zerk(max(2.2, P[1] - float(E[1])), ppm, w, h, 0.42), op=op, beg=be, shag=0.36 + 1.25 * (min(tq, SHAGN) - T0), dysh=0.5 * sin(tq * 6) * (1 - be), kiv=3.5 * op, rim=cmix("8fb4ff", "ff5a4c", 0.85 * kr), warm=cmix("ffcc8c", "ff8a5c", 0.6 * kr)).draw(k_))
+        fi = stoit(c, v, P, ge, ("ak", tq), temno=0.38)
+        im, ox, oy, ppm, A_, m, ug = fi
+        kk, view = _vid(c, v)
+        q = m / ppm
+        # на асфальте вокруг лужи — мутное отражение и тень к нам: свет фонарей машины впереди
+        c.save(), c.translate(*map(float, A_)), c.scale(q, -q), c.drawImage(im, -ox, -oy, skia.SamplingOptions(skia.FilterMode.kLinear), skia.Paint(Alphaf=0.30, ImageFilter=skia.ImageFilters.Blur(0.012 * ppm, 0.045 * ppm))), c.restore()
+        luzha(c, v, t, Lc, Lx, Ly, fi)
+        L = krugi(t, Lc, Lx * 0.95, Ly * 0.95)
+        for sx, t_, s_ in ((-0.11, T0 + 0.10, 0.6), (0.11, SHAGN, 1.0), (-0.11, SHAGN + 0.10, 0.7)):  # волны от ботинок
+            for j in range(3):
+                u = t - t_ - 0.10 * j
+                if 0 < u < 0.9:
+                    L.append((P[0] + sx, P[1] - 0.02, 0.07 + 0.62 * u * s_, 0.85 * s_ * (1 - u / 0.9) ** 1.4 * (1 - 0.25 * j)))
+        c.save()
+        ovaly(c, view, kk, L, "e8f0ff")
+        c.restore()
+        for sx in (-0.125, 0.125):  # тёмное пятно там, где подошва касается воды
+            for r, a_ in ((0.095, 0.80), (0.145, 0.38)):
+                qq = np.linspace(0, 2 * pi, 21)
+                X_, Y_, _ = MX.p2(view, kk, np.stack([P[0] + sx + r * np.cos(qq), P[1] - 0.03 + 1.25 * r * np.sin(qq), 0 * qq], -1))
+                c.drawPath(poly(list(zip(X_.tolist(), Y_.tolist()))), pt("02040e", a_ * (1 - 0.6 * be), blur=3.0 if r < 0.12 else 8.0))
+        c.save(), c.translate(*map(float, A_)), c.rotate(ug), c.scale(q, q), c.drawImage(im, -ox, -oy, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), None), c.restore()
+        u = t - SHAGN
+        for sx, u_, n_ in ((0.12, u, 90), (-0.12, u - 0.10, 50), (-0.12, t - T0 - 0.08, 60)):  # всплеск из-под ботинка
+            if 0 < u_ < 0.34:
+                MX.spray(c, view, kk, u_, (P[0] + sx, P[1] + 0.04, 0.02), (0.75 * np.sign(sx), 0.30, 0.55), n=int(n_ * (1 - u_ / 0.34)) + 6, seed=11 + int(sx > 0), sp=1.5, life=0.24, a=0.70, spread=0.9)
+        MX.rain(c, view, kk, t, n=460, seed=5, near=0.5, a=0.46)
 
     return [go.Layer((Ul.init()["pl"], X, v, ((CX, 5, 1), 15.0)), line=0.02, key=413), over]
 
@@ -156,6 +274,40 @@ def rel(t):
     return 5.2 + 1.05 * n + 0.50 * n * n + 2.7 * min(m, 0.5) ** 2 * 2 + 5.4 * max(0.0, m - 0.5)
 
 
+def dver():
+    """Дверь глазами водителя: чёрная косынка с динамиком, хром у стекла, уплотнитель, кнопка замка, ножка зеркала."""
+    if "д" not in _Z:
+        g = Geo()
+        x = -0.800
+        P = [(x, 1.02, 0.955), (x, 0.60, 0.955), (x + 0.012, 0.615, 0.995), (x + 0.045, 0.70, 1.095), (x + 0.040, 0.84, 1.035)]  # косынка
+        for m, d in ((Sa.PLAS, 0.0),):
+            Q = [(a + 0.020, b_, c_) for a, b_, c_ in P]
+            g.loft(P, Q, m, True, True) if False else g.face(Q, m), g.face(Q[::-1], m)
+            for i in range(len(P)):
+                j = (i + 1) % len(P)
+                g.face([P[i], P[j], Q[j], Q[i]], m), g.face([P[i], P[j], Q[j], Q[i]][::-1], m)
+        Md = T_(x + 0.030, 0.745, 1.003) @ R_("z", 90) @ R_("x", 90 - 8)
+        g.lathe([(0.034, 0), (0.034, 0.004), (0.029, 0.006), (0.027, 0.002), (0, 0.004)], Sa.HROM, Md, 28)
+        for i in range(3):
+            for k in range(6 * i + (i == 0)):
+                a = 2 * pi * k / max(6 * i, 1)
+                g.lathe([(0.0022, 0.0055), (0, 0.0056)], Sa.PLAS, Md @ T_(0.0085 * i * cos(a), 0.0085 * i * sin(a), 0), 8)
+        ys = np.linspace(0.98, -0.75, 40)
+        g.tube([(-0.7745, y, 0.9765) for y in ys], 0.0045, Sa.HROM, 8)  # хром вдоль стекла
+        g.tube([(-0.7860, y, 0.9790) for y in ys], 0.0075, Sa.PLAS, 8)
+        g.tube([(-0.790, 1.00, 0.955), (-0.752, 0.70, 1.100), (-0.690, 0.36, 1.240), (-0.640, 0.05, 1.312), (-0.622, -0.30, 1.330), (-0.622, -0.75, 1.330)], 0.016, Sa.PLAS, 10)  # рамка двери
+        g.lathe([(0.0060, 0), (0.0060, 0.022), (0.0085, 0.026), (0.0085, 0.034), (0, 0.037)], Sa.HROM, T_(-0.765, 0.05, 0.972), 16)
+        for k in np.linspace(0, 1, 60):  # строчка по верху двери
+            y = 0.90 - 1.55 * k
+            g.box((-0.757, y, 0.9738), (0.0022, 0.0105, 0.0016), Sa.NIT)
+        rbox(g, (-0.880, 0.705, 0.962), (0.175, 0.060, 0.030), 0.013, TEM[0], None)  # ножка зеркала
+        _Z["д"] = g.done()
+    return _Z["д"]
+
+
+UZ = 27  # зеркало повёрнуто к водителю, градусов
+
+
 def chel(t):
     """Вадим на этот миг: бежит, задыхается, встаёт."""
     import beg11 as Be
@@ -171,8 +323,7 @@ _KAP = rnd(41).random((150, 6))
 
 
 def s2(t):
-    import wheels
-
+    """С места водителя: за стеклом летит улица, в боковом зеркале остаётся Вадим, а сзади подходит мусоровоз и закрывает его."""
     D = Ul.init()
     n = t - T2
     k = cl(n / (DUR - T2))
@@ -180,83 +331,79 @@ def s2(t):
     y = 24.0 + 6.55 * n + 0.50 * n * n
     X = Heap()
     Ul.town(X)
-    Y = Heap()
-    M = MX.drive(Y, CX, y, roll=-y / 0.35 * 57.3, brake=0.0, squat=-0.4)
-    Ul.svet(X, y + 12, 1), Ul.svet(Y, y + 6, 1, 0.16)
+    Ul.svet(X, y + 12, 1)
     Ul.potok(X, t, seed=9, n=24, hole=(CX, y, 40), eye=(CX, y), v0=8.0)
+    M = mashina(y)
     c0 = (M @ np.array([*CE, 1.0]))[:3]
-    Y.add(korpus(), T_(*c0))
-    Y.light(c0 + [-1.4, -1.2, 0.9], "ffc27a", 4.0, 0.55)
-    s = 0.0009 * np.array([sin(t * 47), 0, sin(t * 61 + 1)])
-    E = c0 + vlerp((-0.055, -0.450, 0.070), (-0.012, -0.315, 0.022), q) + s
-    A = c0 + vlerp((0.018, 0, -0.052), (0.0, 0.0, -0.030), q)
-    ug = mix(45.0, 35.0, q)
-    v = (E, A, ug, mix(2.5, -0.8, q))
+    Mz = T_(*c0) @ R_("z", UZ)
+    s = 0.0010 * np.array([sin(t * 47), 0.6 * sin(t * 39), sin(t * 61 + 1)])
+    gl = np.array([CX - 0.285, y + 0.015, 1.160])  # глаза водителя
+    na = unit(c0 - gl)
+    bros = 1 - out(t, T2 - 0.02, T2 + 0.30, 3.0)  # взгляд перекинулся на зеркало
+    E = gl + na * mix(0.0, 0.330, q) + s
+    A = c0 + vlerp((0.030, 0, -0.030), (0.0, 0.0, -0.048), q) + np.array([0.10, 0.28, 0.02]) * bros
+    ug = mix(39.0, 31.0, q)
+    v = (E, A, ug, mix(2.0, -0.6, q) + 3.0 * bros)
+    Y = Heap()
+    Y.add(Sa.init()["перёд"], M).add(dver(), M).add(korpus(), Mz)
+    fonari(Y, y, k=0.40)
+    Y.light(c0 + [0.7, -0.5, 0.35], "ffd0a0", 2.0, 0.55), Y.light(c0 + [0.1, -0.9, 0.5], "7ca4ff", 2.2, 0.40), Y.light((CX - 0.36, y + 0.30, 0.93), "a8c8ff", 0.75, 0.30)
     G_ = go.View(E, A, ug, W, H, v[3])
-    gx, gy, _ = MX.p2(G_, 1.0, c0[None] + kray(GW, GH, GR))
+    kr = kray(GW, GH, GR)
+    KR = np.array([(Mz @ np.array([*p, 1.0]))[:3] for p in kr])
+    gx, gy, _ = MX.p2(G_, 1.0, KR)
     ce = MX.p2(G_, 1.0, c0)
-    fm = mix(37.0, 25.0, io_(k, 0.0, 0.9))
+    fm = mix(33.0, 27.0, io_(k, 0.0, 0.9))
     fw = 540 / math.tan(rad_(fm / 2))
     r_ = rel(t)
     Em = np.array([ZX, y, 1.15])
-    aim = unit(np.array([VX - ZX, -r_, mix(1.06, 0.90, k) - 1.15]))
+    aim = unit(np.array([VX - ZX, -r_, mix(1.02, 1.02, k) - 1.15]))
     ax, ay = math.atan2(float(ce[0]) - 540, fw), math.atan2(960 - float(ce[1]), fw)
     yaw, pit = math.atan2(aim[0], aim[1]) - ax, math.asin(aim[2]) - ay
-    vm = (Em, Em + np.array([sin(yaw) * cos(pit), cos(yaw) * cos(pit), sin(pit)]), fm, v[3] + 0.4 * sin(t * 31) * (1 - k))
+    vm = (Em, Em + np.array([sin(yaw) * cos(pit), cos(yaw) * cos(pit), sin(pit)]), fm, v[3] * 0.4 + 0.4 * sin(t * 31) * (1 - k))
     # мир за спиной
     B_ = Heap()
     Ul.town(B_), Ul.svet(B_, y - 14, 1)
     MX.drive(B_, CX, y - 0.66, roll=y / 0.35 * 57.3, brake=0.7, squat=-0.6)
-    w = cl((t - OBG) / 1.05)  # обходит его и встаёт за тобой
-    zad = mix(46.0, 11.0, w**0.8) if w > 0 else 46.0 + 10.0 * (OBG - t)
-    xo = mix(-3.9, VX - 0.05, io_(w, 0.52, 0.95))
-    for x_, o, kk, p_, f_ in ((xo, zad, "van", 0, True), (-4.0, 74 + 2 * n, "sedan", 4, False), (-11.4, 58 + 3 * n, "sedan", 2, False), (-7.7, 92 + 2 * n, "wagon", 3, False)):
-        wheels.car(D["tx"], B_, kk, T_(x_, y - o, 0) @ R_("z", -9 * sin(pi * io_(w, 0.45, 1.0)) if f_ else 0), roll=t * 900, paint=TEM if f_ else night.street()["pcar"][p_], far=o > 34 and not f_)
-        B_.light((x_, y - o + 4.4, 0.7), "fff0c8", 9.0, 0.75)
+    w = cl((t - OBG) / 1.20)  # догоняет соседним рядом, проходит мимо него и встаёт за тобой
+    zad = mix(34.0, 5.6, 1 - (1 - w) ** 1.5) if w > 0 else 34.0 + 9.0 * (OBG - t)
+    xo = mix(-4.35, VX - 0.12, io_(w, 0.50, 0.98))
+    may = Gr.gruz(B_, T_(xo, y - zad, 0) @ R_("z", -7 * sin(pi * io_(w, 0.45, 1.0))), t)
+    B_.light((xo, y - zad + 3.4, 0.7), "fff0c8", 11.0, 0.9)
+    for x_, o, kk, p_ in ((-11.4, 58 + 3 * n, "sedan", 2), (-7.7, 96 + 2 * n, "wagon", 3), (-4.0, 88 + 2 * n, "sedan", 4)):
+        import wheels
+
+        wheels.car(D["tx"], B_, kk, T_(x_, y - o, 0), roll=t * 900, paint=night.street()["pcar"][p_], far=o > 34)
     clip = list(zip(gx.tolist(), gy.tolist()))
     g_ = poly(clip)
-    kino.look(vin=0.36, con=0.16, sat=1.08, bloom=0.20)
+    kino.look(vin=0.38, con=0.16, sat=1.08, bloom=0.20)
     tq = kadr(t)
-    fary = [(xo, zad, 1.0)] + [(-4.0, 74 + 2 * n, 0.45), (-11.4, 58 + 3 * n, 0.5), (-7.7, 92 + 2 * n, 0.4)]
+    za = r_ > zad + 7.0  # мусоровоз уже между вами
 
     def svet_far(c, vm_, kk, blizhe):
         """Фары в дожде: ореол и блик на мокрой дороге. blizhe — только те, что ближе него."""
-        for x_, o, a_ in fary:
+        L = [(xo - 0.90, y - zad + 0.20, 0.76, 1.0, zad), (xo + 0.90, y - zad + 0.20, 0.76, 1.0, zad)]
+        for x_, o, a_ in ((-11.4, 58 + 3 * n, 0.42), (-7.7, 96 + 2 * n, 0.34), (-4.0, 88 + 2 * n, 0.36)):
+            L += [(x_ + e, y - o + 2.3, 0.68, a_, o) for e in (-0.62, 0.62)]
+        for hx_, hy_, hz_, a_, o in L:
             if (o < r_) != blizhe:
                 continue
-            for sx in (-0.47, 0.47) if a_ == 1.0 else (-0.62, 0.62):
-                hx, hy, hd = MX.p2(vm_, kk, np.array([x_ + sx, y - o + 2.62, 0.68]))
-                if hd < 0.5:
-                    continue
-                R = min(760.0, 1500.0 / float(hd) ** 0.72) * a_ * (1 + 1.5 * io_(w, 0.72, 1.0) * (a_ == 1.0))
-                c.drawCircle(float(hx), float(hy), R, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((float(hx), float(hy)), R, [C("fff4d8", 1.0), C("ffe2a4", 0.62), C("ffc87c", 0.24), C("ffb868", 0.0)], [0, 0.10, 0.36, 1]), BlendMode=skia.BlendMode.kScreen))
-                if a_ == 1.0 and hd < 24:  # лучи от фар на мокром стекле
-                    for j in range(7):
-                        g_a, L_ = 0.35 + j * 0.449 + 0.12 * sx, R * (0.34 + 0.34 * ((j * 37) % 10) / 10)
-                        for e in (-1, 1):
-                            c.drawLine(float(hx), float(hy), float(hx) + e * L_ * cos(g_a), float(hy) + e * L_ * sin(g_a), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=9.0, Shader=skia.GradientShader.MakeRadial((float(hx), float(hy)), L_, [C("fff4d8", 0.30), C("ffe2a4", 0.0)], [0, 1]), BlendMode=skia.BlendMode.kScreen))
-
-    def bort(c, view, kk_, *_):
-        """Вода на крыле и двери: бусины сидят, крупные сползают назад от ветра."""
-        q_ = rnd(77).random((520, 5))
-        c.save(), c.scale(1 / kk_, 1 / kk_)
-        for i, (a_, b_, r0, e_, h_) in enumerate(q_):
-            yy = 0.42 + 1.75 * a_
-            if i % 9 == 0:
-                yy = 0.42 + (1.75 * a_ - 0.55 * n * (0.4 + e_)) % 1.75
-            zz = 0.40 + 0.50 * b_
-            xx = -0.962 + 0.030 * (zz - 0.62) ** 2 * 10 * (1 if zz > 0.62 else 0.4) + 0.05 * max(0.0, yy - 1.3)
-            P = np.array([CX + xx - 0.004, y + yy, zz])
-            X_, Y_, d_ = MX.p2(view, 1.0, P)
-            if d_ < 0.25:
+            hx, hy, hd = MX.p2(vm_, kk, np.array([hx_, hy_, hz_]))
+            if hd < 0.5:
                 continue
-            R = (0.0016 + 0.0042 * r0**3) * view.F / float(d_)
-            if R < 0.5:
-                continue
-            x_, y_ = float(X_), float(Y_)
-            c.drawPath(ell(x_, y_, R * 0.62, R), pt(sh=lin(x_, y_ - R, x_, y_ + R, [C("050a24", 0.55), C("2c4ca8", 0.30), C("dcebff", 0.75)], [0, 0.55, 1])))
-            c.drawPath(ell(x_ - R * 0.16, y_ - R * 0.40, R * 0.16, R * 0.20), pt("ffffff", 0.90))
-        c.restore()
+            R = min(420.0, 1150.0 / float(hd) ** 0.75) * a_
+            c.drawCircle(float(hx), float(hy), R, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((float(hx), float(hy)), R, [C("fff4d8", 0.95), C("ffe2a4", 0.50), C("ffc87c", 0.17), C("ffb868", 0.0)], [0, 0.10, 0.36, 1]), BlendMode=skia.BlendMode.kScreen))
+            if a_ == 1.0 and hd < 24:
+                for j in range(5):
+                    ga, L_ = 0.35 + j * 0.628, R * (0.40 + 0.30 * ((j * 37) % 10) / 10)
+                    for e in (-1, 1):
+                        c.drawLine(float(hx), float(hy), float(hx) + e * L_ * cos(ga), float(hy) + e * L_ * sin(ga), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=5.0, Shader=skia.GradientShader.MakeRadial((float(hx), float(hy)), L_, [C("fff6dc", 0.55), C("ffd890", 0.0)]), BlendMode=skia.BlendMode.kScreen))
+        if (zad < r_) == blizhe:
+            for i, e in enumerate((-0.84, 0.84)):  # маячки
+                hx, hy, hd = MX.p2(vm_, kk, np.array([xo + e, y - zad - 0.62, 3.18]))
+                R = min(330.0, 1500.0 / float(hd) ** 0.8) * (0.25 + 0.95 * may[i])
+                if hd > 0.5:
+                    c.drawCircle(float(hx), float(hy), R, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((float(hx), float(hy)), R, [C("ffd890", 0.85 * may[i] + 0.1), C("ff9a28", 0.34 * may[i] + 0.04), C("ff8a18", 0.0)], [0, 0.22, 1]), BlendMode=skia.BlendMode.kScreen))
 
     def glass(c):
         kk = c.getTotalMatrix().getScaleX()
@@ -264,8 +411,8 @@ def s2(t):
         vm_, view = go.View(*vm[:3], w_, h_, vm[3]), go.View(*v[:3], w_, h_, v[3])
         c.save(), c.clipPath(g_, doAntiAlias=True)
         svet_far(c, vm_, kk, False)
-        if not (w > 0.80):
-            Sp.postavit(c, vm, (VX, y - r_), chel(tq), ("б", tq), rost=1.75, ten=0.55, otr=0.34, temno=0.40)
+        if not za:
+            Sp.postavit(c, vm, (VX, y - r_), chel(tq), ("б", tq), rost=1.75, ten=0.70, otr=0.42, temno=0.40)
         for i in range(9):  # вода из-под ног: мелкая, на каждый шаг
             b_ = T2 - 0.30 + (i + 0.45) * 0.5 / SHAG
             u = t - b_
@@ -275,28 +422,61 @@ def s2(t):
         MX.rain(c, vm_, kk, t, v=(0, 9, 0), n=320, seed=4, near=0.6, a=0.42)
         x0, x1, y0, y1 = min(gx), max(gx), min(gy), max(gy)
         c.drawPaint(pt(sh=lin(float(x0), float(y0), float(x1), float(y1), [C("7fa4ff", 0.13), C("7fa4ff", 0.02), C("0a1030", 0.16)], [0, 0.45, 1])))
-        for i, (a_, b_, r0, vv, e_, h_) in enumerate(_KAP):  # капли на стекле, крупные ползут
+        zp = lambda a_, b_: (Mz @ np.array([a_, -0.001, b_, 1.0]))[:3]
+        for i, (a_, b_, r0, vv, e_, h1) in enumerate(_KAP):  # капли на зеркале, крупные ползут
             big = i % 7 == 0
-            R0 = (0.0024 + 0.0014 * r0) if big else 0.0005 + 0.0016 * r0**2
-            P = np.array([(a_ - 0.5) * 2 * GW, -0.001, (0.5 - (b_ + 0.035 * vv * n * big) % 1.0) * 2 * GH])
-            X_, Y_, _ = MX.p2(view, kk, c0[None] + np.array([P, P + [0, 0, R0]]))
+            R0 = (0.0020 + 0.0012 * r0) if big else 0.0004 + 0.0014 * r0**2
+            a2, b2 = (a_ - 0.5) * 2 * GW, (0.5 - (b_ + 0.035 * vv * n * big) % 1.0) * 2 * GH
+            X_, Y_, _ = MX.p2(view, kk, np.array([zp(a2, b2), zp(a2, b2 + R0)]))
             q_, px, py = float(Y_[0] - Y_[1]), float(X_[0]), float(Y_[0])
-            if abs(px - float(ce[0])) < 150 and abs(py - float(ce[1])) < 300:
+            if abs(px - float(ce[0])) < 120 and abs(py - float(ce[1])) < 200:
                 continue
             c.drawPath(ell(px, py, q_ * 0.92, q_), pt(sh=lin(px, py - q_, px, py + q_, [C("0a1230", 0.66), C("33508c", 0.24), C("e6f0ff", 0.66)], [0, 0.55, 1])))
             c.drawPath(ell(px - q_ * 0.28, py - q_ * 0.32, q_ * 0.20, q_ * 0.25), pt("ffffff", 0.95))
-        P = [c0 + np.array([a_, -0.0012, b_]) for a_, b_ in ((-0.080, -0.083), (0.080, -0.083), (0.080, -0.0732), (-0.080, -0.0732))]
-        MX.pic(c, view, kk, P, 196, 12, lambda c_: lab(c_, "ПРЕДМЕТЫ В ЗЕРКАЛЕ БЛИЖЕ, ЧЕМ КАЖУТСЯ", 98, 6, 4.6, BOLD(), pt("eef4ff", 0.55)))
         c.drawPath(g_, pt("050816", 0.75, 22, blur=9))
         c.restore()
         c.drawPath(g_, pt("0a0e20", 1, 7))
         c.drawPath(g_, pt(sh=lin(float(x0), float(y0), float(x1), float(y1), [C("cfe0ff", 0.95), C("5a74b0", 0.7), C("1a2448", 0.8), C("ff8a70", 0.8)], [0, 0.35, 0.7, 1]), w=2.6))
-        MX.rain(c, view, kk, t, v=(0, 9, 0), n=200, seed=2, near=0.5, a=0.36)
+        steklo_dveri(c, view, kk, t, n)
 
-    return [go.Far((D["pl"], X, v, ((CX, y + 14, 2), 26.0)), soft=1.8), go.Near((D["pl"], Y, v, ((c0[0], c0[1] + 0.3, 0.9), 2.6), None, bort), line=0.004, key=414), go.Layer((D["pl"], B_, vm, ((ZX, y - 9, 2), 16.0)), clip=clip, S=1024, line=0.02, key=415), glass]
+    return [go.Far((D["pl"], X, v, ((CX, y + 14, 2), 26.0)), soft=3.2), go.Near((Sa.init()["pl"], Y, v, ((c0[0] + 0.3, c0[1] - 0.2, 0.95), 1.3)), line=0.0032, key=414), go.Layer((D["pl"], B_, vm, ((ZX, y - 9, 2), 16.0)), clip=clip, S=1024, line=0.02, key=415), glass]
 
 
-s2.build = Ul.init
+_ST = rnd(63).random((190, 6))
+
+
+def steklo_dveri(c, view, kk, t, n):
+    """Боковое стекло перед глазами: капли, дорожки назад от ветра, косой отсвет. Стекло — между верхом двери и крышей."""
+    tk = lambda y_, b: np.array([CX + mix(-0.786, -0.632, b), y0_ + y_, mix(0.985, 1.318, b)])
+    y0_ = 24.0 + 6.55 * n + 0.50 * n * n
+    c.save()
+    P = [MX.p2(view, kk, tk(a, b)) for a, b in ((0.70, 0.02), (-0.35, 0.02), (-0.35, 0.98), (0.10, 0.98))]
+    if min(float(p[2]) for p in P) > 0.05:
+        c.clipPath(poly([(float(p[0]), float(p[1])) for p in P]), doAntiAlias=True)
+    c.drawPaint(pt(sh=lin(0, 200, 1080, 1100, [C("8cb0ff", 0.00), C("8cb0ff", 0.10), C("8cb0ff", 0.02), C("ffd8a0", 0.07), C("ffd8a0", 0.0)], [0, 0.30, 0.42, 0.62, 0.85])))
+    for i, (a, b, r, e, h1, g1) in enumerate(_ST):
+        beg = i % 6 == 0
+        a_ = a - (0.16 + 0.55 * e) * n * beg
+        yy = 0.68 - 1.0 * (1 - (a_ % 1.0))
+        z = (b - (0.02 + 0.05 * e) * n * beg) % 1.0
+        X_, Y_, Z_ = MX.p2(view, kk, tk(yy, z))
+        if Z_ < 0.08:
+            continue
+        R = (0.0007 + 0.0021 * r**3) * view.F / kk / float(Z_)
+        x_, y_ = float(X_), float(Y_)
+        if beg:
+            Q = MX.p2(view, kk, tk(yy + 0.045 + 0.03 * e, z + 0.012))
+            c.drawLine(x_, y_, float(Q[0]), float(Q[1]), pt("cfe0ff", 0.16, max(R * 0.8, 1.0)))
+        c.drawPath(ell(x_, y_, R * (1.25 if beg else 0.95), R), pt(sh=lin(x_, y_ - R, x_, y_ + R, [C("060c26", 0.55), C("3c5ca4", 0.22), C("e6f0ff", 0.62)], [0, 0.55, 1])))
+        c.drawPath(ell(x_ - R * 0.26, y_ - R * 0.34, R * 0.20, R * 0.24), pt("ffffff", 0.80))
+    c.restore()
+
+
+def init2():
+    Ul.init(), Sa.init()
+
+
+s2.build = init2
 SHOTS = [(s1, T0, None), (s2, T2, ("рывок", 1.0, 0.2, 0.18))]
 import baza
 
