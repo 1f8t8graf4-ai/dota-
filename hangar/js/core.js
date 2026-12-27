@@ -94,7 +94,7 @@ addEventListener('scroll', function () { shut(); $('#top').classList.toggle('s',
 /* адреса */
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
-var NV = { planes: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'arms', vint: 'planes', learn: 'learn', l: 'learn', dict: 'dict', keys: 'keys' };
+var NV = { planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'arms', vint: 'planes', learn: 'learn', when: 'learn', l: 'learn', dict: 'dict', keys: 'keys' };
 function go() {
   var h = decodeURIComponent(location.hash.slice(1)) || 'home', i = h.indexOf('/'), k = i < 0 ? h : h.slice(0, i), a = i < 0 ? '' : h.slice(i + 1), f = R[k];
   if (!f) { k = 'home'; a = ''; f = R.home; }
@@ -105,7 +105,7 @@ function go() {
     D.body.classList.remove('menu', 'play'); $('#brg').setAttribute('aria-expanded', 'false'); main.textContent = ''; cur = h;
     var r; try { r = f(a, main) || {}; } catch (e) { console.error(e); r = {}; main.innerHTML = '<div class="wrap sec"><h2>Здесь что‑то сломалось</h2><p class="lead">Обнови страницу. Не помогло — вернись в <a class="lnk" href="#planes">самолёты</a></p></div>'; }
     clean = r.off; D.title = (r.t ? r.t + ' · ' : '') + 'Выкатка';
-    $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); });
+    $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); }); X.navi();
     X.terms(main); X.reveal(main); scrollTo(0, back ? pos[h] || 0 : 0);
     requestAnimationFrame(function () { main.classList.remove('go'); });
     if (!first && !back) main.focus({ preventScroll: true }); first = false;
@@ -113,6 +113,11 @@ function go() {
   if (first) { draw(); return; }
   main.classList.add('go'); setTimeout(draw, 150);
 }
+/* пилюля в шапке: стоит на своём разделе, едет за мышью и возвращается */
+var nv = $('#nav'), nvi = X.el('<i class="nvi" aria-hidden="true"></i>'); nv.insertBefore(nvi, nv.firstChild);
+X.navi = function (a) { a = a || $('#nav a[aria-current]'); if (!a || !a.offsetWidth) { nvi.style.opacity = 0; return; } if (nvi.style.opacity === '0' || !nvi.style.opacity) nvi.classList.remove('go'); nvi.style.transform = 'translateX(' + a.offsetLeft + 'px)'; nvi.style.width = a.offsetWidth + 'px'; void nvi.offsetWidth; nvi.classList.add('go'); nvi.style.opacity = 1; };
+nv.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (a && e.pointerType === 'mouse') X.navi(a); }); nv.addEventListener('pointerleave', function () { X.navi(); });
+if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { X.navi(); }); addEventListener('resize', function () { X.navi(); });
 /* сменить адрес без перерисовки */
 X.set = function (h) { history.replaceState(null, '', '#' + h); cur = decodeURIComponent(h); };
 D.addEventListener('click', function (e) {

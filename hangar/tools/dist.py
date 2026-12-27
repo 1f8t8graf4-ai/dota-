@@ -26,9 +26,9 @@ def sheet(job):
 def main():
     O = sys.argv[1].rstrip('/') + '/'
     os.makedirs(O + 'p', exist_ok=True)
-    for d in ('js', 'data', 'snd', 'img/v', 'img/top'):
+    for d in ('js', 'data', 'snd', 'img/v', 'img/top', 'img/h', 'img/eng/s'):
         shutil.copytree(S + d, O + d, dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.md'))
-    for f in ('planes.json', 'arms.json', 'ids.json', 'sets.json', 'img/ground.webp', 'img/ground.bin'):
+    for f in ('planes.json', 'pyl.json', 'arms.json', 'ids.json', 'sets.json', 'img/ground.webp', 'img/ground.bin'):
         shutil.copy(S + f, O + f)
     os.makedirs(O + 'm/v', exist_ok=True)
     shutil.copy(S + 'm/meta.json', O + 'm/meta.json')
@@ -71,6 +71,7 @@ def main():
     for i in ids:
         skins.setdefault(base[i], []).append('m/t/%s.webp' % i)
     sheets('t', [f for t in skins.values() for f in t], 3, 3, (1024, 1024), 88)
+    sheets('e', ['img/eng/' + f for f in sorted(os.listdir(S + 'img/eng')) if f.endswith('.webp')], 3, 4, (720, 450), 86)
     sheets('v', ['m/v/' + f for f in sorted(os.listdir(S + 'm/v')) if f.endswith('.webp')], 3, 2, (1024, 1024), 88)
 
     # модели и начинка

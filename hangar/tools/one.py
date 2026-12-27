@@ -9,9 +9,9 @@ rd = lambda f: open(S + f, encoding='utf-8').read()
 ABOUT = """<!--
 ВЫКАТКА. Сайт про самолёты War Thunder: справочник и тренажёр в браузере, без сборщиков, на чистом JavaScript и three.js.
 
-Для кого: новичок. 388 машин (все премиумные самолёты и 6 ранг СССР), 475 ракет, бомб и торпед, 123 пушки.
-Разделы: Самолёты, Оружие, Уроки, Словарь, Кнопки, поиск.
-Адреса: #home, #planes, #p/<самолёт>, #arms/<группа>, #w/<оружие>, #v/<танк>, #e/<мотор>, #f/<фирма>, #learn, #l/<урок>, #dict/<слово>, #keys
+Для кого: новичок. 428 машин (все премиумные самолёты, СССР с 6 по 9 ранг и вертолёты), 512 ракет, бомб и торпед, 123 пушки.
+Разделы: Техника, Оружие, Уроки, Словарь, Кнопки, поиск.
+Адреса: #home, #planes, #p/<самолёт>, #arms/<группа>, #w/<оружие>, #v/<танк>, #e/<мотор>, #engines, #vint/mi, #f/<фирма>, #learn, #l/<урок>, #dict/<слово>, #keys
 
 Что где в этом файле, по порядку:
   1. стили
@@ -32,7 +32,7 @@ def main():
     if not re.fullmatch('[0-9a-f]{40}', sha):
         sha = subprocess.check_output(['git', '-C', S, 'rev-parse', sha], text=True).strip()
     base = 'https://raw.githubusercontent.com/1f8t8graf4-ai/dota-/' + sha + '/hangar/'
-    links = lambda t: re.sub(r'(?<![\w/.\-])((?:img/(?:s/|b/|w/|v/|top/|ground\.)|m/(?:v/|t/|g/|s/|meta\.)|snd/))', lambda m: base + m.group(1), t)
+    links = lambda t: re.sub(r'(?<![\w/.\-])((?:img/(?:s/|b/|w/|v/|top/|h/|eng/|ground\.)|m/(?:v/|t/|g/|s/|meta\.)|snd/))', lambda m: base + m.group(1), t)
 
     page = rd('index.html')
     first = re.findall(r'<script src="([^"]+)" defer></script>\n', page)

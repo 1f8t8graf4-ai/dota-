@@ -262,7 +262,7 @@ function mount(el,o){
   var ro=new ResizeObserver(function(){size();if(geo)fit();}); ro.observe(el); size();
   var io=new IntersectionObserver(function(a){st.vis=a[a.length-1].isIntersecting;need=true;}); io.observe(el); st.vis=true;
   var v=V(),v2=V(),tg=V();
-  function frame(t){ if(!alive)return; requestAnimationFrame(frame); if(!geo||!st.vis||document.hidden){last=t;return;} var dt=Math.min(.05,(t-last)/1000||.016);last=t; if(hq&&!drag&&!o.grab&&t-hqt>55){hqt=t;var q=hq;hq=null;hover(at(q[0],q[1]));} step(dt,t/1000); }
+  function frame(t){ if(!alive)return; requestAnimationFrame(frame); if(!geo||!st.vis||api.zz||document.hidden){last=t;return;} var dt=Math.min(.05,(t-last)/1000||.016);last=t; if(hq&&!drag&&!o.grab&&t-hqt>55){hqt=t;var q=hq;hq=null;hover(at(q[0],q[1]));} step(dt,t/1000); }
   var vb={x:0,y:0};
   function lens(){ var D=base*st.d,bx=st.sx+vb.x,by=st.sy+vb.y; if(bx||by)cam.setViewOffset(W,H,-bx*W,-by*H,W,H);else cam.clearViewOffset(); cam.near=D*.02;cam.far=D*8;cam.updateProjectionMatrix(); }
   function step(dt,t){ var a=1-Math.exp(-dt*5.2);
@@ -318,6 +318,7 @@ function mount(el,o){
     group:function(q){GR.push(q);}, groups:GR, iso:function(k){var P=window.SYS&&SYS.PID;isoK=k;mark();}, view:function(az,elv,d){auto=false;st.taz=st.az+near2(st.az,az);st.tel=elv;if(d)st.td=d;need=true;},
     shift:function(x,y,now){st.ux=x;st.uy=y;if(now){st.sx=x;st.sy=y;}need=true;},
     snap:function(){need=true;step(.001,0);return cv;},
+    /* холст один на всех: кто проснулся, тот его и забирает */ sleep:function(v){v=!!v;if(!v&&cv.parentNode!==el){el.insertBefore(cv,el.firstChild);size();}api.zz=v;need=true;},
     destroy:function(){alive=false;ro.disconnect();io.disconnect();cv.onpointerdown=cv.onpointermove=cv.onpointerup=cv.onpointercancel=cv.onpointerleave=null;cv.removeEventListener('wheel',wh);cv.removeEventListener('touchstart',tch);cv.removeEventListener('contextmenu',noctx);if(cv.parentNode===el)el.removeChild(cv);if(M)M.forEach(function(m){m.dispose();});if(mesh&&mesh.customDepthMaterial)mesh.customDepthMaterial.dispose();if(key.shadow.map)key.shadow.map.dispose();[floor,catcher].forEach(function(m){if(m){m.geometry.dispose();m.material.dispose();}});ink.forEach(function(i){(i.userData.hm||i.material).dispose();if(!i.userData.src&&i.geometry!==(geo&&geo.g))i.geometry.dispose();});if(geo&&geo.made)root.traverse(function(m){if(m.geometry)m.geometry.dispose();});el.classList.remove('v3-ok','v3-x');pins.remove();svg.remove();tag.remove();}};
   requestAnimationFrame(frame); return api;
 }
