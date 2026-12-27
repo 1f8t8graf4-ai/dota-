@@ -797,3 +797,9 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 /* «Начни тут»: зачем этот набор */
 .swy{margin:12px 0 0;font-size:17px;line-height:1.45;color:var(--tx);max-width:46ch}.swy a{color:var(--gr);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.swy a:hover{color:var(--ink)}
 .eng.hab .zmr .sld::-webkit-slider-runnable-track{background:linear-gradient(90deg,#eef2f4 var(--v,0%),rgba(255,255,255,.17) 0)}
+.els{margin:16px 0 0;color:var(--gr);font-size:16px;line-height:1.6}
+.stl button strong{color:var(--gr);font-size:15px}.stl button[aria-selected=true] strong{color:var(--tx)}
+@media(max-width:899px){.stl{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.stl button:last-child:nth-child(odd){grid-column:1/-1}.stl button{padding:14px 10px 13px;gap:4px}.stl button strong{display:block;font-size:14px}.stl button small{display:none}.stl button em{font-size:17.5px;line-height:1.2}.stl button img{max-width:104px}}
+/* панель кнопок тянется во всю ширину: пропускает мышь мимо самих кнопок, ползунок лежит выше неё */
+.st1 .tls{z-index:7}.st1 .bar{pointer-events:none}.st1 .bar>*{pointer-events:auto}
+@media(min-width:720px){.st1 .tls{padding:2px 6px;border-radius:99px;margin-left:8px;background:rgba(214,219,215,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.st1.dark .tls{background:rgba(26,34,41,.66)}.st1 .tls:not(:has(.zmd)) .zf{display:none}}
