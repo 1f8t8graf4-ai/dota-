@@ -5,7 +5,10 @@ var K=window.K={},P=[],A=[],S={},by={};
 var nf=function(v,d){return Number(v).toLocaleString('ru-RU',{maximumFractionDigits:d==null?1:d});};
 var pl=function(n,a,b,c){var x=Math.abs(n)%100,y=x%10;return x>10&&x<20?c:y===1?a:y>1&&y<5?b:c;};
 K.nf=nf;K.pl=pl;
-K.init=function(p,a,s){P=K.P=p;A=K.A=a;S=K.S=s;p.forEach(function(q){by[q.id]=q;});K.by=by;};
+K.init=function(p,a,s){P=K.P=p;A=K.A=a;S=K.S=s;p.forEach(function(q){q.n=cyr(q.n);by[q.id]=q;});K.by=by;};
+/* наши машины у других стран игра пишет латиницей. На сайте одно написание, поиск понимает оба */
+var CY={K:'К',M:'М',F:'Ф',B:'Б',T:'Т',S:'С',P:'П',D:'Д',N:'Н',A:'А'},CP={Su:'Су',MiG:'МиГ',Yak:'Як',La:'Ла'};
+function cyr(n){return n.replace(/^(Su|MiG|Yak|La)-(\d+)([A-Z]*)(?=[\dТ\s]|$)/,function(_,a,d,s){return CP[a]+'-'+d+s.replace(/[A-Z]/g,function(c){return CY[c]||c;});});}
 K.C={ussr:'СССР',usa:'США',germany:'Германия',britain:'Британия',japan:'Япония',china:'Китай',italy:'Италия',france:'Франция',sweden:'Швеция',israel:'Израиль'};
 K.CLS={exp_fighter:'истребитель',exp_assault:'штурмовик',exp_bomber:'бомбардировщик',exp_helicopter:'вертолёт'};
 K.rotor=function(p){return /^ka_/.test(p.id)?'ka':'mi';};
@@ -137,7 +140,7 @@ K.idea=function(p,st){ var L=K.sum(st),m=L[0],a=m.a,g=L.filter(function(q){retur
 
 /* глаза и уши */
 /* радар самолёта: кто сделал, что умеет. Цифры из файлов датчиков */
-K.rdr=function(p){var k=window.RADP&&RADP[p.id],a=k&&RAD[k],n=k&&RADN[k];if(!a)return null;var M=n.m.map(function(q){return q[0];}),has=function(c){return M.indexOf(c)>=0;},kd=/2052|j_apg_2|su_n_010a/.test(k)?'a':/su_n_011r|su_n_035|su_v_004/.test(k)?'e':M[0]==='r'?'r':has('m')||has('h')||has('v')?'d':has('t')?'t':has('p')?'p':M[0],air=n.m.filter(function(q){return 'pthmv'.indexOf(q[0])>=0;}),best=(air.length?air:n.m).reduce(function(b,q){return q[1]>b[1]?q:b;});return {k:k,n:nb(a[0]),by:a[1],t:a[2],nm:a[3],kd:kd,how:RHOW[kd],m:n.m,M:M,az:n.az,bw:n.bw,w:n.w,tws:n.tws,acm:n.acm,r:best[1],rm:best[2],who:'<dl class="fx"><div><dt>Кто сделал</dt><dd>'+a[1]+'</dd></div></dl>'+(a[3]?'<p>'+a[3]+'</p>':'')};};
+K.rdr=function(p){var k=window.RADP&&RADP[p.id],a=k&&RAD[k],n=k&&RADN[k];if(!a)return null;var M=n.m.map(function(q){return q[0];}),has=function(c){return M.indexOf(c)>=0;},kd=/2052|j_apg_2|su_n_010a/.test(k)?'a':/su_n_011r|su_n_035|su_v_004/.test(k)?'e':M[0]==='r'?'r':has('m')||has('h')||has('v')?'d':has('t')?'t':has('p')?'p':M[0],air=n.m.filter(function(q){return 'pthmv'.indexOf(q[0])>=0;}),best=(air.length?air:n.m).reduce(function(b,q){return q[1]>b[1]?q:b;});return {k:k,n:nb(a[0]),by:a[1],t:a[2],nm:a[3],kd:kd,how:RHOW[kd],m:n.m,M:M,az:n.az,bw:n.bw,w:n.w,tws:n.tws,acm:n.acm,r:best[1],rm:best[2],who:'<p>Сделали: '+a[1]+'.'+(a[3]?' '+a[3]:'')+'</p>'};};
 K.withRad=function(k){return P.filter(function(p){return window.RADP&&RADP[p.id]===k;});};
 K.radar=function(p){var r=p.x&&p.x.rad,d=K.rdr(p);if(!r&&!d)return null;var L=[],o=d||{kd:r.pd?'d':'p',r:r.r,az:r.az,M:[],tws:r.tws,acm:r.acm},sm=o.kd==='r',hs=function(c){return o.M.indexOf(c)>=0;};
 if(sm)L.push('Это дальномер: меряет, сколько метров до того, кто прямо перед носом. Искать им нельзя.');

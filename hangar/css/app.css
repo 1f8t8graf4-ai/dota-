@@ -296,7 +296,7 @@ dialog::backdrop{background:rgba(20,28,34,.42)}
 .gm{position:fixed;inset:0;z-index:60;overflow:hidden;background:#cdd6da;user-select:none;-webkit-user-select:none;touch-action:none;color:#fff}
 .gm.wait{display:grid;place-items:center}
 .play{overflow:hidden}.play #top,.play footer{visibility:hidden}
-.gm canvas.g3,.gm canvas.g2{position:absolute;inset:0;width:100%;height:100%;max-width:none;cursor:none}
+.gm canvas.g3,.gm canvas.g2{position:absolute;inset:0;width:100%;height:100%;max-width:none}.gm.aim canvas{cursor:none}
 .gm canvas.tv{filter:grayscale(1) contrast(1.22) brightness(1.02)}
 .gt{position:absolute;left:14px;top:14px;right:14px;display:flex;align-items:flex-start;gap:10px;pointer-events:none}
 .gt>*{pointer-events:auto}
@@ -399,7 +399,7 @@ dialog::backdrop{background:rgba(20,28,34,.42)}
 .bay{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(330px,1fr);gap:clamp(24px,3vw,52px);margin-top:30px;align-items:start}
 .bv{position:sticky;top:calc(var(--hd,60px) + 62px);height:min(620px,calc(100vh - 200px));min-height:440px}
 .b3{position:absolute;inset:0 0 0 calc(var(--g)*-1)}#set .go{margin-top:22px}.b3 canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.bln{position:absolute;inset:0 0 0 calc(var(--g)*-1);width:calc(100% + var(--g));height:100%;pointer-events:none;transition:opacity .3s}
+.bln{max-width:none;position:absolute;inset:0 0 0 calc(var(--g)*-1);width:calc(100% + var(--g));height:100%;pointer-events:none;transition:opacity .3s}
 .bln path{fill:none;stroke:var(--gr);stroke-width:1;opacity:.28}.bln path.f{opacity:.75}.bln path.on{stroke:var(--ac);opacity:1;stroke-width:1.5}
 .bms{position:absolute;left:0;top:0;display:flex;align-items:center;gap:14px;font-size:15px;color:var(--gr);pointer-events:none;min-height:24px}.bms b{color:var(--ink);font-weight:600}.bms i{width:110px;height:4px;border-radius:4px;background:var(--l2);overflow:hidden}.bms u{display:block;height:100%;background:var(--ink);border-radius:4px;transition:width .5s var(--ez)}.bms.er b{color:var(--ac)}
 .bst{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px}
@@ -650,7 +650,7 @@ html[data-th=d] .kms #msg stop:first-child{stop-color:#2c3742}html[data-th=d] .k
 .st1.sthero.dark::before{background:radial-gradient(ellipse 58% 26% at 50% 65%,rgba(128,160,184,.30),transparent 74%),linear-gradient(180deg,#07090c 0,#0b1015 30%,#19222a 61%,#0d1217 80%,#080b0f 100%)}
 .st1.sthero[data-m=xray]::before,.st1.sthero.dark[data-m=xray]::before{background:radial-gradient(ellipse 66% 54% at 50% 52%,#15273a,#070b11 78%)}
 .st1.sthero.dark[data-m=ink]::before{background:linear-gradient(rgba(160,205,240,.05) 1px,transparent 1px) 50% 50%/38px 38px,linear-gradient(90deg,rgba(160,205,240,.05) 1px,transparent 1px) 50% 50%/38px 38px,radial-gradient(ellipse 70% 60% at 50% 50%,#17293a,#0a1420 88%)}
-.st1.sthero .v3s span,.st1.sthero .v3l path{opacity:0;transition:opacity .35s}.st1.sthero .v3s{pointer-events:none}.st1.sthero .v3s i{pointer-events:auto;cursor:pointer}
+.st1.sthero .v3s span,.st1.sthero .v3l path{opacity:0;transition:opacity .35s}.st1.sthero .v3s{pointer-events:none}.st1.sthero .v3s i{pointer-events:auto;cursor:pointer}.st1.sthero .v3-h .v3s:not(.gone){pointer-events:auto;cursor:pointer}.st1.sthero .v3-sel .v3s:not(.sel){pointer-events:none}
 .st1.sthero .v3s i{width:4px;height:4px;margin:-2px;box-shadow:0 0 0 4px rgba(150,190,215,.16)}
 @media(hover:hover){.st1.sthero .v3-h .v3s span{opacity:1}.st1.sthero .v3-h .v3l path{opacity:.42}.st1.sthero .v3-h .v3l path.far{opacity:.14}.st1.sthero .v3-h .v3l path.on{opacity:1}}
 .st1.sthero .v3s.sel span,.st1.sthero .v3s.on span{opacity:1}.st1.sthero .v3l path.on{opacity:1}
@@ -779,3 +779,21 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 .go1{position:absolute;z-index:5;margin:0;right:max(var(--g),calc((100% - 1320px)/2 + var(--g)));bottom:clamp(16px,3.2vh,34px)}.st1.full .go1{display:none}
 @media(max-width:1099px) and (min-width:720px){.go1 .btn{padding-inline:18px;font-size:15px}}
 @media(max-width:719px){.go1{position:relative;right:auto;bottom:auto;padding:12px var(--g) 0}.go1 .btn{width:100%;justify-content:center;min-height:54px}}
+
+/* ==== после первого показа: приближение, счётчик кадров, рамка фокуса внутри переключателя ==== */
+.seg button:focus-visible{outline-offset:-3px;border-radius:99px}
+.zmr{display:flex;align-items:center;gap:2px;color:var(--gr)}.zmr button{display:grid;place-items:center;min-width:36px;height:36px;border-radius:99px;font-weight:500;font-size:14.5px;color:inherit;transition:color .2s,opacity .25s}.zmr button:hover{color:var(--ink)}.zmr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.zmr .sld{width:clamp(90px,12vw,170px)}.zmr .zf{padding:0 12px;opacity:0;pointer-events:none}.zmr.zmd .zf{opacity:1;pointer-events:auto}
+.dark .zmr,.eng .zmr{color:#93a4b1}.dark .zmr button:hover,.eng .zmr button:hover{color:#fff}
+.fps{position:fixed;z-index:60;left:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(10,14,18,.86);color:#cfd9e0;font:500 13px/1.35 var(--f);font-variant-numeric:tabular-nums;pointer-events:none}.fps b{font-size:17px;color:#fff}
+.vq .ck{margin-top:12px;font-size:15px}
+.whb{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-size:15px;color:var(--gr)}.whb p{margin:0}.whb p+p{margin-top:6px}.dark .whb,.v3-x~* .whb{border-color:rgba(255,255,255,.1)}
+
+/* рентген, разрез, по частям: подписи видно всегда, пока выбран вид, до них можно дойти мышью и нажать */
+@media(hover:hover){.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3s:not(.gone){pointer-events:auto;cursor:pointer}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3s:not(.gone) span{opacity:1}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path{opacity:.42}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path.far{opacity:.14}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path.on{opacity:1}}
+/* на телефоне приближают двумя пальцами */
+@media(pointer:coarse),(max-width:719px){.zmr{display:none}}
+/* ползунок приближения — внизу слева, в одну линию с кнопками */
+@media(min-width:720px){.st1 .tls{left:max(14px,calc((100% - 1320px)/2 + 48px));right:auto;top:auto;bottom:30px;transform:none;flex-direction:row;align-items:center;gap:6px;opacity:1!important}.st1 .tls{margin-left:-9px}.st1 .tls .zmr .sld{--ac:currentColor;width:112px}}
+/* «Начни тут»: зачем этот набор */
+.swy{margin:12px 0 0;font-size:17px;line-height:1.45;color:var(--tx);max-width:46ch}.swy a{color:var(--gr);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.swy a:hover{color:var(--ink)}
+.eng.hab .zmr .sld::-webkit-slider-runnable-track{background:linear-gradient(90deg,#eef2f4 var(--v,0%),rgba(255,255,255,.17) 0)}

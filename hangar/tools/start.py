@@ -1,7 +1,8 @@
-"""«Купил? Начни тут»: берёт комплекты из vykatka/*-start.json, проверяет их по данным игры и собирает data/start.js.
+"""«Купил? Начни тут»: берёт комплекты из vykatka/start-6.json, проверяет их по данным игры и собирает data/start.js.
+Порядок в файле — это порядок на сайте: первый комплект показываем как «С чего начать».
 Проверяем точку, количество, взаимные запреты, общий вес и перекос. Ошибка в одном комплекте останавливает сборку.
-Запуск: python3 tools/start.py <папка с *-start.json>"""
-import glob, json, os, sys
+Запуск: python3 tools/start.py <start-6.json>"""
+import json, os, sys
 
 S = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 load = lambda f: json.load(open(S + f, encoding='utf8'))
@@ -38,17 +39,17 @@ def check(pid, W):
 
 def main(src):
     out = {}
-    for f in sorted(glob.glob(os.path.join(src, '*-start.json'))):
-        j = json.load(open(f, encoding='utf8'))
+    for j in json.load(open(src, encoding='utf8')):
         pid, T = j['plane'], []
         for t in j['tasks']:
             sets = []
             for s in t['sets']:
                 kg = check(pid, s['w'])
-                assert s['tier'] in ('max', 'mid', 'min') and len(s['how']) <= 4
-                sets.append({'k': s['tier'], 'n': s['n'], 'w': s['w'], 'kg': kg, 'who': s['who'], 'when': s['when'], 'how': s['how'],
+                assert s['why'] and len(s['how']) <= 4
+                gd = [u for u in s['src'] if 'wiki.warthunder.com' in u and '/unit/' not in u]
+                sets.append({'n': s['n'], 'y': s['why'], 'h': 1 if s.get('hard') else 0, 'u': gd[0] if gd else None, 'w': s['w'], 'kg': kg, 'who': s['who'], 'when': s['when'], 'how': s['how'],
                              'fear': s['fear'], 'need': s['need'], 'swap': s['swap']})
-                print(pid, t['k'], s['tier'], s['n'], kg, 'кг')
+                print(pid, t['k'], s['n'], kg, 'кг')
             T.append({'k': t['k'], 'n': t['n'], 's': sets})
         for z in j['no']:
             assert str(z['w']) and AR[z['w']]
