@@ -625,3 +625,14 @@ html[data-th=d] .kms #msg stop:first-child{stop-color:#2c3742}html[data-th=d] .k
 .znw{margin-top:clamp(20px,2.6vw,32px)}
 @media(max-width:719px){.eng2{grid-template-columns:repeat(2,minmax(0,1fr))}.enc strong,.enc small{overflow-wrap:anywhere}}
 .brw{align-items:start}.brw li{align-self:start}.brw a.lnk{display:inline;padding:0;height:auto}.brw a.lnk::before{content:none}
+/* ==== 5.2 — айфон: касания, системы одной строкой, карточка детали у нижнего края ==== */
+.stg[data-mode]:not([data-mode=paint]) .v3c,.stg.v3-sel .v3c,.stg[data-mode]:not([data-mode=paint]) .v3s{touch-action:none}
+.prt h3+.pt,.prt h3+.seg.sm+.pt{margin-top:12px}.prt .pt>:first-child{margin-top:0}
+@media(max-width:719px){
+.acts.lay{flex-wrap:nowrap;justify-content:flex-start;margin-inline:0;padding:2px 14px;max-width:100%;border-radius:0;gap:6px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;-webkit-mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 34px),transparent);mask:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 34px),transparent)}
+.acts.lay button{flex:none;height:40px;padding:0 15px 0 12px;border-radius:20px;font-size:14.5px;background:rgba(150,178,200,.13);scroll-snap-align:start;scroll-margin-left:14px}
+.acts.lay i{flex:none;width:9px;height:9px}
+.st1:not(.full) .prt{position:sticky;bottom:10px;z-index:7;margin:12px 10px 0;max-height:46svh;padding:20px 20px 20px;animation:prs .42s var(--ez)}
+}
+@keyframes prs{from{transform:translateY(60%);opacity:0}}
+@media(max-width:719px){.stg[data-mode=explode]:not(.v3-sel) .v3p,.stg[data-mode=explode]:not(.v3-sel) .v3l{opacity:0!important;pointer-events:none}}

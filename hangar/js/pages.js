@@ -125,7 +125,7 @@ X.stage = function (box, o) {
   bar.appendChild(sl);
   var seg = X.seg(o.modes || MODES, 'paint', function (m) { set(m); }, 'Как показать'); bar.appendChild(seg);
   function dark() { var on = (mode === 'xray' || X.dark()) && R.getBoundingClientRect().bottom > 70 && !dead; document.documentElement.classList.toggle('dk', on); }
-  function set(m) { if (!api || !api.mode) return; mode = m; if (iso) { iso = null; $$('button', lay).forEach(function (q) { q.setAttribute('aria-pressed', 'false'); }); api.iso(null); } api.mode(m); R.classList.toggle('dark', m === 'xray' || X.dark()); sl.hidden = !(m === 'cut' || m === 'explode'); sl.value = 100; sl.style.setProperty('--v', '100%'); rows(); dark(); api.refit(); if (o.onmode) o.onmode(m); }
+  function set(m) { if (!api || !api.mode) return; mode = m; if (iso) { iso = null; $$('button', lay).forEach(function (q) { q.setAttribute('aria-pressed', 'false'); }); api.iso(null); } if (prt || api.sel) { card(null); api.focus(null); } api.mode(m); R.classList.toggle('dark', m === 'xray' || X.dark()); sl.hidden = !(m === 'cut' || m === 'explode'); sl.value = 100; sl.style.setProperty('--v', '100%'); rows(); dark(); api.refit(); if (o.onmode) o.onmode(m); }
   sl.oninput = function () { sl.style.setProperty('--v', sl.value + '%'); if (api) api.amount(sl.value / 100); };
   function norm(q) { return !q ? null : Array.isArray(q) ? { n: q[0], t: q[1], more: q[2], how: q[3] ? (q[3][0] === '<' ? q[3] : '<p>' + q[3] + '</p>') : '', who: q[4] || '' } : q; }
   function card(s, h) {
