@@ -21,8 +21,15 @@ def init():
 
 def kd(t, m=2):
     """Начало кадра готового ролика: цифры не двоятся, меняются раз в m кадров."""
+    if os.environ.get("KARTA"):  # времена кадров берём из карты ролика
+        if "т" not in _K:
+            _K["т"] = np.asarray(json.load(open(os.environ["KARTA"], encoding="utf8"))["t"], "f8")
+        return float(_K["т"][max(0, int(np.searchsorted(_K["т"], t + 1e-6, "right")) - 1) // m * m])
     d = 1.18 / 30
     return (math.floor((t - 26.045) / d + 1e-4) // m * m) * d + 26.045
+
+
+_K = {}
 
 
 def chasy(k):
