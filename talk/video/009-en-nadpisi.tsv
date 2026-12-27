@@ -1,0 +1,227 @@
+секунда	сцена	знаков	надпись	EN
+0:00	p01	6	УВОЛЕН	FIRED
+0:02	melochi	6	ОФ-412	OF-412
+0:02	melochi	7	УЧАСТОК	PLOT
+0:02	melochi	4	ПОЛЕ	FIELD
+0:02	melochi	24	кредит: БАНК «МЕГАПОЛИС»	Loan by Megapolis Bank
+0:02	melochi	5	ФЕРМА	FARM
+0:02	melochi	14	ВОИНСКАЯ ЧАСТЬ	MILITARY BASE
+0:07	mir	5	ЧАСТЬ	BASE
+0:10	p03	9	ХРОНОМЕТР	STOPWATCH
+0:10	p03	11	ПУТЕШЕСТВИЯ	TRAVEL
+0:10	p03	6	НЕДЕЛИ	WEEKS
+0:10	p03	20	НОЧНОЙ КЛУБ · МОСКВА	NIGHTCLUB · MOSCOW
+0:10	p03	9	МЕГАПОЛИС	MEGAPOLIS
+0:10	p03	7	ПРЕМИУМ	PREMIUM
+0:10	p03	7	СЕКУНДЫ	SECONDS
+0:10	p03	6	ЗАЯВКИ	REQUESTS
+0:10	p03	8	ОДОБРЕНО	APPROVED
+0:12	bumagi11	15	Кредитный отдел	Loan Department
+0:12	bumagi11	15	Экземпляр банка	Bank copy
+0:12	bumagi11	36	БАНК «МЕГАПОЛИС» · КРЕДИТНЫЙ ОТДЕЛ ·	MEGAPOLIS BANK · LOAN DEPARTMENT ·
+0:12	bumagi11	4	ДЕЛО	FILE
+0:12	bumagi11	1033	Настоящим подтверждаем получение пакета документов по объекту «Посёлок для миллионеров». Просим рассмотреть заявку в срок, указанный в договоре. Стоимость земельных участков определена независимым оценщиком и действительна в течение шести месяцев. Заёмщик обязуется использовать кредит только на покупку участков и строительство жилых домов. Проверка участков проводится до выдачи кредита, с выездом на место и осмотром каждого из них. Результаты осмотра вносятся в акт, который подписывает начальник кредитного отдела. Без акта осмотра заявка считается неполной и к рассмотрению не принимается. Проценты начисляются ежемесячно на остаток основного долга. Обеспечением по кредиту служат сами участки и постройки на них. Банк вправе потребовать досрочного возврата, если сведения об участках окажутся неверными. Все споры решаются в суде по месту нахождения банка. Приложения являются неотъемлемой частью договора. Копии документов заверены подписью и печатью организации. Срок действия лимита заканчивается в последний день квартала.	We confirm receipt of the documents for the Millionaires’ Village project. Please review the application by the deadline in the agreement. An independent appraiser valued the plots. The valuation is valid for six months. The borrower agrees to use the loan only to buy the plots and build homes. Before funds are released, an inspector must visit each plot and record the findings in a report signed by the head of the loan department. Without the report, the application is incomplete and will not be reviewed. Interest accrues monthly on the outstanding principal. The plots and buildings on them secure the loan. The bank may demand early repayment if any information about the plots proves incorrect. The courts where the bank is based shall hear all disputes. All annexes form part of this agreement. The company has certified the copies with its signature and seal. The credit limit expires on the last day of the quarter.
+0:12	bumagi11	16	БАНК «МЕГАПОЛИС»	MEGAPOLIS BANK
+0:12	bumagi11	16	ЗАЯВКА НА КРЕДИТ	LOAN APPLICATION
+0:12	bumagi11	6	СРОЧНО	URGENT
+0:12	bumagi11	19	СМЕТА СТРОИТЕЛЬСТВА	CONSTRUCTION ESTIMATE
+0:12	bumagi11	19	Подготовка участков	Site preparation
+0:12	bumagi11	18	Дороги и освещение	Roads and lighting
+0:12	bumagi11	10	Фундаменты	Foundations
+0:12	bumagi11	13	Стены и крыши	Walls and roofs
+0:12	bumagi11	18	Вода и канализация	Water and sewerage
+0:12	bumagi11	13	Электричество	Electricity
+0:12	bumagi11	12	Окна и двери	Windows, doors
+0:12	bumagi11	7	Отделка	Finishes
+0:12	bumagi11	8	Бассейны	Pools
+0:12	bumagi11	10	Озеленение	Landscaping
+0:12	bumagi11	14	Забор и охрана	Fence & security
+0:12	bumagi11	14	Ворота посёлка	Entrance gates
+0:12	bumagi11	17	Проверка участков	Site inspections
+0:12	bumagi11	17	ОТЧЁТ ПО КРЕДИТАМ	LOAN REPORT
+0:12	bumagi11	17	Уважаемый Максим!	Dear Max,
+0:12	bumagi11	12	С уважением,	Sincerely,
+0:12	bumagi11	16	КАДАСТРОВЫЙ ПЛАН	CADASTRAL MAP
+0:12	bumagi11	20	АКТ ОСМОТРА УЧАСТКОВ	SITE INSPECTION REPORT
+0:12	bumagi11	11	НЕ ЗАПОЛНЕН	NOT FILLED IN
+0:12	bumagi11	15	Снимки участков	Site photos
+0:12	bumagi11	19	ОСТАТКИ ПО КРЕДИТАМ	LOAN BALANCES
+0:12	bumagi11	10	ДЕЛО № 214	FILE #214
+0:12	bumagi11	15	загородный клуб	country club
+0:12	bumagi11	10	ДЕЛО № 377	FILE #377
+0:12	bumagi11	10	ДЕЛО № 402	FILE #402
+0:12	bumagi11	10	ДЕЛО № 415	FILE #415
+0:12	bumagi11	10	ДЕЛО № 288	FILE #288
+0:12	bumagi11	16	Паспорт заёмщика	Borrower passport
+0:12	bumagi11	16	Выписка по счёту	Account statement
+0:12	bumagi11	13	План участков	Site plan
+0:12	bumagi11	20	Акт осмотра участков	Site inspection report
+0:12	bumagi11	19	Дата ______________	Date ______________
+0:12	bumagi11	7	Подпись	Signature
+0:12	bumagi11	10	Отдел смет	Costing team
+0:12	bumagi11	12	Приложение 2	Annex 2
+0:12	bumagi11	6	Работы	Work
+0:12	bumagi11	5	Домов	Homes
+0:12	bumagi11	8	Сумма, €	Amount, €
+0:12	bumagi11	5	ИТОГО	TOTAL
+0:12	bumagi11	9	Аналитика	Analytics
+0:12	bumagi11	12	Стр. 4 из 31	Page 4 of 31
+0:12	bumagi11	11	Секретариат	Secretariat
+0:12	bumagi11	11	Исх. № 1184	Ref. 1184
+0:12	bumagi11	28	Начальнику кредитного отдела	Head of the Loan Department
+0:12	bumagi11	11	М. Андрееву	M. Andreev
+0:12	bumagi11	22	Напоминаем третий раз:	Third reminder
+0:12	bumagi11	37	участки до сих пор никто не осмотрел.	No one has inspected the plots yet.
+0:12	bumagi11	15	1 — поле, 12 га	1. Field, 12 ha
+0:12	bumagi11	15	2 — ферма, 9 га	2. Farm, 9 ha
+0:12	bumagi11	25	3 — воинская часть, 21 га	3. Military base, 21 ha
+0:12	bumagi11	15	Служба проверки	Inspection unit
+0:12	bumagi11	8	Форма 17	Form 17
+0:12	bumagi11	15	Участок 1, поле	Plot 1, field
+0:12	bumagi11	16	Участок 2, ферма	Plot 2, farm
+0:12	bumagi11	25	Участок 3, воинская часть	Plot 3, military base
+0:12	bumagi11	20	Подпись проверяющего	Inspector’s signature
+0:12	bumagi11	7	Заёмщик	Borrower
+0:12	bumagi11	13	ООО «Посёлок»	Posyolok LLC
+0:12	bumagi11	5	Сумма	Amount
+0:12	bumagi11	4	Срок	Term
+0:12	bumagi11	6	Объект	Project
+0:12	bumagi11	11	Дата выезда	Visit date
+0:12	bumagi11	15	Состояние земли	Land condition
+0:12	bumagi11	12	Кто осмотрел	Inspector
+0:12	bumagi11	3	Дом	House
+0:12	bumagi11	2	м²	m²
+0:17	p04	5	В ГОД	A YEAR
+0:20	kab11	23	Последний перед пенсией	Last before retirement
+0:20	kab11	17	КРЕДИТНЫЙ ДОГОВОР	LOAN AGREEMENT
+0:20	kab11	23	посёлок для миллионеров	Millionaires’ Village
+0:20	kab11	7	За банк	For bank
+0:20	kab11	3	ШЕФ	BOSS
+0:27	p06	11	НЕТ СИГНАЛА	NO SIGNAL
+0:27	p06	13	ВСТАВЬТЕ ДИСК	INSERT DISC
+0:27	p06	8	БЕГЕМОТЫ	HIPPOS
+0:27	p06	13	ДИКАЯ ПРИРОДА	WILDLIFE
+0:27	zal11	17	конференц-зал № 1	Conference room 1
+0:27	zal11	11	НЕ СМОТРЕТЬ	DO NOT STARE
+0:27	zal11	8	НА ЛАМПУ	AT LAMP
+0:27	zal11	14	ВЫДВИНУТЬ ДИСК	EJECT DISC
+0:27	zal11	5	220 В	220 V
+0:27	zal11	7	ПИТАНИЕ	POWER
+0:27	zal11	5	ЛАМПА	LAMP
+0:27	zal11	4	ДИСК	DISC
+0:34	parizh11	3	НЕТ	NO
+0:34	parizh11	2	ДА	YES
+0:36	hran11	9	ХРАНИЛИЩЕ	VAULT
+0:38	bar11	4	ВУДУ	VUDU
+0:38	bar11	13	BRUT · МОСКВА	BRUT · MOSCOW
+0:38	bar11	13	ИГРИСТОЕ ВИНО	SPARKLING WINE
+0:44	maket11	5	НОВЫЙ	NEW
+0:44	maket11	14	САДОВОЕ КОЛЬЦО	GARDEN RING
+0:44	maket11	13	ТРЕТЬЕ КОЛЬЦО	THIRD RING
+0:44	maket11	4	МКАД	MKAD
+0:44	maket11	10	НОВЫЙ КЛУБ	NEW CLUB
+0:44	maket11	9	План зала	Floor plan
+0:44	maket11	5	Фасад	Facade
+0:44	maket11	6	Разрез	Section
+0:47	keys11	17	ТВОЯ ДОЛЯ В КЛУБЕ	YOUR CLUB STAKE
+0:47	keys11	11	У ТЕБЯ ЕСТЬ	YOU HAVE
+0:47	keys11	10	НЕ ХВАТАЕТ	SHORTFALL
+0:50	ofis11	29	Не вернёт в срок — увольнение	Late repayment means dismissal
+0:50	ofis11	17	ТАБАЧНАЯ КОМПАНИЯ	TOBACCO COMPANY
+0:50	ofis11	11	«ТРИ ЛИСТА»	THREE LEAF
+0:50	ofis11	13	ДОГОВОР ЗАЙМА	LOAN AGREEMENT
+0:50	ofis11	28	Заёмщик: Вадим, отдел продаж	Borrower — Vadim, Sales
+0:50	ofis11	39	ТАБАЧНАЯ КОМПАНИЯ «ТРИ ЛИСТА» · КАССА ·	THREE LEAF TOBACCO CO. · CASH OFFICE ·
+0:50	ofis11	5	СУММА	AMOUNT
+0:50	ofis11	5	Вадим	Vadim
+0:50	ofis11	6	ВЫДАНО	ISSUED
+0:50	ofis11	9	ТРИ ЛИСТА	THREE LEAF
+0:50	ofis11	6	СОРТ №	GRADE NO
+0:50	ofis11	5	ВАДИМ	VADIM
+0:55	tvoi11	23	ПОСЁЛОК ДЛЯ МИЛЛИОНЕРОВ	MILLIONAIRES’ VILLAGE
+0:55	tvoi11	13	подпись: Макс	Signed by Max
+0:55	tvoi11	7	ПРИБЫЛЬ	PROFIT
+0:55	tvoi11	19	ОКНО НЕ ОТКРЫВАЕТСЯ	WINDOW DOES NOT OPEN
+0:55	tvoi11	15	ПЛАН НА КВАРТАЛ	QUARTERLY PLAN
+0:55	tvoi11	26	БАНК «МЕГАПОЛИС» · КРЕДИТЫ	MEGAPOLIS BANK · LOANS
+0:55	tvoi11	4	МИША	MISHA
+0:55	tvoi11	12	Ты где? Жду.	Where are you?
+0:55	tvoi11	9	ПОЧТИ ШЕФ	BOSS SOON
+0:55	tvoi11	12	ЙЦУКЕНГШЩЗХЪ	QWERTYUIOP[]
+0:55	tvoi11	11	ФЫВАПРОЛДЖЭ	ASDFGHJKL;'
+0:55	tvoi11	9	ЯЧСМИТЬБЮ	ZXCVBNM,.
+0:55	tvoi11	7	ПОСЁЛОК	VILLAGE
+0:55	tvoi11	4	ЖДЁТ	WAITS
+0:55	tvoi11	6	СПАТЬ!	SLEEP!
+0:59	p11	17	* Банк уведомлён:	* Bank notified
+0:59	p11	17	под участками 1–3	Plots 1–3 sit on
+0:59	p11	19	полигон химического	a test site for
+0:59	p11	15	оружия. Строить	chemical weapons.
+0:59	p11	15	дома запрещено.	No homes allowed.
+0:59	p11	6	МАРКЕР	MARKER
+0:59	p11	14	красный · 1 мм	red · 1 mm
+0:59	p11	7	оружия.	weapons.
+0:59	p11	7	Строить	No homes
+1:04	poligon11	26	ПОЛИГОН ХИМИЧЕСКОГО ОРУЖИЯ	CHEMICAL WEAPONS TEST SITE
+1:04	poligon11	3	ХИМ	CHEM
+1:04	poligon11	6	ОПАСНО	DANGER
+1:04	poligon11	10	ХИМИЧЕСКОЕ	CHEMICAL
+1:04	poligon11	6	ОРУЖИЕ	WEAPONS
+1:06	shef11	19	СОВЕРШЕННО СЕКРЕТНО	TOP SECRET
+1:06	shef11	7	ПОЛИГОН	TEST SITE
+1:06	shef11	18	ХИМИЧЕСКОГО ОРУЖИЯ	CHEMICAL WEAPONS
+1:06	shef11	24	С документом ознакомлен:	Read and acknowledged
+1:06	shef11	9	Всё знаю.	I knew.
+1:06	shef11	3	Шеф	Boss
+1:06	shef11	9	ЗАЯВЛЕНИЕ	RETIREMENT
+1:06	shef11	9	НА ПЕНСИЮ	REQUEST
+1:06	shef11	18	УНИЧТОЖИТЕЛЬ БУМАГ	PAPER SHREDDER
+1:06	shef11	28	за два года до твоей подписи	Two years before you signed
+1:06	shef11	20	Прошу отпустить меня	I’d like to retire
+1:06	shef11	21	на заслуженный отдых,	and spend my time
+1:06	shef11	22	к внукам и на рыбалку.	fishing with grandkids.
+1:06	shef11	15	участки 1, 2, 3	Plots 1, 2, 3
+1:06	shef11	7	КАБИНЕТ	OFFICE
+1:06	shef11	4	ШЕФА	BOSS
+1:06	shef11	5	КЛУБА	CLUB
+1:15	goly11	5	СЦЕНА	STAGE
+1:15	goly11	7	ТАНЦПОЛ	DANCING
+1:15	goly11	3	БАР	BAR
+1:15	goly11	3	ВИП	VIP
+1:15	goly11	11	ЗДЕСЬ БУДЕТ	COMING HERE
+1:15	goly11	15	НОВЫЙ КЛУБ МИШИ	MISHA’S NEW CLUB
+1:15	goly11	14	СКОРО ОТКРЫТИЕ	OPENING SOON
+1:15	goly11	8	ВЛАДЕЛЕЦ	OWNER
+1:18	p17	4	км/ч	km/h
+1:18	salon11	6	ВАДИМУ	TO VADIM
+1:18	salon11	5	ДОЖДЬ	RAIN
+1:18	salon11	9	-й звонок	th call
+1:18	ulitsa11	6	АПТЕКА	PHARMACY
+1:18	ulitsa11	5	КНИГИ	BOOKS
+1:18	ulitsa11	5	ЦВЕТЫ	FLOWERS
+1:18	ulitsa11	4	КОФЕ	COFFEE
+1:18	ulitsa11	8	ПРОДУКТЫ	GROCERIES
+1:18	ulitsa11	4	БАНК	BANK
+1:18	ulitsa11	7	ПЕКАРНЯ	BAKERY
+1:18	ulitsa11	6	ОПТИКА	OPTICIAN
+1:18	ulitsa11	4	НОЧЬ	NIGHT
+1:23	doska11	9	Миша Вуду	Misha Vudu
+1:23	doska11	2	ТЫ	YOU
+1:23	doska11	15	кредитный отдел	loan department
+1:23	doska11	6	МОСКВА	MOSCOW
+1:23	doska11	5	клуб?	club?
+1:23	doska11	11	Звонки Мише	Called Misha
+1:23	doska11	6	7 раз!	7×!
+1:23	doska11	6	ЗАОДНО	TEAM?
+1:23	doska11	9	МИША ВУДУ	MISHA VUDU
+1:23	doska11	4	КЛУБ	CLUB
+1:23	doska11	7	деньги?	money?
+1:23	doska11	7	в доле?	in on it?
+1:37	p21	27	НАЧАЛЬНИК КРЕДИТНОГО ОТДЕЛА	HEAD OF LOAN DEPARTMENT
+1:37	p21	10	«Духless».	Soulless.
+1:37	p21	4	МАКС	MAX
+1:37	p21	7	АНДРЕЕВ	ANDREEV
+1:37	p21	7	ДУХLESS	SOULLESS
+1:37	p21	3	ДУХ	SOUL
+1:37	p21	21	ПРОДОЛЖЕНИЕ В ЧАСТИ 2	CONTINUED IN PART 2
+1:37	p21	15	фильм 2012 года	A 2012 film
