@@ -4,7 +4,7 @@
 import os, sys, time
 
 if len(sys.argv) > 3 and sys.argv[3].startswith("mir:"):  # быстрые пролёты над участками: проходов больше, чтобы смаз не шёл полосами
-    os.environ["NMAX"] = "14"
+    os.environ["NMAX"] = str(max(14, int(os.environ.get("NMAX", 14))))
 import schet as S
 from schet import cv2
 
