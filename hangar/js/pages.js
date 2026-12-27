@@ -127,7 +127,7 @@ X.stage = function (box, o) {
   function layers() { if (!api || !window.SYS || !api.sys) return; var have = {}; api.sys.R.forEach(function (r) { have[SYS.PID[r.pid][1]] = 1; }); lay.innerHTML = SYS.LIST.filter(function (q) { return q[2].some(function (n) { return api.sys.R.some(function (r) { return r.pid === n; }); }); }).map(function (q) { return '<button type="button" data-s="' + q[0] + '" aria-pressed="false" style="--c:#' + ('00000' + SYS.COL[q[0]].toString(16)).slice(-6) + '"><i></i>' + q[1] + '</button>'; }).join(''); rows(); if (mode !== 'paint') api.refit(); }
   function onact(k, v) { var b = $('[data-a="' + k + '"]', acts); if (b) b.setAttribute('aria-pressed', v > .5 ? 'true' : 'false'); }
   bar.appendChild(sl);
-  var seg = X.seg(o.modes || MODES, 'paint', function (m) { R.classList.add('tch'); set(m); }, 'Как показать'); bar.appendChild(seg);
+  var seg = X.seg(o.modes || MODES, 'paint', function (m) { R.classList.add('stmanual'); set(m); }, 'Как показать'); bar.appendChild(seg);
   function dark() { var on = (mode === 'xray' || X.dark()) && R.getBoundingClientRect().bottom > 70 && !dead; document.documentElement.classList.toggle('dk', on); }
   function set(m) { if (!api || !api.mode) return; mode = m; R.dataset.m = m; if (iso) { iso = null; $$('button', lay).forEach(function (q) { q.setAttribute('aria-pressed', 'false'); }); api.iso(null); } if (prt || api.sel) { card(null); api.focus(null); } api.mode(m); R.classList.toggle('dark', m === 'xray' || X.dark()); sl.hidden = !(m === 'cut' || m === 'explode'); sl.value = 100; sl.style.setProperty('--v', '100%'); rows(); dark(); api.refit(); if (o.onmode) o.onmode(m); }
   sl.oninput = function () { sl.style.setProperty('--v', sl.value + '%'); if (api) api.amount(sl.value / 100); };

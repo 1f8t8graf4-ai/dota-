@@ -645,7 +645,7 @@ html[data-th=d] .kms #msg stop:first-child{stop-color:#2c3742}html[data-th=d] .k
 .st1.sthero .ttl p{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:0;font-size:clamp(15px,1.25vw,18px);color:var(--gr)}
 .st1.sthero .ttl p b{font-weight:600;color:var(--ac)}.st1.sthero.dark .ttl p b{color:#ff7d50}
 .st1.sthero .stg{z-index:2}.st1.sthero .stg::before,.st1.sthero .stg.v3-d::before,.st1.sthero .stg.v3-d[data-mode]::before{background:none}
-.st1.sthero:has(.v3-h) .ttl h1{opacity:.42}.st1.sthero.tch:not([data-m=paint]) .ttl h1,.st1.sthero:has(.v3-sel) .ttl h1{opacity:.12}
+.st1.sthero:has(.v3-h) .ttl h1{opacity:.42}.st1.sthero.stmanual:not([data-m=paint]) .ttl h1,.st1.sthero:has(.v3-sel) .ttl h1{opacity:.12}
 .st1.sthero::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 60% 30% at 50% 66%,rgba(255,255,255,.95),transparent 72%),linear-gradient(180deg,var(--b0) 0,#e4e7e4 34%,#f3f4f2 60%,#d9ddd9 84%,var(--b0) 100%)}
 .st1.sthero.dark::before{background:radial-gradient(ellipse 58% 26% at 50% 65%,rgba(128,160,184,.30),transparent 74%),linear-gradient(180deg,#07090c 0,#0b1015 30%,#19222a 61%,#0d1217 80%,#080b0f 100%)}
 .st1.sthero[data-m=xray]::before,.st1.sthero.dark[data-m=xray]::before{background:radial-gradient(ellipse 66% 54% at 50% 52%,#15273a,#070b11 78%)}
@@ -656,7 +656,7 @@ html[data-th=d] .kms #msg stop:first-child{stop-color:#2c3742}html[data-th=d] .k
 .st1.sthero .v3s.sel span,.st1.sthero .v3s.on span{opacity:1}.st1.sthero .v3l path.on{opacity:1}
 .st1.sthero .seg{box-shadow:inset 0 0 0 1px rgba(var(--ir),.07)}.st1.sthero.dark .seg{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
 .st1.sthero .tls{opacity:.5;transition:opacity .3s}.st1.sthero .tls:hover{opacity:1}
-.st1.sthero.full .ttl{top:18px;left:var(--g);right:auto;text-align:left;padding:0}.st1.sthero.full .ttl h1{font-size:44px}.st1.sthero.full .ttl p{justify-content:flex-start}
+.st1.sthero.full .ttl{top:18px;left:var(--g);right:var(--g);text-align:left;padding:0}.st1.sthero.full .ttl h1{font-size:44px}.st1.sthero.full .ttl p{justify-content:flex-start}
 @media(max-width:719px){
 .st1.sthero{padding-top:16px}.st1.sthero .ttl{position:relative;padding-inline:14px;top:0}.st1.sthero .ttl p{font-size:14.5px;gap:2px 10px}.st1.sthero .ttl h1{margin-top:6px}
 .st1.sthero:not(.full) .stg{margin-top:calc(var(--fs)*-.52)}.st1.sthero:not(.full){--sh:min(56svh,470px)}
@@ -699,8 +699,11 @@ html[data-th=d] .nms{background:linear-gradient(transparent,#05070a)}
 .fsl{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%}.flt .inp{flex:0 1 380px}
 .hubp .gp{gap:0;margin-top:0;border-left:1px solid var(--ln)}.hubp .cp{padding:clamp(14px,1.5vw,24px) clamp(14px,1.5vw,24px) clamp(18px,1.8vw,28px);border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);transition:background .4s}.hubp .cp:hover{background:rgba(var(--ir),.045)}.hubp .cp .sl{right:14px;top:14px}
 .hubp .rk{border-bottom:0}
-@media(max-width:719px){.flt .inp{flex:1 1 0;min-width:0}.fbt{padding:0 18px}.hubp .gp{grid-template-columns:1fr 1fr;border-left:0;margin-inline:calc(var(--g)*-1)}.hubp .cp:nth-child(even){border-right:0}.hubp .cp{padding:12px 12px 18px}.hubp .cp strong{font-size:18px}.hubp .cp small{font-size:12.5px}.hubp .cp .sl{right:8px;top:8px;padding:4px 8px;font-size:12.5px}.fsl .sel{flex:1 1 calc(50% - 5px)}}
+@media(max-width:719px){.flt .inp{flex:1 1 0;min-width:0}.fbt{padding:0 18px}.hubp .gp{grid-template-columns:repeat(2,minmax(0,1fr));border-left:0;margin-inline:calc(var(--g)*-1)}.hubp .cp:nth-child(even){border-right:0}.hubp .cp{padding:12px 12px 18px}.hubp .cp strong{font-size:18px}.hubp .cp small{font-size:12.5px}.hubp .cp .sl{right:8px;top:8px;padding:4px 8px;font-size:12.5px}.fsl .sel{flex:1 1 calc(50% - 5px)}}
 .st1 .ttl h1,.eng .ttl h1{overflow-wrap:anywhere}
 @media(max-width:719px){.hubp .alb{margin-left:var(--g)}}
 @media(min-width:900px){.bn .b4{grid-column:span 4}.bn .b4 .wd{max-width:none}}
 @media(max-width:719px){.bn .b5{min-height:330px}.bn .b5 img{bottom:4%}}
+.eng .ttl p{text-shadow:0 0 10px rgba(4,6,8,.9),0 0 2px rgba(4,6,8,.9)}
+@media(max-width:719px){.c3 .ch b,.c3 .ch strong,.c3 .ch button{font-size:12.5px;letter-spacing:-.02em;white-space:normal;overflow-wrap:anywhere;min-width:0}}
+@media(hover:none){.v3s,.v3s i{pointer-events:none!important}}
