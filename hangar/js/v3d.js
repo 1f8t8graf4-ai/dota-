@@ -163,7 +163,7 @@ function decide(){ var b=null,w=0; ALL.forEach(function(q){if(q.zz||!q.px)return
 /* mount(el,{bin,tex | make, spots:[{k,part,reg,at,t}], onpick, name(hit), onpart(hit), meta}) */
 /* сколько точек рисовать. Пока крутишь — сколько тянет видеокарта, остановился — дорисовываем кадр в полную чёткость, на обычном экране даже с запасом */
 var QR=0;
-function pxr(w,h){ var d=window.devicePixelRatio||1,m=window.VQ?VQ.v:'auto',a=Math.max(1,w*h),p; if(LOW){p=Math.min(m==='mid'?1.5:m==='ultra'?3:2,d);return QR?(m==='mid'?p:Math.min(2.6,d)):p*(m==='ultra'?1:QF);} p=Math.min(d,2.5); if(m==='mid')return Math.min(p,Math.max(.75,Math.sqrt(2.2e6/a)))*(QR?1:QF); if(QR)return Math.max(p,Math.min(2.5,Math.sqrt((m==='ultra'?14e6:9e6)/a))); return m==='ultra'?p:p*(m==='high'?Math.max(.8,QF):QF); }
+function pxr(w,h){ var d=window.devicePixelRatio||1,m=window.VQ?VQ.v:'auto',a=Math.max(1,w*h),p; if(LOW){p=Math.min(m==='mid'?1.5:m==='ultra'?3:2,d);return QR?(m==='mid'||m==='ultra'?p:Math.min(2.6,d)):p*(m==='ultra'?1:QF);} p=Math.min(d,2.5); if(m==='mid')return Math.min(p,Math.max(.75,Math.sqrt(2.2e6/a)))*(QR?1:QF); if(QR)return Math.max(p,Math.min(2.5,Math.sqrt((m==='ultra'?14e6:9e6)/a))); return m==='ultra'?p:p*(m==='high'?Math.max(.8,QF):QF); }
 function mount(el,o){
   var r,cv,alive=true,sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,.05,2000),mc=new T.PerspectiveCamera(24,1,.05,2000),root=new T.Group(),
     st={az:o.az==null?.62:o.az,el:o.el==null?.24:o.el,d:1,td:1,taz:null,tel:null,cx:0,cy:0,cz:0,tx:0,ty:0,tz:0,va:0,ve:0,sx:0,sy:0,ux:0,uy:0},auto=o.auto!==false,az0=st.az,tt=0,need=true,W=0,H=0,M=null,U=unif(1),geo=null,mesh=null,base=1,spots=[],last=0,drag=null,pins,svg,tag,inner=null,
