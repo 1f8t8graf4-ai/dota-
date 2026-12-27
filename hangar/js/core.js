@@ -35,6 +35,13 @@ X.seg = function (L, cur, cb, label) {
   return s;
 };
 
+/* графика: одна настройка на весь сайт */
+var VQ = W.VQ = { v: 'auto', L: [], N: [['auto', 'Авто'], ['mid', 'Средние'], ['high', 'Высокие'], ['ultra', 'Ультра']], T: { auto: 'Чётко, пока видеокарта успевает. Крутишь: может стать мягче, остановился: снова резко.', mid: 'Для слабого компьютера и старого телефона.', high: 'Чётко почти всегда, даже на ходу.', ultra: 'Полное разрешение экрана, до 4К. Нужна сильная видеокарта.' } };
+try { var vq0 = localStorage.getItem('vk_gq'); if (VQ.T[vq0]) VQ.v = vq0; } catch (e) {}
+VQ.set = function (v) { VQ.v = v; try { localStorage.setItem('vk_gq', v); } catch (e) {} VQ.L.slice().forEach(function (f) { f(v); }); };
+VQ.on = function (f) { VQ.L.push(f); return function () { var i = VQ.L.indexOf(f); if (i >= 0) VQ.L.splice(i, 1); }; };
+VQ.box = function () { var d = X.el('<div class="vq"><h4>Графика</h4><p></p></div>'), p = $('p', d), s = X.seg(VQ.N, VQ.v, function (v) { VQ.set(v); p.textContent = VQ.T[v]; }, 'Качество картинки'); s.classList.add('sm'); d.insertBefore(s, p); p.textContent = VQ.T[VQ.v]; return d; };
+
 /* появление блоков */
 var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (a) { a.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' }) : null;
 /* левый край содержимого в пикселях */
