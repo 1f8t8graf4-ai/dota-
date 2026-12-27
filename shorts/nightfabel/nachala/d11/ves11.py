@@ -160,6 +160,7 @@ class Tyazh(Chel):
                         P.append(j[:3] * (1 - u) + j[3:] * u), Q.append(0.0105 * R.h)
                 P, Q = np.array(P), np.array(Q)
                 H = np.maximum(P[:, 2] - Q - z, 0) / s.k  # зазор под рукой, м
+                nad = np.clip((P[:, 2] + Q - z) / np.maximum(Q, 1e-4), 0, 1)  # рука, ушедшая под крышку стола, на крышке тени не оставляет
                 for M_, l_, mx in ((M1, np.array([0, 0, 1.0]), 0.030), (M2, L, 0.16)):
                     T = P - l_ * ((P[:, 2] - z) / l_[2])[:, None]
                     a_, d_ = proj(w_, T)
@@ -167,7 +168,7 @@ class Tyazh(Chel):
                     n0 = len(X_)
                     seg = [(i0, i0 + 1) for i0 in range(n0 - 1)] + [(n0 + 3 * j + e, n0 + 3 * j + e + 1) for j in range(len(R.Js)) for e in (0, 1)]
                     for i0, i1 in seg:
-                        f = 1 - min(H[i0], H[i1]) / mx
+                        f = (1 - min(H[i0], H[i1]) / mx) * max(nad[i0], nad[i1])
                         if f <= 0:
                             continue
                         p0, p1 = a_[i0] * k, a_[i1] * k
