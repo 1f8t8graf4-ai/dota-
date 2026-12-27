@@ -286,7 +286,7 @@ function mount(el,o){
   function noctx(e){if(OWN!==api)return;if(free)e.preventDefault();}
   if(o.grab)cv.addEventListener('touchstart',tch,{passive:false}); cv.addEventListener('wheel',wh,{passive:false});cv.addEventListener('contextmenu',noctx);
   var ro=new ResizeObserver(function(){size();if(geo)fit();}); ro.observe(el); size();
-  var io=new IntersectionObserver(function(a){var q=a[a.length-1];st.vis=q.isIntersecting;api.px=q.isIntersecting?q.intersectionRect.width*q.intersectionRect.height:0;need=true;decide();},{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]}); io.observe(el); st.vis=true;
+  var io=new IntersectionObserver(function(a){var q=a[a.length-1];st.vis=q.isIntersecting;api.px=q.isIntersecting?q.intersectionRect.width*q.intersectionRect.height*(el.closest('.wv')?99:1):0;need=true;decide();},{threshold:[0,.05,.1,.2,.3,.4,.5,.6,.7,.8,.9,1]}); io.observe(el); st.vis=true;
   var v=V(),v2=V(),tg=V();
   function frame(t){ if(!alive)return; requestAnimationFrame(frame); if(!geo||!st.vis||api.zz||OWN!==api||document.hidden){last=t;return;} var dt=Math.min(.05,(t-last)/1000||.016);last=t; if(hq&&!drag&&!o.grab&&t-hqt>55){hqt=t;var q=hq;hq=null;hover(at(q[0],q[1]));} step(dt,t/1000); }
   var vb={x:0,y:0};

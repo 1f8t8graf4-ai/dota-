@@ -32,7 +32,11 @@ def val(goal,a,p,big):
             elif k=='bm': s=3.0 if 220<=m<=600 else 2.8 if 600<m<1300 else (1.6 if p.get('r',1)<5 else .45) if 90<=m<220 else 1.2 if m>=1300 else .5
             elif k=='np': s=.4
             else: s=0
-        if k in('agt','gbt') and a.get('see'): s+=min(1.2,a['see']/10)+(.9 if (a.get('sur') or 0)>=60 else 0)
+        # ракеты, которые летят сами: дальше захват и быстрее полёт лучше, медленную крылатую зенитка собьёт
+        if k in('agi','agt'): V=a.get('V') or 1; s=8+min(2,(a.get('see') or 6)/10)+min(1,V/2.2)+(.5 if k=='agi' else 0)-(2.5 if V<1 else 0)-(3 if (a.get('e') or 0)<5 else 0)
+        if k=='gbt' and a.get('see'): s+=min(1.2,a['see']/10)
+        # есть ракета, которая летит сама: бомбу на лазер новичку дают на добивание
+        if k=='gbl' and any(A[i]['k']=='agi' for i,_ in p['w']): s=min(s,5)
         return s*w
     if goal=='aaa' and k=='arm': return (7+min(4,HEARS(a)*.9))*w
     if goal=='aaa': return {'agi':8,'agt':7,'gbs':4,'gbt':5,'agl':(5 if tgp else 1) if (a.get('C') or 0)>=100 else .4,'gbl':3 if tgp else .5}.get(k,0)*w

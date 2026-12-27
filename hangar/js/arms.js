@@ -75,6 +75,15 @@ X.route('w', function (id, m) {
   if (U.length) m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><h2 class="rv">Кто её носит</h2><div class="gp">' + U.slice(0, 12).map(X.cp).join('') + '</div></div></section>'));
   return { t: a.n, off: function () { st.off(); if (ey) ey(); if (zf) zf.off(); } };
 });
+/* рассмотреть любое оружие, не уходя со страницы */
+X.look3 = function (i, o) {
+  o = o || {}; var a = K.A[i], g = AGOF(a.k), F = AFOF(a), back = document.activeElement, bx = X.el('<div class="wv" role="dialog" aria-modal="true" aria-label="' + esc(a.n) + '"><button type="button" class="ic wx" aria-label="Закрыть">' + X.I.x + '</button><div class="wi" data-t><p>' + (F ? F[4] : g[4]) + '</p><dl class="kv">' + [['Весит', nf(a.m, 0) + ' кг'], ['Взрывчатка', a.e ? nf(a.e, 1) + ' кг' : ''], ['Длина', a.L ? nf(a.L, 1) + ' м' : ''], ['Как бьёт', K.short(a)]].filter(function (q) { return q[1]; }).map(function (q) { return '<dt>' + q[0] + '</dt><dd>' + q[1] + '</dd>'; }).join('') + '</dl><p class="cta">' + (o.hang ? '<button type="button" class="btn a sml">Повесить</button>' : '') + '<a class="btn o sml" href="#w/' + i + '">Вся история</a></p></div></div>');
+  document.body.appendChild(bx); document.documentElement.classList.add('lock');
+  var st = X.stage(bx, { title: esc(K.nb(a.n)), alt: a.n, sub: [g[2], F && F[2]].filter(Boolean).join(', '), part: function (k, s) { return [s.t, '<p>' + (s.d || '') + '</p>', '']; }, modes: [['paint', 'Краска'], ['ink', 'Чертёж'], ['cut', 'Вырез'], ['xray', 'Рентген'], ['explode', 'По частям']], make: function (el, q) { return X.three().then(function () { if (!el.isConnected) return null; return V3D.mount(el, { make: ORD.make(a), onpick: q.onpick, top: q.top, bot: q.bot, side: innerWidth < 720 ? X.edge() : X.edge() + 20, az: 1.05, el: .22, pad: innerWidth < 1100 && innerWidth > 719 ? 1.75 : 1.4 }); }); }, start: 'cut' });
+  function shut() { removeEventListener('keydown', key, true); removeEventListener('hashchange', shut); st.off(); bx.remove(); document.documentElement.classList.remove('lock'); if (o.off) o.off(); if (back && back.focus) back.focus({ preventScroll: true }); }
+  function key(e) { if (e.key === 'Escape') { e.stopPropagation(); shut(); } } addEventListener('keydown', key, true); addEventListener('hashchange', shut);
+  bx.onclick = function (e) { if (e.target.closest('.wx')) shut(); else if (e.target.closest('.wi .btn.a')) { shut(); o.hang(); } }; $('.wx', bx).focus({ preventScroll: true });
+};
 /* таблица сравнения с полосками */
 function cmp(L) {
   var k = L[0].a.k, R = [];
