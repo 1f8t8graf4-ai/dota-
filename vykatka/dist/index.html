@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Су-25 «Грач» · Выкатка</title>
+<meta name="description" content="Покрути Су-25 в 3D, загляни под обшивку и собери подвеску для боя в War Thunder.">
+<meta name="theme-color" content="#f6f7f5">
+<link rel="icon" href="assets/mark.svg">
+<link rel="preload" href="assets/su25.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="top">
+<a class="brand" href="#su-25" aria-label="Выкатка, к модели"><img src="assets/mark.svg" width="48" height="43" alt="">Выкатка</a>
+<nav id="menu"><a href="#su-25" class="current">Техника</a><a href="#weapons">Оружие</a><a href="#lessons">Уроки</a><a href="#glossary">Словарь</a><a href="#keys">Кнопки</a></nav>
+<div class="headtools"><button id="search" aria-label="Поиск" data-icon="search"><span>Поиск</span><kbd>/</kbd></button><button id="menuBtn" aria-label="Меню" data-icon="menu" aria-expanded="false"></button></div>
+</header>
+<main>
+<section class="stage" id="su-25" data-mode="0" aria-label="Интерактивная модель Су-25">
+  <div class="scene">
+   <img id="fallback" src="assets/su25.webp" alt="Модель Су-25 в пятнистом камуфляже с красным номером 25, ракетами и выпущенными шасси" fetchpriority="high">
+   <canvas id="flight" aria-label="Трёхмерная модель. Потяни для вращения, нажми на деталь для описания."></canvas>
+   <div class="notes"></div>
+  </div>
+  <div class="identity"><h1>Су-25 <em>Грач</em></h1>
+   <div class="subtitle">Штурмовик <i></i> СССР <i></i> <span id="rank">VI</span> ранг <i></i> <button data-term="БР" id="br">БР 10,3</button></div>
+  </div>
+  <button aria-label="Механизмы" id="mechBtn" data-icon="sliders" class="pill" aria-expanded="false"><span>Механизмы</span></button>
+  <aside class="fly" id="mechanisms" hidden></aside>
+  <div class="camera">
+    <button data-icon="expand" id="full" aria-label="На весь экран"></button>
+    <div><button data-icon="plus" id="plus" aria-label="Приблизить"></button><button data-icon="minus" id="minus" aria-label="Отдалить"></button></div>
+    <button data-icon="reset" id="home" aria-label="Исходный ракурс"></button>
+    <button data-icon="tag" id="labels" aria-label="Подписи" aria-pressed="true"></button>
+  </div>
+  <aside id="part" class="fly" hidden></aside>
+  <div class="controls">
+   <div id="extra" hidden></div>
+   <div class="modes" role="group" aria-label="Вид модели">
+    <button data-icon="paint" aria-pressed="true">Краска</button><button data-icon="draft">Чертёж</button><button data-icon="cut">Вырез</button><button data-icon="xray">Рентген</button><button data-icon="parts">По частям</button>
+   </div>
+  </div>
+  <button class="hint" title="Как управлять" id="how" data-icon="orbit">Как управлять</button>
+  <button class="hint" title="Вид снизу" id="under" data-icon="under">Вид снизу</button>
+</section>
+<nav class="subnav"><a href="#about">О самолёте</a><a href="#weapons">Подвесы</a><a href="#sensors">Приборы</a><a href="#threats">Угрозы</a><a href="#family">Модификации</a></nav>
+<div class="editorial">
+ <section id="about" class="spread">
+  <div>
+   <div class="rubric">Су-25 в War Thunder</div>
+   <h2>Зачем брать «Грача»</h2>
+   <p class="lead">Бери его, когда своей команде на земле нужна помощь с воздуха. Под крыльями десять мест, а встроенная пушка всегда остаётся с тобой.</p>
+   <p>У «Грача» два двигателя, по одному с каждой стороны. Посмотри в <button class="text" data-mode-jump="3">рентгене</button>, как далеко они друг от друга. Если один задело, у тебя ещё есть шанс вернуться на аэродром.</p>
+   <p>Первый Т-8 поднял в воздух Владимир Ильюшин, сын создателя другого штурмовика, Ил-2.</p>
+  </div>
+  <dl id="specs"></dl>
+ </section>
+ <div class="versus">
+  <div><h3>Что помогает</h3><p id="pro"></p><p>Две Р-60М помещаются на крайних точках даже с восемью бомбами под крыльями.</p></div>
+  <div><h3>Где осторожнее</h3><p>До звука не разгонишься. Быстрый истребитель догонит на прямой, особенно с полной подвеской.</p><p>У Х-29Л всего два места. Чтобы она долетела до цели, придётся удерживать на ней <button data-term="Лазер">лазер</button>.</p></div>
+ </div>
+ <section id="weapons">
+  <div class="rubric">Подвесы</div><h2>Кого бьём?</h2>
+  <div id="presets" class="tabs"></div>
+  <div id="loadPanel">
+    <div class="rec"><div class="rubric" id="recLabel"></div><p id="why"></p><div id="weight" aria-live="polite"></div></div>
+    <div class="stations"><p>Выбери место под крылом</p><div id="slots"></div><div class="legend"><span>Левое крыло</span><span>Правое крыло</span></div></div>
+  </div>
+  <div id="configure"></div>
+  <div class="actions"><button data-show-load class="primary">Посмотреть на самолёте</button><button class="secondary" data-practice-load>Попробовать</button><button class="text" data-go="arsenal">Все подвесы</button></div>
+ </section>
+ <section class="spread" id="sensors">
+  <div><div class="rubric">Приборы</div><h2>Кто тебя видит?</h2><p class="lead">Сам «Грач» не ищет истребители радаром. Зато он слышит чужие радары.</p><p>На этом Су-25 стоит <button data-term="СПО">СПО</button> «Берёза» СПО-15ЛМ. Смотри, с какой стороны приходит сигнал. Если сзади летит тепловая ракета, предупреждения может не быть.</p><p><button data-term="CCIP">Вычислитель</button> покажет, куда попадут бомбы, ракеты без наведения и снаряды пушки. Для управляемых ракет по земле здесь есть лазер.</p></div>
+  <div id="spo"><div class="dial"><i></i><svg viewBox="0 0 100 100"><path d="M50 12 Q54 13 54 38 L85 60V65L54 56 53 73 64 82V86L50 83 36 86V82L47 73 46 56 15 65V60L46 38Q46 13 50 12Z" fill="currentColor"/></svg></div><div class="tabs" id="signals"></div><p id="readout"></p><small>Учебная схема сигналов</small></div>
+ </section>
+ <section id="threats"><div class="rubric">Выживание в игре</div><h2>Что делать, если…</h2>
+  <details open><summary>На хвосте истребитель</summary><p>Не затягивай вираж с лёгким истребителем. Ищи своих, сбрось лишний груз клавишей <kbd>Back</kbd>, посмотри назад с <kbd>C</kbd>. Если противник проскочил, проверь, видит ли его Р-60М.</p></details>
+  <details><summary>За тобой тянется дымный след ракеты</summary><p>Если она идёт на тепло, убери газ <kbd>S</kbd>, брось <button data-term="Ловушки">ловушки</button> кнопкой <kbd>Мышь 4</kbd> и отверни. Не жди, пока запищит СПО. Ракете с тепловой головкой чужой радар не нужен.</p></details>
+  <details><summary>Зенитка взяла тебя на сопровождение</summary><p>Прерви заход. Посмотри на направление сигнала и спрячься за рельеф, если хватает высоты. Фольга может помешать радару, но не поможет против игрока, который целится через оптику.</p></details>
+ </section>
+ <section id="family"><div class="rubric">ОКБ Сухого</div><h2>Другие «Грачи»</h2><p>На страницах вики можно сравнить варианты с базовым Су-25.</p><div id="familyList"></div></section>
+ <footer><strong>Выкатка</strong><p>Независимый фанатский проект. Данные игры © Gaijin Games. Модель создана для этого сайта. Цвета, номер борта и размещение внутренних узлов условные.</p><div class="actions"><button class="text" data-go="sources">Данные и источники</button><a href="#su-25">К модели</a></div></footer>
+</div>
+</main>
+<dialog id="modal"><div class="modalBody"><button id="dismiss" data-icon="close" aria-label="Закрыть"></button><div id="inside"></div></div></dialog>
+<script src="data/rating.js"></script><script src="data/flight.js"></script><script src="data/guide.js"></script>
+<script src="assets/three.min.js"></script><script src="model/parts.js"></script><script src="model/finish.js"></script><script src="model/aircraft.js"></script><script src="model/stores.js"></script><script src="model/cpu.js"></script><script src="model/studio.js"></script><script src="model/viewer.js"></script><script src="icons.js"></script><script src="app.js"></script>
+</body></html>
