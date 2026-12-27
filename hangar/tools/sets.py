@@ -47,6 +47,12 @@ def val(goal,a,p,big):
         if k=='ir': return (7*q*(1.3 if (a.get('front') or 0)>1500 else 1)+(a.get('front') or 0)/8000+(.6 if a.get('gw') else 0)+(a.get('rear') or 0)/40000)*w
         return 0
     if goal=='base': return (a.get('bd') or 0)*6 if k in('bm','np') else 0
+def cmass(b):
+    # сам блок или балка тоже весят: УБ-32 пустой 109 кг, ракеты в нём ещё 160
+    if not b or not b.lower().startswith('containers/'): return 0
+    d=rd(f'wp/{b.lower().replace("/","__")}.json') or {}; m=d.get('blk'); m=m[0] if isinstance(m,list) else m
+    v=d.get('mass'); v=v[0] if isinstance(v,list) else v
+    return (v or 0)+cmass(base(m) if m else None)
 def options(slot,p,idx):
     O=[]
     for q in wl(slot.get('WeaponPreset')):
@@ -59,7 +65,7 @@ def options(slot,p,idx):
             if i is None: 
                 if r['k']=='gun': pod='gun'
                 continue
-            mul=r.get('mul',1); got[i]+=n*mul; mass+=(A[i].get('m') or 0)*n*mul
+            mul=r.get('mul',1); got[i]+=n*mul; mass+=(A[i].get('m') or 0)*n*mul+cmass(b)
         if q.get('hasTargetingPod') or re.search(r'mercur|litening|damocles|atlis|sniper|pave|lantirn|tgp|kopio|hod|pod_opt|tialp|rubis|wmd|k_ji|targeting',(q.get('name') or '').lower()): pod='tgp'
         if not got and not pod: continue
         O.append(dict(name=q.get('name'),got=got,pod=pod,mass=mass,ban=[(b.get('slot'),b.get('preset')) for b in wl(q.get('BannedWeaponPreset'))],dep=[(b.get('slot'),b.get('preset')) for b in wl(q.get('DependentWeaponPreset'))],slot=slot.get('index'),mod=q.get('reqModification')))
