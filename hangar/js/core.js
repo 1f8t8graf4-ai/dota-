@@ -94,7 +94,7 @@ addEventListener('scroll', function () { shut(); $('#top').classList.toggle('s',
 /* адреса */
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
-var NV = { planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'arms', vint: 'planes', learn: 'learn', when: 'learn', l: 'learn', dict: 'dict', keys: 'keys' };
+var NV = { r: 'planes', s: 'planes', planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'arms', vint: 'planes', learn: 'learn', when: 'learn', l: 'learn', dict: 'dict', keys: 'keys' };
 function go() {
   var h = decodeURIComponent(location.hash.slice(1)) || 'home', i = h.indexOf('/'), k = i < 0 ? h : h.slice(0, i), a = i < 0 ? '' : h.slice(i + 1), f = R[k];
   if (!f) { k = 'home'; a = ''; f = R.home; }
