@@ -66,7 +66,7 @@ def main():
     for i, a in enumerate(A):
         kind.setdefault(a['k'], []).append('img/w/%d.webp' % i)
     guns = ['img/w/' + f for f in sorted(os.listdir(S + 'img/w')) if f.startswith('g_')]
-    sheets('w', [f for k in kind for f in kind[k]] + guns, 4, 7, (480, 176), 88)
+    sheets('w', [f for k in kind for f in kind[k]] + guns, 4, 6, (720, 270), 84)
     skins = {}
     for i in ids:
         skins.setdefault(base[i], []).append('m/t/%s.webp' % i)

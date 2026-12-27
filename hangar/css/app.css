@@ -785,7 +785,7 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 .zmr{display:flex;align-items:center;gap:2px;color:var(--gr)}.zmr button{display:grid;place-items:center;min-width:36px;height:36px;border-radius:99px;font-weight:500;font-size:14.5px;color:inherit;transition:color .2s,opacity .25s}.zmr button:hover{color:var(--ink)}.zmr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}.zmr .sld{width:clamp(90px,12vw,170px)}.zmr .zf{padding:0 12px;opacity:0;pointer-events:none}.zmr.zmd .zf{opacity:1;pointer-events:auto}
 .dark .zmr,.eng .zmr{color:#93a4b1}.dark .zmr button:hover,.eng .zmr button:hover{color:#fff}
 .fps{position:fixed;z-index:60;left:12px;bottom:12px;padding:8px 12px;border-radius:12px;background:rgba(10,14,18,.86);color:#cfd9e0;font:500 13px/1.35 var(--f);font-variant-numeric:tabular-nums;pointer-events:none}.fps b{font-size:17px;color:#fff}
-.vq .ck{margin-top:12px;font-size:15px}
+.vq .ck{margin-top:12px;font-size:15px;display:flex;align-items:center;gap:10px}.vq .ck input{width:18px;height:18px;accent-color:var(--ac)}
 .whb{margin-top:14px;padding-top:12px;border-top:1px solid var(--ln);font-size:15px;color:var(--gr)}.whb p{margin:0}.whb p+p{margin-top:6px}.dark .whb,.v3-x~* .whb{border-color:rgba(255,255,255,.1)}
 
 /* рентген, разрез, по частям: подписи видно всегда, пока выбран вид, до них можно дойти мышью и нажать */
@@ -803,3 +803,40 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 /* панель кнопок тянется во всю ширину: пропускает мышь мимо самих кнопок, ползунок лежит выше неё */
 .st1 .tls{z-index:7}.st1 .bar{pointer-events:none}.st1 .bar>*{pointer-events:auto}
 @media(min-width:720px){.st1 .tls{padding:2px 6px;border-radius:99px;margin-left:8px;background:rgba(214,219,215,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}.st1.dark .tls{background:rgba(26,34,41,.66)}.st1 .tls:not(:has(.zmd)) .zf{display:none}}
+/* ==== пушка: выстрел по шагам ==== */
+.gss{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px}
+.gss li{position:relative;padding:22px 0 0;border-top:2px solid var(--l2);transition:border-color .3s}.gss i{display:block;font:600 15px/1 var(--h);color:var(--gr);font-style:normal;transition:color .3s}.gss strong{display:block;margin-top:10px;font:600 21px/1.2 var(--h);color:var(--ink)}.gss p{margin:8px 0 0;font-size:16.5px;line-height:1.42;color:var(--gr)}
+.gss li.on{border-color:var(--ac)}.gss li.on i{color:var(--ac)}
+.gsr{list-style:none;margin:0;padding:0;position:absolute;z-index:6;left:50%;transform:translateX(-50%);bottom:112px;display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .4s}.gsr.on{opacity:1}.gsr li{padding:7px 14px;border-radius:99px;font-size:14.5px;color:#8fa1ae;white-space:nowrap;transition:color .2s,background .2s}.gsr li.on{color:#fff;background:rgba(224,74,34,.9)}
+@media(max-width:900px){.gss{grid-template-columns:1fr 1fr;gap:26px 22px}}
+@media(max-width:719px){.gss strong{font-size:18px}.gss p{font-size:15px}.gsr{bottom:auto;top:calc(100% - 128px);gap:2px}.gsr li{padding:5px 9px;font-size:12px}}
+/* ==== «С оружием»: всё вооружение перед самолётом ==== */
+.vyt{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.vyn{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:99px;pointer-events:auto;cursor:pointer;color:#cfdae2;font-size:13.5px;line-height:1.3;white-space:nowrap;opacity:var(--o,1);transition:background .2s,color .2s,opacity .3s;will-change:transform}
+.vyn:not(.on),.vyh{text-shadow:0 0 4px rgba(6,10,14,.95),0 1px 3px rgba(6,10,14,.9)}.st1:not(.dark) .vyn:not(.on),.st1:not(.dark) .vyh{text-shadow:0 0 4px rgba(236,240,242,.95),0 0 2px rgba(236,240,242,.95)}.vyn b{font-weight:600}.vyn i{font-style:normal;color:#8c9dab}.vyn span{display:none;color:#b4c2cd;font-size:13px}
+.vyn.on,.vyn:focus-visible{background:rgba(16,22,28,.94);color:#fff;z-index:4;box-shadow:0 6px 24px rgba(0,0,0,.35)}.vyn.on span,.vyn:focus-visible span{display:inline}.vyn.on::before{content:'';order:0}
+.vyn.dim{opacity:0;pointer-events:none}
+.st1:not(.dark) .vyn{color:#24313a}.st1:not(.dark) .vyn i{color:#5d6d79}.st1:not(.dark) .vyn.on{color:#fff}.st1:not(.dark) .vyn.on i{color:#a9b8c4}
+.vyc{position:absolute;z-index:6;left:var(--g);right:var(--g);width:max-content;max-width:calc(100% - 2*var(--g));margin:0 auto;bottom:92px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:3px}.vyc::-webkit-scrollbar{display:none}
+.vyc button{flex:none;min-height:36px;padding:6px 14px;border-radius:99px;font-size:14.5px;color:#a9b8c4;transition:color .2s,background .2s}.vyc button:hover{color:#fff}.vyc button[aria-pressed=true]{color:#fff;background:rgba(255,255,255,.13)}
+.st1:not(.dark) .vyc button{color:#4b5b66}.st1:not(.dark) .vyc button[aria-pressed=true]{color:#141c22;background:rgba(20,30,38,.1)}
+.st1[data-m=arms] .v3p,.st1[data-m=arms] .v3l,.st1[data-m=arms] .v3t{display:none}.st1[data-m=arms] h1{opacity:.10;transition:opacity .5s}
+.vyp .vyk{color:var(--gr);font-size:15px;margin-bottom:8px}.vyp .more{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:719px){.vyn{font-size:12.5px;padding:5px 8px}.vyc{position:relative;left:auto;right:auto;width:auto;bottom:auto;max-width:100%;margin:6px 0 0;padding:3px var(--g);justify-content:flex-start}}
+.vyh{position:absolute;left:-12px;top:0;font:600 15px/1.2 var(--h);color:#ff8a5c;white-space:nowrap;pointer-events:none;transition:opacity .3s}.st1:not(.dark) .vyh{color:#c43d14}
+@media(min-width:720px){.st1[data-m=arms] .ttl{opacity:0;pointer-events:none}}.st1 .ttl{transition:opacity .5s}
+@media(max-width:719px){.st1:not(.full) .prt.vyp{max-height:58svh}.vyp .more{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:12px 20px 16px;background:linear-gradient(transparent,var(--c1) 14px)}}
+/* стопка: сколько висит, столько и видно */
+.pile{position:relative;display:grid;align-content:center;justify-items:center}.pile img{grid-area:1/1;transform:translate(calc((var(--k) - (var(--n) - 1)/2)*18%/var(--n)),calc((var(--k) - (var(--n) - 1)/2)*26%))!important;transition:transform .35s var(--ez)}a:hover>.pile img,button:hover>.pile img{transform:translate(calc((var(--k) - (var(--n) - 1)/2)*24%/var(--n)),calc((var(--k) - (var(--n) - 1)/2)*32%))!important}
+.wr .w{grid-template-columns:132px 1fr auto;padding:18px 0}.wr .w .pile{min-height:84px}.wr .w .pile img{width:116px;height:44px}.wr .w strong{font-size:18.5px;line-height:1.25}.wr .w .wn{display:block;font:500 15.5px/1.3 var(--h);color:var(--gr);margin-top:2px}
+.bp .adv .ins{font-size:18px;line-height:1.35;color:var(--ink);margin:0 0 8px}.bp .in .lk{display:flex;flex-wrap:wrap;gap:8px}
+.stl button .pile{grid-column:2;grid-row:1/4;width:112px;min-height:72px}.stl button .pile img{grid-column:1;grid-row:1;width:104px;max-width:none}.stl button em{font-size:18.5px;line-height:1.2}.stl button strong{color:var(--gr);font-size:15.5px}.stl button small{grid-column:1;margin:0}
+.stw .pile{width:170px;min-height:112px}.stw a{width:170px}.stw .pile img{width:156px;height:58px}.std h3{font-size:clamp(23px,2.2vw,31px);line-height:1.12}.snm{margin:6px 0 0;font:500 17px/1.3 var(--h);color:var(--gr)}
+.wv .wi .cta{align-items:center}
+@media(max-width:899px){.stl button .pile{grid-column:1;grid-row:auto;width:100%;min-height:64px}.stl button .pile img{width:100%;max-width:92px}.stl button em{font-size:15.5px}.stl button strong{display:block}.stw a,.stw .pile{width:130px}.stw .pile{min-height:84px}.stw .pile img{width:118px;height:44px}}
+@media(max-width:719px){.wr .w{grid-template-columns:96px 1fr auto;gap:14px}.wr .w .pile{min-height:70px}.wr .w .pile img{width:90px;height:36px}}
+/* как собрать в игре */
+.wr .w .wn i{font-style:normal;color:var(--gr);font-weight:400}.wr .w .wn i::before{content:' · '}
+.hgm{margin-top:14px;border-top:1px solid var(--ln);padding-top:12px}.hgm summary{cursor:pointer;font:600 16px/1.3 var(--h);color:var(--ink);list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}.hgm summary::-webkit-details-marker{display:none}.hgm summary::after{content:'';width:8px;height:8px;border:solid var(--gr);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-4px;transition:transform .3s var(--ez)}.hgm[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.hgm ol{margin:10px 0 0;padding:0 0 0 20px;display:grid;gap:10px;font-size:16px;line-height:1.4;color:var(--tx)}.hgm ul{list-style:none;margin:10px 0 0 -20px;padding:0;display:grid;gap:8px}.hgm ul li{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center}.hgm ul img,.hgm ul .ph{width:92px;height:36px;object-fit:contain}.hgm ul b{display:block;color:var(--ink);font-weight:600}
+@media(max-width:719px){.wv .wi{display:flex;flex-direction:column}.wv .wi .cta{order:-1;margin:0 0 14px}.wv .ttl{padding-top:30px}}

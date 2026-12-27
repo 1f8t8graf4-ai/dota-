@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (r || D).querySelector(s); }, $$ = X.$$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
-var main = $('#main'), V = '310';
+var main = $('#main'), V = '320';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
 X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
@@ -10,6 +10,8 @@ X.mem = function (k, v) { try { if (v === undefined) return JSON.parse(localStor
 X.el = function (h) { var t = D.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 X.I = { x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>', find: '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>' };
 X.wkey = function (i) { return String(i).replace(/^g:/, 'g_').replace(/[^A-Za-zА-Яа-яЁё0-9_-]/g, '_'); };
+/* сколько висит, столько и видно: копии картинки стопкой, не больше пяти */
+X.pile = function (i, q) { var a = window.K && K.A[i], n = Math.max(1, Math.min(5, a && a.k === 'rk' && (a.C || 100) < 200 ? Math.max(1, Math.min(4, Math.round(q / 16))) : q)), h = ''; for (var k = 0; k < n; k++) h += X.wimg(i).replace('<img ', '<img style="--k:' + k + '" '); return '<span class="pile" style="--n:' + n + '">' + h + '</span>'; };
 X.wimg = function (i) { return '<img src="img/w/' + encodeURIComponent(X.wkey(i)) + '.webp" alt="" loading="lazy" decoding="async">'; };
 X.pimg = function (p, big) { return big ? '<img src="img/b/' + p.id + '.webp" alt="" loading="lazy" decoding="async">' : '<img src="img/s/' + p.id + '.webp" srcset="img/s/' + p.id + '.webp 440w, img/b/' + p.id + '.webp 1280w" sizes="(min-width:1240px) 292px, (min-width:900px) 326px, (min-width:600px) 46vw, 92vw" alt="" loading="lazy" decoding="async">'; };
 
@@ -28,7 +30,7 @@ X.seg = function (L, cur, cb, label) {
       if (on) { var f = function () { if (!b.offsetWidth) return; th.style.width = b.offsetWidth + 'px'; th.style.transform = 'translateX(' + b.offsetLeft + 'px)'; if (q && s.scrollWidth > s.clientWidth) s.scrollTo({ left: b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }); }; f(); requestAnimationFrame(f); }
     }); s._v = v;
   }
-  s.onclick = function (e) { var b = e.target.closest('button'); if (!b || s._v === b.dataset.v) return; put(b.dataset.v, 1); cb(b.dataset.v); };
+  s.onclick = function (e) { var b = e.target.closest('button'); if (!b || s._v === b.dataset.v && !s.re) return; put(b.dataset.v, 1); cb(b.dataset.v); };
   s.set = function (v) { put(v, 1); }; put(cur);
   if (W.ResizeObserver) new ResizeObserver(function () { put(s._v); }).observe(s);
   if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { put(s._v); });
