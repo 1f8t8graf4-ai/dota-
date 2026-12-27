@@ -262,15 +262,19 @@ def pechat(t):
     return T_(PC[0] + 0.10 * z, PC[1] + 0.12 * z, Z1 + 0.012 + z) @ R_("z", 6 + zk + 1.4 * z) @ T_(0, -b, 0) @ R_("x", 11 * ot) @ T_(0, b, 0) @ S_(1 + 0.35 * sq, 1 + 0.35 * sq, 1 - sq)
 
 
-def bryzgi(X, t):
-    """От удара летят капли краски и пыль с листа."""
+LEGLI = HIT + 0.56  # все капли уже на листе и гнутся вместе с ним
+na_liste = lambda p: abs(p[0]) < PW * CM / 2 - 0.03 and abs(p[1]) < PH * CM / 2 - 0.03
+
+
+def bryzgi(X, t, vse=None):
+    """От удара летят капли краски и пыль с листа. vse — список, куда сложить упавшие капли вместо сцены."""
     n = t - HIT
-    if not 0 < n < 0.95:
+    if not 0 < n < 0.60:
         return
     q = rnd(31)
     a0, b0 = SW * CM * 0.5, SH * CM * 0.5
     M = T_(*PC, Z1) @ R_("z", 6)
-    for i in range(84):  # краска: из-под подошвы в стороны
+    for i in range(84 if t < LEGLI else 0):  # краска: из-под подошвы в стороны
         u = q.uniform(size=6)
         e = u[0] * 2 * (a0 + b0) * 2
         if e < 2 * a0: x, y, d = -a0 + e, -b0, (0, -1)
@@ -285,9 +289,12 @@ def bryzgi(X, t):
         m = min(n, te)
         p = M @ np.array([x + d[0] * v * m + (u[3] - 0.5) * 2.2 * m, y + d[1] * v * m + (u[4] - 0.5) * 2.2 * m, max(z, 0.0) + 0.004, 1])
         r = 0.008 + 0.030 * u[5] ** 3
-        if z > 0:
+        if vse is not None:
+            if na_liste(p):
+                vse.append((_kap(), T_(p[0], p[1], Z1 + 0.0045) @ S_(r * 1.5)))
+        elif z > 0:
             X.ball(KRAP, tuple(p[:3]), r)
-        elif t < CURL[0] + 0.02:  # упала — плоская точка на листе
+        elif na_liste(p):  # упала — плоская точка на листе
             X.add(_kap(), T_(p[0], p[1], Z1 + 0.0045) @ S_(r * 1.5))
     if n < 0.55:  # пыль
         for i in range(170):
@@ -305,6 +312,15 @@ def _kap():
         g.lathe([(1.0, 0.0), (0.9, 0.05), (0.0, 0.06)], KRAO, None, 12)
         _D["кап"] = g.done()
     return _D["кап"]
+
+
+def kapli():
+    """Капли на листе одной вещью: заворачиваются вместе с ним."""
+    if "капли" not in _D:
+        v = []
+        bryzgi(None, LEGLI - 1e-4, v)
+        _D["капли"] = skleit(v)
+    return _D["капли"]
 
 
 def pen(X, D, t, k):
@@ -344,7 +360,7 @@ def s1(t):
         w0 = max(0.0, wrote(t - 0.13))  # у самого пера чернила ещё мокрые
         if t < HIT and k - w0 > 0.003:
             ink.append(ribbon(P_, W_ * 1.0, k, INKW, Z1 + 0.0042, w0))
-    L = [D["page"], D["back"], D["near"], *ink] + ([D["print"]] if t >= HIT else [])
+    L = [D["page"], D["back"], D["near"], *ink] + ([D["print"]] if t >= HIT else []) + ([kapli()] if t >= LEGLI else [])
     if u < 0.999:
         for g in L:
             g = quake(g, t, 2.0)
