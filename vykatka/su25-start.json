@@ -1,0 +1,144 @@
+{
+  "plane": "su_25",
+  "mode": "gf_rb",
+  "tasks": [
+    {
+      "k": "tank",
+      "n": "Бить танки",
+      "sets": [
+        {
+          "tier": "max",
+          "n": "4 Х-25МЛ и 2 Р-60М",
+          "w": [
+            [1, 348, 1],
+            [3, 355, 1],
+            [4, 355, 1],
+            [8, 355, 1],
+            [9, 355, 1],
+            [11, 348, 1]
+          ],
+          "who": "По танкам, которые стоят на точке или стреляют с места.",
+          "when": "На карте несколько отметок, и ты видишь сами танки.",
+          "how": [
+            "В меню вооружения выбери Х-25МЛ. Р-60М оставь для самолётов.",
+            "Наведи метку на танк, включи лазер и нажми пуск.",
+            "После пуска удерживай метку на танке до попадания."
+          ],
+          "fear": "Резко отвернёшь — носовой лазер потеряет цель.",
+          "need": "Х-25 и Р-60М",
+          "swap": "Вместо Р-60М поставь Р-60. Без Х-25 бери комплект с С-25О.",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/su_25",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx",
+            "hangar/js/lessons.js"
+          ],
+          "ok": false
+        },
+        {
+          "tier": "mid",
+          "n": "4 С-25О",
+          "w": [
+            [2, 363, 1],
+            [3, 363, 1],
+            [9, 363, 1],
+            [10, 363, 1]
+          ],
+          "who": "По танкам на открытом месте, где хорошо виден корпус.",
+          "when": "На управляемые ракеты очков не хватает, а союзники уже нашли цели.",
+          "how": [
+            "Выбери С-25О и включи баллистический вычислитель для ракет.",
+            "Найди на экране отметку падения ракеты.",
+            "Совмести её с танком и нажми пуск. Захвата ждать не нужно."
+          ],
+          "fear": "Вычислитель показывает место падения. За движущимся танком ракета сама не повернёт.",
+          "need": "С-25",
+          "swap": "Если С-25 ещё закрыты, поставь два блока С-8КО.",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/su_25",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx"
+          ],
+          "ok": false
+        },
+        {
+          "tier": "min",
+          "n": "64 С-5КП без прокачки",
+          "w": [
+            [2, 186, 32],
+            [10, 186, 32]
+          ],
+          "who": "По лёгким танкам и БМП.",
+          "when": "Только купил Су-25, а союзники уже разведали лёгкую технику.",
+          "how": [
+            "Выбери С-5КП и включи вычислитель для ракет.",
+            "Проверь, что на прицеле появилась отметка падения.",
+            "Дай короткую очередь и проверь по камере попадания, что повредил."
+          ],
+          "fear": "Ракет много, но попадание в тяжёлую броню часто ничего не даёт.",
+          "need": null,
+          "swap": null,
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/su_25",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx"
+          ],
+          "ok": false
+        }
+      ]
+    },
+    {
+      "k": "aaa",
+      "n": "Снять зенитку",
+      "sets": [
+        {
+          "tier": "max",
+          "n": "2 Х-29Л",
+          "w": [
+            [5, 356, 1],
+            [7, 356, 1]
+          ],
+          "who": "По зенитке, которую видно с воздуха.",
+          "when": "Союзник отметил зенитку, и она ещё там.",
+          "how": [
+            "Выбери Х-29Л и найди зенитку через прицел.",
+            "Проверь, что лазерная метка на машине, и нажми пуск.",
+            "Следи за меткой до попадания. Подсветка нужна всё это время."
+          ],
+          "fear": "Пока ты подсвечиваешь цель, зенитка тоже может тебя сбить.",
+          "need": "Х-29Л",
+          "swap": "Если уже открыты Х-25, подойдёт комплект с Х-25МЛ.",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/su_25",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx",
+            "hangar/js/lessons.js"
+          ],
+          "ok": false
+        }
+      ]
+    }
+  ],
+  "no": [
+    {
+      "w": 240,
+      "why": "Напалм красиво горит, но танк может просто выехать из огня."
+    },
+    {
+      "w": 307,
+      "why": "Бомб много, но каждой нужен разрыв совсем рядом с танком."
+    }
+  ]
+}
