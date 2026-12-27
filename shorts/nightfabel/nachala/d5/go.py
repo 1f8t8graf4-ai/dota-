@@ -63,9 +63,9 @@ class In(Layer):
         s.a = a
 
 
-def bokeh(im, r, k):
+def bokeh(im, r, k, z=None):
     """Мягкий фокус: яркие точки расплываются кружками, а не пятнами."""
-    z = 2 if r * k > 3 else 1
+    z = z or (2 if r * k > 3 else 1)
     a = im[..., :3].astype("f4") / 255
     if z > 1:
         a = cv2.resize(a, (im.shape[1] // z, im.shape[0] // z), interpolation=cv2.INTER_AREA)
@@ -96,16 +96,22 @@ def paint(t, scene, k=1.0, n=9, open_=OPEN):
     for i, l in enumerate(r0):
         if isinstance(l, Far):
             m = max(5, min(n, 9))
-            B = r5.Sum(W_, H_)
+            pz = 2 if l.soft * k >= 2.5 else 1  # размытое всё равно сводится к половине точек: сразу и считаем вполовину, вчетверо быстрее
+            w2, h2 = W_ // pz, H_ // pz
+            B = r5.Sum(w2, h2)
+            fu = full if pz == 1 else np.full((h2, w2), 2, "u1")
             for i_ in range(m):
                 q = t + open_ / FPS * ((i_ * 0.6180339887 + 0.5) % 1.0)
                 jit = (tent(halton(i_ + 1, 2)) * 0.85, tent(halton(i_ + 1, 3)) * 0.85)
-                im, _ = one(scene(q)[i].r, W_, H_, jit, (halton(i_ + 1, 5) - 0.5, halton(i_ + 1, 7) - 0.5), MT, FL, f"far{i}", l.S, full, l.line, k)
+                im, _ = one(scene(q)[i].r, w2, h2, jit, (halton(i_ + 1, 5) - 0.5, halton(i_ + 1, 7) - 0.5), MT, FL, f"far{i}", l.S, fu, l.line, k / pz)
                 B.add(im)
             S_ = B.done()
             a, g = S_[..., :3], S_[..., 3:] / 255.0
             a = np.clip(a * (1 + 0.55 * g), 0, 255)
-            a = (bokeh(a, l.soft, k) if l.soft > 0.6 else a) * l.dim
+            a = (bokeh(a, l.soft, k / pz, 1 if pz > 1 else None) if l.soft > 0.6 else a) * l.dim
+            if pz > 1:
+                a, g = (cv2.resize(q_, (W_, H_), interpolation=cv2.INTER_LINEAR) for q_ in (a.astype("f4"), g.astype("f4")))
+                g = g.reshape(H_, W_, 1)
             a = np.dstack([np.clip(a, 0, 255), np.clip(g[..., 0] * 90, 0, 255)])
             if l.grade:
                 a = l.grade(a, k)
@@ -145,6 +151,9 @@ def paint(t, scene, k=1.0, n=9, open_=OPEN):
                 if keep is not None:
                     w_ = mk < 2
                     comp[w_] = keep[w_]
+                continue
+            if hasattr(l, "svoy"):  # слой, который кладёт себя в кадр сам: отражение в зеркале
+                l.svoy(comp, mk, W_, H_, jit, sj, MT, FL, k, full)
                 continue
             lut = np.zeros(len(MATS) + 1, "u1")
             lut[[z for z in l.pop if z <= len(MATS)]] = 1

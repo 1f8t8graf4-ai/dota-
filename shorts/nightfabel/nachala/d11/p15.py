@@ -80,6 +80,10 @@ def luch(t):
         for g_, al in ((0.10, 0.10), (0.04, 0.10)):
             c.drawPath(poly(P), pt(sh=lin(A[0], A[1], P[2][0], P[2][1], [C("ffe9b8", al * o * 1.8), C("ffdc9c", al * o * 0.35)]), blur=g_ * w_))
         c.restore()
+        if w.E[1] < YD - 0.1:  # пылинки — только в самом проёме, не поверх створки
+            f_ = rad_(ugol(t))
+            fx, fy = -DVW / 2 + DVW * cos(f_), YD + 0.03 + DVW * sin(f_)
+            c.clipPath(poly([F(fx, fy, 0), F(DVW / 2, YD, 0), F(DVW / 2, YD, Q.DVH), F(fx, fy, Q.DVH)]), True)
         q = rnd(3)
         for i in range(70):
             x, y, z = q.uniform(-0.45, 0.5), q.uniform(YD, CH[1] - 0.2), q.uniform(0.2, 2.2)
@@ -97,7 +101,7 @@ def s1(t):
     E = vlerp((0.10, -6.55, 1.45), (0.03, -3.35, 1.36), a)
     A = vlerp((0.02, YD, 1.18), (0.0, CH[1], 0.67), a)
     E = vlerp(E, (0.08, -2.78, 1.24), b)
-    E = np.asarray(E, "f8") + [0, 0.32 * (1 - a) * (t - T0), 0]
+    E = np.asarray(E, "f8") + [0, 0.95 * (1 - a) * (t - T0), 0]  # к двери идём с первого кадра
     v = (E, np.asarray(A), mix(33, 38, a), 0.8 * (1 - a))
     kino.look(vin=0.40, con=0.18, sat=1.08, bloom=0.20)
     f = luch(t)

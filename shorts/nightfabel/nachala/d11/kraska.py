@@ -169,6 +169,50 @@ def shadef(SH, sh, a0, a1, a2, rot):
 
 
 @NJ
+def tenmap(pos, nor, dep, mid, mk, FL, L, SH, sh, soft, raw):
+    """Доля света в каждой точке: кружок проб повёрнут узором 4 × 4, его потом сглаживает tenavg."""
+    H, W = mid.shape
+    for y in range(H):
+        for x in range(W):
+            raw[y, x] = -1.0
+            m = mid[y, x]
+            if mk[y, x] == 0 or m < 0:
+                continue
+            hard = FL[m, 0]
+            if not (hard == 2 or (soft and FL[m, 1] == 0 and hard < 2)):
+                continue
+            n0, n1, n2 = nor[y, x, 0], nor[y, x, 1], nor[y, x, 2]
+            raw[y, x] = 0.0
+            if n0 * L[0] + n1 * L[1] + n2 * L[2] > (-0.25 if hard == 2 else -0.30):
+                z = sh[4, 1] * (2.0 if hard == 2 else 1.6)
+                raw[y, x] = shadef(SH, sh, pos[y, x, 0] + n0 * z, pos[y, x, 1] + n1 * z, pos[y, x, 2] + n2 * z, ((x & 3) * 4 + (y & 3)) * 0.392699 + sh[3, 1] * 9.0)
+
+
+@NJ
+def tenavg(raw, dep, nor, x, y):
+    """Среднее по квадрату 4 × 4, не переходя через край вещи и через ребро."""
+    H, W = raw.shape
+    z = dep[y, x]
+    a, b = 0.0, 0.0
+    for j in range(-2, 2):
+        Y = y + j
+        if Y < 0 or Y >= H:
+            continue
+        for i in range(-2, 2):
+            X = x + i
+            if X < 0 or X >= W:
+                continue
+            r = raw[Y, X]
+            if r < 0 or abs(dep[Y, X] - z) > 0.03 * z:
+                continue
+            if nor[Y, X, 0] * nor[y, x, 0] + nor[Y, X, 1] * nor[y, x, 1] + nor[Y, X, 2] * nor[y, x, 2] < 0.85:
+                continue
+            a += r
+            b += 1.0
+    return a / b if b > 0 else max(0.0, raw[y, x])
+
+
+@NJ
 def aomap(pos, nor, dep, mid, mk, F, o, tmp):
     """Затемнение в складках, стыках и под вещами, вполовину мельче кадра."""
     H, W = mid.shape
@@ -247,7 +291,7 @@ def occl(pos, nor, mid, x, y, u):
 
 
 @NJ
-def shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh, TX, GT, gt, SK, sk, fog, lamp, hgt, out, EV, lg, LT, rm, GD, gd, tn, soot, sl, AO):
+def shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh, TX, GT, gt, SK, sk, fog, lamp, hgt, out, EV, lg, LT, rm, GD, gd, tn, soot, sl, AO, TEN):
     """Как в ../d7/r7, плюс мягкий свет: SOFT — насколько плавный переход, AO — тень у касаний."""
     soft = tn.shape[0] < 4 or tn[3] > 0
     glo = tn[4] if tn.shape[0] > 4 else 0.0
@@ -280,8 +324,7 @@ def shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, s
                 ao = AO[min(AO.shape[0] - 1, y >> 1), min(AO.shape[1] - 1, x >> 1)] if sfm else 0.0
                 sf = 0.0
                 if sfm and hard < 2 and ndl > -0.30:
-                    z = sh[4, 1] * 1.6
-                    sf = shadef(SH, sh, p0 + n0 * z, p1 + n1 * z, p2 + n2 * z, ((x & 3) * 4 + (y & 3)) * 0.392699 + sh[3, 1] * 9.0)
+                    sf = tenavg(TEN, dep, nor, x, y)
                     lit = 1.0 if sf * ndl > 0.10 else 0.0
                 elif lit > 0 and emi == 0:
                     a0, a1, a2 = p0 + n0 * sh[4, 1], p1 + n1 * sh[4, 1], p2 + n2 * sh[4, 1]
@@ -309,8 +352,7 @@ def shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, s
                         if hard == 2:
                             sf = 0.0
                             if ndl > -0.25:
-                                z = sh[4, 1] * 2.0
-                                sf = shadef(SH, sh, p0 + n0 * z, p1 + n1 * z, p2 + n2 * z, ((x & 3) * 4 + (y & 3)) * 0.392699 + sh[3, 1] * 9.0)
+                                sf = tenavg(TEN, dep, nor, x, y)
                             if not soft:
                                 ao = occl(pos, nor, mid, x, y, F / min(max(w, 0.02), 1e6))
                             df = ss(-0.22, 0.98, ndl) * sf
@@ -558,12 +600,13 @@ def shade(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh
     H, W = mid.shape
     k = (H, W)
     if k not in _AO:
-        _AO[k] = np.zeros((H // 2 + 1, W // 2 + 1), "f4"), np.zeros((H // 2 + 1, W // 2 + 1), "f4")
-    ao, tmp = _AO[k]
+        _AO[k] = np.zeros((H // 2 + 1, W // 2 + 1), "f4"), np.zeros((H // 2 + 1, W // 2 + 1), "f4"), np.zeros((H, W), "f4")
+    ao, tmp, ten = _AO[k]
     tn = np.asarray(tn, "f8")
     if len(tn) < 4 or tn[3] > 0:
         aomap(pos, nor, dep, mid, mk, F, ao, tmp)
-    shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh, TX, GT, gt, SK, sk, fog, lamp, hgt, out, EV, lg, LT, rm, GD, gd, tn, soot, sl, ao)
+    tenmap(pos, nor, dep, mid, mk, FL, L, SH, sh, bool(len(tn) < 4 or tn[3] > 0), ten)
+    shade_(pos, nor, dep, mid, oid, uv, lod, mk, bias, MT, FL, E, R, F, L, SH, sh, TX, GT, gt, SK, sk, fog, lamp, hgt, out, EV, lg, LT, rm, GD, gd, tn, soot, sl, ao, ten)
 
 
 def install(r5):

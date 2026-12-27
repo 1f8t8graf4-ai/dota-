@@ -120,7 +120,15 @@ def klimat(c):
     w, h = 24, 13
     c.drawRect(skia.Rect.MakeWH(w, h), pt(sh=lin(0, 0, w, h, ["141c44", "0a0e24"])))
     c.drawPath(rr(0.8, 0.8, 10.4, 11.4, 0.9), pt("22306c", 0.8)), c.drawPath(rr(12.0, 0.8, 11.2, 5.3, 0.9), pt("22306c", 0.8)), c.drawPath(rr(12.0, 6.9, 11.2, 5.3, 0.9), pt("22306c", 0.8))
-    c.drawPath(rr(2.2, 2.0, 7.6, 5.6, 0.5), pt(sh=lin(2, 2, 9, 8, ["ff8c5c", "b43c7c"]))), c.drawCircle(6.0, 4.8, 1.7, pt("ffffff", 0.85)), c.drawPath(poly([(5.5, 3.9), (5.5, 5.7), (7.0, 4.8)]), pt("b43c7c"))
+    c.save(), c.clipPath(rr(2.2, 2.0, 7.6, 5.6, 0.5), doAntiAlias=True)  # карта с маршрутом
+    c.drawRect(skia.Rect.MakeXYWH(2.2, 2.0, 7.6, 5.6), pt("1a2c5c"))
+    c.drawPath(kit.curve([(1.8, 6.2), (3.6, 5.4), (4.6, 6.4), (6.4, 6.0), (8.0, 6.9), (10.2, 6.3)]), pt("3c74c8", 1, 0.9))
+    for a, b in (((2.0, 3.4), (10.0, 4.6)), ((3.2, 1.8), (4.2, 8.0)), ((6.0, 1.8), (6.4, 8.0)), ((8.4, 1.8), (8.0, 8.0)), ((2.0, 5.0), (10.0, 2.6))):
+        c.drawLine(*a, *b, pt("7c90c8", 0.75, 0.16))
+    c.drawPath(kit.curve([(3.7, 7.4), (3.62, 5.0), (3.9, 4.0), (6.1, 3.7), (8.2, 2.9)]), pt("ffc83c", 1, 0.36, cap=1))
+    c.drawPath(ell(8.2, 2.9, 0.46, 0.46), pt("ff4c4c")), c.drawPath(ell(8.2, 2.9, 0.17, 0.17), pt("ffffff"))
+    c.drawPath(poly([(3.7, 6.5), (4.2, 7.5), (3.7, 7.2), (3.2, 7.5)]), pt("ffffff"))
+    c.restore()
     c.drawPath(rr(2.2, 8.7, 7.6, 0.4, 0.2), pt("ffffff", 0.35)), c.drawPath(rr(2.2, 8.7, 3.2, 0.4, 0.2), pt("ffc478"))
     lab(c, "21°", 17.6, 3.5, 2.6, BLACK(), pt("ffffff")), lab(c, "ДОЖДЬ", 17.6, 9.6, 1.5, BLACK(), pt("a8c4ff"))
 
@@ -136,8 +144,9 @@ def zerkalo(c):
         c.drawPath(ell(x, y, 0.22, 0.22), pt(("ffd890", "ffb060", "a8c8ff", "ff6c5c")[int(q.integers(4))], 0.55, blur=0.12))
     for x in (11.2, 14.6):
         c.drawPath(ell(x, 3.9, 0.75, 0.6), pt("fff4d0", 0.95, blur=0.25))
+    c.drawRect(skia.Rect.MakeXYWH(0, 5.0, w, 2.0), pt(sh=lin(0, 5, 0, 7, ["4c4048", "2c2430"])))  # верх заднего дивана
     for x in (5.4, 20.6):
-        c.drawPath(rr(x - 2.3, 3.6, 4.6, 5, 1.2), pt("5c3030"))
+        c.drawPath(rr(x - 2.3, 3.5, 4.6, 3.0, 1.2), pt(sh=lin(0, 3.5, 0, 6.6, ["5c4e54", "2e2630"])))
     c.drawPath(poly([(0, 0), (9, 0), (3, 7), (0, 7)]), pt("ffffff", 0.10))
 
 

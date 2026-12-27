@@ -426,6 +426,9 @@ def s1(t):
     E = vlerp(vlerp(c + [0.05, -0.150, 0.235], c + [0.03, -0.165, 0.215], e), (0.16, -13.84, 4.30), u)
     A = vlerp(c + [0.0, 0.012, 0.0], (0.0, 0.0, 2.95), u)
     E, A = vlerp(E, (0.10, -13.72, 4.32), io_(t, LAMP - 0.1, T2)), vlerp(A, (0.0, 0.0, 3.05), io_(t, LAMP - 0.1, T2))
+    h = io_(t, HOD[1] - 0.45, HOD[1] + 0.10) * (t - HOD[1] + 0.20)  # над залом камера плывёт вперёд, не замирает
+    E = np.asarray(E) + np.array([-0.10, 0.52, -0.16]) * h
+    A = np.asarray(A) + np.array([-0.05, 0.0, -0.05]) * h
     sh = shake(t, [(IN_[1], 0.0016 if u < 0.6 else 0.004, 5.0)])
     if u < 0.55:
         kino.focus(E, c, near=0.10, far=0.16, rf=16 * (1 - u), rn=8, k=0.6)
@@ -480,7 +483,7 @@ s2.build = zal
 def dist(t):
     d = mix(11.4, 11.0, io_(t, T3, KISS - 0.4))
     d = mix(d, 9.9, io_(t, KISS - 0.35, BABY - 0.05))
-    return mix(d, 11.6, io_(t, BABY + 0.05, LAF + 0.2))
+    return mix(d, 11.6, io_(t, BABY + 0.05, LAF + 0.2)) - 0.30 * (t - T3) + 0.55  # и ровный наезд поверх остановок
 
 
 def ekran(d):

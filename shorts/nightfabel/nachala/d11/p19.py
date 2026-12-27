@@ -2,7 +2,7 @@
 Рука тянется к сумке и не берёт; кнопка замка падает перед лицом Вадима; ботинок вдавливает педаль, стрелка прыгает."""
 from forma import *
 import kino, ulitsa11 as Ul, salon11 as Sa, pedali11 as Pd, p17
-import mixkit as MX, night, go
+import mixkit as MX, night, wheels, go
 import ploskiy  # noqa
 import beg10  # noqa: поза «кулак»
 import t10p as P10
@@ -22,8 +22,23 @@ GAZ = at("жмёшь на") + 0.10  # нога пошла вниз
 DUR = at("«Получишь") - 0.05
 
 
+_PR = [{}, {}]
+
+
+def prezhnyaya(f, *a):
+    """Сцена с ладонями стоит на прежней улице: её склад вещей держим отдельно от новой."""
+    z = night._N, wheels._V
+    night._N, wheels._V = _PR
+    try:
+        return f(*a)
+    finally:
+        night._N, wheels._V = z
+
+
 def init():
     Ul.init(), Sa.init(), Pd.init()
+    if hasattr(P10.s9, "build") and not _PR[0]:
+        prezhnyaya(P10.s9.build)
 
 
 def kv(t):
@@ -106,8 +121,8 @@ def s2(t):
     E = np.array([CX - 0.606 - 0.018 * io_(k, 0, 1), y + 0.030, 1.011]) + sh
     A = np.array([CX - 0.800, y - 0.006, 1.014 - 0.003 * k]) + 0.6 * sh
     v = (E, A, 35, mix(-1.5, 0.5, k))
-    X = Heap()
-    Ul.town(X), Ul.svet(X, y, 1), Ul.potok(X, t, seed=9, n=18, hole=(CX, y, 14), eye=(CX, y), v0=8.0)
+    F = prezhnyaya(P10.s9, P10.q.DUR + t - T1)[0].r  # за стеклом та же улица, что была с ладонями
+    dF = np.array([0.0, 0.0, 0.03 * k])
     D = Sa.init()
     M = mashina(y)
     Y_ = Heap()
@@ -135,7 +150,7 @@ def s2(t):
             c.drawPath(ell(x - R * 0.28, yy - R * 0.34, R * 0.18, R * 0.24), pt("ffffff", 0.92))
 
     kino.look(vin=0.40, con=0.16, sat=1.08, bloom=0.14)
-    return [Far((Ul.init()["pl"], X, v, ((CX - 8, y, 2), 20.0)), soft=9.0, over=za), Near((D["pl"], Y_, v, ((CX - 0.8, y, 0.95), 0.30), None), line=0.0016, key=192)]
+    return [Far((F[0], F[1], (F[2][0] + dF, F[2][1] + dF, 30.0 - 1.5 * k, v[3]), F[3]), soft=15.0, dim=0.92, over=za), Near((D["pl"], Y_, v, ((CX - 0.8, y, 0.95), 0.30), None), line=0.0016, key=192)]
 
 
 # ------------------------------------------------------------ газ
