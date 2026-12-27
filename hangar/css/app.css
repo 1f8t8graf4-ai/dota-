@@ -791,8 +791,9 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 /* рентген, разрез, по частям: подписи видно всегда, пока выбран вид, до них можно дойти мышью и нажать */
 @media(hover:hover){.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3s:not(.gone){pointer-events:auto;cursor:pointer}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3s:not(.gone) span{opacity:1}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path{opacity:.42}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path.far{opacity:.14}.st1.sthero.stmanual:not([data-m=paint]):not(:has(.v3-sel)) .v3l path.on{opacity:1}}
 /* на телефоне приближают двумя пальцами */
-@media(pointer:coarse){.eng .zmr,.gm .zmr{display:none}}
+@media(pointer:coarse),(max-width:719px){.zmr{display:none}}
 /* ползунок приближения — внизу слева, в одну линию с кнопками */
 @media(min-width:720px){.st1 .tls{left:max(14px,calc((100% - 1320px)/2 + 48px));right:auto;top:auto;bottom:30px;transform:none;flex-direction:row;align-items:center;gap:6px;opacity:1!important}.st1 .tls{margin-left:-9px}.st1 .tls .zmr .sld{--ac:currentColor;width:112px}}
 /* «Начни тут»: зачем этот набор */
 .swy{margin:12px 0 0;font-size:17px;line-height:1.45;color:var(--tx);max-width:46ch}.swy a{color:var(--gr);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}.swy a:hover{color:var(--ink)}
+.eng.hab .zmr .sld::-webkit-slider-runnable-track{background:linear-gradient(90deg,#eef2f4 var(--v,0%),rgba(255,255,255,.17) 0)}
