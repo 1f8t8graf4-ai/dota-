@@ -39,7 +39,7 @@ def main():
     go = [f for f in first if f == 'js/go.js']
     texts = [f for f in first if f.startswith('data/')]
     pages = [f for f in first if f not in go + texts]
-    lazy = ['js/' + f for f in ('v3d.js', 'inside.js', 'ord.js', 'tank.js', 'snd.js', 'world.js', 'lessons.js', 'game.js', 'tour.js')] + ['data/ordspec.js']
+    lazy = ['js/' + f for f in ('v3d.js', 'inside.js', 'ord.js', 'tank.js', 'snd.js', 'world.js', 'fly.js', 'lessons.js', 'game.js', 'tour.js', 'fit.js', 'sys.js', 'live.js', 'mech.js', 'm-jet.js', 'm-rot.js', 'm-rad.js', 'm-vee.js', 'm-etc.js')] + ['data/ordspec.js']
 
     def code(f):
         t = links(rd(f))
@@ -62,7 +62,7 @@ def main():
     assert 'stylesheet' not in page.split('</style>')[1]
     tag = lambda f, a='': '\n<script%s>\n/* ===== %s ===== */\n%s</script>\n' % (a, f, code(f))
     body = ''.join(tag(f, ' type="text/plain" data-src="' + f + '"') for f in lazy)
-    page = page.replace('</body>', ''.join(map(tag, pages)) + ''.join(map(tag, texts)) + body + ''.join(map(tag, go)) + '</body>')
+    page = page.replace('</body>', ''.join(tag(f) for f in pages if f != 'js/keys.js') + ''.join(map(tag, texts)) + tag('js/keys.js') + body + ''.join(map(tag, go)) + '</body>')
     page = page.replace('<!doctype html>\n', '<!doctype html>\n' + ABOUT % head, 1)
     open(out, 'w', encoding='utf-8').write(page)
     print(out, os.path.getsize(out) // 1024, 'КБ,', len(page), 'знаков, коммит', sha[:7])
