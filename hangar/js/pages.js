@@ -204,7 +204,7 @@ X.route('planes', function (a, m) {
 
 /* ---------- один самолёт ---------- */
 X.route('p', function (id, m) {
-  var p = K.by[id]; if (!p) { location.hash = '#planes'; return; }
+  var p = K.by[id]; if (!p) { location.hash = '#planes'; return; } X.seen(id);
   var t = K.type(p), e = K.eng(p), x = K.tx(p), f = K.firm(t.firm), tr = K.traits(p), S = K.sets(p), pr = K.price(p), jet = JET.test(e.e[5]), nt = (GUIDE.notes || {})[id] || {}, W = K.arms(p), R = K.radar(p), Q = K.rwr(p), nk = K.nick(p);
   var st = X.stage(m, { gap: K.heli(p) ? 10 : 0, title: esc(K.name(p)) + K.nk(p), alt: (K.heli(p) ? 'Модель вертолёта ' : 'Модель самолёта ') + p.n, sub: K.rank(p) + ', ' + K.CLS[p.cls] + ', ' + K.C[p.c] + ', рейтинг ' + K.br(p.g || p.h), part: function (k) { return part(p, k); }, find: function (h) { if (h.pid === 1 || h.part === 6 && !h.pid && !/^(v12|i12|h24|r\d+)$/.test(e.e[5])) return part(p, 'engine'); if (h.pid === 4) return part(p, 'radar'); if (h.pid === 6) return part(p, 'cockpit'); if (h.pid === 7 || h.part === 10) return p.guns.length ? part(p, 'gun') : null; if (h.pid === 9) return part(p, 'flare'); if (h.pid === 14) return part(p, 'rwr'); if (h.pid === 17) return part(p, 'armor'); if (h.part === 14 && p.x && p.x.rad && p.x.rad.ir) return part(p, 'irst'); return PARTS.find(p, h); },
     name: function (h) { return h.pid === 1 ? 'Двигатель' : h.pid === 4 ? 'Радар' : h.pid === 6 ? 'Кабина' : h.pid === 7 ? 'Пушка' : h.pid === 9 ? 'Ловушки' : h.pid === 14 ? 'Антенны СПО' : h.pid === 17 ? 'Броня' : PARTS.name(p, h); },
