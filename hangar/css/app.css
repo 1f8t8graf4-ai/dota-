@@ -624,3 +624,4 @@ html[data-th=d] .kms #msg stop:first-child{stop-color:#2c3742}html[data-th=d] .k
 .ens{min-width:0}.ens .hub{max-width:calc(100% + var(--g)*2);min-width:0;width:auto}.fgb h2{margin-bottom:clamp(20px,2.6vw,32px)}
 .znw{margin-top:clamp(20px,2.6vw,32px)}
 @media(max-width:719px){.eng2{grid-template-columns:repeat(2,minmax(0,1fr))}.enc strong,.enc small{overflow-wrap:anywhere}}
+.brw{align-items:start}.brw li{align-self:start}.brw a.lnk{display:inline;padding:0;height:auto}.brw a.lnk::before{content:none}
