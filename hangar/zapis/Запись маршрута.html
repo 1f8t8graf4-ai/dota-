@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Запись маршрута</title>
+<style>
+:root{--bg:#0b0d10;--p:#14181d;--t:#eef1f4;--m:#8b949e;--l:#262c33;--a:#ff5a2a;--ok:#39c08a}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--t);font:16px/1.45 system-ui,"Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#v{position:relative;display:grid;place-items:center;padding:24px;min-height:100vh}
+canvas{width:min(100%,calc(100vh - 48px));aspect-ratio:1;border-radius:12px;background:var(--p)}
+aside{border-left:1px solid var(--l);padding:28px 26px;display:flex;flex-direction:column;gap:22px;max-height:100vh;overflow:auto}
+h1{font-size:26px;line-height:1.15;margin:0;font-weight:650;letter-spacing:-.02em}
+.st{display:flex;align-items:center;gap:10px;color:var(--m)}.st i{width:10px;height:10px;border-radius:50%;background:var(--m);flex:none}.st.on i{background:var(--ok)}.st.rec i{background:var(--a)}.st.on,.st.rec{color:var(--t)}
+.big{display:flex;gap:26px}.big b{display:block;font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.big span{color:var(--m);font-size:14px}
+label{display:grid;gap:6px;color:var(--m);font-size:14px}select,button,input{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:10px;padding:11px 13px;width:100%}
+button{cursor:pointer;font-weight:600}button.go{background:var(--a);border-color:var(--a);color:#fff}button:disabled{opacity:.4;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+ol{margin:0;padding:0;list-style:none;border-top:1px solid var(--l)}li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--l)}li b{font-weight:600}li small{color:var(--m)}li img{width:64px;height:36px;object-fit:cover;border-radius:6px}li input{padding:7px 9px;border-radius:8px}
+.drop{border:1px dashed var(--l);border-radius:12px;padding:18px;text-align:center;color:var(--m);cursor:pointer}.drop.h{border-color:var(--a);color:var(--t)}
+#msg{margin:0;color:var(--m)}
+@media(max-width:860px){body{display:block}#v{min-height:0;padding:14px}canvas{width:100%}aside{border:0;max-height:none}}
+</style></head><body>
+<div id="v"><canvas id="c" width="1400" height="1400" aria-label="Карта и твой путь"></canvas></div>
+<aside>
+<h1>Запись маршрута</h1>
+<div class="st" id="st" role="status"><i></i><span>Ищу игру</span></div>
+<p id="msg">Зайди один в пользовательский бой на танке. Запись начнётся сама.</p>
+<div class="big"><div><b id="len">0</b><span>метров</span></div><div><b id="tm">0:00</b><span>в пути</span></div><div><b id="ns">0</b><span>стоянок</span></div></div>
+<label>Карта<select id="map"></select></label>
+<label>Старт<select id="sp"></select></label>
+<label>Стиль<select id="sty"><option value="balance">Баланс</option><option value="agro">Агро</option><option value="passive">Пассив</option></select></label>
+<ol id="L"></ol>
+<div class="drop" id="dr" tabindex="0" role="button">Перетащи сюда скриншоты из игры. Встанут к своим стоянкам по времени.</div><input type="file" id="fi" accept="image/*" multiple hidden>
+<button class="go" id="sv" disabled>Сохранить маршрут</button>
+<button id="nw">Начать заново</button>
+</aside>
+<script>
+"use strict";
+const WMAP=[{"k":"alaska_town","n":"Аляска","z":[["A",1528,1976,46],["B",1888,1976,49],["C",2386,1981,76]],"a":[[1778,1368],[2001,1395]],"b":[[1741,2574],[2084,2610]]},{"k":"ardennes","n":"Арденны - танковое сражение","z":[["A",841,2366,40],["B",1071,2512,40],["C",1225,2757,40]],"a":[[502,1951]],"b":[[1673,2998]]},{"k":"berlin","n":"Берлин - танковое сражение","z":[["A",2113,1119,45],["B",2419,1141,45],["C",2633,1115,45]],"a":[[2389,1605]],"b":[[2383,589]]},{"k":"volokolamsk","n":"Волоколамск","z":[["A",-1845,439,40],["B",-1332,408,40],["C",-865,501,40]],"a":[[-1346,-191]],"b":[[-1448,963]]},{"k":"eastern_europe","n":"Восточная Европа","z":[["A",1908,1526,45],["B",2135,1615,45],["C",2393,1566,45]],"a":[[2657,1810]],"b":[[1553,1427]]},{"k":"vietnam_hills","n":"Вьетнамские холмы","z":[["A",164,-248,47],["B",213,-891,57],["C",245,-1531,47]],"a":[[859,-549],[942,-1070]],"b":[[-456,-625],[-487,-1156]]},{"k":"abandoned_factory","n":"Заброшенный Завод","z":[["A",2432,1939,-43],["B",2083,1939,-43],["C",1687,1939,-43]],"a":[[2238,1446],[1869,1455]],"b":[[2245,2413],[1897,2443]]},{"k":"iberian_castle","n":"Иберийская крепость","z":[["A",2200,2200,33],["B",1850,1850,26],["C",1500,1500,34]],"a":[[2500,1600],[2000,1200]],"b":[[1600,2500],[1200,2000]]},{"k":"japan","n":"Императорские сады","z":[["A",1465,2371,45],["B",2029,2113,45],["C",2599,1880,45]],"a":[[1652,1539],[1921,1447]],"b":[[2381,2697],[2228,2786]]},{"k":"karelia","n":"Карелия","z":[["A",5029,-759,45],["B",5265,-983,45],["C",5019,-1229,45]],"a":[[5671,-1250],[4771,-1439]],"b":[[5696,-777],[4748,-561]]},{"k":"krymsk","n":"Кубань - танковое сражение","z":[["A",1901,2070,29],["B",2217,1799,29],["C",2633,1326,29]],"a":[[2724,2221],[2216,2458]],"b":[[1738,1170],[1587,1708]]},{"k":"mozdok","n":"Моздок - танковое сражение","z":[["A",1475,3027,40],["B",1899,3113,40],["C",2313,3014,40]],"a":[[1457,2396]],"b":[[2531,3531]]},{"k":"normandy","n":"Нормандия","z":[["A",2293,3737,-41],["B",2290,3393,-41],["C",2292,2942,-42]],"a":[[2884,3403],[2877,3109]],"b":[[1680,3396],[1695,3102]]},{"k":"rheinland","n":"Переправа через Рейн","z":[["A",3416,2135,45],["B",3923,2223,45],["C",3836,1802,45]],"a":[[3194,1845],[3572,1683]],"b":[[3215,2417],[3685,2568]]},{"k":"poland","n":"Польша","z":[["A",2030,2272,48],["B",2046,1771,58],["C",2225,1373,48]],"a":[[2672,2126],[3207,1576]],"b":[[1325,2078],[1120,1452]]},{"k":"netherlands","n":"Северная Голландия","z":[["A",-550,141,45],["B",-420,-82,45],["C",-298,-329,45]],"a":[[-252,-618]],"b":[[-667,504]]},{"k":"sinai","n":"Синай","z":[["A",2723,2189,45],["B",3117,2189,45],["C",3800,2187,45]],"a":[[3460,2691],[2964,2712]],"b":[[3286,1669],[2766,1617]]},{"k":"israel","n":"Солнечный город","z":[["A",1177,1873,42],["B",1726,1876,42],["C",2294,1875,41]],"a":[[1474,1206],[2022,1193]],"b":[[1451,2463],[2051,2501]]},{"k":"stalingrad_factory","n":"Сталинград - танковое сражение","z":[["A",3284,2576,45],["B",3308,2129,45],["C",3325,1667,45]],"a":[[3889,2257]],"b":[[2730,1980]]},{"k":"finland","n":"Финляндия","z":[["A",596,1042,45],["B",1008,1087,45],["C",1587,1100,45]],"a":[[1110,1707]],"b":[[1119,390]]},{"k":"fulda","n":"Фульдский коридор","z":[["A",1572,2510,-43],["B",1930,2242,-43],["C",2422,1889,-43]],"a":[[1339,1563],[1571,1363]],"b":[[2395,3026],[2704,2850]]},{"k":"hurtgen","n":"Хюртгенский лес","z":[["A",2209,2582,45],["B",2618,2668,45],["C",2481,2353,45]],"a":[[1574,2461]],"b":[[3269,2770]]},{"k":"sweden","n":"Швеция","z":[["A",-661,-86,45],["B",-149,-91,45],["C",380,-89,45]],"a":[[-417,-706],[110,-695]],"b":[[-418,537],[133,535]]}];
+const $ = s => document.querySelector(s), C = $('#c'), X = C.getContext('2d');
+/* в памяти только свой танк. Остальные точки карты отбрасываются сразу, ещё в потоке */
+const S = { info: null, img: null, imgURL: null, tr: [], t0: 0, stops: [], cur: null, type: '', end: false, flip: 1, auto: true };
+const W = new Worker(URL.createObjectURL(new Blob([`
+let base = 'http://localhost:8111', info = 0, busy = 0;
+const J = async p => { const c = new AbortController(), t = setTimeout(() => c.abort(), 2500); try { const r = await fetch(base + p, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(t); } };
+async function tick() { if (busy) return; busy = 1; try {
+  const q = await J('/map_info.json'); if (!q || q.valid === false || !q.map_max) { postMessage({ k: 'idle' }); info = 0; return; }
+  const key = q.map_generation + ':' + q.map_max; if (key !== info) { info = key; let b = null; try { const r = await fetch(base + '/map.img?gen=' + q.map_generation, { cache: 'no-store' }); if (r.ok) b = await r.blob(); } catch (e) {} postMessage({ k: 'map', q, b }); }
+  const o = await J('/map_obj.json'); const me = Array.isArray(o) && o.find(z => String(z.icon) === 'Player'); let ty = ''; try { const i = await J('/indicators'); if (i && i.valid) ty = i.type || ''; } catch (e) {}
+  postMessage({ k: 'me', me: me ? { x: +me.x, y: +me.y, dx: +me.dx || 0, dy: +me.dy || 0 } : null, ty, now: Date.now() });
+} catch (e) { base = base.includes('localhost') ? 'http://127.0.0.1:8111' : 'http://localhost:8111'; postMessage({ k: 'off' }); } finally { busy = 0; } }
+setInterval(tick, 1000); tick();
+`], { type: 'text/javascript' })));
+const st = (c, t) => { const e = $('#st'); e.className = 'st ' + c; e.lastElementChild.textContent = t; };
+const num = a => a.map(Number), toM = p => { const a = num(S.info.map_min), b = num(S.info.map_max); return [a[0] + p.x * (b[0] - a[0]), S.flip > 0 ? b[1] - p.y * (b[1] - a[1]) : a[1] + p.y * (b[1] - a[1])]; };
+const toU = m => { const a = num(S.info.map_min), b = num(S.info.map_max); return [(m[0] - a[0]) / (b[0] - a[0]), S.flip > 0 ? (b[1] - m[1]) / (b[1] - a[1]) : (m[1] - a[1]) / (b[1] - a[1])]; };
+const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), mm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+/* карту и старт узнаём сами: по месту появления, респы взяты из файлов игры */
+function guess(p) { let best = null; for (const f of [1, -1]) { S.flip = f; const m = toM(p); for (const w of WMAP) for (const s of ['a', 'b']) w[s].forEach((q, i) => { const d = D(q, m); if (!best || d < best.d) best = { d, f, k: w.k, s, i }; }); } S.flip = best && best.d < 260 ? best.f : 1; return best && best.d < 260 ? best : null; }
+function spawns() { const w = WMAP.find(q => q.k === $('#map').value); $('#sp').innerHTML = w ? ['a', 'b'].flatMap(s => w[s].map((q, i) => `<option value="${s}:${i}">${s === 'a' ? 'А' : 'Б'}${i + 1}</option>`)).join('') : '<option value="">не выбран</option>'; }
+$('#map').innerHTML = '<option value="">узнаю сам</option>' + WMAP.map(w => `<option value="${w.k}">${w.n}</option>`).join(''); spawns(); $('#map').onchange = () => { S.auto = false; spawns(); draw(); }; $('#sp').onchange = draw;
+W.onmessage = e => { const d = e.data;
+  if (d.k === 'off') { st('', S.tr.length ? 'Игра закрыта, запись цела' : 'Игры не видно'); return; }
+  if (d.k === 'idle') { st('on', S.tr.length ? 'Бой закончился, запись цела' : 'Игра есть, жду бой'); return; }
+  if (d.k === 'map') { if (S.tr.length > 5) { S.end = true; return; } S.info = d.q; S.img = null; if (d.b) { const u = URL.createObjectURL(d.b), i = new Image(); i.onload = () => { S.img = i; draw(); }; i.src = u; } draw(); return; }
+  if (S.end) { st('on', 'Проезд закончен. Сохрани или начни заново'); return; }
+  if (!S.info || !d.me) { st('on', 'Бой идёт, жду твой танк'); return; }
+  if (!S.tr.length) { S.t0 = d.now; const g = guess(d.me); if (g && S.auto) { $('#map').value = g.k; spawns(); $('#sp').value = g.s + ':' + g.i; } $('#msg').textContent = 'Едь как в бою. Постоял шесть секунд, и появится стоянка. На ней сделай скриншот игры.'; }
+  if (d.ty) S.type = d.ty; const m = toM(d.me), t = (d.now - S.t0) / 1000, l = S.tr[S.tr.length - 1];
+  if (l && D(l.slice(1), m) > 30 + 25 * (t - l[0])) { S.end = true; return; }
+  /* пока стоит на респе, отсчёт не идёт */
+  if (l && D(S.tr[0].slice(1), m) < 15 && len() < 20) { S.tr = [[0, Math.round(m[0]), Math.round(m[1])]]; S.t0 = d.now; st('rec', 'Готов, трогайся'); draw(); return; }
+  S.tr.push([+t.toFixed(1), Math.round(m[0]), Math.round(m[1])]); st('rec', 'Пишу' + (S.type ? ' · ' + S.type.replace(/^tankModels\//, '') : '')); stop(t, m, d.me); draw(); };
+/* стоянка: шесть секунд на пятачке в восемь метров */
+function stop(t, m, q) { let i = S.tr.length - 1; while (i > 0 && D(S.tr[i - 1].slice(1), m) < 8) i--; const from = S.tr[i][0]; if (S.cur && D(S.cur.p, m) < 12) { S.cur.t1 = t; return; } S.cur = null; if (t - from >= 6 && t > 8) { S.cur = { t0: from, t1: t, p: m.map(Math.round), hd: Math.round((Math.atan2(q.dx, -q.dy) * 180 / Math.PI + 360) % 360), name: '', pic: null }; S.stops.push(S.cur); list(); } }
+function list() { $('#L').innerHTML = ''; S.stops.forEach((q, i) => { const li = document.createElement('li'); li.innerHTML = `<b>${i + 1}</b><div><input placeholder="Ориентир: два камня" aria-label="Ориентир стоянки ${i + 1}"><small></small></div>`; const n = li.querySelector('input'); n.value = q.name; n.oninput = () => { q.name = n.value; }; li.querySelector('small').textContent = mm(q.t0) + ' от старта'; if (q.pic) { const im = new Image(); im.src = q.pic; im.alt = ''; li.append(im); } $('#L').append(li); }); }
+function len() { let s = 0; for (let i = 1; i < S.tr.length; i++) s += D(S.tr[i - 1].slice(1), S.tr[i].slice(1)); return s; }
+function draw() { const w = C.width; X.fillStyle = '#14181d'; X.fillRect(0, 0, w, w); if (S.img) { X.drawImage(S.img, 0, 0, w, w); X.fillStyle = 'rgba(8,10,12,.18)'; X.fillRect(0, 0, w, w); }
+  if (S.info) { const wm = WMAP.find(q => q.k === $('#map').value), dot = (m, t, c) => { const u = toU(m); X.beginPath(); X.arc(u[0] * w, u[1] * w, 19, 0, 7); X.fillStyle = c; X.fill(); X.lineWidth = 3; X.strokeStyle = '#fff'; X.stroke(); X.fillStyle = '#fff'; X.font = '700 19px system-ui,sans-serif'; X.textAlign = 'center'; X.textBaseline = 'middle'; X.fillText(t, u[0] * w, u[1] * w + 1); };
+    if (wm) { wm.z.forEach(z => dot([z[1], z[2]], z[0], '#39424c')); ['a', 'b'].forEach(s => wm[s].forEach((q, i) => dot(q, (s === 'a' ? 'А' : 'Б') + (i + 1), $('#sp').value === s + ':' + i ? '#1f8f86' : '#5a636d'))); }
+    if (S.tr.length > 1) { X.beginPath(); S.tr.forEach((q, i) => { const u = toU(q.slice(1)); i ? X.lineTo(u[0] * w, u[1] * w) : X.moveTo(u[0] * w, u[1] * w); }); X.lineJoin = X.lineCap = 'round'; X.lineWidth = 11; X.strokeStyle = 'rgba(0,0,0,.55)'; X.stroke(); X.lineWidth = 6; X.strokeStyle = '#ff5a2a'; X.stroke(); }
+    S.stops.forEach((q, i) => dot(q.p, i + 1, '#ff5a2a')); const l = S.tr[S.tr.length - 1]; if (l) { const u = toU(l.slice(1)); X.beginPath(); X.arc(u[0] * w, u[1] * w, 10, 0, 7); X.fillStyle = '#fff'; X.fill(); } }
+  $('#len').textContent = Math.round(len()).toLocaleString('ru'); $('#tm').textContent = mm(S.tr.length ? S.tr[S.tr.length - 1][0] : 0); $('#ns').textContent = S.stops.length; $('#sv').disabled = S.tr.length < 5; }
+const small = (src, w) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const k = Math.min(1, w / i.width), c = document.createElement('canvas'); c.width = i.width * k; c.height = i.height * k; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); try { ok(c.toDataURL('image/jpeg', .82)); } catch (e) { no(e); } }; i.onerror = no; i.src = src; });
+/* скриншот находит свою стоянку по времени файла */
+async function pics(F) { let n = 0, z = 0; for (const f of F) { if (!/^image\//.test(f.type)) continue; const t = (f.lastModified - S.t0) / 1000; const q = S.stops.map(s => [t < s.t0 ? s.t0 - t : t > s.t1 ? t - s.t1 : 0, s]).sort((a, b) => a[0] - b[0])[0]; if (!q || q[0] > 45) { z++; continue; } q[1].pic = await small(URL.createObjectURL(f), 1280); n++; } list(); $('#dr').textContent = n || z ? 'Прикрепил: ' + n + (z ? '. Не по времени: ' + z : '') : 'Это не картинки'; }
+const dr = $('#dr'), fi = $('#fi'); dr.onclick = () => fi.click(); dr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } }; fi.onchange = () => pics(fi.files); addEventListener('dragover', e => { e.preventDefault(); dr.classList.add('h'); }); addEventListener('dragleave', () => dr.classList.remove('h')); addEventListener('drop', e => { e.preventDefault(); dr.classList.remove('h'); pics(e.dataTransfer.files); });
+function out(im) { const [side, i] = ($('#sp').value || ':').split(':'), w = WMAP.find(q => q.k === $('#map').value); return { format: 1, mode: 'dom_rb', map: w ? w.k : null, side: side || null, spawnIndex: i ? +i : null, start: S.tr[0].slice(1), style: $('#sty').value, vehicle: S.type.replace(/^tankModels\//, '') || null, recorded: new Date(S.t0).toISOString(), length: Math.round(len()), bounds: { min: num(S.info.map_min), max: num(S.info.map_max), flipY: S.flip > 0 }, track: S.tr, steps: S.stops.map(q => ({ t: [+q.t0.toFixed(1), +q.t1.toFixed(1)], p: q.p, heading: q.hd, landmark: q.name || null, look: null, danger: null, why: null, leave: [], ridge: null, src: 'проезд в пользовательском бою', ok: false, photo: q.pic })), mapImage: im }; }
+$('#sv').onclick = async () => { let im = null; if (S.img) try { im = await small(S.img.src, 1400); } catch (e) {} const o = out(im), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(o)], { type: 'application/json' })); a.download = 'маршрут-' + (o.map || 'карта') + '-' + o.style + '.json'; a.click(); $('#msg').textContent = 'Файл в «Загрузках». Кинь его Клоду.'; };
+$('#nw').onclick = () => { if (S.tr.length > 20 && !confirm('Стереть запись и начать заново?')) return; Object.assign(S, { tr: [], stops: [], cur: null, auto: true, end: false }); list(); draw(); $('#msg').textContent = 'Зайди один в пользовательский бой на танке. Запись начнётся сама.'; };
+addEventListener('beforeunload', e => { if (S.tr.length > 20) e.preventDefault(); }); draw();
+</script></body></html>
