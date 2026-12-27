@@ -1,0 +1,796 @@
+[
+  {
+    "plane": "su_25",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "tank",
+        "n": "Бить танки",
+        "sets": [
+          {
+            "tier": "mid",
+            "n": "4 С-25О",
+            "w": [
+              [2, 363, 1],
+              [3, 363, 1],
+              [9, 363, 1],
+              [10, 363, 1]
+            ],
+            "who": "По танкам на открытом месте, где хорошо виден корпус.",
+            "when": "Хочешь освоить прицел Су-25 без лазера и переключения оружия.",
+            "how": [
+              "Выбери С-25О и включи баллистический вычислитель для ракет.",
+              "Найди на экране отметку падения ракеты.",
+              "Совмести её с танком и нажми пуск. Захвата ждать не нужно."
+            ],
+            "fear": "Вычислитель показывает место падения. За движущимся танком ракета сама не повернёт.",
+            "need": "С-25",
+            "swap": "Если С-25 ещё закрыты, начни с двух блоков С-5КП.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx"
+            ],
+            "ok": false,
+            "why": "Один тип ракет. Можно сосредоточиться на отметке вычислителя без захвата и подсветки."
+          },
+          {
+            "tier": "max",
+            "n": "4 С-25О, 4 блока С-13ОФ и 2 Р-60М",
+            "w": [
+              [1, 348, 1],
+              [2, 363, 1],
+              [3, 363, 1],
+              [4, 366, 5],
+              [5, 366, 5],
+              [7, 366, 5],
+              [8, 366, 5],
+              [9, 363, 1],
+              [10, 363, 1],
+              [11, 348, 1]
+            ],
+            "who": "По наземной технике. Р-60М пригодятся против самолётов.",
+            "when": "Уже освоил С-25О и хочешь больше неуправляемых ракет.",
+            "how": [
+              "Включи вычислитель для ракет и выбери С-25О.",
+              "После смены оружия проверь, что на экране выбраны С-13ОФ.",
+              "Проверь размер залпа и остаток ракет на индикаторе."
+            ],
+            "fear": "При переключении меняется точка падения. Смотри на новую отметку.",
+            "need": "С-25, Б-13Л и Р-60М",
+            "swap": "Если открыты только С-25, возьми четыре С-25О.",
+            "why": "Вариант из гайда для тех, кто уже умеет переключать группы ракет.",
+            "hard": true,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+              "https://wiki.warthunder.com/2398-su-25-grach-a-comprehensive-guide"
+            ],
+            "ok": false
+          },
+          {
+            "tier": "max",
+            "n": "4 Х-25МЛ и 2 Р-60М",
+            "w": [
+              [1, 348, 1],
+              [3, 355, 1],
+              [4, 355, 1],
+              [8, 355, 1],
+              [9, 355, 1],
+              [11, 348, 1]
+            ],
+            "who": "По танкам, которые стоят на точке или стреляют с места.",
+            "when": "Уже освоил лазерный прицел и можешь удерживать метку на цели.",
+            "how": [
+              "В меню вооружения выбери Х-25МЛ. Р-60М оставь для самолётов.",
+              "Наведи метку на танк, включи лазер и нажми пуск.",
+              "После пуска удерживай метку на танке до попадания."
+            ],
+            "fear": "Прицел слабо приближает. При резком повороте носовой лазер теряет цель.",
+            "need": "Х-25 и Р-60М",
+            "swap": "Вместо Р-60М поставь Р-60. Без Х-25 бери комплект с С-25О.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx"
+            ],
+            "ok": false,
+            "why": "Лазер позволяет корректировать наведение, но метку нужно удерживать при слабом увеличении.",
+            "hard": true
+          },
+          {
+            "tier": "min",
+            "n": "64 С-5КП без прокачки",
+            "w": [
+              [2, 186, 32],
+              [10, 186, 32]
+            ],
+            "who": "По лёгким танкам и БМП.",
+            "when": "Только купил Су-25, а союзники уже разведали лёгкую технику.",
+            "how": [
+              "Выбери С-5КП и включи вычислитель для ракет.",
+              "Проверь, что на прицеле появилась отметка падения.",
+              "Дай короткую очередь и проверь по камере попадания, что повредил."
+            ],
+            "fear": "Ракет много, но попадание в тяжёлую броню часто ничего не даёт.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx"
+            ],
+            "ok": false,
+            "why": "Доступны сразу. На них удобно разобраться, что показывает вычислитель."
+          }
+        ]
+      },
+      {
+        "k": "aaa",
+        "n": "Снять зенитку",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "2 Х-29Л",
+            "w": [
+              [5, 356, 1],
+              [7, 356, 1]
+            ],
+            "who": "По зенитке, которую видно с воздуха.",
+            "when": "Союзник отметил зенитку, и она ещё там.",
+            "how": [
+              "Выбери Х-29Л и найди зенитку через прицел.",
+              "Проверь, что лазерная метка на машине, и нажми пуск.",
+              "Следи за меткой до попадания. Подсветка нужна всё это время."
+            ],
+            "fear": "Пока ты подсвечиваешь цель, зенитка тоже может тебя сбить.",
+            "need": "Х-29Л",
+            "swap": "Если уже открыты Х-25, подойдёт комплект с Х-25МЛ.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/su_25_kf_29l.blkx"
+            ],
+            "ok": false,
+            "why": "Тяжёлая ракета с лазерным наведением. На Су-25 трудно удерживать маленькую цель в прицеле.",
+            "hard": true
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 240,
+        "why": "Напалм красиво горит, но танк может просто выехать из огня."
+      },
+      {
+        "w": 307,
+        "why": "Бомб много, но каждой нужен разрыв совсем рядом с танком."
+      }
+    ]
+  },
+  {
+    "plane": "su_25tm",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "tank",
+        "n": "Бить танки",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "2 Х-29ТЕ",
+            "w": [
+              [5, 357, 1],
+              [7, 357, 1]
+            ],
+            "who": "По танкам, которые хорошо различимы в дневном прицеле.",
+            "when": "Хочешь освоить захват камерой без смены типа ракет.",
+            "how": [
+              "Выбери Х-29ТЕ в меню вооружения и открой прицел.",
+              "Проверь, что рамка захвата движется вместе с танком.",
+              "После пуска вернись к обзору самолёта."
+            ],
+            "fear": "Если захватил землю, рамка останется на месте, даже когда танк уедет.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25tm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25tm.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/su_25tm_kh_29te.blkx"
+            ],
+            "ok": false,
+            "why": "Две попытки освоить захват камерой без переключения между разными способами наведения."
+          },
+          {
+            "tier": "mid",
+            "n": "4 С-25О",
+            "w": [
+              [2, 363, 1],
+              [3, 363, 1],
+              [9, 363, 1],
+              [10, 363, 1]
+            ],
+            "who": "По стоящим танкам на открытом месте.",
+            "when": "Хочешь обойтись без переключения камер.",
+            "how": [
+              "Выбери С-25О и включи вычислитель для ракет.",
+              "Найди отметку падения на игровом прицеле.",
+              "Совмести её с танком и нажми пуск."
+            ],
+            "fear": "После пуска С-25О на движение прицела не реагирует.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25tm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25tm.blkx"
+            ],
+            "ok": false,
+            "why": "Для тех, кому проще пользоваться отметкой вычислителя в обычном обзоре."
+          },
+          {
+            "tier": "max",
+            "n": "2 Х-29ТЕ и 16 «Вихрей»",
+            "w": [
+              [4, 450, 8],
+              [5, 357, 1],
+              [7, 357, 1],
+              [8, 450, 8]
+            ],
+            "who": "По нескольким танкам в поле зрения.",
+            "when": "Хочешь сочетать захват камерой и ручное сопровождение.",
+            "how": [
+              "Выбери Х-29ТЕ и дождись захвата в прицеле.",
+              "После пуска переключись на «Вихрь».",
+              "Теперь держи перекрестие на следующем танке до попадания."
+            ],
+            "fear": "«Вихрь» сам за танком не следит. Проверь выбранное оружие.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25tm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25tm.blkx"
+            ],
+            "ok": false,
+            "why": "Большой запас ракет, но после Х-29ТЕ придётся перейти к ручному сопровождению.",
+            "hard": true
+          },
+          {
+            "tier": "min",
+            "n": "40 С-8КО",
+            "w": [
+              [2, 336, 20],
+              [10, 336, 20]
+            ],
+            "who": "По лёгким танкам и БМП.",
+            "when": "Очков мало, а союзники уже отметили лёгкую технику.",
+            "how": [
+              "В меню вооружения выбери С-8КО.",
+              "Включи вычислитель для ракет.",
+              "Дай короткую очередь по отметке падения."
+            ],
+            "fear": "Захвата здесь нет. Вычислитель не учитывает будущий манёвр танка.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25tm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25tm.blkx"
+            ],
+            "ok": false,
+            "why": "Лёгкий набор для знакомства с залпами по отметке вычислителя."
+          }
+        ]
+      },
+      {
+        "k": "aaa",
+        "n": "Снять зенитку",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "2 Х-29ТЕ",
+            "w": [
+              [5, 357, 1],
+              [7, 357, 1]
+            ],
+            "who": "По зенитке, которую различаешь на экране.",
+            "when": "Видишь машину, но не знаешь, включён ли её радар.",
+            "how": [
+              "Выбери Х-29ТЕ и открой прицел.",
+              "Проверь, что рамка захвата держится на машине.",
+              "После пуска переключись обратно на обзор."
+            ],
+            "fear": "Если камера захватила землю, машина может уехать из рамки.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/su_25tm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/su_25tm.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/su_25tm_kh_29te.blkx"
+            ],
+            "ok": false,
+            "why": "Камере нужна видимая машина. Работа радара зенитки для захвата не требуется."
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 240,
+        "why": "ЗБ-500 поджигает участок земли. Танк может выехать из огня."
+      }
+    ]
+  },
+  {
+    "plane": "ka_50",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "tank",
+        "n": "Бить танки",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "12 «Вихрей»",
+            "w": [
+              [3, 450, 6],
+              [9, 450, 6]
+            ],
+            "who": "По танкам, которые хорошо видны в прицеле.",
+            "when": "Хочешь управлять ракетой до попадания.",
+            "how": [
+              "Открой прицел стрелка и выбери «Вихрь».",
+              "Совмести перекрестие с танком и нажми пуск.",
+              "Следи, чтобы перекрестие оставалось на танке."
+            ],
+            "fear": "Переключишься на следующую цель — ракета уйдёт за прицелом.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/ka_50",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/ka_50.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/ka_50_rocket_vyhr.blkx"
+            ],
+            "ok": false,
+            "why": "Один способ управления для всех двенадцати ракет. Можно повторять попытки без смены прицела."
+          },
+          {
+            "tier": "min",
+            "n": "40 С-8КО",
+            "w": [
+              [4, 336, 20],
+              [8, 336, 20]
+            ],
+            "who": "По лёгким машинам на открытом месте.",
+            "when": "Очков на «Вихри» пока нет.",
+            "how": [
+              "Выбери С-8КО в меню вооружения.",
+              "Включи вычислитель для ракет и найди отметку падения.",
+              "Дай короткую очередь и посмотри повтор попадания."
+            ],
+            "fear": "Отметка показывает место падения. За танком ракеты сами не повернут.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/ka_50",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/ka_50.blkx"
+            ],
+            "ok": false,
+            "why": "Для коротких очередей через вычислитель без сопровождения цели после пуска."
+          }
+        ]
+      },
+      {
+        "k": "aaa",
+        "n": "Снять зенитку",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "12 «Вихрей»",
+            "w": [
+              [3, 450, 6],
+              [9, 450, 6]
+            ],
+            "who": "По зенитке, которую уже нашёл в прицеле.",
+            "when": "Метка разведки свежая и машину ещё видно.",
+            "how": [
+              "Открой прицел стрелка и увеличь картинку.",
+              "Сверь положение зенитки с отметкой разведки.",
+              "После пуска удерживай перекрестие на самой машине."
+            ],
+            "fear": "За значком разведки может уже никого не быть.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/ka_50",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/ka_50.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/ka_50_rocket_vyhr.blkx"
+            ],
+            "ok": false,
+            "why": "Можно корректировать прицел, но за зениткой придётся следить до попадания.",
+            "hard": true
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 327,
+        "why": "Сбросить бомбу по зенитке сложнее, чем удержать её в прицеле «Вихря»."
+      }
+    ]
+  },
+  {
+    "plane": "mi_28nm",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "tank",
+        "n": "Бить танки",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "8 ЛМУР с захватом до пуска",
+            "w": [
+              [4, 482, 2],
+              [5, 482, 2],
+              [7, 482, 2],
+              [8, 482, 2]
+            ],
+            "who": "По танкам, которые хорошо различимы в прицеле.",
+            "when": "Хочешь после пуска сразу переключиться на другой танк.",
+            "how": [
+              "Выбери обычную ЛМУР и открой прицел стрелка.",
+              "Захвати танк. Проверь, что рамка движется вместе с ним.",
+              "Нажми пуск. Переназначить цель этой ракете уже нельзя."
+            ],
+            "fear": "Если рамка осталась на земле, ты захватил точку. Танк может уехать.",
+            "need": "ЛМУР",
+            "swap": "Если ЛМУР закрыта, бери комплект с «Вихрями».",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mi_28nm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/mi_28nm_rocket_lmur_wo_mitl.blkx"
+            ],
+            "ok": false,
+            "why": "Обычная ЛМУР запоминает цель до пуска. Переключаться на камеру ракеты не нужно."
+          },
+          {
+            "tier": "mid",
+            "n": "12 «Вихрей»",
+            "w": [
+              [4, 450, 6],
+              [8, 450, 6]
+            ],
+            "who": "По танкам, которые долго остаются в поле зрения.",
+            "when": "Хочешь больше ракет и готов сам вести каждую до попадания.",
+            "how": [
+              "Выбери «Вихрь» и открой прицел стрелка.",
+              "Поставь перекрестие на танк и нажми пуск.",
+              "Веди перекрестие за танком до попадания."
+            ],
+            "fear": "Переведёшь прицел на другой танк — ракета тоже сменит направление.",
+            "need": "9К127 «Вихрь»",
+            "swap": "На новой машине доступна и штатная четвёрка «Атак» слева.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mi_28nm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/mi_28nm_rocket_vyhr.blkx"
+            ],
+            "ok": false,
+            "why": "Попыток больше, зато каждую ракету нужно вести прицелом до попадания.",
+            "hard": true
+          },
+          {
+            "tier": "min",
+            "n": "40 С-8КО без прокачки",
+            "w": [
+              [4, 336, 20],
+              [8, 336, 20]
+            ],
+            "who": "По лёгкой технике на открытом месте.",
+            "when": "Осваиваешь новый вертолёт и хочешь начать с неуправляемых ракет.",
+            "how": [
+              "Выбери С-8КО и перейди на вид от третьего лица.",
+              "Включи вычислитель для ракет и найди отметку падения.",
+              "Совмести отметку с машиной и дай короткую очередь."
+            ],
+            "fear": "Прицел стрелка увеличивает картинку, но управлять С-8КО через него нельзя.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mi_28nm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx"
+            ],
+            "ok": false,
+            "why": "Два блока доступны сразу. Удобно познакомиться с расчётной отметкой падения."
+          }
+        ]
+      },
+      {
+        "k": "aaa",
+        "n": "Снять зенитку",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "8 ЛМУР (УПР) с камерой",
+            "w": [
+              [4, 481, 2],
+              [5, 481, 2],
+              [7, 481, 2],
+              [8, 481, 2]
+            ],
+            "who": "По зенитке, которая могла уехать с отметки разведки.",
+            "when": "Знаешь примерное место, но хочешь уточнить цель после пуска.",
+            "how": [
+              "Проверь надпись «ЛМУР (УПР)» в меню вооружения.",
+              "После пуска переключись на камеру ракеты.",
+              "Найди зенитку в кадре и переведи на неё метку."
+            ],
+            "fear": "Пока смотришь через камеру ракеты, легко пропустить предупреждение об угрозе вертолёту.",
+            "need": "ЛМУР (УПР)",
+            "swap": "Обычная ЛМУР подойдёт, только если видишь зенитку до пуска.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mi_28nm",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/mi_28nm_rocket_lmur.blkx"
+            ],
+            "ok": false,
+            "why": "Версия с управлением позволяет уточнить цель в полёте. Нужно освоить отдельную камеру.",
+            "hard": true
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 477,
+        "why": "«Игла» ищет воздушные цели. Наземную зенитку она не захватит."
+      },
+      {
+        "w": 327,
+        "why": "Ради сброса придётся пролететь над целью. Против зенитки это плохой размен."
+      }
+    ]
+  },
+  {
+    "plane": "a_10a_early",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "tank",
+        "n": "Бить танки",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "6 AGM-65B и 2 AIM-9L",
+            "w": [
+              [1, 23, 1],
+              [3, 14, 3],
+              [9, 14, 3],
+              [11, 23, 1]
+            ],
+            "who": "По танкам, которые хорошо видны в чёрно-белой камере.",
+            "when": "Союзники нашли несколько машин, и ты различаешь их на экране.",
+            "how": [
+              "Выбери AGM-65B. AIM-9L оставь для самолётов.",
+              "Открой камеру и проверь, что рамка следует за танком.",
+              "После пуска выбери следующую цель и заново проверь захват."
+            ],
+            "fear": "В темноте обычная телекамера плохо различает машины.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/a_10a_early",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/a_10a_early.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/a_10a_early_3x_agm_65b_aim_9l.blkx"
+            ],
+            "ok": false,
+            "why": "Дневная камера помогает проверить захват танка. После пуска можно осмотреться."
+          },
+          {
+            "tier": "min",
+            "n": "14 Hydra-70",
+            "w": [
+              [2, 24, 7],
+              [10, 24, 7]
+            ],
+            "who": "По открытой лёгкой технике.",
+            "when": "На «Мэверики» очков не хватает.",
+            "how": [
+              "Выбери Hydra в меню вооружения.",
+              "Включи вычислитель для ракет и найди отметку падения.",
+              "Совмести её с машиной и дай короткую очередь."
+            ],
+            "fear": "Запас маленький. Проверь размер залпа перед вылетом.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/a_10a_early",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/a_10a_early.blkx"
+            ],
+            "ok": false,
+            "why": "Подходит для знакомства с вычислителем без перехода в камеру ракеты."
+          }
+        ]
+      },
+      {
+        "k": "aaa",
+        "n": "Снять зенитку",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "6 AGM-65B и 2 AIM-9L",
+            "w": [
+              [1, 23, 1],
+              [3, 14, 3],
+              [9, 14, 3],
+              [11, 23, 1]
+            ],
+            "who": "По зенитке, различимой в камере «Мэверика».",
+            "when": "На карте появилась отметка зенитки.",
+            "how": [
+              "Открой камеру AGM-65B и найди машину рядом с отметкой.",
+              "Убедись, что рамка захватила машину, а не дорогу.",
+              "После пуска вернись к обзору самолёта."
+            ],
+            "fear": "Камера не тепловизионная. Захват теряется на плохом контрасте.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/a_10a_early",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/a_10a_early.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/a_10a_early_3x_agm_65b_aim_9l.blkx"
+            ],
+            "ok": false,
+            "why": "Камера позволяет сверить метку разведки с самой машиной перед пуском."
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 18,
+        "why": "Тяжёлая бомба не сопровождает танк. Для движущейся цели проще освоить камеру."
+      }
+    ]
+  },
+  {
+    "plane": "mig_29_9_12_sniper",
+    "mode": "gf_rb",
+    "tasks": [
+      {
+        "k": "air",
+        "n": "Сбить самолёт",
+        "sets": [
+          {
+            "tier": "max",
+            "n": "6 Р-73",
+            "w": [
+              [3, 352, 1],
+              [4, 352, 1],
+              [5, 352, 1],
+              [7, 352, 1],
+              [8, 352, 1],
+              [9, 352, 1]
+            ],
+            "who": "По самолётам противника в танковых РБ.",
+            "when": "Осваиваешь перехват и хочешь начать с одного типа ракет.",
+            "how": [
+              "В меню вооружения выбери Р-73.",
+              "Включи головку самонаведения и проверь индикатор захвата.",
+              "Перед пуском убедись, что индикатор указывает на выбранный самолёт."
+            ],
+            "fear": "Захват радара и захват тепловой головки отображаются отдельно.",
+            "need": null,
+            "swap": null,
+            "why": "Все шесть ракет используют тепловой захват. Не придётся менять способ наведения.",
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mig_29_9_12_sniper",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mig_29_9_12_sniper.blkx",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/weaponpresets/mig_29_9_12_sniper_r73.blkx"
+            ],
+            "ok": false
+          },
+          {
+            "tier": "max",
+            "n": "4 Р-73 и 2 Р-27ЭР1",
+            "w": [
+              [3, 352, 1],
+              [4, 352, 1],
+              [5, 353, 1],
+              [7, 353, 1],
+              [8, 352, 1],
+              [9, 352, 1]
+            ],
+            "who": "По самолётам противника в танковых РБ.",
+            "when": "Команда просит прикрытия от авиации.",
+            "how": [
+              "Выбери Р-27ЭР1 и проверь захват цели радаром.",
+              "После пуска сохраняй радиолокационный захват до попадания.",
+              "Для Р-73 дождись отдельного сигнала захвата тепловой головки."
+            ],
+            "fear": "Рамка радара ещё не означает, что Р-73 видит самолёт.",
+            "need": null,
+            "swap": null,
+            "src": [
+              "hangar/pyl.json",
+              "hangar/arms.json",
+              "hangar/planes.json",
+              "https://wiki.warthunder.com/unit/mig_29_9_12_sniper",
+              "https://github.com/gszabi99/War-Thunder-Datamine/blob/3acfb7c4b6c7b0ca2b7b62928819c5145e095081/aces.vromfs.bin_u/gamedata/flightmodels/mig_29_9_12_sniper.blkx"
+            ],
+            "ok": false,
+            "why": "Для освоивших радар. Р-27ЭР1 и Р-73 требуют разных способов захвата.",
+            "hard": true
+          }
+        ]
+      }
+    ],
+    "no": [
+      {
+        "w": 240,
+        "why": "Зажигательные баки добавляют вес, а самолёт ими не перехватить."
+      }
+    ]
+  }
+]
