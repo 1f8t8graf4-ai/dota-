@@ -1,0 +1,142 @@
+{
+  "plane": "mi_28nm",
+  "mode": "gf_rb",
+  "tasks": [
+    {
+      "k": "tank",
+      "n": "Бить танки",
+      "sets": [
+        {
+          "tier": "max",
+          "n": "8 ЛМУР с захватом до пуска",
+          "w": [
+            [4, 482, 2],
+            [5, 482, 2],
+            [7, 482, 2],
+            [8, 482, 2]
+          ],
+          "who": "По танкам, которые хорошо различимы в прицеле.",
+          "when": "Хочешь после пуска сразу переключиться на другой танк.",
+          "how": [
+            "Выбери обычную ЛМУР и открой прицел стрелка.",
+            "Захвати танк. Проверь, что рамка движется вместе с ним.",
+            "Нажми пуск. Переназначить цель этой ракете уже нельзя."
+          ],
+          "fear": "Если рамка осталась на земле, ты захватил точку. Танк может уехать.",
+          "need": "ЛМУР",
+          "swap": "Если ЛМУР закрыта, бери комплект с «Вихрями».",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/mi_28nm",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx"
+          ],
+          "ok": false
+        },
+        {
+          "tier": "mid",
+          "n": "12 «Вихрей»",
+          "w": [
+            [4, 450, 6],
+            [8, 450, 6]
+          ],
+          "who": "По танкам, которые долго остаются в поле зрения.",
+          "when": "Хочешь больше ракет и готов сам вести каждую до попадания.",
+          "how": [
+            "Выбери «Вихрь» и открой прицел стрелка.",
+            "Поставь перекрестие на танк и нажми пуск.",
+            "Веди перекрестие за танком до попадания."
+          ],
+          "fear": "Переведёшь прицел на другой танк — ракета тоже сменит направление.",
+          "need": "9К127 «Вихрь»",
+          "swap": "Пока «Вихрь» закрыт, выбери доступный в ангаре комплект с «Атакой».",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/mi_28nm",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx",
+            "hangar/js/lessons.js"
+          ],
+          "ok": false
+        },
+        {
+          "tier": "min",
+          "n": "40 С-8КО без прокачки",
+          "w": [
+            [4, 336, 20],
+            [8, 336, 20]
+          ],
+          "who": "По лёгкой технике на открытом месте.",
+          "when": "Вертолёт новый, а на управляемые ракеты пока не хватает очков.",
+          "how": [
+            "Выбери С-8КО и перейди на вид от третьего лица.",
+            "Включи вычислитель для ракет и найди отметку падения.",
+            "Совмести отметку с машиной и дай короткую очередь."
+          ],
+          "fear": "Прицел стрелка увеличивает картинку, но управлять С-8КО через него нельзя.",
+          "need": null,
+          "swap": null,
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/mi_28nm",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx"
+          ],
+          "ok": false
+        }
+      ]
+    },
+    {
+      "k": "aaa",
+      "n": "Снять зенитку",
+      "sets": [
+        {
+          "tier": "max",
+          "n": "8 ЛМУР (УПР) с камерой",
+          "w": [
+            [4, 481, 2],
+            [5, 481, 2],
+            [7, 481, 2],
+            [8, 481, 2]
+          ],
+          "who": "По зенитке, которая могла уехать с отметки разведки.",
+          "when": "Знаешь примерное место, но хочешь уточнить цель после пуска.",
+          "how": [
+            "Проверь надпись «ЛМУР (УПР)» в меню вооружения.",
+            "После пуска переключись на камеру ракеты.",
+            "Найди зенитку в кадре и переведи на неё метку."
+          ],
+          "fear": "Пока смотришь через камеру ракеты, легко пропустить предупреждение об угрозе вертолёту.",
+          "need": "ЛМУР (УПР)",
+          "swap": "Обычная ЛМУР подойдёт, только если видишь зенитку до пуска.",
+          "src": [
+            "hangar/pyl.json",
+            "hangar/arms.json",
+            "hangar/planes.json",
+            "https://wiki.warthunder.com/unit/mi_28nm",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/aces.vromfs.bin_u/gamedata/flightmodels/mi_28nm.blkx",
+            "https://github.com/gszabi99/War-Thunder-Datamine/blob/master/char.vromfs.bin_u/config/warpoints.blkx",
+            "hangar/js/lessons.js"
+          ],
+          "ok": false
+        }
+      ]
+    }
+  ],
+  "no": [
+    {
+      "w": 477,
+      "why": "«Игла» ищет воздушные цели. Наземную зенитку она не захватит."
+    },
+    {
+      "w": 327,
+      "why": "Ради сброса придётся пролететь над целью. Против зенитки это плохой размен."
+    }
+  ]
+}
