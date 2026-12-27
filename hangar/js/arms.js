@@ -14,10 +14,10 @@ var cur = 'tank';
 
 X.route('arms', function (a, m) {
   if (TG.some(function (t) { return t[0] === a; })) cur = a;
-  m.innerHTML = '<div class="wrap sec" style="padding-bottom:0"><h1>Оружие</h1><p class="lead" style="margin-top:20px">Кого бьём?</p><div class="tg" style="margin-top:14px"></div><p class="lead tl" style="margin-top:28px" data-t></p><p class="wv"></p></div><div class="gs"></div>';
+  m.innerHTML = '<div class="wrap sec" style="padding-bottom:0"><h1>Оружие</h1><p class="lead" style="margin-top:20px">Кого бьём?</p><div class="tg" style="margin-top:14px"></div><p class="lead tl" style="margin-top:28px" data-t></p><p class="wvl"></p></div><div class="gs"></div>';
   $('.tg', m).appendChild(X.seg(TG.map(function (t) { return [t[0], t[1]]; }), cur, draw, 'Кого бьём'));
   function draw(t) {
-    cur = t; var T = TG.filter(function (q) { return q[0] === t; })[0]; $('.tl', m).innerHTML = TL[t]; $('.wv', m).innerHTML = WV[t] ? 'Куда целиться: ' + WV[t].map(function (v) { return '<a class="lnk" href="#v/' + v[0] + '">' + v[1] + '</a>'; }).join(' ') : '';
+    cur = t; var T = TG.filter(function (q) { return q[0] === t; })[0]; $('.tl', m).innerHTML = TL[t]; $('.wvl', m).innerHTML = WV[t] ? 'Куда целиться: ' + WV[t].map(function (v) { return '<a class="lnk" href="#v/' + v[0] + '">' + v[1] + '</a>'; }).join(' ') : '';
     var bx = $('.gs', m);
     bx.innerHTML = T[2].map(function (k, n) {
       var g = AG.filter(function (q) { return q[0] === k; })[0], L = k === 'gun' ? guns() : K.A.map(function (q, i) { return { i: i, a: q }; }).filter(function (q) { return g[1].indexOf(q.a.k) >= 0; }).sort(function (x, y) { return val(y.a) - val(x.a); }), cards = L.map(function (q) { return k === 'gun' ? gc(q) : X.cw(q.i, q.a); });

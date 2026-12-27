@@ -286,7 +286,7 @@ function open(el, les, pid, ai) {
   let vort = null; const stepVort = dt => { const m = g.me; if (!vort) vort = [0, 1].map(() => new W.Trail({ n: 46, w0: .1, w1: .5, life: .75, gap: 3, a: .6 })); const on = m.g > 4.4 && !g.eye && !cut; vort.forEach((t, i) => { const p = w0(m, m.m.tip[i]); if (on) t.add(p); t.step(dt, on ? p : null); }); };
 
   /* ---------- рисуем поверх ---------- */
-  const F1 = '"Roboto Condensed","Arial Narrow",sans-serif', AC = '#ff6a3c', OK = '#8dffb0', WH = '#fff'; let u = 1;
+  const F1 = '"Vk Display","Arial Narrow",sans-serif', AC = '#ff6a3c', OK = '#8dffb0', WH = '#fff'; let u = 1;
   const tx = (s, X0, Y0, z, c, al, wt) => { x.font = (wt || 700) + ' ' + z * u + 'px ' + F1; x.textAlign = al || 'left'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 3.4 * u; x.strokeStyle = 'rgba(12,20,26,.55)'; x.strokeText(s, X0, Y0); x.fillStyle = c || WH; x.fillText(s, X0, Y0); };
   const st = (c, lw, f) => { x.lineJoin = 'round'; x.lineCap = 'round'; x.beginPath(); f(); x.lineWidth = (lw + 2.4) * u; x.strokeStyle = 'rgba(12,20,26,.42)'; x.stroke(); x.lineWidth = lw * u; x.strokeStyle = c; x.stroke(); };
   const brk = (X0, Y0, s, c, lw) => st(c, lw || 2, () => { const k = s * .42; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(z => { x.moveTo(X0 + z[0] * s, Y0 + z[1] * (s - k)); x.lineTo(X0 + z[0] * s, Y0 + z[1] * s); x.lineTo(X0 + z[0] * (s - k), Y0 + z[1] * s); }); });

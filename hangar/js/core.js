@@ -41,7 +41,7 @@ var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (a) { a
 X.edge = function () { var w = document.documentElement.clientWidth, g = Math.max(18, Math.min(56, w * .042)); return Math.max(g, (w - 1320) / 2 + g); };
 /* первые ряды карточек, остальное по кнопке */
 X.rows = function (g, n) {
-  var C = [].slice.call(g.children), all = false, b = document.createElement('button'); b.type = 'button'; b.className = 'btn o al'; b.textContent = 'Показать все ' + C.length;
+  var C = [].slice.call(g.children), all = false, b = document.createElement('button'); b.type = 'button'; b.className = 'btn o alb'; b.textContent = 'Показать все ' + C.length;
   function f() { if (!g.isConnected) { removeEventListener('resize', f); return; } var c = getComputedStyle(g).gridTemplateColumns.split(' ').length, l = all ? C.length : c * n(c); if (C.length - l < 2) l = C.length; C.forEach(function (e, i) { e.hidden = i >= l; }); b.hidden = l >= C.length; }
   g.after(b); b.onclick = function () { var y = C.filter(function (e) { return e.hidden; })[0]; all = true; f(); if (y) y.focus({ preventScroll: true }); }; addEventListener('resize', f); f();
 };
