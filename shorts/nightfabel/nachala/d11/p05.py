@@ -4,7 +4,7 @@ import kino, gorod7, kab11 as K
 from okno import Layer
 from go import Near
 from lyudi11 import *
-from ves11 import Tyazh, lezhit, svet_komnaty
+from ves11 import Tyazh, kadr, lezhit, svet_komnaty
 from t04p import OCH, ochki_na_lice, PETLYA
 from ploskiy import proj
 from kab11 import DZ, DOMA, PX, PY, PWD, PHT

@@ -4,13 +4,27 @@
     m.ruki([lezhit(m, 1, W=…, ps=…, fing=…, back=…, stol=0.76)])     # локоть ищется сам: наружу и вниз, но не сквозь стол
     [gorod(v), Near(…, key=111), m.kontakt(111, v, 0.76), sloy11(m, 111, v)]
 """
+import json
 import math
+import os
 import cv2
 import numpy as np
 import skia
+import lyudi9
 import ploskiy as P_
 from ploskiy import Chel, KM, KP, MK, P9, SKIN, TOLSH, U, LF, LU, Ruka10, cam, proj, un
 from go import go4
+
+
+_KT = json.load(open(os.environ["KARTA"]))["t"] if os.environ.get("KARTA") else None
+
+
+def kadr(t):
+    """Человек рисуется один раз на кадр ролика. С голосом кадры идут по карте: прежняя сетка в 1/30 старой секунды
+    попадала внутрь выдержки, и на быстрых движениях в одном кадре было видно сразу два рисунка."""
+    if _KT is None:
+        return lyudi9.kadr(t)
+    return _KT[max(0, int(np.searchsorted(_KT, t + 1e-6, "right")) - 1)]
 
 
 def _neprem():

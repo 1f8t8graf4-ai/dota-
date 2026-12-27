@@ -3,7 +3,7 @@ from forma import *
 import kino, gorod7, parizh11 as Z
 from go import Near
 from lyudi11 import *
-from ves11 import Tyazh, lezhit, svet_komnaty
+from ves11 import Tyazh, kadr, lezhit, svet_komnaty
 
 T0 = at("но ты уговариваешь") - 0.05
 LIST = (at("ты уговариваешь") + 0.02, at("уговариваешь") + 0.42)  # заявка съезжает к нему

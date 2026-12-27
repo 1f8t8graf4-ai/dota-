@@ -5,7 +5,7 @@ from go import Far, Near
 from lyudi11 import *
 from lyudi9 import *
 from t06p import svet
-from ves11 import Tyazh, lezhit, svet_komnaty
+from ves11 import Tyazh, kadr, lezhit, svet_komnaty
 import ploskiy as PL
 
 T0 = at("Вечером ты") - 0.05

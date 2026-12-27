@@ -118,7 +118,7 @@ import gorod7
 from lyudi11 import *
 from lyudi9 import *
 from t06p import svet
-from ves11 import Tyazh, lezhit, svet_komnaty
+from ves11 import Tyazh, kadr, lezhit, svet_komnaty
 
 KLAD = at("берёт в") - 0.52, at("берёт в") + 0.14  # опускает брикет в пустую половину
 OTP = KLAD[1] + 0.10, KLAD[1] + 0.52  # руки отпускают и ложатся на стол
