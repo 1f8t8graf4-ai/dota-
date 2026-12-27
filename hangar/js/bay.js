@@ -87,7 +87,7 @@ function Bay(p) {
 /* ---------- страница ---------- */
 var G4 = { tank: 'Танки', aaa: 'Зенитка', air: 'Самолёты', base: 'База' };
 X.bay = function (m, p, S, nt) {
-  var sec = X.el('<section class="sec" id="set"><div class="wrap"><h2 class="rv">Подвесы</h2><div class="go rv"></div><div class="bay"><div class="bv"><div class="b3 wait" role="img" aria-label="Самолёт с подвесками"></div><svg class="bln" aria-hidden="true"></svg><div class="bms"></div><div class="bst"></div></div><div class="bp" data-t></div></div><div class="bhw" data-t></div></div></section>');
+  var sec = X.el('<section class="sec" id="set"><div class="wrap"><h2 class="rv">' + (X.hasStart(p) ? 'Свой набор' : 'Подвесы') + '</h2><div class="go rv"></div><div class="bay"><div class="bv"><div class="b3 wait" role="img" aria-label="Самолёт с подвесками"></div><svg class="bln" aria-hidden="true"></svg><div class="bms"></div><div class="bst"></div></div><div class="bp" data-t></div></div><div class="bhw" data-t></div></div></section>');
   m.appendChild(sec); var api = null, dead = false, B = null, st = $('.b3', sec), svg = $('.bln', sec), strip = $('.bst', sec), pan = $('.bp', sec), how = $('.bhw', sec), ms = $('.bms', sec), goal = S.length ? S[0].g : 'tank', own = false, kit = null, tab = 'set', slot = null, act = null, vs = null, G3 = {}, PL = null, anim = [], raf = 0, vis = false, msg = '', msgT = 0;
   if (S.length) $('.go', sec).appendChild(X.seg(S.map(function (s) { return [s.g, s.n]; }), goal, pick, 'Задача')); else $('.go', sec).remove();
   X.json('pyl.json').then(function (q) { if (dead) return; PY = q; B = Bay(p); if (S.length) B.set(S[0]); draw(); go3(); }).catch(function (e) { console.warn(e); });

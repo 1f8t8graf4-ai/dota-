@@ -18,7 +18,7 @@ X.route('home', function (a, m) {
   m.innerHTML = '<section class="h9"><div class="h9m"><div class="stg"></div><img class="h9p" src="img/b/' + p.id + '.webp" alt=""></div>' +
     '<div class="h9t"><h1>Купил машину? <span>Разберись за минуту</span></h1><p class="lead">Помощник по War Thunder. Чем бить, как навести и что внутри у твоей техники.</p>' +
     '<button type="button" class="h9f">' + X.I.find + '<span>Найти свою машину</span></button></div>' +
-    '<a class="h9d" href="#p/' + p.id + '"><small>Машина дня</small><strong>' + esc(K.name(p)) + (nk ? ' «' + esc(nk.n) + '»' : '') + '</strong><span class="btn a">Разобрать</span></a></section>' +
+    '<a class="h9d" href="#p/' + p.id + '"><small>Машина дня</small><strong>' + esc(K.name(p)) + (nk ? ' «' + esc(nk.n) + '»' : '') + '</strong><span class="btn a">Открыть</span></a></section>' +
     (seen.length ? '<section class="sec h9s"><div class="wrap"><h2 class="rv">Недавно смотрел</h2><div class="h9r">' + seen.map(X.cp).join('') + '</div></div></section>' : '') +
     '<section class="sec h9c"><div class="wrap"><h2 class="rv">Вся техника</h2><div class="h9g">' +
       '<a class="g1 rv" href="#planes"><div><h3>Самолёты</h3><p>' + np + ' машин<span>. Премы всех стран и старшие ранги СССР.</span></p></div>' + im('mig_29_9_12_sniper') + '</a>' +

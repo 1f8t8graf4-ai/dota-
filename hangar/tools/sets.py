@@ -65,7 +65,7 @@ def options(slot,p,idx):
             if i is None: 
                 if r['k']=='gun': pod='gun'
                 continue
-            mul=r.get('mul',1); got[i]+=n*mul; mass+=(A[i].get('m') or 0)*n*mul+cmass(b)
+            mul=r.get('mul',1); got[i]+=n*mul; mass+=(A[i].get('m') or 0)*n*mul+(w['mass'] if isinstance(w.get('mass'),(int,float)) else cmass(b)) # вес держателя у самой точки важнее общего
         if q.get('hasTargetingPod') or re.search(r'mercur|litening|damocles|atlis|sniper|pave|lantirn|tgp|kopio|hod|pod_opt|tialp|rubis|wmd|k_ji|targeting',(q.get('name') or '').lower()): pod='tgp'
         if not got and not pod: continue
         O.append(dict(name=q.get('name'),got=got,pod=pod,mass=mass,ban=[(b.get('slot'),b.get('preset')) for b in wl(q.get('BannedWeaponPreset'))],dep=[(b.get('slot'),b.get('preset')) for b in wl(q.get('DependentWeaponPreset'))],slot=slot.get('index'),mod=q.get('reqModification')))
