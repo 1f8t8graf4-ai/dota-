@@ -269,7 +269,7 @@ def s2(t):
         if j > 0.01:
             lab(c, "фильм 2012 года", 540, 872 + 14 * (1 - j), 50, BOLD(), pt("0a1030", 0.7 * j, blur=7)), lab(c, "фильм 2012 года", 540, 870 + 14 * (1 - j), 50, BOLD(), pt("e8f0ff", j))
         j = back(t, DV[1] + 0.26, DV[1] + 0.46, 1.4)
-        if j > 0.02:
+        if j > 0.02 and os.environ.get("PLASHKA", "1") != "0":  # PLASHKA=0 — концовка без обещания второй части
             c.save(), c.translate(540, 990), c.scale(j, j)
             s_ = "ПРОДОЛЖЕНИЕ В ЧАСТИ 2"
             w_ = lwid(s_, 37, BLACK()) + 60
