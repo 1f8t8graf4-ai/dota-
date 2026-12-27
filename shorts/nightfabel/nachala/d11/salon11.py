@@ -570,7 +570,9 @@ def remen(k, tug=1.0):
     P = np.stack(P, 1)
     no = np.stack([np.cos(u) * 0.6, np.sin(u), 0 * u], -1)
     no /= np.linalg.norm(no, axis=1, keepdims=True)
-    P = P + no[:, None] * (0.004 + 0.022 * (1 - tug) * np.sin(np.linspace(0, pi, n))[:, None, None])
+    na = np.clip((0.205 - np.abs(P[:, 0, 0])) / 0.085, 0, 1)
+    na = 0.0088 * na * na * (3 - 2 * na)  # натянутый ремень лежит на пряжках, а не проходит под ними
+    P = P + no[:, None] * (0.004 + na[:, None, None] + 0.022 * (1 - tug) * np.sin(np.linspace(0, pi, n))[:, None, None])
     A, B = np.array([-0.324, 0.140, -0.006]), np.array([0.324, 0.140, -0.006])
     kr = lambda a, b, m: np.stack([a + (b - a) * i / m for i in range(m)])
     w = np.array([0, 0, 0.022])
@@ -588,7 +590,8 @@ def remen(k, tug=1.0):
     if (N[:, 0, :2] * mid[:, :2]).sum() < 0:
         N = -N
     x, y, w_, h_ = rect(tx, "рем")
-    U = np.stack([np.stack([x + w_ * ((s / 0.5) % 1.0), np.full(len(s), y)], -1), np.stack([x + w_ * ((s / 0.5) % 1.0), np.full(len(s), y + h_)], -1)], 1)
+    x = x + w_ * (1 - np.abs((s / 0.5) % 2.0 - 1))  # туда и обратно: без шва на повторе рисунка
+    U = np.stack([np.stack([x, np.full(len(s), y)], -1), np.stack([x, np.full(len(s), y + h_)], -1)], 1)
     g = Geo()
     setka(g, P, N, REMEN, U), setka(g, P - N * 0.0016, -N, REMEN, U)
     # язычок: стальная пластина на конце
