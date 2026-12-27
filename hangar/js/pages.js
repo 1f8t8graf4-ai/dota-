@@ -60,9 +60,9 @@ X.plane3d = function (el, p, o) {
     if (o.pins !== false) op.spots = spots(p, t);
     for (k in o) op[k] = o[k];
     (K.mt = K.mt || {})[p.id] = t; var api = V3D.mount(el, op); api.t = t;
-    api.ready.then(function () { if (window.LIVE) LIVE.fit(api, z.live); if (api.onlive) api.onlive(); });
+    api.ready.then(function (ok) { if (!ok) return; if (window.LIVE) LIVE.fit(api, z.live); if (api.onlive) api.onlive(); });
     if (o.bare) return api;
-    api.nutro = api.ready.then(function () { return SYS.fit(api, { G: t.G, J: t.J, c: p.c, armor: /^(a_10|su_25|su_39|il[-_]|hs-129|il_)/.test(p.id) || !!t.A.armor, rwr: p.x && p.x.rwr, skel: 'm/s/' + b + '.bin', heli: K.heli(p) ? 1 : 0, P: t.P, A: t.A, E: t.E, F: t.F, W: t.W, L: t.L, jet: jet, crew: p.crew > 1 ? 2 : 1, eng: { t: e.e[5], L: e.e[6], R: e.e[7] }, rad: p.x && p.x.rad ? (function (d) { return d ? { pd: /[dae]/.test(d.kd), sm: d.kd === 'r' } : { pd: p.x.rad.pd }; })(K.rdr(p)) : null, gun: gunKind(p) }); }).catch(function (r) { console.warn(r); });
+    api.nutro = api.ready.then(function (ok) { return ok && SYS.fit(api, { G: t.G, J: t.J, c: p.c, armor: /^(a_10|su_25|su_39|il[-_]|hs-129|il_)/.test(p.id) || !!t.A.armor, rwr: p.x && p.x.rwr, skel: 'm/s/' + b + '.bin', heli: K.heli(p) ? 1 : 0, P: t.P, A: t.A, E: t.E, F: t.F, W: t.W, L: t.L, jet: jet, crew: p.crew > 1 ? 2 : 1, eng: { t: e.e[5], L: e.e[6], R: e.e[7] }, rad: p.x && p.x.rad ? (function (d) { return d ? { pd: /[dae]/.test(d.kd), sm: d.kd === 'r' } : { pd: p.x.rad.pd }; })(K.rdr(p)) : null, gun: gunKind(p) }); }).catch(function (r) { console.warn(r); });
     return api;
   });
 };
