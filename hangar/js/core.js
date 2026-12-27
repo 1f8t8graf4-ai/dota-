@@ -40,7 +40,28 @@ var VQ = W.VQ = { v: 'auto', L: [], N: [['auto', 'Авто'], ['mid', 'Сред�
 try { var vq0 = localStorage.getItem('vk_gq'); if (VQ.T[vq0]) VQ.v = vq0; } catch (e) {}
 VQ.set = function (v) { VQ.v = v; try { localStorage.setItem('vk_gq', v); } catch (e) {} VQ.L.slice().forEach(function (f) { f(v); }); };
 VQ.on = function (f) { VQ.L.push(f); return function () { var i = VQ.L.indexOf(f); if (i >= 0) VQ.L.splice(i, 1); }; };
-VQ.box = function () { var d = X.el('<div class="vq"><h4>Графика</h4><p></p></div>'), p = $('p', d), s = X.seg(VQ.N, VQ.v, function (v) { VQ.set(v); p.textContent = VQ.T[v]; }, 'Качество картинки'); s.classList.add('sm'); d.insertBefore(s, p); p.textContent = VQ.T[VQ.v]; return d; };
+/* счётчик кадров: видно, тянет ли видеокарта. Включается в «Графике» */
+VQ.meter = function (v) {
+  if (v != null) { try { localStorage.setItem('vk_fps', v ? '1' : ''); } catch (e) {} } else { try { v = localStorage.getItem('vk_fps') === '1'; } catch (e) { v = false; } }
+  var d = VQ.fps; if (!v) { if (d) d.remove(); VQ.fps = null; return; } if (d) return; d = VQ.fps = X.el('<div class="fps" aria-hidden="true"></div>'); D.body.appendChild(d); var n = 0, t0 = performance.now(), mx = 0, lt = t0;
+  (function go(t) { if (VQ.fps !== d) return; requestAnimationFrame(go); if (!t) return; mx = Math.max(mx, t - lt); lt = t; n++; if (t - t0 > 500) { var c = [].filter.call(D.querySelectorAll('canvas'), function (q) { var b = q.getBoundingClientRect(); return b.width > 200 && b.bottom > 0 && b.top < innerHeight; }).sort(function (a, b) { return b.width * b.height - a.width * a.height; })[0]; d.innerHTML = '<b>' + Math.round(n * 1000 / (t - t0)) + '</b> к/с, худший ' + Math.round(mx) + ' мс' + (c ? '<br>' + c.width + '×' + c.height : ''); n = 0; mx = 0; t0 = t; } })();
+};
+/* насколько близко: ползунок, плюс, минус и «Вписать». d: 1 — модель целиком, меньше — ближе */
+X.zoomer = function (get, set, near) {
+  near = near || .14; var R = X.el('<div class="zmr" role="group" aria-label="Приближение"><button type="button" data-z="-1" aria-label="Дальше"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><input class="sld" type="range" min="0" max="100" value="0" aria-label="Насколько близко"><button type="button" data-z="1" aria-label="Ближе"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button type="button" data-z="0" class="zf">Вписать</button></div>'), i = $('input', R), hold = 0, dead = false;
+  function pos(d) { return Math.max(0, Math.min(100, Math.log(Math.max(near, d)) / Math.log(near) * 100)); }
+  function show(v) { i.value = v; i.style.setProperty('--v', v + '%'); R.classList.toggle('zmd', v > 2); }
+  function to(v) { v = Math.max(0, Math.min(100, v)); set(Math.pow(near, v / 100), v < .5); show(v); hold = performance.now() + 700; }
+  i.oninput = function () { to(+i.value); }; R.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var z = +b.dataset.z; to(z ? +i.value + z * 18 : 0); };
+  (function sync() { if (dead) return; setTimeout(sync, 180); if (!R.isConnected || performance.now() < hold) return; var d = get(); if (d != null) { var v = pos(d); if (Math.abs(v - i.value) > .8) show(v); } })();
+  show(0); R.off = function () { dead = true; }; return R;
+};
+/* колесо над моделью: вверх — ближе. Вниз — дальше, а когда модель уже целиком, листается страница */
+X.wheelz = function (el, get, set, near) {
+  var till = 0; near = near || .14; function f(e) { if (e.ctrlKey || e.metaKey || e.defaultPrevented) return; var d = get(); if (d == null) return; var up = e.deltaY < 0; if (up ? scrollY > 4 : d > .985) { if (!up && e.timeStamp < till) e.preventDefault(); return; } e.preventDefault(); var q = Math.max(near, Math.min(1, d * (1 + Math.max(-120, Math.min(120, e.deltaY)) * .0016))); set(q, q >= .999); till = e.timeStamp + 320; }
+  el.addEventListener('wheel', f, { passive: false }); return function () { el.removeEventListener('wheel', f); };
+};
+VQ.box = function () { var d = X.el('<div class="vq"><h4>Графика</h4><p></p></div>'), p = $('p', d), s = X.seg(VQ.N, VQ.v, function (v) { VQ.set(v); p.textContent = VQ.T[v]; }, 'Качество картинки'); s.classList.add('sm'); d.insertBefore(s, p); p.textContent = VQ.T[VQ.v]; var c = X.el('<label class="ck"><input type="checkbox"' + (VQ.fps ? ' checked' : '') + '><span>Показывать кадры в секунду</span></label>'); $('input', c).onchange = function () { VQ.meter(this.checked); }; d.appendChild(c); return d; };
 
 /* появление блоков */
 var io = 'IntersectionObserver' in W ? new IntersectionObserver(function (a) { a.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' }) : null;
@@ -101,6 +122,8 @@ addEventListener('scroll', function () { shut(); $('#top').classList.toggle('s',
 /* вид: тёмная студия по умолчанию, светлая по желанию */
 X.dark = function () { return D.documentElement.dataset.th === 'd'; };
 X.look = function (d) { D.documentElement.dataset.th = d ? 'd' : 'l'; try { localStorage.setItem('vk_th', d ? 'd' : 'l'); } catch (e) {} };
+/* откуда пришли в урок: туда же и вернём */
+X.out = function () { var e = X.exit; return e && e.k === 'p' ? ['#' + e.h, 'Назад к ' + e.t] : e && e.k !== 'learn' && e.k !== 'home' ? ['#' + e.h, 'Назад'] : ['#learn', 'Все уроки']; };
 /* адреса */
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
@@ -114,7 +137,7 @@ function go() {
     if (clean) { try { clean(); } catch (e) { console.error(e); } } clean = null;
     D.body.classList.remove('menu', 'play'); $('#brg').setAttribute('aria-expanded', 'false'); main.textContent = ''; cur = h;
     var r; try { r = f(a, main) || {}; } catch (e) { console.error(e); r = {}; main.innerHTML = '<div class="wrap sec"><h2>Здесь что‑то сломалось</h2><p class="lead">Обнови страницу. Не помогло — вернись в <a class="lnk" href="#planes">самолёты</a></p></div>'; }
-    clean = r.off; D.title = (r.t ? r.t + ' · ' : '') + 'Выкатка';
+    clean = r.off; if (k !== 'l') X.exit = { h: h, k: k, t: r.t || '' }; D.title = (r.t ? r.t + ' · ' : '') + 'Выкатка';
     $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); }); X.navi();
     X.terms(main); X.reveal(main); scrollTo(0, back ? pos[h] || 0 : 0);
     requestAnimationFrame(function () { main.classList.remove('go'); });
@@ -137,7 +160,7 @@ D.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   if (a.dataset.skip != null) { e.preventDefault(); main.focus(); return; }
   if (a.dataset.to != null) { e.preventDefault(); var t = D.getElementById(a.dataset.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-  link = true; setTimeout(function () { link = false; }, 400);
+  link = a.dataset.back == null; setTimeout(function () { link = false; }, 400); /* data-back: вернуться на то же место страницы */
   if (sd.open) sd.close(); if (a.hash === location.hash) { D.body.classList.remove('menu'); scrollTo({ top: 0, behavior: 'smooth' }); }
 });
 
@@ -183,7 +206,7 @@ $('#find').onclick = X.find;
 $('#lookb').onclick = function () { X.look(!X.dark()); location.reload(); };
 $('#brg').onclick = function () { var o = D.body.classList.toggle('menu'); this.setAttribute('aria-expanded', o); };
 
-X.start = function () {
+X.start = function () { if (window.VQ) VQ.meter();
   Promise.all([X.json('planes.json'), X.json('arms.json'), X.json('sets.json'), X.json('ids.json')]).then(function (q) {
     K.init(q[0], q[1], q[2]); K.live = q[3].l; K.engs = q[3].e; K.bin = q[3].m;
     try { history.scrollRestoration = 'manual'; } catch (e) {}
