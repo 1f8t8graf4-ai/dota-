@@ -1,5 +1,7 @@
 # Справочник BA (мод Actual Arrow для Broken Arrow)
 
+Продолжаешь работу: начни с `ДЛЯ-ДРУГОГО-КЛАУДА.md`.
+
 Сайт: https://1f8t8graf4-ai.github.io/dota-/ba/
 
 Статический сайт без сборщиков: `index.html`, `app.js`, `style.css`, `data.js` (все данные одним скриптом).
