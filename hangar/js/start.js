@@ -17,6 +17,8 @@ X.startSets = function (p, S) { var by = {}, mm = MEM[p.id]; START[p.id].t.forEa
 X.kitTab = function (p, q) { var r = ''; START[p.id].t.forEach(function (t) { var i = t.s.indexOf(q); if (i >= 0) r = t.s.length < 2 ? 'Один разумный вариант' : i === 0 ? 'Проще освоить' : q.h ? 'Сложнее' : !q.need && !p.prem ? 'Доступно сразу' : 'Ещё вариант'; }); return r; };
 /* короткое имя: главное оружие без ракет для защиты */
 function short(s) { var S = sum(s), G = S.filter(function (z) { return !/^(ir|sarh|arh)$/.test(K.A[z.i].k); }); return (G.length ? G : S).slice(0, 2).map(function (z) { return K.nb(K.A[z.i].n.replace(/^9К127 /, '').replace(/ M247$/, '')); }).join(' + '); }
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function lead(s) { var S = sum(s), G = S.filter(function (z) { return !/^(ir|sarh|arh)$/.test(K.A[z.i].k); }); return K.inside((G.length ? G : S).map(function (z) { return { a: K.A[z.i], q: z.q }; })); }
 X.kit = function (m, p, S0, bay) {
   var D = window.START && START[p.id]; if (!D) return null; var mm = MEM[p.id], ti = mm ? Math.max(0, D.t.findIndex(function (t) { return t.k === mm[0]; })) : 0, si = mm ? mm[1] : 0;
   function tab(s) { return X.kitTab(p, s); }
@@ -27,9 +29,9 @@ X.kit = function (m, p, S0, bay) {
   $('.stq', sec).appendChild(X.seg(D.t.map(function (t, i) { return [String(i), t.n]; }), String(ti), function (v) { ti = +v; si = 0; draw(); tell(); }, 'Кого бьём'));
   function draw() {
     var S = D.t[ti].s; L.hidden = S.length < 2; sec.classList.toggle('one', S.length < 2);
-    L.innerHTML = S.map(function (s, i) { var w = sum(s)[0]; return '<button type="button" role="tab" data-i="' + i + '" aria-selected="' + (i === si) + '" aria-label="' + esc(s.n) + '. ' + tab(s) + '"><em>' + esc(short(s)) + '</em>' + X.wimg(w.i) + '<strong>' + tab(s) + '</strong>' + (p.prem ? '' : '<small>' + (s.need ? 'Открыть: ' + esc(s.need) : 'Открыто сразу') + '</small>') + '</button>'; }).join('');
-    var s = S[si]; d.innerHTML = '<div class="sth">' + '<em>' + tab(s) + '</em>' + '<h3>' + esc(K.nb(s.n)) + '</h3>' + (p.prem ? '' : '<p class="ndo' + (s.need ? '' : ' y') + '">' + ic('open') + (s.need ? 'Нужно открыть: ' + esc(s.need) : 'Открыто сразу после покупки') + '</p>') + '<p class="swy">' + X.k(esc(s.y)) + (s.u ? ' <a href="' + esc(s.u) + '" target="_blank" rel="noopener">Гайд на вики</a>' : '') + '</p></div>' +
-      '<div class="stw">' + sum(s).map(function (z) { return '<a href="#w/' + z.i + '">' + X.wimg(z.i) + '<b>' + esc(K.nb(K.A[z.i].n)) + ' ×' + z.q + '</b></a>'; }).join('') + '</div>' +
+    L.innerHTML = S.map(function (s, i) { var w = sum(s)[0]; return '<button type="button" role="tab" data-i="' + i + '" aria-selected="' + (i === si) + '" aria-label="' + esc(s.n) + '. ' + tab(s) + '"><em>' + cap(lead(s)) + '</em>' + X.pile(w.i, w.q) + '<strong>' + esc(short(s)) + '</strong><small>' + tab(s) + (p.prem || !s.need ? '' : '. ' + (s.need ? 'Открыть: ' + esc(s.need) : 'Открыто сразу')) + '</small></button>'; }).join('');
+    var s = S[si]; d.innerHTML = '<div class="sth">' + '<em>' + tab(s) + '</em>' + '<h3>' + cap(K.inside(sum(s).map(function (z) { return { a: K.A[z.i], q: z.q }; }))) + '</h3><p class="snm">' + esc(K.nb(s.n)) + '</p>' + (p.prem ? '' : '<p class="ndo' + (s.need ? '' : ' y') + '">' + ic('open') + (s.need ? 'Нужно открыть: ' + esc(s.need) : 'Открыто сразу после покупки') + '</p>') + '<p class="swy">' + X.k(esc(s.y)) + (s.u ? ' <a href="' + esc(s.u) + '" target="_blank" rel="noopener">Гайд на вики</a>' : '') + '</p></div>' +
+      '<div class="stw">' + sum(s).map(function (z) { return '<a href="#w/' + z.i + '">' + X.pile(z.i, z.q) + '<b>' + esc(K.nb(K.A[z.i].n)) + ' ×' + z.q + '</b></a>'; }).join('') + '</div>' +
       '<ol class="stp">' + s.how.map(function (t) { return '<li>' + X.k(esc(t)) + '</li>'; }).join('') + '</ol>' +
       '<ul class="stf"><li>' + ic('who') + '<p>' + X.k(esc(s.who)) + '</p></li><li>' + ic('when') + '<p>' + X.k(esc(s.when)) + '</p></li><li class="w">' + ic('fear') + '<p>' + X.k(esc(s.fear)) + '</p></li>' + (s.swap ? '<li>' + ic('open') + '<p>' + X.k(esc(s.swap)) + '</p></li>' : '') + '</ul>' +
       '<p class="cta"><button type="button" class="btn a" data-h>' + (K.heli(p) ? 'Показать на модели' : 'Посмотреть на самолёте') + '</button></p>';
