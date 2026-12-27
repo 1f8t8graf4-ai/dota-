@@ -185,7 +185,7 @@ X.route('p', function (id, m) {
 function li(s) { return '<li>' + X.k(s) + '</li>'; }
 function nmDiff(a, p) { var n = function (s) { return String(s).toLowerCase().replace(/[^a-zа-я0-9]/g, ''); }; return n(a) !== n(p.n); }
 
-X.lessonOf = function (a) { var k = a.k; return { agt: 'cam', agi: 'cam', gbt: 'gbt', agl: 'laser', beam: 'beam', cmd: 'cmd', gbl: 'gbl', gbs: 'point', arm: 'arm', rk: 'rockets', bm: 'bombs', cl: 'bombs', np: 'bombs', ir: 'heat', sarh: 'radarm', arh: 'radarm', cmd_aa: 'heat', gun: 'guns', ash: 'radarm', tp: 'bombs' }[k] || 'fly'; };
+X.lessonOf = function (a, p) { var k = a.k; if (/^ЛМУР/.test(a.n)) return 'lmur'; if (k === 'beam' && (p ? K.heli(p) : a.n.indexOf('Вихрь') < 0)) return 'heli'; return { agt: 'cam', agi: 'cam', gbt: 'gbt', agl: 'laser', beam: 'beam', cmd: 'beam', gbl: 'laser', gbs: 'bombs', arm: 'arm', rk: 'rockets', bm: 'bombs', cl: 'bombs', np: 'bombs', ir: 'heat', sarh: 'radarm', arh: 'radarm', cmd_aa: 'heat', gun: 'guns', ash: 'radarm', tp: 'bombs' }[k] || 'fly'; };
 
 X.cw = function (i, a, q) { return '<a class="cw" href="#w/' + i + '">' + X.wimg(i) + '<strong>' + esc(K.nb(a.n)) + '</strong><small>' + K.short(a) + (q ? '<br>' + q : '') + '</small></a>'; };
 

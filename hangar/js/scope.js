@@ -71,7 +71,7 @@ if (window.X) X.scopes = function (root, p) {
         g.font = '600 ' + W * .042 + 'px "Fira Sans",sans-serif'; g.textAlign = 'center'; g.fillStyle = q >= 8 && !gone ? '#ff8d7c' : '#cfe9d6'; g.fillText(gone ? 'Встал боком: он тебя потерял' : q < 4 ? 'F‑16 ищет' : q < 8 ? 'F‑16 захватил тебя' : q < 10 ? 'Пустил ракету!' : 'Поворачивай боком', W / 2, H * .925);
       } else {
         var z = t % 14, lk = z > 7, sw = Math.sin(t * 1.5), kk = km, d1 = kk * (.72 - z * .018), sm = rd && (rd.sm || rd.sm == null && rd.az <= 16), T = [{ az: sm ? 3 : -14 + z * .5, km: d1, sel: z > 4, lock: lk, hdg: PI * .92 }]; if (!sm) T.push({ az: 24, km: kk * .46, fr: 1 }, { az: -38, km: kk * .3 });
-        radar(g, W * .13, H * .15, W * .76, H * .62, { title: lk ? 'СПР ИД' : rd && !rd.pd ? 'ПСК' : 'ПСК ИД', zone: sm ? [10, 10] : [rd ? Math.min(120, rd.az * 2) : 120, 14], km: kk, az: sm ? 20 : 60, sweep: sw, locked: lk, targets: lk ? T.slice(0, 1) : T, el: 0, elh: 14, bar: (Math.floor(t * .5) % 4) / 3, lz: lk ? [kk * .06, kk * .3, kk * .56] : null });
+        radar(g, W * .13, H * .15, W * .76, H * .62, { title: rd && !rd.pd ? lk ? 'СПР' : 'ПСК' : lk ? 'СПР ИД' : 'ПСК ИД', zone: sm ? [10, 10] : [rd ? Math.min(120, rd.az * 2) : 120, 14], km: kk, az: sm ? 20 : 60, sweep: sw, locked: lk, targets: lk ? T.slice(0, 1) : T, el: 0, elh: 14, bar: (Math.floor(t * .5) % 4) / 3, lz: lk ? [kk * .06, kk * .3, kk * .56] : null });
         g.font = '600 ' + W * .042 + 'px "Fira Sans",sans-serif'; g.textAlign = 'center'; g.fillStyle = '#cfe9d6'; g.fillText(z < 4 ? 'Каждая чёрточка — самолёт' : z < 7 ? 'Две палочки по бокам: выбран' : 'Рамка: радар держит его сам', W / 2, H * .925);
       }
     });

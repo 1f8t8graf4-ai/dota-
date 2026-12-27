@@ -11,6 +11,7 @@ const PROP = /^(v12|i12|h24|r9|r14|r18|r28|tp)$/;
    T0 — разгон от мотора, k0 и k1 — сопротивление прямого полёта и виража, as — угол срыва */
 const OWN = { su_25tm: { G: 7 }, a_10a_early: { G: 6.8, roll: 2.3 }, mig_29_9_12_sniper: { G: 9.2 }, j_15: { G: 9 }, jh_7a_prototype: { G: 7.5 } };
 const perf = (p, mt) => {
+  if (K.heli(p)) return { heli: 1, prop: 1, ab: false, G: 3, vs: 6, vmax: (p.spd || 300) / 3.6, roll: 1.2, size: 12, as: .3, tr: .2, tp: .2, kp: 1.5, vt: 40, gs: 2, k0: 0, k1: 0, T0: 0, Pw: 0 };
   const e = K.eng(p), et = e ? e.e[5] : 'tj', prop = PROP.test(et), ab = /^(ab|fa)$/.test(et), S = mt.S || 11, L = mt.L || 14, bomb = p.cls === 'exp_bomber', hit = p.cls === 'exp_assault', heavy = S > 24 && !/^(f_14|tornado|su_24)/.test(p.id);
   const top = (p.spd || 700) / 3.6, hi = (p.spa || 0) / 1000, turn = p.turn || 26, climb = Math.max(4, p.climb || 15);
   const vmax = prop ? top * (1 - .02 * hi) : hi > 7 && top > 330 ? Math.min(top * .6, 408) : top * (1 - .006 * hi);
@@ -65,6 +66,16 @@ const step = (o, want, dt) => {
   o.ail = cl(-pc / au, -1, 1) || 0; o.elv = cl(-(pq - o.pq) * 1.4 - al / f.as * .55, -1, 1); o.rud = cl(yq * 3.2, -1, 1);
 };
 
+/* ---------- вертолёт. Куда наклонился винт, туда и едет. c: курс h, скорость vx vz vy, которую хочет лётчик ---------- */
+const heli = (o, c, dt) => {
+  if (!o.tl) { o.tl = v3(); o.yr = 0; o.wb = Math.random() * 9; } o.wb += dt; const V = o.V, lim = 5.2;
+  A.set(c.vx - V.x, 0, c.vz - V.z).multiplyScalar(.85); if (A.length() > lim) A.setLength(lim); A.x += Math.sin(o.wb * .9) * .10; A.z += Math.cos(o.wb * .7 + 1) * .10; o.tl.lerp(A, 1 - Math.exp(-dt / .38));
+  const h = Math.atan2(o.d.x, o.d.z), dh = Math.atan2(Math.sin(c.h - h), Math.cos(c.h - h)); o.yr += (cl(dh * 2.4, -1.15, 1.15) - o.yr) * (1 - Math.exp(-dt / .22)); const h1 = h + o.yr * dt, up = cl((c.vy - V.y) * 1.8, -7.5, 6);
+  V.x += o.tl.x * dt; V.z += o.tl.z * dt; V.y += up * dt; o.P.addScaledVector(V, dt);
+  o.u.set(o.tl.x, G0, o.tl.z).normalize(); bx.set(Math.cos(h1), 0, -Math.sin(h1)); o.u.addScaledVector(bx, -o.yr * .06).normalize(); o.d.set(Math.sin(h1), 0, Math.cos(h1)); o.d.addScaledVector(o.u, -o.u.dot(o.d)).normalize();
+  o.v = V.length(); if (o.v > 1) o.w.copy(V).multiplyScalar(1 / o.v); else o.w.copy(o.d); (o.A || (o.A = v3())).set(o.tl.x, up * .6, o.tl.z); o.g = 1; o.aoa = 0; o.black = 0; o.shk = 0; o.hot = 0; o.thr = o.eng = cl(.5 + up * .05 + V.y * .03, .08, 1); o.ail = o.elv = o.rud = 0;
+};
+
 /* ---------- джойстик под большим пальцем: появляется там, где коснулся ---------- */
 const pad = (box, on) => {
   const el = document.createElement('div'), s = { x: 0, y: 0, on: false }; el.className = 'jp'; el.innerHTML = '<div class="jb"><i></i><b></b></div>'; box.appendChild(el);
@@ -83,5 +94,5 @@ const lever = (box, get, set) => {
   el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); id = e.pointerId; try { el.setPointerCapture(id); } catch (_) {} at(e); }); el.addEventListener('pointermove', e => { if (e.pointerId === id) at(e); }); const up = e => { if (e.pointerId === id) id = null; }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   let last = -1; return { el, draw() { const v = get(); if (Math.abs(v - last) < .004) return; last = v; f.style.transform = 'scaleY(' + v.toFixed(3) + ')'; k.style.bottom = 'calc(4px + ' + v.toFixed(3) + ' * (100% - 40px))'; el.classList.toggle('ab', v > .9); } };
 };
-return { perf, step, start, pad, lever, G0 };
+return { perf, step, heli, start, pad, lever, G0 };
 })();

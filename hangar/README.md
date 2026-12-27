@@ -8,7 +8,7 @@
 |---|---|---|
 | `#home`, `#planes`, `#p/<самолёт>`, `#e/<мотор>`, `#f/<фирма>` | главная, список, самолёт, мотор, фирма | `js/pages.js` |
 | `#arms`, `#w/<№>`, `#w/g:<пушка>`, `#v/<машина>` | оружие по целям, одно оружие, пушка, куда бить по технике | `js/arms.js`, «Глазами ракеты» — `js/eye.js` |
-| `#learn`, `#l/<урок>` | 14 уроков | `js/learn.js`, `js/lessons.js`, `js/game.js`, `js/world.js`, экскурсии по радару и СПО — `js/tour.js` |
+| `#learn`, `#l/<урок>` | 16 уроков | `js/learn.js`, `js/lessons.js`, `js/game.js`, `js/world.js`, экскурсии по радару и СПО — `js/tour.js` |
 | `#dict/<слово>` | словарь | `js/learn.js`, рисунки — `js/pics.js` |
 | `#keys/<air, heli, tank, spaa>` | кнопки: клавиатура, слой Alt, проверка себя | `data/keys.js`, `js/keys.js` |
 
