@@ -70,10 +70,10 @@ X.route('w', function (id, m) {
   var sc = scale(a), n = near(a);
   m.appendChild(X.el('<section class="sec"><div class="wrap"><div class="who"><div class="rv" data-t><p class="big">' + (F ? F[4] : g[4]) + '</p>' + (n ? '<p>' + n + '</p>' : '') + (a.bd && /^(np|bm)$/.test(a.k) ? '<p>По базе бьёт на ' + nf(a.bd, 2) + ' т, если считать в тротиле. База на высоких рангах держит примерно три с половиной' + (a.k === 'np' ? ': огонь для баз лучшее, что есть' : '') + '.</p>' : '') + '</div><dl class="fx rv" style="--i:1">' + facts(a, F).map(function (q) { return '<div><dt>' + q[0] + '</dt><dd>' + q[1] + '</dd></div>'; }).join('') + '</dl></div></div></section>'));
   m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><div class="hw">' + (sc ? '<div class="rv" data-t><h2>' + (RT[a.k] || 'С какого расстояния') + '</h2>' + sc + '</div>' : '') + '<div class="rv" data-t style="--i:1"><h2>Как попасть</h2><ol class="stp" style="margin-top:28px">' + K.steps(a, null).map(function (q) { return '<li>' + X.k(q) + '</li>'; }).join('') + '</ol><p style="margin-left:50px"><a class="btn a" href="#l/' + X.lessonOf(a) + '//' + i + '">Попробовать</a></p></div></div></div></section>'));
-  var ey = X.eye && /^(agt|agi|gbt|agl|gbl)$/.test(a.k) ? X.eye(m, a) : null;
+  var ey = X.eye && /^(agt|agi|gbt|agl|gbl)$/.test(a.k) ? X.eye(m, a) : null, zf = /^(ir|sarh|arh)$/.test(a.k) ? X.fireBlock(m, i) : null;
   if (near3.length) m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><h2 class="rv">Чем отличается от похожих</h2><div class="cmp rv" role="region" tabindex="0" aria-label="Сравнение">' + cmp([{ i: i, a: a }].concat(near3)) + '</div><p class="lead rv" style="margin-top:26px" data-t>' + g[6] + '</p></div></section>'));
   if (U.length) m.appendChild(X.el('<section class="sec" style="padding-top:0"><div class="wrap"><h2 class="rv">Кто её носит</h2><div class="gp">' + U.slice(0, 12).map(X.cp).join('') + '</div></div></section>'));
-  return { t: a.n, off: function () { st.off(); if (ey) ey(); } };
+  return { t: a.n, off: function () { st.off(); if (ey) ey(); if (zf) zf.off(); } };
 });
 /* таблица сравнения с полосками */
 function cmp(L) {

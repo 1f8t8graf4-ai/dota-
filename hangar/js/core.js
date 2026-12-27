@@ -91,10 +91,13 @@ D.addEventListener('keydown', function (e) {
 });
 addEventListener('scroll', function () { shut(); $('#top').classList.toggle('s', scrollY > 8); }, { passive: true });
 
+/* вид: тёмная студия по умолчанию, светлая по желанию */
+X.dark = function () { return D.documentElement.dataset.th === 'd'; };
+X.look = function (d) { D.documentElement.dataset.th = d ? 'd' : 'l'; try { localStorage.setItem('vk_th', d ? 'd' : 'l'); } catch (e) {} };
 /* адреса */
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
-var NV = { r: 'planes', s: 'planes', planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'arms', vint: 'planes', learn: 'learn', when: 'learn', l: 'learn', dict: 'dict', keys: 'keys' };
+var NV = { r: 'radars', s: 'radars', radars: 'radars', games: 'learn', tanks: 'planes', brif: 'learn', planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'planes', vint: 'planes', learn: 'learn', when: 'radars', l: 'learn', dict: 'dict', keys: 'keys' };
 function go() {
   var h = decodeURIComponent(location.hash.slice(1)) || 'home', i = h.indexOf('/'), k = i < 0 ? h : h.slice(0, i), a = i < 0 ? '' : h.slice(i + 1), f = R[k];
   if (!f) { k = 'home'; a = ''; f = R.home; }
@@ -111,8 +114,11 @@ function go() {
     if (!first && !back) main.focus({ preventScroll: true }); first = false;
   };
   if (first) { draw(); return; }
+  if (D.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches && !D.hidden) { var vt = D.startViewTransition(draw); ['ready', 'finished', 'updateCallbackDone'].forEach(function (z) { if (vt[z]) vt[z].catch(function () {}); }); return; }
   main.classList.add('go'); setTimeout(draw, 150);
 }
+/* нарисовать страницу заново на том же месте: нужно, когда видеокарта сбросила картинку */
+X.again = function () { pos[decodeURIComponent(location.hash.slice(1)) || 'home'] = scrollY; link = false; go(); };
 /* пилюля в шапке: стоит на своём разделе, едет за мышью и возвращается */
 var nv = $('#nav'), nvi = X.el('<i class="nvi" aria-hidden="true"></i>'); nv.insertBefore(nvi, nv.firstChild);
 X.navi = function (a) { a = a || $('#nav a[aria-current]'); if (!a || !a.offsetWidth) { nvi.style.opacity = 0; return; } if (nvi.style.opacity === '0' || !nvi.style.opacity) nvi.classList.remove('go'); nvi.style.transform = 'translateX(' + a.offsetLeft + 'px)'; nvi.style.width = a.offsetWidth + 'px'; void nvi.offsetWidth; nvi.classList.add('go'); nvi.style.opacity = 1; };
@@ -167,6 +173,7 @@ X.find = function () {
   sd.showModal(); var i = $('input', sd); i.focus(); i.select();
 };
 $('#find').onclick = X.find;
+$('#lookb').onclick = function () { X.look(!X.dark()); location.reload(); };
 $('#brg').onclick = function () { var o = D.body.classList.toggle('menu'); this.setAttribute('aria-expanded', o); };
 
 X.start = function () {

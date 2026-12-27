@@ -205,7 +205,7 @@ function room() {
   pan(6, 6, -10, -1, -6, 1.0, '#7f9cc0'); pan(10, 4, 0, -9, 2, .55, '#cdb79a'); return s;
 }
 function rend() {
-  if (R) return R; R = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.info.autoReset = true; var P = new T.PMREMGenerator(R); ENV = P.fromScene(room(), .012, .1, 100).texture; P.dispose(); return R;
+  if (R) return R; R = new T.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); R.outputColorSpace = T.LinearSRGBColorSpace; R.toneMapping = T.NoToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.info.autoReset = true; var P = new T.PMREMGenerator(R); ENV = P.fromScene(room(), .012, .1, 100).texture; P.dispose(); if (window.V3D && V3D.guard) V3D.guard(R, function () { try { R.dispose(); } catch (e) {} R = null; POST = null; ENV = null; }); return R;
 }
 /* кадр: сцена в широком диапазоне, тени в щелях, свечение, резкость, плёнка */
 function post() {

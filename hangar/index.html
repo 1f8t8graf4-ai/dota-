@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-th="d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Выкатка</title>
 <meta name="description" content="428 машин War Thunder в разрезе: кто он, чем бьёт, как на нём выжить. Все премы и 6 ранг СССР.">
 <meta name="claude:search" content="Справочник и тренажёр по технике War Thunder. 428 самолётов и вертолётов в 3D: краска, чертёж, вырез, рентген, по частям. Оружие с дальностями захвата, готовые наборы подвесов, словарь терминов, раскладка кнопок и 16 уроков: полёт, пушка, бомбы, ракеты, радар, СПО. Светлые страницы с крупными заголовками.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#eef0ec">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f151a">
+<script>try{if(localStorage.getItem('vk_th')==='l')document.documentElement.dataset.th='l'}catch(e){}</script>
 <link rel="preload" href="fonts/rc-c.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/app.css">
@@ -16,14 +17,15 @@
 <a class="skip" href="#main" data-skip>К содержанию</a>
 <header class="top" id="top">
   <a class="logo" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l1.7 7.2L22 14v2.2l-8.1-2.4-.5 5L16 21v1.4L12 21.300l-4 1.100V21l2.600-2.200-.5-5L2 16.200V14l8.300-5.800z"/></svg>Выкатка</a>
-  <nav id="nav" aria-label="Разделы"><a href="#planes">Техника</a><a href="#arms">Оружие</a><a href="#learn">Уроки</a><a href="#dict">Словарь</a><a href="#keys">Кнопки</a></nav>
+  <nav id="nav" aria-label="Разделы"><a href="#planes">Техника</a><a href="#arms">Оружие</a><a href="#radars">Радары</a><a href="#learn">Уроки</a><a href="#dict">Словарь</a><a href="#keys">Кнопки</a></nav>
+  <button type="button" class="ic" id="lookb" aria-label="Светлый или тёмный вид"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16z" fill="currentColor"/></svg></button>
   <button type="button" class="ic" id="find" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21"/></svg></button>
   <button type="button" class="ic brg" id="brg" aria-label="Меню" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button>
 </header>
 <main id="main" tabindex="-1"></main>
 <dialog id="sr" aria-label="Поиск"></dialog>
 <div id="pop" role="dialog" aria-label="Что это значит" hidden></div>
-<footer class="foot"><p>Цифры и картинки самолётов взяты из файлов War Thunder, декабрь 2026. © Gaijin Games. Модели и рисунки свои. Сайт сделан игроком для себя.</p><details><summary>Откуда звуки</summary><p>Звуки тренажёра собраны из записей открытых игр. FlightGear, Warzone 2100 и Scorched 3D: лицензия GPL 2 или новее. UFO: Alien Invasion, авторы «Marine» Baklund, Gren, Christian Hoffmann, Slippycurb: лицензия CC BY‑SA 3.0. Всё нарезано, смешано и сжато заново.</p></details></footer>
+<footer class="foot"><p>Цифры и картинки самолётов взяты из файлов War Thunder, декабрь 2026. © Gaijin Games. Модели и рисунки свои. Сайт не связан с Gaijin.</p><details><summary>Откуда звуки</summary><p>Звуки тренажёра собраны из записей открытых игр. FlightGear, Warzone 2100 и Scorched 3D: лицензия GPL 2 или новее. UFO: Alien Invasion, авторы «Marine» Baklund, Gren, Christian Hoffmann, Slippycurb: лицензия CC BY‑SA 3.0. Всё нарезано, смешано и сжато заново.</p></details></footer>
 <script src="data/types.js" defer></script>
 <script src="data/nick.js" defer></script>
 <script src="data/engines.js" defer></script>
@@ -57,6 +59,8 @@
 <script src="js/keys.js" defer></script>
 <script src="js/learn.js" defer></script>
 <script src="js/when.js" defer></script>
+<script src="js/hub.js" defer></script>
+<script src="js/games.js" defer></script>
 <script src="js/go.js" defer></script>
 </body>
 </html>
