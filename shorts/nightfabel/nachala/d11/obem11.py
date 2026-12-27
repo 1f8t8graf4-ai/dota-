@@ -28,7 +28,7 @@ _g = lambda x, y, cx, cy, sx, sy: np.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / s
 
 def _kozha(who):
     q = SKIN[who]
-    return mat2(mixc(q["base"], q["shade"], 0.05), q["base"], q["shade"], q["line"], "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.12, tex=1)
+    return mat2(mixc(q["glow"], q["base"], 0.62), q["base"], q["shade"], q["line"], "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.12, tex=1)
 
 
 MAT = dict(
@@ -37,7 +37,7 @@ MAT = dict(
         kist=mat2("e6b48e", "d8a47e", "9a5852", "7e4049", "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.30),
         volos=mat2("dfe2ec", "b2b5c4", "5c5f76", "34364a", "ffffff", "8a90b0", hard=0, hiw=0.30, line=0.12, tex=1),
         nogot=mat2("ffe6d0", "f4c6ac", "b8786c", "8e4a45", "fff8ea", "f3b394", hard=0, hiw=0.4, line=0.35),
-        tkan=mat2("525d84", "3f496e", "1c2238", "0c1020", "a7b6de", "4a5684", hard=0, hiw=0.06, line=0.16, tex=1),
+        tkan=mat2("38415f", "2b3350", "141a2c", "090c18", "8b9ac6", "3a4670", hard=0, hiw=0.06, line=0.16, tex=1),
         rub=mat2("ffffff", "e4e0dc", "8a8ea6", "343a56", "ffffff", "b4b6d0", hard=0, hiw=0.06, line=0.14, tex=1),
         gal=mat2("b8527e", "8a3c60", "3c1630", "1c0a18", "f0b8d0", "7a4468", hard=0, hiw=0.25, line=0.14, tex=1),
         pug=mat2("5a6488", "262d48", "0e1220", "080a14", "c0ccf0", "3a4468", hard=0, hiw=0.8, line=0.4),
@@ -654,7 +654,7 @@ def holst(pl):
         A[:h] = a
         q = copy.copy(pl)
         q.TX = A
-        q.L = np.array([-0.52, -0.70, 0.49])  # свет чуть ниже: край потолка больше не роняет тень на лицо
+        q.L = np.array([-0.66, -0.60, 0.46])  # свет чуть ниже: край потолка больше не роняет тень на лицо
         _L.update(pl=q, n=n, kadr=None)
         _r5.mips(A)
     return _L["pl"]
@@ -667,7 +667,10 @@ def holst_kadr(key, m):
     m.detali()
     q = _L["pl"].TX
     q[HOY : HOY + HH, :HW] = m.lico
-    q[HOY : HOY + TH, TOX : TOX + TW] = m.kost
+    k = m.kost.astype("f4")  # на форме сукно ловит больше света, чем на рисунке: краска под ним темнее, чтобы костюм остался тёмно-синим
+    e = _s(165, 125, k[..., :3].max(-1)) * _s(-4, 8, k[..., 2] - k[..., 0])
+    k[..., :3] *= (1 - 0.30 * e)[..., None]
+    q[HOY : HOY + TH, TOX : TOX + TW] = k.astype("u1")
     L = _r5.mips(q)
     y, n = HOY, _L["n"]
     for i in range(1, len(L)):
