@@ -453,3 +453,19 @@ dialog::backdrop{background:rgba(20,28,34,.42)}
 .mlb{position:absolute;inset:0;z-index:2;pointer-events:none;transition:opacity .4s}.mlb button{position:absolute;left:0;top:0;height:28px;padding:0 2px;font:500 14.5px/28px var(--f);color:#dbe2e7;white-space:nowrap;pointer-events:auto;text-shadow:0 0 6px #000,0 0 2px #000}.mlb[style*="none"] button{pointer-events:none}.mlb button:hover{color:#ff9470}
 @media(max-width:719px){.eng{min-height:580px}.mot h1{font-size:clamp(32px,9.6vw,44px)}.mot p{font-size:14.5px;margin-top:6px}.mok{padding-inline:10px;gap:9px;bottom:10px}.mom{gap:6px}.mom .seg{order:-1;flex:none}.mom .seg button{padding:5px 13px}.mb1{min-height:42px;padding:7px 15px;font-size:14.5px}.mod{grid-template-columns:auto minmax(0,1fr);gap:10px 12px;border-radius:22px;padding:10px 12px}.mow{grid-column:1/-1;grid-row:1}.mol{font-size:14.5px}.moq{width:52px;height:52px;grid-row:2}.moq b{font-size:18px}.moq span{display:none}.mob{grid-row:2;grid-column:2;justify-content:flex-end}.mb2{width:44px;height:44px}.hc .mom{display:none}.moc{left:10px;right:10px;top:auto;bottom:222px;width:auto;padding:14px 16px;border-radius:20px}.moc h2{font-size:24px}.moc .mop{font-size:15px;margin-top:6px}.mor{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.moc.in{animation:none}}
+/* механизм винта вертолёта */
+.vpd{position:relative;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 50% 42%,rgba(255,255,255,.13),rgba(255,255,255,.04) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);cursor:grab;touch-action:none;display:grid;place-items:center}
+.vpd:active{cursor:grabbing}.vpd:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.vpd::before,.vpd::after{content:'';position:absolute;background:rgba(255,255,255,.13)}.vpd::before{width:1px;height:64px}.vpd::after{height:1px;width:64px}
+.vpd i{position:relative;z-index:1;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff,#c9d1d8 55%,#8a959e);box-shadow:0 6px 14px rgba(0,0,0,.5)}
+.vpd span{position:absolute;top:5px;font-size:10.5px;line-height:1;color:#8f9ba5;pointer-events:none}
+.vsl{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}.vsl label{display:grid;gap:0;min-width:0}.vsl span{font-size:13px;color:#8f9ba5;line-height:1.1}.vsl .sld{width:100%;height:28px;display:block}
+.vint .mol{min-height:2.7em}.vint .mb2{font-family:var(--h);font-size:20px}
+.vint [data-k=y]::-webkit-slider-runnable-track{background:rgba(255,255,255,.17)}
+.vmi{position:absolute;z-index:3;right:max(var(--g),calc((100% - 1320px)/2 + var(--g)));top:calc(var(--hd) + clamp(16px,3.4vh,36px));width:176px;height:112px;border-radius:22px;background:linear-gradient(#1a2028,#12171c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden;transition:opacity .3s}
+.vmi::after{content:'';position:absolute;left:0;right:0;bottom:18px;height:1px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 7px,transparent 7px 16px)}
+.vmi i{position:absolute;left:50%;top:50%;background:#eef2f4;-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat;will-change:transform}
+.eng.hc .vmi{opacity:0}
+@media(max-width:899px){.vmi{width:132px;height:86px}.vmi i{scale:.78}}
+.vint .mob{display:grid;grid-template-columns:1fr 1fr;gap:5px 7px}.vint .mob span{grid-column:1/-1;font-size:13px;color:#8f9ba5;line-height:1.1;text-align:center}
+@media(max-width:719px){.vint .mod{grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center}.vint .mow{grid-column:2;grid-row:1}.vint .vpd{grid-column:1;grid-row:1}.vint .mob,.vmi{display:none}.vpd{width:88px;height:88px}.vsl{grid-template-columns:1fr;gap:0}.vint .mol{font-size:14px;min-height:3.9em}.vint .mom .seg{order:0}.vint .mom .seg button{padding:5px 11px}.vint .how{padding:8px 14px}}

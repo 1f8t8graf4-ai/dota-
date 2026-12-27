@@ -8,6 +8,7 @@ K.nf=nf;K.pl=pl;
 K.init=function(p,a,s){P=K.P=p;A=K.A=a;S=K.S=s;p.forEach(function(q){by[q.id]=q;});K.by=by;};
 K.C={ussr:'СССР',usa:'США',germany:'Германия',britain:'Британия',japan:'Япония',china:'Китай',italy:'Италия',france:'Франция',sweden:'Швеция',israel:'Израиль'};
 K.CLS={exp_fighter:'истребитель',exp_assault:'штурмовик',exp_bomber:'бомбардировщик',exp_helicopter:'вертолёт'};
+K.rotor=function(p){return /^ka_/.test(p.id)?'ka':'mi';};
 K.heli=function(p){return !!p&&p.cls==='exp_helicopter';};
 K.rank=function(p){return p.prem?'Премиум':(p.p&&p.p.clan?'Полковая, ':'')+p.r+' ранг';};
 var nb=function(s){return String(s).replace(/-/g,'‑').replace(/ (?=\S{1,3}$)/,'\u00a0');};
@@ -40,7 +41,16 @@ function fire(p){return fwd(p).reduce(function(s,g){var i=GUN.info(g[0]),r=(wind
 function load(p){return K.arms(p).reduce(function(m,w){return /^(bm|np|cl|gb.)$/.test(w.k)?Math.max(m,w.q*(w.a.m||0)):m;},0);}
 function rank(p,f){var v=f(p),L=peers(p).map(f).filter(function(x){return x>0;});return v>0&&L.length>=6?Math.round(100*L.filter(function(x){return x<v;}).length/L.length):null;}
 function barrels(p){var L=fwd(p).map(function(g){return [g[1],GUN.info(g[0]).c];}).sort(function(a,b){return b[1]-a[1];}),g=L[0],m=g[1]<15;return g[0]+' '+(m?pl(g[0],'пулемёт','пулемёта','пулемётов'):pl(g[0],'пушка','пушки','пушек'))+' '+nf(g[1])+' мм';}
-K.traits=function(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'turn',1),s=pct(p,'spd'),c=pct(p,'climb'),bomb=p.cls==='exp_bomber',v=nf(Math.round(p.spd/10)*10,0),gd=W.filter(function(w){return GUIDED.test(w.k)&&(w.k!=='agl'&&w.k!=='gbl'||x.laser||x.tgp);}),ir=W.filter(function(w){return w.k==='ir';}),aa=W.filter(function(w){return w.k==='arh';}),sa=W.filter(function(w){return w.k==='sarh';});
+function htraits(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),gd=W.filter(function(w){return /^(agi|agt|beam|agl)$/.test(w.k);}).sort(function(a,c){return (c.a.d||0)*Math.min(8,c.q)-(a.a.d||0)*Math.min(8,a.q);}),m=gd[0],lm=W.filter(function(w){return /^ЛМУР/.test(w.a.n);})[0],ir=W.filter(function(w){return w.k==='ir';})[0],far=gd.reduce(function(s,w){return Math.max(s,(w.a.d||0)/1000);},0);
+  if(lm)g.push('ЛМУР: пускаешь из‑за холма с '+nf(Math.min(lm.a.see,(lm.a.d||2e4)/1000),0)+' км и сам её доводишь. Тебя не видно вообще.');
+  var bm=gd.filter(function(w){return w.k==='beam';}).sort(function(a,c){return c.a.d-a.a.d;})[0]; if(bm)g.push(bm.q+' '+pl(bm.q,'ракета','ракеты','ракет')+' по танкам: '+bm.a.n+', до '+nf(bm.a.d/1000,0)+' км.');
+  if(x.rad)g.push('Радар находит технику и вертолёты сам, даже ночью.'); if(/^(ka_5|mi_28)/.test(p.id))g.push('Кабина в броне: пулемёт с земли её не берёт.');
+  if(K.rotor(p)==='ka')g.push('Хвостового винта нет. Попали в хвост, а ты летишь дальше.'); if(ir)g.push(ir.a.n+': '+ir.q+' '+pl(ir.q,'штука','штуки','штук')+' на случай чужого вертолёта.'); if(p.spd>=330)g.push(nf(p.spd,0)+' км/ч: для вертолёта это очень быстро.'); if(x.th)g.push('Тепловизор: танк в кустах светится белым.'); if(W.some(function(w){return w.k==='rk';}))g.push('Много НАР. С километра накрывает целую улицу.');
+  if(far&&far<=5)b.push('Ракеты достают только на '+nf(far)+' км. Зенитки обычно достают дальше.'); if(!gd.length)b.push('Управляемых ракет нет. Придётся подлетать вплотную.'); if(m&&!lm&&gd.every(function(w){return w.k==='beam';}))b.push('Ракету ведёшь до самого попадания. Всё это время торчишь на виду.');
+  if(!x.cm)b.push('Ни одной ловушки. Любая тепловая ракета почти наверняка твоя.'); if(!x.rwr)b.push('СПО нет: кто тебя светит, не узнаешь.'); else if(!x.maw)b.push('О пуске тепловой ракеты никто не предупредит. Смотри на дым сам.');
+  if(K.rotor(p)!=='ka')b.push('Отстрелят хвост, и закрутит волчком.'); if(/^mi_(24|35|8)/.test(p.id))b.push('Большой и тяжёлый. На месте висит неохотно, прятаться трудно.'); b.push('Самолёт догонит всегда. Держись ниже холмов.');
+  return {good:g.slice(0,3),bad:b.slice(0,3)}; }
+K.traits=function(p){ if(K.heli(p))return htraits(p); var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'turn',1),s=pct(p,'spd'),c=pct(p,'climb'),bomb=p.cls==='exp_bomber',v=nf(Math.round(p.spd/10)*10,0),gd=W.filter(function(w){return GUIDED.test(w.k)&&(w.k!=='agl'&&w.k!=='gbl'||x.laser||x.tgp);}),ir=W.filter(function(w){return w.k==='ir';}),aa=W.filter(function(w){return w.k==='arh';}),sa=W.filter(function(w){return w.k==='sarh';});
   if(gd.length){var m=gd.slice().sort(function(a,b){return (b.q*(b.k==='beam'?1:1))-(a.q);})[0];g.push(m.q>=6?m.q+' '+(/^gb/.test(m.k)?pl(m.q,'управляемая бомба','управляемые бомбы','управляемых бомб'):pl(m.q,'управляемая ракета','управляемые ракеты','управляемых ракет'))+' по танкам за вылет: '+m.a.n+'.':'Есть управляемое оружие по земле: '+gd.slice(0,2).map(function(w){return w.a.n;}).join(' и ')+'.');}
   if(aa.length)g.push('Ракеты '+aa[0].a.n+' со своим радаром: пустил издалека и отвернул.'); else if(ir.some(function(w){return w.a.front>1500;})){var f=ir.slice().sort(function(a,b){return (b.a.front||0)-(a.a.front||0);})[0];g.push(f.a.n+' видит самолёт прямо в лоб, с '+nf(f.a.front/1000)+' км.');}
   if(x.tgp)g.push('Камера под крылом держит танк, пока ты отворачиваешь.'); 
@@ -53,7 +63,7 @@ K.traits=function(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'tu
   if(jet&&!x.cm)b.push('Ни одной ловушки. Тепловая ракета сзади почти всегда попадает.'); else if(jet&&x.cm<60)b.push('Ловушек всего '+x.cm+'. По две, не пачкой.');
   if(p.h>=9&&!x.rwr)b.push('Нет СПО: о чужом захвате узнаешь, когда ракета уже рядом.');
   if(p.h>=10&&!aa.length&&!sa.length&&!bomb)b.push('Радарных ракет нет. Держись низко, пока не подлетишь на три километра.');
-  if(jet&&ir.length&&!ir.some(function(w){return w.a.front>1500;}))b.push('Его ракеты видят только сопло. Навстречу бесполезны.');
+  if(jet&&ir.length&&!ir.some(function(w){return w.a.front>1500;}))b.push(sa.length||aa.length?'Тепловые ракеты видят только сопло. В лоб бери радарные.':'Его ракеты видят только сопло. Навстречу бесполезны.');
   if(jet&&gd.length&&!x.ccipr&&W.some(function(w){return w.k==='rk';}))b.push('Для НАР нет вычислителя: целишься на глаз.');
   if(c!=null&&c<=18&&!bomb)b.push('Набирает высоту медленно. Не начинай бой снизу.');
   if(p.h>=9&&!gd.length&&W.length)b.push('По земле только НАР, бомбы и пушка. Подходить придётся близко.');
@@ -78,7 +88,7 @@ K.traits=function(p){ var g=[],b=[],x=p.x||{},W=K.arms(p),jet=p.r>=5,t=pct(p,'tu
 K.short=function(a){ var k=a.k; if(k==='ir')return 'сзади с '+nf((a.rear||0)/1000)+' км, '+(a.front>1500?'в лоб с '+nf(a.front/1000)+' км':'в лоб не видит');
   if(k==='arh')return 'свой радар с '+nf(a.see||16)+' км, поворот '+nf(a.G,0)+'g'; if(k==='sarh')return 'нужен твой радар, поворот '+nf(a.G||15,0)+'g'; if(k==='cmd_aa')return 'ведёшь сам';
   if(k==='agt'||k==='agi'||k==='gbt')return a.see?'танк с '+nf(a.see)+' км'+(a.sur>a.see?', точка с '+nf(a.sur)+' км':''):'камера в носу';
-  if(k==='agl'||k==='gbl')return 'по лазеру'+(a.see?' с '+nf(a.see)+' км':''); if(k==='beam')return 'внутри луча, до '+nf(a.d/1000,0)+' км'; if(k==='cmd')return 'ведёшь сам, как модельку'; if(k==='gbs')return 'по точке на земле';
+  if(k==='agl'||k==='gbl')return 'по лазеру'+(a.see?' с '+nf(a.see)+' км':''); if(k==='beam')return (a.rc?'держишь крест, до ':'внутри луча, до ')+nf(a.d/1000,0)+' км'; if(k==='cmd')return 'ведёшь сам, как модельку'; if(k==='gbs')return 'по точке на земле';
   if(k==='arm'){var L=K.hears(a);return L.length?'слышит '+L.slice(0,2).join(', ')+(L.length>2?' и ещё '+(L.length-2):''):'слышит старые радары';}
   if(k==='rk')return (a.C?nf(a.C,0)+' мм, ':'')+(a.heat&&a.pen>=150?'прожигает '+nf(a.pen,0)+' мм':a.e?nf(a.e)+' кг тротила':'осколки'); if(k==='bm')return a.e<2?'кассета: россыпь мелких бомб':nf(a.e,0)+' кг тротила'+(a.hd?', с парашютом':''); if(k==='cl')return 'сотня мелких, '+nf(a.m,0)+' кг'; if(k==='np')return nf(a.e||a.m,0)+' кг огня'; if(k==='ash')return 'по кораблям, до '+nf(a.d/1000,0)+' км'; if(k==='tp')return nf(a.e,0)+' кг взрывчатки'; return ''; };
 /* база: на вики игры — 6 бомб Mk 83 в симуляторе на высоких рангах; урон одной Mk 83 по файлам игры 0,59 т */
@@ -91,11 +101,12 @@ K.from=function(a){var k=a.k;if(k==='rk')return a.C>=200?1.6:1.4;if(k==='beam')r
 
 /* как пользоваться: шаги с цифрами. [X] — кнопка */
 K.steps=function(a,p){ var x=p&&p.x||null,k=a.k,km=K.from(a),f=K.fly(a,km||4),pod=!x||x.tgp,T=sec;
+  if(/^ЛМУР/.test(a.n))return ['Виси за холмом. [X]: камера, крест на место, где танк, [Мышь 5].','[Пробел], и сразу вниз. Лететь ей '+T(f)+', тебя уже никто не видит.','[U]: пересел в ракету и смотришь её глазом. Нашёл танк получше, [ЛКМ], она довернёт.'];
   switch(k){
   case 'agt':case 'agi': return ['Зажми [X]: теперь смотришь глазом ракеты. '+(k==='agi'?'Танк с заведённым мотором светится белым.':'Картинка как с обычной камеры, поэтому днём.'),'Крест на танк, [Мышь 5]. Танк она цепляет с '+nf(a.see||4)+' км'+(a.sur>a.see?', место на земле с '+nf(a.sur)+' км. Едет — бери танк, стоит — хватит и точки.':'. Не взяла — подлети ближе и нажми ещё раз.'),'[Пробел] и сразу отворот. С '+nf(km)+' км лететь '+T(f)+', дальше она сама.'];
   case 'gbt': return ['Набери 4–5 км высоты: мотора нет, чем выше бросил, тем дальше улетит.','Зажми [X], крест на танк, [Мышь 5]. Танк берёт с '+nf(a.see||4)+' км'+(a.sur>a.see?', точку на земле с '+nf(a.sur)+' км.':'.'),'[Пробел] и в сторону. Бомба помнит картинку и доводит сама.'];
   case 'agl': return ['[X] камера, крест на танк, [Y] держит его. Потом лазер: [2].','С '+nf(km)+' км жми [Пробел]. Лететь примерно '+T(f)+'.',pod?'Камера висит под крылом и крутится назад: отворачивай, а пятно оставь на танке до взрыва.':'Лазер стоит в носу и светит вперёд. Лети на танк, пока не попадёшь, потом резко вниз и вбок.'];
-  case 'beam': return ['[X], крест на танк, [Y]: камера вцепилась и держит сама.','Лазер [2]. С '+nf(km)+' км [Пробел]. Ракета едет внутри луча, долетит за '+T(f)+'.','Попал — крест на следующего. Отворачивать нельзя, пока она летит.'];
+  case 'beam': if(a.rc)return ['[ПКМ]: прицел. Крест на танк, [Y] держит его сам.','С '+nf(km)+' км [Пробел]. Ракета сама выходит на крест и долетает за '+T(f)+'.','Держи крест до взрыва. Попал, и сразу вниз за холм.']; return ['[X], крест на танк, [Y]: камера вцепилась и держит сама.','Лазер [2]. С '+nf(km)+' км [Пробел]. Ракета едет внутри луча, долетит за '+T(f)+'.','Попал — крест на следующего. Отворачивать нельзя, пока она летит.'];
   case 'cmd': return ['Пикируй полого на танк с '+nf(km)+' км, [Пробел].','Держи огонёк в хвосте ракеты точно на танке. Рули чуть‑чуть, с опережением.','Лететь около '+T(f)+'. Всё это время ты летишь прямо, поэтому зениток рядом быть не должно.'];
   case 'gbl': return ['Набери 4–5 км, поймай танк в камеру [X], закрепи [Y].','[Пробел]: бомба упадёт секунд через 25–30.','Лазер [2] включи на последних десяти секундах и держи пятно на танке.'+(pod?' Камера под крылом сделает это на отвороте.':' Лазер в носу, поэтому разворачиваться рано.')];
   case 'gbs': return ['Наведи камеру на место и поставь точку: [Alt]+[Колесо].','Набери 4–6 км высоты и лети на точку.','[Пробел]. Она летит по координатам, поэтому бей по тем, кто стоит.'];
