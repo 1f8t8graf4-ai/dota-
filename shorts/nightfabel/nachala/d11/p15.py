@@ -76,8 +76,12 @@ def luch(t):
         A, B = F(CH[0] - 0.62, CH[1] - 1.1, 2.75), F(CH[0] - 0.22, CH[1] - 1.1, 2.75)
         P = [A, B, F(CH[0] + 0.72, CH[1] - 0.15, 0.02), F(CH[0] - 0.66, CH[1] - 0.30, 0.02)]
         w_ = float(w.F / max(0.5, CH[1] - w.E[1]))
-        # вплотную к двери точки проёма улетают за предел холста, и обрезка гасила всю дымку на пять кадров
-        G = lambda *a: tuple(max(-6000.0, min(6000.0, q)) for q in F(*a))
+
+        def G(x, y, z):  # вплотную к двери верх проёма уходит за камеру: без ближней плоскости обрезка гасила всю дымку
+            d = w.R @ (np.array([x, y, z]) - w.E)
+            q = w.F / max(0.03, float(d[2]))
+            return max(-6000.0, min(6000.0, float(w.W / 2 + d[0] * q))), max(-6000.0, min(6000.0, float(w.H / 2 - d[1] * q)))
+
         c.save(), c.clipPath(poly([G(-DVW / 2, YD, 0), G(DVW / 2, YD, 0), G(DVW / 2, YD, Q.DVH), G(-DVW / 2, YD, Q.DVH)]) if w.E[1] < YD - 0.1 else rr(0, 0, w.W, w.H, 0), True)
         for g_, al in ((0.10, 0.10), (0.04, 0.10)):
             c.drawPath(poly(P), pt(sh=lin(A[0], A[1], P[2][0], P[2][1], [C("ffe9b8", al * o * 1.8), C("ffdc9c", al * o * 0.35)]), blur=g_ * w_))
