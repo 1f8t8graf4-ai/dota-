@@ -774,3 +774,8 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 .h9r{grid-auto-columns:62vw;margin-inline:calc(-1*var(--g));padding-inline:var(--g);scroll-padding-inline:var(--g)}
 .hs .ht.w{bottom:auto}
 }
+
+.ndo{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15.5px;color:var(--gr)}.ndo svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.ndo.y{color:var(--ok)}
+.go1{position:absolute;z-index:5;margin:0;right:max(var(--g),calc((100% - 1320px)/2 + var(--g)));bottom:clamp(16px,3.2vh,34px)}.st1.full .go1{display:none}
+@media(max-width:1099px) and (min-width:720px){.go1 .btn{padding-inline:18px;font-size:15px}}
+@media(max-width:719px){.go1{position:relative;right:auto;bottom:auto;padding:12px var(--g) 0}.go1 .btn{width:100%;justify-content:center;min-height:54px}}
