@@ -1,0 +1,295 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Выкатка — План на бой</title>
+<style>
+
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#172321;font:550 16px M,Arial,sans-serif;--ink:#172321;--accent:#fa582c;--line:#d8d9d2}button,input{cursor:pointer;touch-action:manipulation}button{font:inherit;color:inherit;background:none;border:0;padding:0;transition:.18s}button:focus-visible,input:focus-visible{outline:3px solid #2788bd;outline-offset:3px}button:hover{filter:brightness(.91)}h1,h2,p{margin:0}header,main{max-width:1370px;padding:0 4vw;margin:auto}header,.row,.logo,.meta,.tags,.controls,.switch,.maplabel,footer{display:flex;align-items:center}header,footer,.row{justify-content:space-between}header{height:74px}.logo{gap:10px;font-weight:800;font-size:23px;letter-spacing:-1px}.meta,.number,small{font:600 11px/1.35 'Courier New',monospace;text-transform:uppercase;letter-spacing:1.3px}.meta{gap:16px}.help{font-size:14px;font-weight:700;border-bottom:1px solid #aeb2aa}.lead{border-top:1px solid var(--line);padding:30px 0 25px;align-items:center;gap:15px}h1{font-size:clamp(36px,4.6vw,65px);letter-spacing:-.068em;line-height:1.06;font-weight:800}.lead p{margin-top:11px;font-size:clamp(14px,1.3vw,18px);color:#51605e}.switch{padding:4px;background:#e6e7e0;border-radius:12px;gap:4px;flex-shrink:0}.switch button{padding:13px 20px;font-size:14px;font-weight:750;border-radius:9px}.switch [aria-pressed=true]{background:var(--ink);color:white}.layout{display:grid;grid-template-columns: minmax(0,1fr) clamp(310px,28vw,390px);gap:clamp(20px,3vw,48px)}
+.board{position:relative;isolation:isolate;overflow:hidden;border-radius:18px 18px 0 0;background:#d3d9bb;aspect-ratio:3/2}.board>svg,.board>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}.maplabel{position:absolute;bottom:15px;left:16px;background:#fffef7ed;padding:8px 13px;border-radius:7px;gap:8px;font-size:12px;font-weight:750;box-shadow:0 1px 5px #142b2118}.controls{height:78px;background:var(--ink);color:#fff;border-radius:0 0 18px 18px;gap:16px;padding:0 21px}.play{display:grid;place-items:center;background:var(--accent);height:46px;width:46px;border-radius:50%;flex:none}.time{font:600 14px monospace;letter-spacing:-.35px;white-space:nowrap}.time i{color:#b4c1bc;font-style:normal}.slider{flex:1;position:relative;display:grid;align-items:center;min-width:50px;height:40px}input{width:100%;height:30px;appearance:none;background:transparent;margin:0;position:relative;z-index:2}input::-webkit-slider-runnable-track{background:linear-gradient(to right,#ff714d var(--p,0%),#52605c var(--p,0%));height:5px;border-radius:15px}input::-webkit-slider-thumb{appearance:none;background:white;width:16px;height:16px;margin-top:-5.5px;border-radius:50%}input::-moz-range-thumb{background:white;border-radius:50%}input::-moz-range-track{height:5px;background:#52605c}input::-moz-range-progress{height:5px;background:coral}.speed{border:1px solid #52605c;border-radius:6px;padding:7px;min-width:46px;font-size:13px;font-weight:700}.tags{gap:22px;padding:15px 0;color:#52605d;font-size:13px}.tags span{display:flex;align-items:center;gap:7px}.key{width:17px;height:4px;background:#f65220;border-radius:2px}.view{height:12px;background:#17818d;clip-path:polygon(0 50%,100% 0,100% 100%)}.risk{height:11px;background:repeating-linear-gradient(120deg,#d94837 0 2px,#fde3d8 2px 4px);border:1px solid #d94837}
+aside{display:flex;flex-direction:column;padding:4px 0 0}.number{color:#b93912}.count{font:700 13px monospace;color:#63706a}h2{font-size:clamp(25px,2.4vw,36px);letter-spacing:-.05em;line-height:1.1;margin:14px 0 12px}.story{min-height:188px}.story p{font-size:clamp(15px,1.25vw,17px);color:#495856;line-height:1.54}.steps{border-top:1px solid var(--line);margin:18px 0 22px}.step{display:flex;width:100%;align-items:center;gap:13px;height:clamp(50px,4.6vw,66px);border-bottom:1px solid var(--line);text-align:left;color:#5a625f;font-size:15px;font-weight:660}.step b{width:26px;height:26px;border-radius:50%;border:1px solid #c2c7bd;display:grid;place-items:center;font:600 12px monospace}.step.active{color:var(--ink);font-weight:800}.step.active b{color:white;background:#e74b1b;border-color:#e74b1b}.step:hover{color:#bd3814}.step time{margin-left:auto;font:500 13px monospace}.next{background:#e2e6df;width:100%;border-radius:11px;height:52px;font-weight:750;display:flex;align-items:center;justify-content:space-between;padding:0 18px}.next span:last-child{font-size:24px}.next:hover{background:#d7dfd7}footer{border-top:1px solid var(--line);margin:20px auto;padding:18px 0 25px;gap:14px;font-size:12px;color:#63706a}dialog{border:none;background:#f8f8f2;padding:30px;max-width:min(460px,90vw);border-radius:20px;color:inherit}dialog::backdrop{background:#101f1dd1}dialog p{margin:15px 0 22px;line-height:1.55}.mapText{font:800 18px M;fill:#fff;text-anchor:middle}.pin{cursor:pointer}.pin:focus-visible circle{stroke:#00768c;stroke-width:6}
+@media(min-width:1550px){header,main{padding:0 52px}}
+@media(max-width:1030px){.story{min-height:172px}.step{height:48px}.steps{margin:12px 0}.tags{gap:12px}.controls{gap:10px;padding:0 14px;height:68px}.maplabel{bottom:8px;left:9px;padding:6px 9px}.lead{padding:22px 0}.layout{grid-template-columns:minmax(0,1fr) 286px}.switch button{padding:12px 13px}}
+@media(max-width:820px){header,main{padding:0 5vw}header{height:56px}.logo{font-size:20px}.meta{font-size:10px;gap:8px}.lead{display:block;padding:18px 0 13px}.lead p{margin:8px 0 14px;max-width:420px;line-height:1.45}.switch button{flex:1;padding:10px 4px}.layout{display:block}.board{aspect-ratio:1.44}.board>svg,.board>canvas{width:104.17%;left:-2.08%}.controls{height:58px}.play{width:38px;height:38px}.time{font-size:12px}.speed{padding:5px;min-width:37px}.tags{font-size:11px;gap:14px;padding:11px 0 17px}.tags span{gap:5px}.key{width:13px}.maplabel{font-size:10px;padding:4px 6px;left:8px;bottom:7px}aside{padding:0}.story{min-height:0}h2{margin:9px 0 7px}.story p{font-size:15px}.steps{margin:16px 0}.next{order:-1;position:absolute;right:5vw;height:34px;width:auto;font-size:13px;gap:8px;padding:0 10px}.next span:last-child{font-size:18px}.count{display:none}.number{line-height:32px}.step{height:51px}footer{flex-wrap:wrap}.meta{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:1040px) and (max-height:820px){header{height:59px}.lead{padding:18px 0}.lead h1{font-size:48px}.layout{grid-template-columns:minmax(0,1fr) 34%}.controls{height:64px}.story{min-height:145px}.step{height:52px}.lead p{margin-top:7px}main,header{max-width:1220px}}
+@media(max-width:600px){#spot text{font-size:25px}#spot rect{width:205px;x:-102px;height:44px;y:-23px}.pin circle{r:25px}.pin text{font-size:25px!important}.board{border-radius:13px 13px 0 0}.maplabel{bottom:4px}}#tank,#dangerTag,#spot{pointer-events:none}
+.tools,.opts{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px}.tools{margin:0 0 16px}.tools button{margin-left:auto}.tools button,.opts button,#undo{color:#ac3612;font-weight:800}select,.file,dialog input{font:inherit;border:1px solid #c9cfc5;background:#fff;padding:7px 10px;border-radius:8px;color:#192d28;cursor:pointer}.file{display:inline-block}input[type=file]{display:none}#meters{width:95px}dialog input{height:36px;width:auto;cursor:text}#editor{max-width:min(95vw,850px);width:100%;padding:22px}#editor p{font-size:14px;margin:12px 0}#editor .opts{margin:12px 0}#work{position:relative;cursor:crosshair;margin-bottom:12px}#local{width:100%;vertical-align:middle}#track{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#photo{width:100%;margin-top:12px;border-radius:10px}#caption label{font-size:14px;margin:4px 0}#picks button{padding:7px 10px;border:1px solid #ddd;border-radius:7px;color:inherit}#picks .active{color:white;background:#193630}#undo{font-size:13px}.land{position:relative;display:block;overflow:hidden;border-radius:12px;width:100%;text-align:left}.land svg,#art svg{width:100%;display:block}.land span{background:#10231ee8;color:white;border-radius:8px;padding:7px 12px;position:absolute;bottom:8px;left:8px;font-size:13px;font-weight:700}.story{min-height:0;margin:0 0 14px}.steps{margin:12px 0}.step{height:49px}.story p{font-size:15px}#landDialog{width:565px;max-width:92vw}#mini{margin:8px 0}.number{font-weight:bold}.tools label{display:flex;align-items:center;gap:8px}#summary{font-variant-numeric:tabular-nums}.maplabel{font-variant-numeric:tabular-nums}
+@media(max-width:820px){.tools{gap:7px;font-size:13px;margin:0 0 10px}.tools label{font-size:0;gap:0}.tools select{font-size:13px;padding:6px}#summary{order:3;flex-basis:100%}.switch button{font-size:13px}.land svg{max-height:150px;background:#d6e0d3}.lead{padding:12px 0 8px}.lead p{margin:5px 0 9px}.tags{padding-bottom:8px}.maplabel{font-size:9px}#editor{padding:14px}.opts{gap:6px}#note{max-width:100%}}
+#lab{width:1140px;max-width:96vw;padding:26px}#lab .opts{margin:12px 0}.labbody{display:grid;grid-template-columns: minmax(0,1fr) 280px;gap:22px}#field{align-self:start;overflow:hidden;border-radius:14px}#geo{width:100%;display:block;cursor:crosshair;touch-action:manipulation}.side{font-size:14px}#lab p{font-size:14px;color:#51605e;line-height:1.55;margin:9px 0}#viewPhoto{max-width:100%;max-height:160px}#editPoint label{display:block;margin:9px 0}#editPoint input[type=text],#editPoint input:not([type]){display:block;width:100%;margin-top:5px}#marks button[aria-pressed=true]{background:#263c34;color:white;padding:5px;border-radius:5px}#lab button:disabled{opacity:.42;cursor:default}#project{padding:10px 15px;background:#1a342e;color:white;border-radius:9px}#own{margin-left:0}#geo text{font-family:Arial,sans-serif}
+ @media(max-width:820px){#lab{padding:15px}.labbody{display:block}.side{margin:15px 0}#lab select{max-width:100%;font-size:13px}.opts{gap:7px}#project{padding:9px 8px}#own{font-size:12px}.tools{flex-wrap:wrap}.tools select{max-width:82px}}
+ </style>
+<header><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#f95326"/><path d="M5 22 16 6l11 16-11-6zm4 4 7-7 7 7-7-3z" fill="#fff"/></svg>Выкатка</div><div class="meta">War Thunder &nbsp; / &nbsp; Наземная техника</div><button class="help" id="help">Как это работает?</button></header>
+<main><div class="lead row"><div><h1>План на бой</h1><p>Маршруты и ориентиры для танковых боёв War Thunder.</p></div><div class="switch" aria-label="Маршрут"><button id="east" aria-pressed="false">Рывок</button><button id="west" aria-pressed="true">Баланс</button><button id="slow" aria-pressed="false">Поддержка</button></div></div>
+<div class="tools"><label>Техника <select id="car"><option value="38">М18</option><option value="28" selected>Т-34-85</option><option value="18">КВ-1</option></select></label><span id="summary"></span><button id="project">Карты проекта ↗</button><button id="own">Своя карта</button></div><div class="layout"><section><div class="board"><canvas id="terrain" width="1800" height="1200"></canvas>
+<svg viewBox="0 0 900 600" aria-label="Учебная карта, движение танка от южной точки старта">
+<defs><pattern id="stripes" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="11" height="11" fill="#f26f583b"/><rect width="3" height="11" fill="#bb30227a"/></pattern>
+<linearGradient id="glass"><stop stop-color="#076975" stop-opacity=".8"/><stop offset="1" stop-color="#37bdc7" stop-opacity=".23"/></linearGradient>
+<filter id="sh"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".28"/></filter></defs>
+<g transform="translate(840 60)"><circle r="34" fill="#fffdfaaf"/><path d="M0 -21 -12 17 0 10 12 17Z" fill="#162621"/><path d="M0 -21 0 10 12 17Z" fill="#e45630"/></g>
+<g transform="translate(720 534)"><rect width="146" height="55" rx="8" fill="#ffffffcf"/><path d="M23 27v10h100V27" fill="none" stroke="#1b342a" stroke-width="4"/><text x="73" y="23" text-anchor="middle" fill="#162621" style="font:800 21px M">200 м</text></g>
+<g id="mill" transform="translate(351 182)"><circle r="13" fill="#795034" stroke="white" stroke-width="2"/><path d="M-19 -19 19 19M19 -19 -19 19" stroke="#6b4c39" stroke-width="6"/><path d="M-19 -19 19 19M19 -19 -19 19" stroke="white" stroke-width="3"/></g><g id="rocks" transform="translate(313 386)" stroke="#403e34" stroke-width="2"><path d="M-25 2L-15 -19L4 -16L22 7L7 16L-20 14Z" fill="#b0a793"/><path d="M-25 2L-8 8L4 -16L22 7L7 16L-20 14Z" fill="#746f61"/><path d="M9 -18L17 -26L32 -21L28 -8L16 -7Z" fill="#817a6b"/></g><g id="hazard" fill="url(#stripes)" stroke="#b53b28" stroke-width="2"><ellipse rx="70" ry="43"/></g>
+<g id="sector"><path d="M0 0 185 -72 Q213 0 185 72Z" fill="url(#glass)" stroke="#176571" stroke-width="2"/><path d="M0 0H190" stroke="#075968" stroke-dasharray="7 7" stroke-width="2"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path id="under" stroke="#fffdf4" stroke-width="13"/><path id="trail" stroke="#ce4c20" stroke-width="7" stroke-dasharray="10 13"/><path id="covered" stroke="#fb5224" stroke-width="8"/></g>
+<g id="points"></g>
+<g id="tank"><g id="hull" filter="url(#sh)"><rect x="-26" y="-19" width="52" height="38" rx="6" fill="#172521" stroke="white" stroke-width="3"/><path d="M-23 -14H23M-23 14H23" stroke="#78827a" stroke-width="6" stroke-dasharray="3 2"/><rect x="-21" y="-12" width="42" height="24" rx="4" fill="#3c544e" stroke="#0f2725" stroke-width="2"/><path d="M-16 -9V9M-12 -9V9" stroke="#132621" stroke-width="2"/></g><g id="turret" stroke="#162b26" stroke-width="3"><path d="M7 0H39" stroke-width="7"/><path d="M7 -1H38" stroke="#adc2a9" stroke-width="2"/><path d="M-9 -9 -5 -11 10 -9 14 -5V5L10 9 -5 11 -9 9Z" fill="#829782"/><circle cx="-2" cy="0" r="5" fill="#3d5247"/></g></g>
+<g id="dangerTag" class="mapText"><circle r="20" fill="#aa2f21" stroke="#fff" stroke-width="3"/><text y="9" style="font-size:26px">!</text></g>
+<g id="spot" class="mapText"><rect x="-75" y="-17" width="150" height="34" rx="7" fill="#162a26"/><text y="6" id="spotText">Мельница</text></g>
+</svg><div class="maplabel">Учебная · 1,8 × 1,2 км</div></div>
+<div class="controls"><button id="play" class="play" aria-label="Воспроизвести"></button><span class="time"><span id="clock">00:00</span><i> / <span id="end"></span></i></span><div class="slider"><input id="seek" type="range" min="0" max="90" value="0" step=".1" aria-label="Время боя"></div><button class="speed" id="speed" title="Скорость воспроизведения">8×</button></div>
+<div class="tags"><span><i class="key"></i>Маршрут</span><span><i class="key view"></i>Обзор</span><span><i class="key risk"></i>Возможная угроза</span></div></section>
+<aside><div class="row"><small class="number" id="num"></small><span class="count">Южный старт</span></div><div class="story" aria-live="polite"><h2 id="heading"></h2><p id="desc"></p></div><button id="land" class="land"><svg id="scene" viewBox="0 0 360 128" aria-label="Иллюстрация ориентира"></svg><span id="landmark"></span></button><div id="steps" class="steps"></div><button id="next" class="next"><span id="action">Дальше</span><span>→</span></button></aside></div>
+<footer><span>Вымышленная карта. Скорости и стоянки условные. Иконка танка увеличена.</span><span>Выкатка &nbsp; / &nbsp; Демо 03</span></footer></main>
+<dialog id="info"><small>Перед матчем</small><h2>Посмотри маршрут</h2><p>Выбери путь, затем нажми ▶. Выбор танка меняет примерную среднюю скорость, а стиль — путь и длительность остановок. Размер клетки 200 м. Масштаб применяется к пути по плоскости. Цифры демонстрационные. Перетаскивай бегунок или нажимай на номера, чтобы изучить отдельный этап.</p><p>Штриховка показывает, где по сценарию может появиться соперник. Его реальное положение неизвестно. Время остановок условное.</p><button class="next" id="close">Понятно</button></dialog>
+<dialog id="landDialog"><small>Учебная иллюстрация</small><h2 id="artName"></h2><div id="art"></div><svg id="mini" width="100%" viewBox="0 0 250 120"><image id="baseMap" width="900" height="600"/><use href="#rocks"/><use href="#mill"/><circle id="ring" r="36" stroke="#fe5425" fill="none" stroke-width="3"/></svg><button class="next" onclick="this.parentNode.close()">К маршруту</button></dialog>
+<dialog id="editor"><div class="row"><small>Локальный редактор</small><button onclick="this.closest('dialog').close()" class="help">Закрыть</button></div><h2>Своя карта</h2>
+<p>Загрузи снимок карты без полей. Отметь два конца известного отрезка, например одной клетки. Укажи его длину в метрах.</p>
+<div class="opts"><label class="file">Выбрать карту<input type="file" id="mapFile" accept="image/png,image/jpeg,image/webp"></label><label>Отрезок, м <input id="meters" type="number" min="1" max="100000" placeholder="м"></label><button id="restart">Сбросить точки</button></div>
+<p id="status" role="status">Файлы остаются на устройстве до перезагрузки страницы.</p>
+<div id="work"><img id="local" hidden alt="Твоя игровая карта"><svg id="track"></svg></div>
+<div class="row"><b id="total"></b><button id="undo">Отменить точку</button></div>
+<div class="opts" id="picks"></div>
+<div id="caption" hidden><label>Ориентир <input type="text" id="note" maxlength="80" placeholder="Камень у моста"></label> <label class="file">+ Кадр из игры<input type="file" id="picture" accept="image/png,image/jpeg,image/webp"></label><img id="photo" hidden alt="Вид ориентира глазами игрока"></div>
+</dialog>
+<dialog id="lab">
+<div class="row"><small>Выкатка / Танковые РБ · Превосходство</small><button class="help" onclick="this.closest('dialog').close()">Закрыть</button></div>
+<h2>Карты проекта</h2>
+<div class="opts"><select aria-label="Локация" id="place"><option value="1">Польша</option><option value="0">Восточная Европа</option><option value="2">Финляндия</option></select><select id="spawn" aria-label="Точка старта"></select><select id="styleId" aria-label="Стиль"><option value="balance">Баланс</option><option value="aggro">Агро</option><option value="passive">Пассив</option></select></div>
+<div class="labbody"><div id="field"><svg viewBox="0 0 760 530" id="geo" aria-label="План карты в метрах"></svg></div>
+<div class="side"><strong id="stepName"></strong><p id="guide"></p><div class="opts"><label class="file">+ Снимок карты<input id="raster" type="file" accept="image/png,image/jpeg,image/webp,.img"></label><button id="scheme">К схеме</button></div>
+<div class="opts"><button id="erase">Убрать точку</button><button id="fly">▶ Облёт</button></div>
+<div id="marks" class="opts"></div>
+<div id="editPoint" hidden><label>Ориентир<input id="where" maxlength="70" placeholder="Например, два камня"></label>
+<label>Когда уехать<input id="when" maxlength="140" placeholder="Событие в матче"></label>
+<label class="file">+ Кадр остановки<input type="file" id="frameFile" accept="image/jpeg,image/png,image/webp"></label><img alt="Ориентир" hidden id="viewPhoto"></div>
+<p id="stat"></p><button class="next" id="export">Скачать черновик JSON</button>
+</div></div><p>Координаты из hangar/data/maps.js. Линии соединяют твои отметки по прямой. Проходимость не проверена. Черновики живут до перезагрузки страницы. Фото в JSON не входят.</p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const routes=[
+{path:'M174 490 Q276 417 365 367 L451 247 L487 187 L474 67',points:[[174,490],[365,367],[451,247],[474,67]],risk:[[301,303],[405,176],[598,170],[638,112]],tag:[300,211,'Мельница'],titles:['К развилке','Обзор у мельницы','Проверка моста','Смена позиции'],text:[
+'Стартуй с юга. На развилке держись дороги у леса. До первого поворота смотри в сторону домов слева.',
+'Остановись на 12 секунд. Проверь просвет между домами у мельницы. Если там виден соперник, оставайся у поворота.',
+'Если путь свободен, поднимись к мельнице. Посмотри на дальний край моста. В этом сценарии на проверку есть 10 секунд.',
+'Когда союзник занял мост, переезжай по западному берегу. Если мост потерян, вернись к развилке.']},
+{path:'M174 490 L456 474 L684 397 Q733 303 768 236',points:[[174,490],[456,474],[684,397],[768,236]],risk:[[366,374],[637,391],[783,274],[633,113]],tag:[493,357,'Южный мост'],titles:['К берегу','Перед мостом','За переправой','К деревне'],text:[
+'От южного старта двигайся по нижней дороге вдоль леса. Посмотри на развилку слева, прежде чем ехать к берегу.',
+'Подожди 5 секунд у берега. Проверь выезд с моста. Если на том берегу замечен соперник, отложи переправу.',
+'В этом примере путь свободен. Переезжай через мост и остановись на 6 секунд. Проверь дорогу к деревне справа.',
+'Если союзники уже в деревне, двигайся к развилке у домов. Если нет, оставайся на своей стороне переправы.']}];
+routes.push({path:'M174 490 Q276 417 365 367 L451 247 L487 187 L474 67',points:[[174,490],[365,367],[451,247],[474,67]],risk:[[301,303],[405,176],[598,170],[638,112]],tag:[267,335,'Два камня'],titles:['К двум камням','У развилки','Союзники у моста','Вторая линия'],text:['Двигайся от южного старта вдоль леса. Ищи два серых камня слева от дороги перед развилкой.','Задержись у развилки. Через минуту проверь мини-карту. Если союзники потеряли мост, отложи следующий выезд.','В этом примере союзники удерживают мост. Через 45 секунд пересмотри решение. Не продолжай путь только потому, что вышло время.','Последняя точка учебного плана. Дальше маршрут зависит от хода матча.']})
+routes[2].path='M174 490 Q220 450 271 442 Q316 438 365 367 L451 247 L487 187'
+routes[2].points=[[174,490],[365,367],[451,247],[487,187]]
+routes[2].risk[3]=[615,185]
+routes[1].path='M174 490 L456 474 L684 397 Q706 354 723 320'
+routes[1].points[3]=[723,320]
+routes[1].titles[3]='К деревне'
+routes[1].text[3]='Дальше смотри по счёту и положению союзников. В этом примере путь заканчивается у деревни.'
+const stops=[[0,12,10,9],[0,5,6,6],[0,60,45,20]]
+let active=0,arrival,times,depart,end;
+const sceneNames=['Два камня','Мельница','Каменный мост','Лесная дорога']
+function preview(n,k){
+ let v=[[0,1,2,3],[3,2,2,3],[0,0,1,2]][n][k]
+ let dots=[[313,386],[351,182],[564,n===1?438:185],[n===1?(k===0?265:736):474,n===1?(k===0?484:326):81]]
+ const trees=Array.from({length:42},(_,i)=>'<use href="#pine" transform="translate('+i*9+' '+(85+Math.sin(i)*6)+') scale('+(0.45+.33*Math.cos(i*13))+')"/>').join('')
+ const art=[
+ '<path fill="#625e51" d="M37 106 64 61 108 43 154 52 185 97 158 109Z"/><path fill="#968f7b" d="M37 106 64 61 108 43 142 52 116 94Z"/><path fill="#bbb59b" d="M64 61 108 43 142 52 97 70Z"/><path fill="#726e63" d="M169 96 181 68 209 58 234 68 246 90 225 99Z"/><path fill="#aaa48b" d="M169 96 181 68 209 58 234 68 213 71 203 89Z"/>',
+ '<path fill="#ede3c3" d="M122 91 131 41 166 41 178 91Z"/><path fill="#c6ad8c" d="M160 40 170 41 178 91 157 91Z"/><path fill="#965a3b" d="M123 42 150 19 176 42Z"/><path stroke="#504536" stroke-width="4" d="M118 15 180 77M118 77 180 15"/><path stroke="#fff9df" stroke-width="7" d="M117 12 141 36M159 56 182 79M116 80 140 56M159 36 182 13"/><path fill="#524437" d="M142 91V76H153V91Z"/>',
+ '<path fill="#78afbd" d="M124 76 189 76 310 130 0 130Z"/><path stroke="#776757" stroke-width="12" d="M62 88H268M93 89V112M230 89V109"/><path stroke="#b09a80" stroke-width="5" d="M62 80H268"/><path stroke="#f5f4ee" opacity=".7" d="M131 115h50m15-8h14m-96-6h36"/>',
+ '<use href="#pine" transform="translate(103 103) scale(1.35)"/><use href="#pine" transform="translate(49 119) scale(1.85)"/><use href="#pine" transform="translate(313 114) scale(1.8)"/>'
+ ][v]
+ $('scene').innerHTML='<defs><g id="pine"><path stroke="#5d4834" stroke-width="3" d="M0 0V-40"/><path fill="#365b4b" d="M0 -63 -13 -27 -7 -28 -18 -9 18 -9 7 -28 13 -27Z"/></g><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#92bec8"/><stop offset="1" stop-color="#fff5d5"/></linearGradient></defs><rect fill="url(#sky)" width="360" height="128"/><circle cx="266" cy="31" r="16" fill="#fff5ce"/><path fill="#81978e" d="M0 32 57 60 112 39 173 68 223 42 299 61 360 33V110H0Z"/><path fill="#95a36c" d="M0 66 124 76 235 74 360 56V128H0Z"/>'+trees+'<path fill="#daceaa" d="M183 79 199 79Q288 99 267 128H159Q280 100 183 79Z"/>'+art
+ $('landmark').textContent=sceneNames[v]+' · Показать на карте';$('land').onclick=()=>{run(false);$('art').innerHTML=$('scene').outerHTML.replace('id="scene"','');$('artName').textContent=sceneNames[v];$('mini').setAttribute('viewBox',(dots[v][0]-125)+' '+(dots[v][1]-60)+' 250 120');$('ring').setAttribute('cx',dots[v][0]);$('ring').setAttribute('cy',dots[v][1]);$('landDialog').showModal()}
+}
+let time=0, rate=8, playing=false, route, previous=-1, limits=[],frame,stamp;
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function pos(n){return $('trail').getPointAtLength(Math.max(0,Math.min(limits[3],n)))}
+function choose(n){
+ run(false);active=n;route=routes[n];previous=-1;
+ $('slow').setAttribute('aria-pressed',n===2);$('west').setAttribute('aria-pressed',n===0);$('east').setAttribute('aria-pressed',n===1);
+ for(let id of ['under','covered','trail'])$(id).setAttribute('d',route.path);
+ let len=$('trail').getTotalLength();limits=[0,0,0,len];for(let j of [1,2]){let best=1e5;for(let i=0;i<len;i+=.5){let p=pos(i),d=Math.hypot(p.x-route.points[j][0],p.y-route.points[j][1]);if(d<best){best=d;limits[j]=i}}}
+ times=[0];depart=[0];let speed=+$('car').value;
+ for(let j=1;j<=3;j++){times[j]=depart[j-1]+Math.round((limits[j]-limits[j-1])*2*3.6/speed);depart[j]=times[j]+stops[n][j]}
+ arrival=times;end=depart[3];$('seek').max=end;$('end').textContent=fmt(end);
+ $('summary').textContent=Math.round(len*2)+' м · '+speed+' км/ч · '+fmt(end);
+ $('spot').setAttribute('transform','translate('+route.tag.slice(0,2)+')');$('spotText').textContent=route.tag[2];
+ $('points').innerHTML=route.points.map(([x,y],i)=>'<g class="pin mapText" transform="translate('+x+' '+y+')" aria-hidden="true"><circle r="20" stroke="#fff" stroke-width="4" fill="#192d28"/><text y="7" style="font-size:21px">'+(i+1)+'</text></g>').join('');
+ $('steps').innerHTML=route.titles.map((v,i)=>'<button class="step"><b>'+(i+1)+'</b>'+v+'<time>'+fmt(times[i])+'</time></button>').join('');
+ for(let group of ['steps','points'])Array.from($(group).children).forEach((el,i)=>el.onclick=()=>jump(times[i]));draw(0)
+}
+function draw(t){
+ time=Math.max(0,Math.min(end,t));let k=times.filter(v=>v<=time).length-1;
+ if(k!==previous){preview(active,k);
+ $('heading').textContent=route.titles[k];$('desc').textContent=route.text[k];
+ $('num').textContent='Этап 0'+(k+1)+' / 04';$('action').textContent=k===3?'Сначала':'Дальше';
+ Array.from($('steps').children).forEach((el,j)=>{el.classList.toggle('active',k===j);el.setAttribute('aria-current',k===j?'step':'false')});
+ if(previous>=0&&!matchMedia('(prefers-reduced-motion: reduce)').matches)$('heading').animate([{opacity:.25,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],{duration:215});
+ previous=k;
+ }
+ const clip=x=>Math.max(0,Math.min(1,x)),smooth=x=>x*x*(3-2*x);
+ let u=k===3?0:clip((time-depart[k])/(arrival[k+1]-depart[k])),d=limits[k]+((limits[k+1]||limits[3])-limits[k])*(u*.75+smooth(u)*.25);
+ let p=pos(d),a=pos(d-13),b=pos(d+13),deg=(y,x)=>Math.atan2(y,x)*180/Math.PI;
+ let [x,y]=route.risk[k],aim=deg(y-p.y,x-p.x);
+ if(playing&&k&&time<times[k]+2){let last=route.risk[k-1],prev=deg(last[1]-p.y,last[0]-p.x);aim=prev+((aim-prev+540)%360-180)*smooth((time-times[k])/2)}
+ let mv=(id,tr)=>$(id).setAttribute('transform',tr);
+ mv('tank','translate('+p.x+' '+p.y+') scale('+(innerWidth<600?1.38:1)+')');mv('hull','rotate('+deg(b.y-a.y,b.x-a.x)+')');mv('turret','rotate('+aim+')');
+ mv('hazard','translate('+x+' '+y+') rotate(-18)');mv('dangerTag','translate('+(x-44)+' '+(y+12)+')');
+ mv('sector','translate('+p.x+' '+p.y+') rotate('+aim+') scale('+Math.min(1.25,Math.hypot(y-p.y,x-p.x)/195)+')');
+ $('covered').setAttribute('stroke-dasharray',d+' 2000');$('clock').textContent=fmt(time);$('seek').value=time;$('seek').style.setProperty('--p',time/end*100+'%');$('seek').setAttribute('aria-valuetext',fmt(time));
+}
+function tick(t){if(!playing)return;draw(time+Math.min(.15,(t-stamp)/1000)*rate);stamp=t;if(time>=end)run(false);else frame=requestAnimationFrame(tick)}
+function run(on){cancelAnimationFrame(frame);playing=on;if(on){if(time>=end)draw(0);stamp=performance.now();frame=requestAnimationFrame(tick)}
+ $('play').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="white"><path d="'+(on?'M5 4H10V20H5ZM14 4H19V20H14Z':'M6 3L21 12L6 21Z')+'"/></svg>';$('play').setAttribute('aria-label',on?'Пауза':'Воспроизвести')}
+function jump(t){run(false);draw(t)}
+$('play').onclick=()=>run(!playing);$('next').onclick=()=>jump(times[(previous+1)%4]);$('seek').oninput=e=>jump(+e.target.value);
+$('west').onclick=()=>choose(0);$('east').onclick=()=>choose(1);$('speed').onclick=()=>{rate=rate===8?1:rate*2;$('speed').textContent=rate+'×'};
+$('help').onclick=()=>{run(false);$('info').showModal()};$('close').onclick=()=>$('info').close();
+document.onkeydown=e=>{if(!document.querySelector('dialog[open]')&&e.code==='Space'&&!$('info').open&&e.target===document.body){e.preventDefault();run(!playing)}};
+choose(0)
+
+function terrain(){
+ const ctx=$('terrain').getContext('2d');ctx.scale(2,2);
+ let seed=68;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),{sin,cos,hypot}=Math;
+ function disk(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ function stroke(p,c,w,d=[]){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap="round";ctx.lineJoin="round";ctx.setLineDash(d);ctx.stroke(new Path2D(p));ctx.setLineDash([])}
+ function box(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+ box(0,0,900,600,'#e6e3cf');
+ for(let i=0;i<180;i++){
+  ctx.save();ctx.translate(rand()*900,rand()*600);ctx.rotate(-.27+rand()*.1);let w=18+rand()*105,h=10+rand()*60;
+  box(0,0,w,h,['#ece7cf8a','#c7c6a65a','#c5ccaa52','#f4e3bf77'][i%4]);
+  for(let n=0;n<w;n+=3)box(n,0,.7,h,'#676b4812');ctx.restore()
+ }
+ for(let [x0,y0,r,skew] of [[85,214,178,1.3],[347,18,162,.7],[790,40,179,1.2],[752,610,175,.8],[220,651,152,1],[935,328,124,1]]){
+  for(let i=0;i<21;i++){let p=new Path2D(),rad=r*(1-i*.045);for(let n=0;n<=200;n++){let a=n*Math.PI/100,b=rad*(1+.11*sin(3*a+x0)+.07*cos(5*a+y0)+.023*sin(9*a+rad/37)+.012*sin(21*a+rad/58));p.lineTo(x0+b*cos(a)*skew,y0+b*sin(a))}p.closePath();ctx.fillStyle='#567e5507';ctx.fill(p);ctx.strokeStyle=i%4?'#53634e3a':'#53634e70';ctx.lineWidth=i%4?.8:1.35;ctx.stroke(p)}
+ }
+ let river='M548 -32 C508 63 633 96 555 224 S620 340 562 473 S587 567 581 650';
+ stroke(river,'#a8b8a1',59);stroke(river,'#dfe0c6',48);stroke(river,'#649fa9',38);stroke(river,'#8dc1cb',34);stroke(river,'#a3cdd5',23);stroke(river,'#c7e1df',1,[19,10]);
+ for(let [a,b,w,h] of [[42,121,90,122],[137,189,72,48],[210,25,139,52],[679,52,48,180],[847,221,90,100],[433,560,76,105],[739,540,95,80],[82,522,67,92],[258,356,50,24],[403,139,42,29],[382,290,41,20],[332,75,43,33],[341,555,23,61],[869,420,75,48],[120,300,59,27]]){
+ for(let k=0;k<w*h/21;k++){let t=rand()*6.28,dist=Math.sqrt(rand())*(1+.17*sin(t*5+a)),x=a+w*dist*cos(t),y=b+h*dist*sin(t),r=2+rand()*5;
+ disk(x+2,y+2,r,'#3b4e4050');disk(x,y,r,['#718965','#849773','#99a67d','#617e62'][k%4]);disk(x-1,y-1,r*.67,'#d0deb53a')}
+ }
+ let ways=['M-10 410 Q160 412 247 316 T480 205 L623 169 Q756 135 850 -20','M-30 20 L120 92 Q213 139 300 266 L365 367 Q423 454 453 474 L645 620','M30 620 L174 490 Q276 417 365 367 L451 247 L487 187 L474 67 L418 -20','M-10 540 L174 490 L456 474 L684 397 L924 404','M638 -10 L703 220 L768 236 L685 398 Q628 454 656 620','M923 161 L768 236 L615 305 L573 362','M490 180 L516 116 L506 64','M369 368 L270 531 L205 615','M-20 305 L139 314 L235 203 L254 111','M134 411 L38 278 L46 52'];
+ for(let d of ways){stroke(d,'#b1aa91',11);stroke(d,'#f8f2de',8);stroke(d,'#e7dfc7',.9,[5,6])}
+ for(let d of ['M539 190 L592 177','M548 443 L613 421']){stroke(d,'#5d655b',16);stroke(d,'#f9efd9',10);stroke(d,'#b8b2a1',1.3,[5,4])}
+ for(let [a,b,ang,n,m] of [[316,187,-.29,5,3],[613,241,-.32,3,3],[743,326,.29,5,2],[379,409,-.36,3,2],[62,371,.08,4,2],[780,99,-.42,3,2],[222,516,-.1,3,2],[330,295,-.42,2,2],[628,470,.4,3,2],[110,54,.43,3,2],[795,448,.23,4,1]]){
+ ctx.save();ctx.translate(a,b);ctx.rotate(ang);
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){let x=i*26+rand()*6,y=j*23+rand()*5,w=9+rand()*12,h=7+rand()*5;
+ box(x+3,y+4,w,h,'#48402f50');box(x-1,y-1,w+2,h+2,'#efe6d4');box(x,y,w,h,'#8e7967');box(x,y,w,h*.48,'#bb9f86')}ctx.restore()
+ }
+ for(let i=0;i<200000;i++){box(rand()*900,rand()*600,1.25,1.25,rand()>.5?'#16291813':'#ffffff21')}
+ for(let x=50;x<900;x+=100)box(x,0,1,600,'#28443a2e');
+ for(let y=50;y<600;y+=100)box(0,y,900,1,'#28443a2e');
+ ctx.fillStyle='#213e3bad';ctx.font='bold 14px monospace';ctx.textAlign='center';
+ for(let i=1;i<9;i++)ctx.fillText('ABCDEFGH'[i-1],100*i,22);
+ for(let i=1;i<6;i++)ctx.fillText(i,14,100*i+6)
+}
+
+terrain();$('baseMap').setAttribute('href',$('terrain').toDataURL('image/webp',.84));
+$('slow').onclick=()=>choose(2);$('car').onchange=()=>choose(active);
+$('own').onclick=()=>{run(false);$('editor').showModal()};
+let pts=[],pick=-1,factor=0;
+function reset(){pts=[];pick=-1;render()}
+function render(){
+ let count=pts.length,ok=+$('meters').value>0&&$('meters').validity.valid,dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ factor=count>=2&&ok?+$('meters').value/dist(...pts):0;
+ $('status').textContent=$('local').hidden?'Файлы остаются на устройстве до перезагрузки страницы.':count<2?'Калибровка • отметь '+(count===0?'начало':'конец')+' отрезка':!ok?'Введи длину отрезка в метрах.':'Поставь точки маршрута по порядку. Выбери номер под картой, чтобы прикрепить кадр.'
+ $('undo').hidden=!count;$('restart').disabled=!count
+ let size=$('local').naturalWidth||1,rad=Math.max(11,Math.min(17,$('work').clientWidth/28))*size/Math.max(1,$('work').clientWidth)
+ let line=(l,c,w=.36)=>'<polyline points="'+l.map(p=>p.x+','+p.y).join(' ')+'" stroke="'+c+'" fill="none" stroke-width="'+rad*w+'" stroke-linejoin="round"/>'
+ $('track').innerHTML=line(pts.slice(0,2),'#14edff')+line(pts.slice(2),'white')+line(pts.slice(2),'#ff5721',.22)+pts.map((p,i)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(i<2?rad*.4:rad)+'" fill="'+(i<2?'#14edff':pick===i?'#fb5720':'#152b27')+'" stroke="white" stroke-width="'+rad*.12+'"/>'+(i<2?'':'<text x="'+p.x+'" y="'+(p.y+rad*.37)+'" text-anchor="middle" fill="white" font-size="'+rad+'">'+(i-1)+'</text>')).join('')
+ let sum=0;for(let i=3;i<count;i++)sum+=dist(pts[i],pts[i-1])
+ $('total').textContent=factor&&count>3?'Длина пути ≈ '+Math.round(sum*factor)+' м':''
+ $('picks').replaceChildren();pts.forEach((p,i)=>{if(i<2)return;let b=document.createElement('button');b.textContent=(i-1)+(p.label?' · '+p.label:'');b.className=i===pick?'active':'';b.onclick=()=>{pick=i;render()};$('picks').append(b)})
+ $('caption').hidden=pick<2
+ if(pick>=2){let p=pts[pick];$('note').value=p.label||'';$('photo').hidden=!p.photo;if(p.photo)$('photo').src=p.photo}
+}
+$('mapFile').onchange=e=>{let f=e.target.files[0];if(!f)return;let im=$('local');im.onload=()=>{im.hidden=false;$('track').setAttribute('viewBox','0 0 '+im.naturalWidth+' '+im.naturalHeight);$('meters').value='';reset()};im.onerror=()=>{$('status').textContent='Не удалось открыть карту. Выбери PNG или JPEG.'};im.src=URL.createObjectURL(f);e.target.value=''}
+$('local').onclick=e=>{let b=e.target.getBoundingClientRect(),p={x:(e.clientX-b.left)/b.width*e.target.naturalWidth,y:(e.clientY-b.top)/b.height*e.target.naturalHeight};if(pts.length===1&&Math.hypot(pts[0].x-p.x,pts[0].y-p.y)<1)return;if(pts.length>=2&&!factor){$('meters').focus();return}pts.push(p);pick=pts.length-1;render()}
+$('picture').onchange=e=>{let f=e.target.files[0];if(f&&pick>=2){pts[pick].photo=URL.createObjectURL(f);render()}e.target.value=''}
+$('note').oninput=e=>{if(pick>=2){pts[pick].label=e.target.value;$('picks').children[pick-2].textContent=(pick-1)+' · '+e.target.value}}
+$('meters').oninput=render;$('restart').onclick=reset;$('undo').onclick=()=>{pts.pop();pick=pts.length-1;render()};window.addEventListener('resize',()=>{if($('editor').open)render()});render()
+
+const WTmaps=[{"k":"eastern_europe","n":"Восточная Европа","z":[["A",1908,1526,45],["B",2135,1615,45],["C",2393,1566,45]],"a":[[2657,1810]],"b":[[1553,1427]]},{"k":"poland","n":"Польша","z":[["A",2030,2272,48],["B",2046,1771,58],["C",2225,1373,48]],"a":[[2672,2126],[3207,1576]],"b":[[1325,2078],[1120,1452]]},{"k":"finland","n":"Финляндия","z":[["A",596,1042,45],["B",1008,1087,45],["C",1587,1100,45]],"a":[[1110,1707]],"b":[[1119,390]]}];
+const drafts=new Map(),layers=new Map(),colors=['#2e7880','#d46031'];
+let trip,locationData,selected=-1,flight=0;
+function boot(){
+ stopFlight();locationData=WTmaps[+$('place').value];$('spawn').replaceChildren()
+ for(let side of ['a','b'])locationData[side].forEach((_,i)=>$('spawn').add(new Option('Старт '+side.toUpperCase()+(i+1),side+i)))
+ switchTrip()
+}
+function switchTrip(){
+ stopFlight();let raw=$('spawn').value,key=[locationData.k,raw,$('styleId').value].join('/')
+ if(!drafts.has(key))drafts.set(key,{map:locationData.k,mode:'domination_rb',side:raw[0],spawnIndex:+raw.slice(1),start:locationData[raw[0]][+raw.slice(1)],style:$('styleId').value,goal:'',steps:[]})
+ trip=drafts.get(key);selected=trip.steps.length-1;paintLab()
+}
+function stopFlight(){cancelAnimationFrame(flight);flight=0;$('fly').textContent='▶ Облёт';$('geo').setAttribute('viewBox','0 0 760 530')}
+const metric=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function labFrame(){
+ let l=locationData,pts=l.a.concat(l.b,l.z.map(z=>z.slice(1,3))),xx=pts.map(p=>p[0]),yy=pts.map(p=>p[1]),x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy),scale=Math.min(630/(x1-x0),385/(y1-y0));
+ return {x:(x1+x0)/2,y:(y1+y0)/2,scale}
+}
+function project([x,y]){let f=labFrame();return [380+(x-f.x)*f.scale,265-(y-f.y)*f.scale]}
+function label([x,y],s,r,c){
+ return '<g transform="translate('+x+' '+y+')"><circle r="'+r+'" fill="'+c+'" stroke="white" stroke-width="2.4"/><text fill="white" font-size="18" y="6" text-anchor="middle" font-weight="bold">'+s+'</text></g>'
+}
+function paintLab(){
+ const l=locationData,layer=layers.get(l.k),f=labFrame(),steps=trip.steps,ready=layer?.pts.length===2,cal=layer&&!ready;
+ let out='<rect width="760" height="530" fill="#e2e4d8"/>'
+ if(!cal){
+ let grid=f.scale*200;for(let i=-12;i<=12;i++)out+='<path d="M'+(380+i*grid)+' 0v530 M0 '+(265+i*grid)+'h760" stroke="#647861" opacity=".24"/>'
+ if(ready){
+ let [a,b]=layer.pts,A=project(l.z[0].slice(1)),C=project(l.z[2].slice(1)),ratio=metric(A,C)/metric(a,b),angle=(Math.atan2(C[1]-A[1],C[0]-A[0])-Math.atan2(b[1]-a[1],b[0]-a[0]))*180/Math.PI
+ out+='<image href="'+layer.url+'" width="'+layer.w+'" height="'+layer.h+'" transform="translate('+A+') rotate('+angle+') scale('+ratio+') translate('+(-a[0])+' '+(-a[1])+')"/>'
+ }
+ l.z.forEach(z=>out+=label(project(z.slice(1)),z[0],Math.max(19,z[3]*f.scale),'#465148'))
+ for(let side of ['a','b'])l[side].forEach((p,i)=>out+=label(project(p),side.toUpperCase()+(i+1),22,side===trip.side?colors[0]:'#716b67'))
+ let points=[trip.start,...steps.map(o=>o.p)].map(project)
+ out+='<polyline id="trackline" points="'+points.join(' ')+'" fill="none" stroke="#e94e1c" stroke-width="5" stroke-dasharray="9 6"/>'
+ steps.forEach((s,i)=>out+=label(project(s.p),i+1,i===selected?20:16,i===selected?'#ea511d':'#182820'))
+ let [sx,sy]=points[0];out+='<circle cx="'+sx+'" cy="'+sy+'" r="28" fill="none" stroke="#006a73" stroke-width="4"/><g id="runner" visibility="hidden"><rect x="-12" y="-8" width="24" height="16" rx="4" fill="#18332b" stroke="white" stroke-width="2"/><path d="M0 0H19" stroke="#ff6123" stroke-width="5"/></g>'
+ out+='<rect x="10" y="473" rx="8" width="'+(grid+28)+'" height="50" fill="#fffffff0"/><path d="M24 502v8h'+grid+'v-8" stroke="#1b3127" stroke-width="3" fill="none"/><text x="'+(24+grid/2)+'" y="496" text-anchor="middle" font-size="17">200 м</text>'
+ }else{
+ out+='<image href="'+layer.url+'" width="760" height="530" preserveAspectRatio="xMidYMid meet"/>';
+ if(layer.pts.length)out+=label(layer.pts[0],'A',14,'#dc5927')
+ }
+ $('geo').innerHTML=out;
+ $('stepName').textContent=cal?'Отметь центр зоны '+(layer.pts.length?'C':'A'):ready?'Сверь центр B с картой':'Схема в игровом масштабе'
+ $('guide').textContent=cal?'Выбери одноимённую точку захвата на снимке. Используй плоский вид всей карты.':ready?'Если метка B не совпала, повтори привязку. Проверь вариант карты и режим.':'Выбери старт. Нажимай на схему, чтобы проложить путь. Для точной привязки загрузи снимок карты и укажи зоны A и C.'
+ $('scheme').hidden=!layer;$('erase').disabled=!steps.length||!!cal;$('fly').disabled=$('export').disabled=!steps.length||!!cal
+ let sum=0;steps.forEach((o,i)=>sum+=metric(i?steps[i-1].p:trip.start,o.p))
+ $('stat').textContent=steps.length?Math.round(sum)+' м · '+steps.length+' отметок · не проверено':'Старт в метрах · '+trip.start.join(', ')
+ $('marks').replaceChildren();steps.forEach((o,i)=>{let b=document.createElement('button');b.textContent='№'+(i+1);b.setAttribute('aria-pressed',selected===i);b.onclick=()=>{stopFlight();selected=i;paintLab()};$('marks').append(b)})
+ $('editPoint').hidden=selected<0||!!cal;let item=steps[selected];if(item){$('where').value=item.why;$('when').value=item.leave[0]||'';$('viewPhoto').hidden=!item.photo;if(item.photo)$('viewPhoto').src=item.photo}
+}
+$('geo').onclick=e=>{
+ if(flight){stopFlight();paintLab();return}
+ let p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('geo').getScreenCTM().inverse()),l=layers.get(locationData.k)
+ if(l&&l.pts.length<2){if(p.x<l.x||p.y<l.y||p.x>l.x+l.w||p.y>l.y+l.h)return;if(l.pts.length&&metric(l.pts[0],[p.x,p.y])<20)return;l.pts.push([p.x,p.y]);if(l.pts.length===2)l.pts=l.pts.map(([x,y])=>[x-l.x,y-l.y]);paintLab();return}
+ let f=labFrame(),pos=[Math.round(f.x+(p.x-380)/f.scale),Math.round(f.y-(p.y-265)/f.scale)];
+ if(metric(pos,trip.steps.at(-1)?.p||trip.start)<2)return
+ trip.steps.push({p:pos,look:null,danger:[],why:'',leave:[],ridge:null,src:layers.has(locationData.k)?'Ручная отметка на загруженном снимке':'Схема по hangar/data/maps.js, ручная отметка',ok:false})
+ selected=trip.steps.length-1;paintLab()
+}
+$('place').onchange=boot;$('spawn').onchange=$('styleId').onchange=switchTrip;
+$('where').oninput=e=>trip.steps[selected].why=e.target.value
+$('when').oninput=e=>trip.steps[selected].leave=e.target.value?[e.target.value]:[]
+$('frameFile').onchange=e=>{let f=e.target.files[0];if(f&&selected>=0){trip.steps[selected].photo=URL.createObjectURL(f);paintLab()}e.target.value=''}
+$('erase').onclick=()=>{stopFlight();trip.steps.pop();selected=trip.steps.length-1;paintLab()}
+$('scheme').onclick=()=>{stopFlight();layers.delete(locationData.k);paintLab()}
+$('raster').onchange=e=>{let f=e.target.files[0];if(!f)return;stopFlight();let k=locationData.k,im=new Image();im.onload=()=>{let scale=Math.min(760/im.width,530/im.height),w=im.width*scale,h=im.height*scale;layers.set(k,{url:im.src,pts:[],w,h,x:(760-w)/2,y:(530-h)/2});if(k===locationData.k)paintLab()};im.onerror=()=>{$('guide').textContent='Выбери изображение JPEG, PNG или WebP.'};im.src=URL.createObjectURL(f);e.target.value=''}
+$('export').onclick=()=>{let a=document.createElement('a');a.download=[trip.map,trip.side+(trip.spawnIndex+1),trip.style].join('-')+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(trip,(k,v)=>k==='photo'?undefined:v,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('fly').onclick=()=>{
+ if(flight){stopFlight();paintLab();return}
+ let path=$('trackline'),len=path.getTotalLength(),start=performance.now(),duration=3000+Math.min(14000,len*14);
+ $('fly').textContent='■ Стоп'
+ function loop(now){
+ let u=Math.min(1,(now-start)/duration),d=len*u*u*(3-2*u),a=path.getPointAtLength(d),b=path.getPointAtLength(Math.min(len,d+4)),c=path.getPointAtLength(Math.max(0,d-4)),lead=path.getPointAtLength(Math.min(len,d+60))
+ let zoom=matchMedia('(prefers-reduced-motion: reduce)').matches?1:1+1.15*Math.sin(Math.PI*u)**2
+ let x=Math.max(0,Math.min(760-760/zoom,(a.x+lead.x)/2-380/zoom)),y=Math.max(0,Math.min(530-530/zoom,(a.y+lead.y)/2-265/zoom))
+ $('geo').setAttribute('viewBox',[x,y,760/zoom,530/zoom].join(' '))
+ $('runner').setAttribute('visibility','visible');$('runner').setAttribute('transform','translate('+a.x+' '+a.y+') rotate('+Math.atan2(b.y-c.y,b.x-c.x)*180/Math.PI+')')
+ if(u<1)flight=requestAnimationFrame(loop);else{stopFlight();paintLab()}
+ }
+ flight=requestAnimationFrame(loop)
+}
+$('project').onclick=()=>{run(false);$('lab').showModal();paintLab()};$('lab').onclose=stopFlight;boot()
+
+</script></html>
