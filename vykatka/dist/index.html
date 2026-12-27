@@ -2,20 +2,62 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Су-25 «Грач» · Выкатка</title>
-<meta name="description" content="Покрути Су-25 в 3D, загляни под обшивку и собери подвеску для боя в War Thunder.">
+<title>Выкатка — техника СССР в War Thunder</title>
+<meta name="description" content="Самолёты, танки и вертолёты СССР в War Thunder. Интерактивные модели, устройство машин и три мини-игры.">
 <meta name="theme-color" content="#f6f7f5">
 <link rel="icon" href="assets/mark.svg">
-<link rel="preload" href="assets/su25.webp" as="image">
+<link rel="preload" href="assets/show-mig.webp" as="image">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header id="top">
-<a class="brand" href="#su-25" aria-label="Выкатка, к модели"><img src="assets/mark.svg" width="48" height="43" alt="">Выкатка</a>
-<nav id="menu"><a href="#su-25" class="current">Техника</a><a href="#weapons">Оружие</a><a href="#lessons">Уроки</a><a href="#glossary">Словарь</a><a href="#keys">Кнопки</a></nav>
+<a class="brand" href="#home" aria-label="Выкатка, на главную"><img src="assets/mark.svg" width="48" height="43" alt="">Выкатка</a>
+<nav id="menu"><a href="#catalog">Техника</a><a href="#armory">Оружие</a><a href="#games">Полигон</a><a href="#glossary">Словарь</a><a href="#keys">Кнопки</a></nav>
 <div class="headtools"><button id="search" aria-label="Поиск" data-icon="search"><span>Поиск</span><kbd>/</kbd></button><button id="menuBtn" aria-label="Меню" data-icon="menu" aria-expanded="false"></button></div>
 </header>
-<main>
+<main id="museum">
+<section class="journey" aria-label="Обзор коллекции">
+ <div class="exhibition">
+    <div class="storyCopy">
+      <div class="stamp"><span></span> War Thunder <b>/</b> СССР</div>
+      <h1 id="statement">Разбери технику<br>до винтика<span>.</span></h1>
+      <p id="promise">Загляни под обшивку, запусти двигатель и испытай себя на полигоне.</p>
+      <div class="heroCta"><a class="burn" href="#catalog">Выбрать машину <span>↗</span></a><a href="#play-flight" class="playLink"><i></i>Начать полёт</a></div>
+    </div>
+    <a class="heroFigure" href="#machine/mig" aria-label="Рассмотреть МиГ-21бис в 3D">
+      <img src="assets/show-mig.webp" alt="МиГ-21бис" fetchpriority="high" id="coverShot">
+    </a>
+    <div class="caption"><a href="#machine/mig" id="coverName">МиГ-21бис</a><a href="#machine/mig" id="coverOpen">Осмотреть в 3D <span>↗</span></a></div>
+    <div class="chapters"><div id="steps"></div><div class="rounds"><button id="prev" aria-label="Назад по выставке">←</button><button id="next" aria-label="Дальше по выставке">→</button></div></div>
+ </div>
+</section>
+<section class="sectionPad" id="gallery">
+  <div class="stamp"><span></span> Интерактивные модели</div>
+  <div class="titleBar"><h2>В ангаре</h2><a href="#catalog" class="goAll">Вся техника СССР ↗</a></div>
+  <div id="collection"></div>
+</section>
+</main>
+<main id="directory" hidden class="sectionPad">
+  <div class="stamp"><span></span> War Thunder / СССР</div>
+  <h1>Техника</h1>
+  <div class="filters">
+    <label class="find"><span>Поиск</span><input id="find" type="search" autocomplete="off" placeholder="Например, Грач или Т-64"></label>
+    <label>Класс<select id="kind"></select></label><label>Ранг<select id="rankFilter"></select></label>
+    <label>Доступ<select id="obtain"><option value="">Любой</option><option value="0">Обычная</option><option value="1">Премиум</option><option value="2">Акционная и другая</option></select></label>
+  </div>
+  <div class="sortLine"><div class="tabs"><button id="allUnits" aria-pressed="true">Все машины</button><button id="models" aria-pressed="false">Только 3D</button></div><button class="text" id="clearFilter">Сбросить</button></div>
+  <p id="counts" aria-live="polite"></p><div id="modelResults"></div><div id="vehicleList"></div>
+  <p class="footnote">Список техники и боевые рейтинги для реалистичных боёв взяты из декабрьского списка техники СССР. В игре данные могут измениться. Ссылки «Вики» ведут к карточке машины в War Thunder Wiki.</p>
+</main>
+<main id="training" hidden class="sectionPad">
+ <div class="stamp"><span></span> Мини-игры</div><h1>Полигон</h1><p class="lead">Три короткие тренировки. Рекорды останутся в этом браузере.</p>
+ <div id="challenges"></div>
+ <div class="titleBar"><h2>Уроки на Су-25</h2><a href="#keys" class="goAll">Управление ↗</a></div>
+ <div id="trainingLinks"></div>
+</main>
+<main id="game" hidden></main>
+<main id="museumModel" hidden>
+
 <section class="stage" id="su-25" data-mode="0" aria-label="Интерактивная модель Су-25">
   <div class="scene">
    <img id="fallback" src="assets/su25.webp" alt="Модель Су-25 в пятнистом камуфляже с красным номером 25, ракетами и выпущенными шасси" fetchpriority="high">
@@ -43,7 +85,7 @@
   <button class="hint" title="Как управлять" id="how" data-icon="orbit">Как управлять</button>
   <button class="hint" title="Вид снизу" id="under" data-icon="under">Вид снизу</button>
 </section>
-<nav class="subnav"><a href="#about">О самолёте</a><a href="#weapons">Подвесы</a><a href="#sensors">Приборы</a><a href="#threats">Угрозы</a><a href="#family">Модификации</a></nav>
+<div id="fieldNotes" class="editorial" hidden></div><div id="suExtras"><nav class="subnav"><a href="#about">О самолёте</a><a href="#weapons">Подвесы</a><a href="#sensors">Приборы</a><a href="#threats">Угрозы</a><a href="#family">Модификации</a></nav>
 <div class="editorial">
  <section id="about" class="spread">
   <div>
@@ -79,10 +121,11 @@
   <details><summary>Зенитка взяла тебя на сопровождение</summary><p>Прерви заход. Посмотри на направление сигнала и спрячься за рельеф, если хватает высоты. Фольга может помешать радару, но не поможет против игрока, который целится через оптику.</p></details>
  </section>
  <section id="family"><div class="rubric">ОКБ Сухого</div><h2>Другие «Грачи»</h2><p>На страницах вики можно сравнить варианты с базовым Су-25.</p><div id="familyList"></div></section>
- <footer><strong>Выкатка</strong><p>Независимый фанатский проект. Данные игры © Gaijin Games. Модель создана для этого сайта. Цвета, номер борта и размещение внутренних узлов условные.</p><div class="actions"><button class="text" data-go="sources">Данные и источники</button><a href="#su-25">К модели</a></div></footer>
-</div>
+
+</div></div>
 </main>
+<footer id="colophon"><a href="#home" class="brand">Выкатка</a><span>Независимый справочник по War Thunder · Игровые данные © Gaijin Games</span><a href="#sources">Источники и данные ↗</a></footer>
 <dialog id="modal"><div class="modalBody"><button id="dismiss" data-icon="close" aria-label="Закрыть"></button><div id="inside"></div></div></dialog>
 <script src="data/rating.js"></script><script src="data/flight.js"></script><script src="data/guide.js"></script>
-<script src="assets/three.min.js"></script><script src="model/parts.js"></script><script src="model/finish.js"></script><script src="model/aircraft.js"></script><script src="model/stores.js"></script><script src="model/cpu.js"></script><script src="model/studio.js"></script><script src="model/viewer.js"></script><script src="icons.js"></script><script src="app.js"></script>
+<script src="assets/three.min.js"></script><script src="model/parts.js"></script><script src="model/finish.js"></script><script src="model/aircraft.js"></script><script src="model/stores.js"></script><script src="model/cpu.js"></script><script src="model/studio.js"></script><script src="data/roster.js"></script><script src="data/exhibits.js"></script><script src="model/jet.js"></script><script src="model/armor.js"></script><script src="model/helicopter.js"></script><script src="model/viewer.js"></script><script src="icons.js"></script><script src="games.js"></script><script src="app.js"></script><script src="hangar.js"></script>
 </body></html>

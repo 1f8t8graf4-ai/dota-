@@ -61,3 +61,40 @@ function factory(){
  }
  return {root,part,parts,group,add,metal,ball,box,rod,tube,sheet,loft,foil,star,hinge,actuators,rotors}
 }
+// Merge repeated small fittings only inside each movable component.
+function batch(f){
+ const pivots=new Set([...f.actuators.map(a=>a.g),...f.rotors,...(f.recoil||[]),...f.parts]), bins=new Map;
+ f.root.updateMatrixWorld(true);
+ f.root.traverse(o=>{
+   if(!o.isMesh)return;
+   let p=o.parent;while(p&&!pivots.has(p))p=p.parent;
+   if(!p)return;
+   let k=p.uuid+o.material.uuid;
+   if(!bins.has(k))bins.set(k,{p,items:[]});bins.get(k).items.push(o)
+ });
+ for(let {p,items} of bins.values()){
+   if(items.length<2)continue;
+   const inv=p.matrixWorld.clone().invert(),geo=new T.BufferGeometry;
+   const points=items.reduce((n,o)=>n+o.geometry.attributes.position.count,0);
+   const count=items.reduce((n,o)=>n+(o.geometry.index?.count||o.geometry.attributes.position.count),0);
+   const pt=new Float32Array(3*points), normals=new Float32Array(3*points);
+   const uv=items.every(o=>o.geometry.attributes.uv)?new Float32Array(2*points):null;
+   const idx=new T.BufferAttribute(points>65534?new Uint32Array(count):new Uint16Array(count),1);
+   let first=0,cursor=0;
+   const frame=new T.Matrix4;
+   for(let o of items){
+     let g=o.geometry.clone().applyMatrix4(frame.multiplyMatrices(inv,o.matrixWorld));
+     const {position,normal}=g.attributes;
+     pt.set(position.array,first*3);normals.set(normal.array,first*3);
+     if(uv)uv.set(g.attributes.uv.array,first*2);
+     if(g.index){for(let v of g.index.array)idx.array[cursor++]=first+v}
+     else for(let v=0;v<position.count;v++)idx.array[cursor++]=first+v;
+     first+=position.count;
+     o.removeFromParent();g.dispose()
+   }
+   geo.setAttribute('position',new T.BufferAttribute(pt,3));geo.setAttribute('normal',new T.BufferAttribute(normals,3));
+   if(uv)geo.setAttribute('uv',new T.BufferAttribute(uv,2));
+   geo.setIndex(idx);f.add(p,geo,items[0].material)
+ }
+ return f
+}

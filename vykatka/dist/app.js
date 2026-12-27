@@ -16,7 +16,7 @@ function displayMode(n){
  currentMode=n;system='';
  modes.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  let extra=$('#extra');extra.hidden=n<2;
- extra.innerHTML=n===3?Object.entries({all:'Все',...systems}).map(([key,title])=>'<button data-system="'+key+'" aria-pressed="'+(key==='all')+'">'+(key==='all'?'':'<i style="background:#'+colors[key].toString(16)+'"></i>')+title+'</button>').join(''):n>1?'<label for="slider">'+(n===2?'Глубина выреза':'Разнести детали')+'</label><input id="slider" type="range" min="0" max="100" value="52">':'';
+ extra.innerHTML=n===3?Object.entries({all:'Все',...systems}).filter(([id])=>id==='all'||(!view||view.systems().includes(id))).map(([key,title])=>'<button data-system="'+key+'" aria-pressed="'+(key==='all')+'">'+(key==='all'?'':'<i style="background:#'+colors[key].toString(16)+'"></i>')+title+'</button>').join(''):n>1?'<label for="slider">'+(n===2?'Глубина выреза':'Разнести детали')+'</label><input id="slider" type="range" min="0" max="100" value="52">':'';
  if($('#slider'))$('#slider').oninput=e=>view?.range(e.target.value/100);
  extra.onclick=e=>{let b=e.target.closest('button');if(!b)return;system=b.dataset.system==='all'?'':b.dataset.system;extra.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===b));view?.system(system)};
  setMech(false)
@@ -24,16 +24,22 @@ function displayMode(n){
 function switchMode(n){displayMode(n);view?.changeMode(n)}
 function setMech(open){
  drawer.hidden=!open;$('#mechBtn').setAttribute('aria-expanded',open);
- drawer.innerHTML=Object.entries(mech).map(([id,title])=>toggle(id,title)).join('')+'<button class="text" data-go="detail-list">Все детали</button>'
+ drawer.innerHTML=Object.entries(machine==='su'?mech:mechanismsFor(machine)).map(([id,title])=>toggle(id,title)).join('')+(isGround(machine)?'<button class="text" data-recoil>Показать откат</button>':'')+'<button class="text" data-go="detail-list">Все детали</button>'
 }
 function toggle(id,title){return '<button class="toggle" aria-pressed="'+!!view?.targets[id]+'" data-mech="'+id+'">'+title+'<i></i></button>'}
+function detailButton(){
+ const on=!!view?.isSeparate();
+ return '<button class="text" data-solo aria-pressed="'+on+'">'+(on?'Показать в сборе':'Осмотреть отдельно')+'</button>'
+}
 function showPart(p,isolate=false){
  panel.hidden=!p;stage.classList.toggle('inspect',!!p);if(!p)return;
  setMech(false);
+ if(machine!=='su')return showComponent(p);
  let {store,slot:i,system}=p.userData,weapon=store!==undefined;
  let [name,brief,detail,cmd]=weapon?[shorts[store],descriptions[store],AIR.stores[store][0]+'. Масса на одной точке — '+kg(AIR.stores[store][1])+'. Подходит для мест '+AIR.stores[store][2].join(', ')+'.']:guide[p.name];
  let tab=more=>{
  panel.innerHTML='<button class="close" id="partClose" aria-label="Вернуться к самолёту">'+ic('close')+'</button><div class="rubric">'+(isolate?'Отдельный осмотр':systems[system]||'Планер')+'</div><h3>'+name+'</h3><div class="tabs"><button id="basic" aria-pressed="'+!more+'">Коротко</button><button id="more" aria-pressed="'+more+'">Подробнее</button></div><p>'+(more?detail:brief)+'</p>'+
+ (!weapon&&!isolate?detailButton():'')+
  (cmd?toggle(cmd,mech[cmd]):'')+
  (more&&!weapon?'<p>Самолёт Т-8 разработало <button class="text" data-go="sukhoi">ОКБ Сухого</button>. Первый полёт состоялся в 1975 году.</p>':'')+
  (cmd==='engine'&&p.name!=='engine'?'<button class="text" data-engine>Внутрь двигателя</button>':'')+
@@ -127,36 +133,62 @@ function keyPanel(i,auto,payload=-1){
 }
 let press=()=>{};
 const modalPages={
- 'detail-list':'Все узлы Су-25',sukhoi:'ОКБ Сухого',arsenal:'Все подвесы',glossary:'Словарь',lessons:'Уроки на Су-25',keys:'Твоя раскладка',sources:'Откуда данные',help:'Управление моделью',search:'Поиск по Су-25'
+ 'detail-list':'Все узлы Су-25',sukhoi:'ОКБ Сухого',arsenal:'Все подвесы Су-25',armory:'Вооружение',glossary:'Словарь',lessons:'Уроки на Су-25',keys:'Твоя раскладка',sources:'Откуда данные',help:'Управление моделью',search:'Поиск по Выкатке'
 };
 const rows=(items,prop)=>items.map(([a,b,c])=>'<button class="row" data-'+prop+'="'+c+'"><strong>'+a+'</strong><span>'+b+'</span></button>').join('');
 function openPage(id){
  clearTimeout(timer);lesson=-1;
  if(!modal.open)modal.showModal();
  let body='',title=modalPages[id]||id;
- if(id==='help')body='<p>Тяни за самолёт, чтобы его повернуть. Нажми на узел, чтобы увидеть описание, или дважды нажми для увеличения. Вернуться можно круглой кнопкой сброса.</p><p>Зажми Ctrl и крути колесо. На телефоне разведи два пальца. Чтобы пролистать страницу, веди по тексту или свободному краю.</p><div class="actions"><button data-go="detail-list" class="primary">Выбрать деталь</button><button class="text" data-go="weapons">К подвесам</button></div>';
+ if(id==='armory'){
+   body='<p>Выбери машину, чтобы рассмотреть её оружие. Для Су-25 можно собрать свой комплект подвесов.</p><div class="armLinks">'+
+     ['su','mig','ka','t64','t72','bmp','btr','zsu'].map(k=>{
+       let link=k==='su'?'weapons':'machine/'+k+'/part/'+(isGround(k)?'barrel':'gun');
+       return '<a href="#'+link+'"><img alt="" src="'+pictureFor(k)+'"><span><strong>'+exhibits[k][1]+'</strong>'+(k==='su'?'23 подвеса · 10 точек крепления':exhibits[k][10])+'</span><b>↗</b></a>'
+     }).join('')+'</div><a class="text" href="#arsenal">Смотреть все подвесы Су-25 ↗</a>'
+ }
+ if(id==='help')body='<p>Тяни за модель, чтобы её повернуть. Нажми на узел, чтобы увидеть описание, или дважды нажми для увеличения. Вернуться можно круглой кнопкой сброса.</p><p>Зажми Ctrl и крути колесо. На телефоне разведи два пальца. Чтобы пролистать страницу, веди по тексту или свободному краю.</p><div class="actions"><button data-go="detail-list" class="primary">Выбрать деталь</button><button class="text" data-go="armory">К оружию</button></div>';
  if(id==='detail-list')body=rows(Object.entries(guide).map(([k,v])=>[v[0],'Показать',k]),'part');
  if(id==='glossary')body=rows(Object.keys(glossary).sort((a,b)=>a.localeCompare(b,'ru')).map(k=>[k,'Объяснение',k]),'term');
  if(Object.hasOwn(glossary,id))body='<p class="lead">'+glossary[id]+'</p><div class="actions"><button class="text" data-go="glossary">Весь словарь</button><button class="text" data-go="lessons">Упражнения</button></div>';
- if(id==='keys')body='<p>Кнопки из твоей раскладки QWERTZ. В самой игре проверь привязки в настройках управления.</p>'+Object.entries(keys).map(([k,d])=>'<div class="row"><kbd>'+k+'</kbd><span>'+d+'</span></div>').join('');
  if(id==='lessons')body='<p>Короткие упражнения на порядок кнопок. Посмотри показ или нажимай сам на клавиатуре и экране.</p>'+rows(tasks.map(([t],i)=>{let ok;try{ok=localStorage.getItem('vykatka-'+i)}catch{}return [t,ok?'Пройдено':'Нужные кнопки',i]}),'demo');
  if(id==='arsenal')body='<p>Выбери предмет для осмотра отдельно от самолёта. Масса указана для одной точки.</p>'+shorts.map((t,i)=>'<button data-view="'+i+'" class="row inventory">'+objectImage(i)+'<strong>'+t+'</strong><span>'+kg(AIR.stores[i][1])+'</span></button>').join('');
  if(id==='sukhoi')body='<p>В этом конструкторском бюро разработали проект Т-8, будущий Су-25. Среди других самолётов бюро есть истребитель Су-27 и фронтовой бомбардировщик Су-24.</p><div class="actions"><a href="https://wiki.warthunder.com/unit/su_27" target="_blank" rel="noopener">Су-27 в вики</a><button class="text" data-go="family">Другие «Грачи»</button></div>';
- if(id==='sources')body='<p>Снимок вики '+RATING.version+' от '+RATING.day.split('-').reverse().join('.')+'. Рейтинги указаны для реалистичных боёв. Цена без скидок, скорость с улучшениями. Баки сравниваются без топлива.</p><p>Имена, места и масса подвесов взяты из <a href="https://wiki.warthunder.ru/unit/su_25" target="_blank">русской вики</a>. <a href="https://wiki.warthunder.com/unit/su_25" target="_blank">Карточка Су-25</a> и <a href="'+AIR.source+'" target="_blank">файлы игры</a> дают ограничения, приборы и боезапас.</p><p>Геометрия создана с нуля по открытым видам и фотографиям. Форма узлов и анимация упрощены. Наборы для боя и описание управления — советы для игры.</p>';
+ if(id==='sources')body='<p>В каталоге 428 машин СССР из декабрьского списка для реалистичных боёв. Восемь машин и двигатель можно рассмотреть в 3D. Мини-игры используют собственную аркадную физику. Список клавиш взят из профиля QWERTZ.</p><h3>Су-25</h3><p>Снимок вики '+RATING.version+' от '+RATING.day.split('-').reverse().join('.')+'. Рейтинги указаны для реалистичных боёв. Цена без скидок, скорость с улучшениями. Баки сравниваются без топлива.</p><p>Имена, места и масса подвесов взяты из <a href="https://wiki.warthunder.ru/unit/su_25" target="_blank">русской вики</a>. <a href="https://wiki.warthunder.com/unit/su_25" target="_blank">Карточка Су-25</a> и <a href="'+AIR.source+'" target="_blank">файлы игры</a> дают ограничения, приборы и боезапас.</p><p>Геометрия создана с нуля по открытым видам и фотографиям. Форма узлов и анимация упрощены. Наборы для боя и описание управления — советы для игры.</p>';
  if(id==='search')body='<input type="search" id="query" placeholder="Например, двигатель или бомба" aria-label="Запрос"><div id="results"></div>';
+ if(id==='keys'){body='<div id="bindingSet"></div>'}
+ if(machine!=='su'&&id==='detail-list'){title='Узлы · '+exhibits[machine][1];body=componentRows()}
+ if(id==='search')title='Поиск по Выкатке';
  inside.innerHTML='<h2>'+title+'</h2>'+body;modal.scrollTop=0;
+ if(id==='keys')showBindings(isGround(machine)?machine==='zsu'?'Зенитка':'Танк':machine==='ka'?'Вертолёт':'Самолёт');
  if(id==='search'){
     let q=$('#query'),norm=s=>s.toLowerCase().replace(/[\s-]/g,'').replace(/х/g,'x');
     const data=[['Су-25 Грач','Самолёт','su-25','go'],...Object.entries(guide).map(([k,v])=>[v[0],'Узел',k,'part',v[1]]),...shorts.map((n,i)=>[n,'Подвеска',i,'view',AIR.stores[i][0]]),...Object.keys(glossary).map(k=>[k,'Словарь',k,'term']),...Object.entries(modalPages).map(([k,v])=>[v,'Раздел',k,'go'])];
-    q.oninput=()=>$('#results').innerHTML=data.filter(a=>norm(a[0]+(a[4]||'')).includes(norm(q.value))).map(a=>rows([a],a[3])).join('')||'<p>Совпадений нет. Попробуй другое название.</p>';q.oninput();q.focus()
+    q.placeholder='Шилка, Т-64, СПО или бомба';
+    data.push(['Полигон','Мини-игры','games','go'],['Техника СССР','Каталог','catalog','go'],['Двигатель','3D','machine/engine','go']);
+    q.oninput=()=>{
+      let v=q.value.trim(),out=v?roster.filter(r=>lookup(r,v)).sort((a,b)=>+!!modelFor[b[2]]- +!!modelFor[a[2]]).slice(0,12).map(r=>modelFor[r[2]]?rows([[r[0],'3D',hrefFor(modelFor[r[2]])]],'go'):vehicleLink(r,true)).join(''):'';
+      $('#results').innerHTML=out+data.filter(a=>norm(a[0]+(a[4]||'')).includes(norm(v))).map(a=>rows([a],a[3])).join('')||'<p>Совпадений нет. Попробуй другое название.</p>'
+    };q.oninput();q.focus()
  }
 }
 function route(){
  let id;try{id=decodeURIComponent(location.hash.slice(1))}catch{id='su-25'}
  $('#menu').classList.remove('open');$('#menuBtn').setAttribute('aria-expanded',false);
- if(Object.hasOwn(modalPages,id)||Object.hasOwn(glossary,id)){openPage(id);return}
+ let directLesson=/^lesson-[0-5]$/.test(id);
+ if(directLesson||Object.hasOwn(modalPages,id)||Object.hasOwn(glossary,id)){
+    if(!currentPage||currentPage==='game'){
+      const back=directLesson?'games':'home';
+      handleRoute(back);lastAddress='#'+back;
+    }
+    if(!modal.open)returnAddress=lastAddress||'#home';
+    openPage(directLesson?'lessons':id);
+    if(directLesson)keyPanel(Number(id.slice(-1)),true);
+    return
+ }
+ lastAddress=location.href||location.hash;
+ if(handleRoute(id))return;
  if(modal.open)modal.close();
- if(/^lesson-[0-5]$/.test(id)){openPage('lessons');keyPanel(Number(id.slice(-1)),true);return}
  if(!id||id==='su-25'){toStage();switchMode(0);return}
  if(layout.includes(id)){toStage();switchMode(layout.indexOf(id));return}
  if(['about','weapons','sensors','threats','family'].includes(id)){jump('#'+id);return}
@@ -173,6 +205,7 @@ function command(e){
  let b=e.target.closest('button,a');if(!b)return;
  let d=b.dataset;
  if(b.tagName==='A'&&b.getAttribute('href')?.startsWith('#')){
+    if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
     e.preventDefault();if(!modal.open)returnAddress=location.href;
     go(b.hash.slice(1));return
  }
@@ -182,10 +215,15 @@ function command(e){
     openPage('lessons');keyPanel(forStore(id),true,id);return
  }
  if(d.go||d.term){if(!modal.open)returnAddress=location.href;go(d.go||d.term);return}
+ if('solo' in d&&view){
+   const on=view.separate();b.setAttribute('aria-pressed',String(on));
+   b.textContent=on?'Показать в сборе':'Осмотреть отдельно';return
+ }
  if(d.mech&&view){
    const on=view.toggle(d.mech);all('[data-mech="'+d.mech+'"]').forEach(x=>x.setAttribute('aria-pressed',on));return
  }
- if(d.modeJump){go(layout[+d.modeJump]);return}
+ if(d.modeJump){go(modelHash(layout[+d.modeJump]));return}
+ if('recoil' in d){view?.fire();return}
  if('engine' in d){go('unit-engine');return}
  if(d.part){go('unit-'+d.part);return}
  if('versus' in d){
@@ -199,9 +237,9 @@ function command(e){
  if('preset' in d){preset=+d.preset;kit=[...sets[preset][1]];slot=[4,2,0,4][preset];modified=false;loadUI();view?.stores(kit)}
  if('showLoad' in d){go('paint');return}
  if('demo' in d)keyPanel(+d.demo,true,Number(d.payload??-1));
- if('train' in d){if(!modal.open)openPage('lessons');keyPanel(+d.train,false,Number(d.payload??-1))}
+ if('train' in d){if(!modal.open){returnAddress=location.href;openPage('lessons')}keyPanel(+d.train,false,Number(d.payload??-1))}
  if(d.press)press(d.press);
- if(modes.includes(b))go(layout[modes.indexOf(b)]);
+ if(modes.includes(b))go(modelHash(layout[modes.indexOf(b)]));
  switch(b.id){
  case 'search':returnAddress=location.href;go('search');break;
  case 'menuBtn':b.setAttribute('aria-expanded',$('#menu').classList.toggle('open'));break;
@@ -227,6 +265,7 @@ document.addEventListener('click',e=>{
 modal.oncancel=e=>{e.preventDefault();closeModal()};
 modal.onclose=()=>{clearTimeout(timer);lesson=-1};
 document.addEventListener('keydown',e=>{
+ if(!$('#game').hidden)return;
  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.metaKey||(e.ctrlKey&&e.key!=='Control'))return;
  if(e.key==='Escape'&&!modal.open){setMech(false);stage.classList.remove('enlarged');view?.reset();return}
  if(e.key==='/'&&!modal.open){e.preventDefault();$('#search').click();return}
@@ -242,6 +281,3 @@ document.addEventListener('mousedown',e=>{
 });
 window.addEventListener('hashchange',route);
 window.addEventListener('resize',()=>{if(innerWidth>750)$('#menu').classList.remove('open')});
-spec();signal(0);loadUI();setMech(false);
-try{view=createViewer($('.scene'),showPart)}catch(e){console.error(e);stage.classList.add('still')}
-route();

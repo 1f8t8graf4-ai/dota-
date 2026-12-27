@@ -1,13 +1,24 @@
-function createViewer(el,onPart){
+function createViewer(el,onPart,initial="su"){
  const stage=el.closest('.stage'),canvas=el.querySelector('canvas'),notes=el.querySelector('.notes');
- const f=aircraft(),scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.1,120),ray=new T.Raycaster;
+ function build(key){
+    if(key==='su'){let plane=aircraft();loadStores(plane,kit);return plane}
+    return batch(key==='mig'?interceptor():key==='engine'?turbine(factory(),true):key==='ka'?rotorcraft():armor(key))
+ }
+ let keyId=initial,f=build(initial);
+ const scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,.1,120),ray=new T.Raycaster;
  const base=plinth(),key=lights(scene),clip=new T.Plane(V(0,0,-1),0);
  scene.add(f.root,base);
- let isolate=null,Web,ctx,buf,mode=0,stopped=false,visible=true,start=true,stamp=0,previous=0,selected=null,filter='',cut=0,amount=.52,labels=true,req=0,lastPaint=0,low=innerWidth<700,lines=new T.Group;
+ let solo=false,isolate=null,Web,ctx,buf,mode=0,stopped=false,visible=true,start=true,stamp=0,previous=0,selected=null,filter='',cut=0,amount=.52,labels=true,req=0,lastPaint=0,low=innerWidth<700,lines=new T.Group;
  let W=1,H=1,spin=0,rate=0,down=null,didDrag=false;
  let targets={gear:false,control:false,flaps:false,engine:false,canopy:false,brake:false};
  let state={},spots=[],pickables=[],list=[],used=new Set();
- const neutral=()=>({yaw:-.63,el:.257,mag:1,center:V(),explode:0});
+ const neutral=()=>({yaw:keyId==='engine'?-.47:keyId==='mig'?-.84:-.63,el:isGround(keyId)?.298:.257,mag:keyId==='engine'?1.26:1,center:isGround(keyId)?V(-.56,.092,0):V(),explode:0});
+ function setBase(){
+   base.children.slice(-3).forEach(o=>o.visible=keyId==='su');
+   base.scale.setScalar(1);
+   f.root.userData.display=keyId
+ }
+ setBase();
  let now=neutral(),goal=neutral();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const activate=()=>{if(!req&&!stopped&&visible)req=requestAnimationFrame(paint)};
@@ -38,6 +49,14 @@ function createViewer(el,onPart){
     });
     let groups=[['canopy','Фонарь',[-3.97,.955,.24],-1,-1],['intake','Двигатель',[-2.284,.063,1.24],-1,1],['wing','Крыло',[.859,.445,4.18],1,-1],['store','Р-60М',[.7,-.27,6.34],1,1]];
     
+    if(keyId!=='su'){
+       const which=isGround(keyId)?['barrel','running','turret',keyId==='zsu'?'dish':'hatch']:keyId==='ka'?['canopy','rotor','wing','fin']:keyId==='engine'?['rotor','cover','hot']:['radar','canopy','wing','fin'];
+       f.root.updateMatrixWorld(true);
+       groups=which.map((id,n)=>{
+         let p=f.parts.find(p=>p.name===id);
+         return [id,component(keyId,id)[0],p?new T.Box3().setFromObject(p).getCenter(V()).toArray():[0,0,0],1,n%2?1:-1]
+       })
+    }
     spots=groups.map(([id,text,pos,s,t])=>{
       let p=f.parts.find(p=>p.name===id&&(id!='store'||p.userData.slot===0));
       if(!p)return null;
@@ -60,7 +79,11 @@ function createViewer(el,onPart){
    let lit=!!selected;
    for(let [o,p] of list){
      let {system,skin}=p.userData, orig=o.userData.orig;
+     o.visible=!solo||p===selected;
      let act=lit&&!isolate&&p===selected,ghost=mode===3&&(skin||!!filter&&filter!==system);
+     if(solo){
+       o.material=orig;if(o.userData.outline)o.userData.outline.visible=false;continue
+     }
      if(act)o.material=material('select',()=>new T.MeshPhongMaterial({color:0xff853c,emissive:0x7d2c06,side:T.DoubleSide}));
      else if(mode===3){
        o.material=material(ghost?'glass':system,()=>new T.MeshPhongMaterial({color:ghost?0x9fc6dc:colors[system],transparent:!!ghost,opacity:ghost?.095:1,emissive:ghost?0:colors[system],emissiveIntensity:.3,depthWrite:!ghost,side:ghost?T.FrontSide:T.DoubleSide}))
@@ -86,7 +109,7 @@ function createViewer(el,onPart){
    reset();goal.explode=mode===4?amount:0;
    if(mode===2||mode===3){goal.yaw=-.28;goal.el=.157}
    if(mode===1){goal.yaw=0;goal.el=1.566}
-   if(mode===4){goal.yaw=-.7;goal.el=.39}
+   if(mode===4){goal.yaw=keyId==='engine'?-.29:-.7;goal.el=.39}
    apply()
  }
  function range(v){amount=v;if(mode===2)clip.constant=cut=7.44*(1-2*v);else goal.explode=v;activate()}
@@ -103,7 +126,7 @@ function createViewer(el,onPart){
      let tex=new Set;scene.remove(isolate);isolate.traverse(o=>{if(o.isMesh){o.geometry.dispose();tex.add(o.material)}});
      tex.forEach(m=>m.dispose());isolate=null;f.root.visible=true
    }
-   selected=null;goal=neutral();goal.explode=mode===4?amount:0;
+   solo=false;selected=null;goal=neutral();goal.explode=mode===4?amount:0;
    now.yaw=((now.yaw+pi)%(2*pi)+2*pi)%(2*pi)-pi;
    if(focus)goal.center.copy(focus);
    onPart(null);apply()
@@ -111,13 +134,22 @@ function createViewer(el,onPart){
  const cen=p=>new T.Box3().setFromObject(p).getCenter(V());
  function select(p,pt,focus=false){
    if(!p)return;
-   selected=p;let c=pt||cen(p);
+   solo=false;selected=p;let c=pt||cen(p);
    goal.center.copy(c);
    let w=new T.Box3().setFromObject(p).getSize(V()).length();
    goal.mag=Math.min(focus?6:4,Math.max(1.34,8.35/Math.max(1,w)));
    if(p.name==='engine'||p.name==='rotor'){goal.yaw=-.47;goal.el=.19}
    if(p.name==='store'&&mode===0)goal.el=-.27;
    onPart(p);apply()
+ }
+ function separate(){
+   if(!selected||isolate)return false;
+   solo=!solo;
+   let bounds=new T.Box3().setFromObject(selected);
+   let size=bounds.getSize(V()).length();
+   goal.center.copy(bounds.getCenter(V()));
+   goal.mag=solo?T.MathUtils.clamp((W<=750?12:9.6)/Math.max(size,.12),.7,9):Math.min(4,Math.max(1.34,8.35/Math.max(1,size)));
+   apply();return solo
  }
  function toggle(name){
    targets[name]=!targets[name];activate();return targets[name]
@@ -128,14 +160,16 @@ function createViewer(el,onPart){
    cam.lookAt(t);
    let small=W<=750,available=H-(small?245:184);
    let span=Math.max(small?16.8:17.65,(mode===1?15.6:8.71)*W/Math.max(218,available));
-   if(mode===4)span*=1+now.explode*.595;
+   if(isGround(keyId))span=Math.max(16.6,(mode===1?10:7.85)*W/Math.max(260,available));
+   if(keyId==='engine')span=Math.max(17,7.88*W/Math.max(260,available));
+   if(mode===4)span*=1+now.explode*(keyId==='engine'?1.25:.595);
    let w=span/now.mag,h=w*H/W;
    let dx=selected&&W>750?Math.min(.185,195/W)*w:0;
    let dy=(selected&&W<=750?-.132:small?.012:.006)*h;
    if(mode!==0&&!selected)dy=(mode===3&&W<=750?-.061:-.02)*h;
    cam.left=-w/2+dx;cam.right=w/2+dx;cam.top=h/2+dy;cam.bottom=-h/2+dy;
    cam.updateProjectionMatrix();cam.updateMatrixWorld();
-   base.visible=mode===0&&now.el>.045&&!targets.gear&&!selected;
+   base.visible=mode===0&&keyId!=='engine'&&now.el>.045&&!targets.gear&&!selected;
  }
  function annotate(){
    notes.hidden=!(labels&&mode===0&&!selected&&now.mag<1.6&&now.el>-.15&&now.el<1.1&&!targets.canopy);
@@ -148,8 +182,8 @@ function createViewer(el,onPart){
      let X=Math.min(W-w-(compact?14:84),Math.max(compact?12:40,x+side*(compact?30:67)-(side<0?w:0)));
      let Y=y+t*(compact?67:Math.min(96,H*.107))-h/2;
      if(p.name==='intake')Y+=compact?35:26;
-     if(p.name==='canopy')Y-=compact?34:49;
-     if(p.name==='wing')Y-=compact?43:53;
+     if(p.name==='canopy'&&keyId==='su')Y-=compact?34:49;
+     if(p.name==='wing'&&keyId==='su')Y-=compact?43:53;
      let hide=Y<((X<W*.42)?(compact?143:154):72)||Y>H-(compact?102:118)||placed.some(([a,b])=>Math.abs(X-a)<w+21&&Math.abs(Y-b)<33)||compact&&p.name==='store'||Math.abs(x-X)>w+192||x<0||x>W||Math.abs(now.yaw+.63)>1.05;
      line.style.display=button.style.display=hide?'none':'block';
      if(hide)continue;
@@ -169,9 +203,12 @@ function createViewer(el,onPart){
    for(let key of ['yaw','el','mag','explode'])now[key]=step(now[key],goal[key]);
    for(let axis of ['x','y','z'])now.center[axis]=step(now.center[axis],goal.center[axis]);
    for(let name in targets)state[name]=step(state[name]||0,+targets[name]);
-   for(let {name,g,axis,max} of f.actuators)g.rotation[axis]=max*state[name];
+   for(let {name,g,axis,max} of f.actuators)g.rotation[axis]=max*(state[name]??0);
+   if(f.carousel)f.carousel.rotation.y=(state.cycle||0)*f.slotAngle;
+   if(f.turn)f.turn.rotation.y=(state.turn||0)*1.084;
+   if(f.recoil&&kick>0){kick=Math.max(0,kick-dt*2.7);for(let o of f.recoil)o.position.x=Math.sin(kick*pi)*.318;moving=true}
    if(state.engine>.01){
-     spin+=dt*state.engine*7;for(let g of f.rotors)g.rotation.x=spin;moving=true;
+     spin+=dt*state.engine*7;for(let g of f.rotors)g.rotation[g.userData.axis||'x']=spin*(g.userData.dir||1)*(isGround(keyId)?.32:1);moving=!!f.rotors.length||moving;
    }
    for(let p of f.parts)p.position.copy(p.userData.base).addScaledVector(p.userData.delta,now.explode);
    axes();f.root.updateMatrixWorld();
@@ -180,14 +217,14 @@ function createViewer(el,onPart){
    }else{
      let scale=Math.min(canvas.width/W,(moving||down)?590/W:1580/W);
      buf.width=Math.round(W*scale);buf.height=Math.round(H*scale);
-     renderCPU(buf.getContext('2d'),isolate||f.root,cam,mode,isolate?null:selected,filter,cut,moving,base.visible);
+     renderCPU(buf.getContext('2d'),isolate||f.root,cam,solo?0:mode,isolate||solo?null:selected,solo?'':filter,cut,moving,base.visible);
      ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(buf,0,0,canvas.width,canvas.height)
    }
    annotate();stage.classList.add('ready');start=false;
    if(moving)activate()
  }
  const zoom=k=>{goal.mag=T.MathUtils.clamp(goal.mag*k,.62,9);activate()};
- function point(ev,focus=false){if(isolate){if(focus)zoom(1.3);return}
+ function point(ev,focus=false){if(isolate||solo){if(focus)zoom(1.3);return}
     let b=canvas.getBoundingClientRect();ray.setFromCamera({x:(ev.clientX-b.left)/W*2-1,y:1-(ev.clientY-b.top)/H*2},cam);
     let hit=ray.intersectObjects(pickables,false).find(a=>{
       let p=dataOf(a.object).userData;
@@ -223,7 +260,21 @@ function createViewer(el,onPart){
  canvas.addEventListener('webglcontextrestored',()=>{
    stopped=false;start=true;f.root.traverse(o=>{if(o.isMesh){o.material.needsUpdate=true;if(o.material.map)o.material.map.needsUpdate=true}});resize();apply()
  });
- init();resize();loadStores(f,sets[0][1]);redrawParts();
+ let kick=0;
+ function swap(next){
+   if(next===keyId){resize();return}
+   const incoming=build(next);
+   reset();scene.remove(f.root);
+   f.root.traverse(o=>{o.geometry?.dispose();if(o.material)used.add(o.material)});
+   for(let m of [...used,...accents.values()]){m.map?.dispose();m.dispose()}
+   used.clear();accents.clear();
+   f=incoming;keyId=next;scene.add(f.root);
+   setBase();state={};kick=0;spin=0;mode=0;filter='';start=true;
+   for(let k in targets)targets[k]=false;
+   now=neutral();goal=neutral();labels=true;
+   redrawParts();resize()
+ }
+ init();resize();redrawParts();
  const ro=new ResizeObserver(resize);ro.observe(el);
  const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(visible)activate()});io.observe(el);
  window.addEventListener('pagehide',e=>{
@@ -231,10 +282,13 @@ function createViewer(el,onPart){
     scene.traverse(o=>{o.geometry?.dispose();if(o.material)used.add(o.material)});
     for(let m of [...used,...accents.values()]){m.map?.dispose();m.dispose()}Web?.dispose()
  });
- return {zoom,exhibit,reset,changeMode,toggle,range,targets,
+ return {zoom,exhibit,reset,changeMode,toggle,range,targets,swap,separate,isSeparate:()=>solo,
+   fire(){kick=1;activate()},
+   parts(){return [...new Set(f.parts.map(p=>p.name))]},
+   systems(){return [...new Set(f.parts.map(p=>p.userData.system))]},
    system(s){filter=s;apply()},labels(){labels=!labels;activate();return labels},
    focus(id){select(f.parts.find(p=>p.name===id))},
-   stores(a){loadStores(f,a);redrawParts()},
+   stores(a){if(keyId==='su'){loadStores(f,a);redrawParts()}},
    under(){reset();goal.el=-.62},
    engine(){changeMode(3);filter='engine';apply();select(f.parts.find(p=>p.name==='engine'))},
    slot(i){let p=f.mounts[i];select(p.children.find(o=>o.isGroup)||p)}

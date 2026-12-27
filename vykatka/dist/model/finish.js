@@ -1,5 +1,5 @@
 // The UVs wrap around each loft. The seam is on its belly.
-function coat(kind, seed=4){
+function coat(kind, seed=4,silver=false){
   const narrow=['fin','wing','tail','flap'].includes(kind), main=kind==='body';
   const w=main?2048:1024,h=main?1024:512, c=makeCanvas(w,h),g=c.getContext('2d');
   let i=seed, rnd=()=>((i=(Math.imul(i,1664525)+1013904223)>>>0)/4294967296);
@@ -26,6 +26,14 @@ function coat(kind, seed=4){
       }
       g.lineTo(1024,512*s);g.fill()
     }
+  }
+  if(silver){
+    g.fillStyle='#b9c0c3';g.fillRect(0,0,1024,512);
+    for(let i=0;i<80;i++){
+      let x=Math.floor(rnd()*17)*61,y=Math.floor(rnd()*7)*75;
+      g.fillStyle=i%2?'#3839300d':'#fffcef17';g.fillRect(x,y,61,75)
+    }
+    for(let i=0;i<1400;i++){g.fillStyle='#2e292306';g.fillRect(rnd()*1024,rnd()*512,3+rnd()*92,1)}
   }
   // recessed panel joins, catching light on one edge and grime on the other
   const seg=(x,y,X,Y)=>{
@@ -56,9 +64,9 @@ function coat(kind, seed=4){
   }
   if(main){
     for(let side of [-1,1]){
-      g.save();g.translate(197,256+side*111);if(side===-1)g.scale(-1,-1);
+      g.save();g.translate(silver?159:197,256+side*111);if(side===-1)g.scale(-1,-1);
       g.scale(.835,1.04);g.font='900 62px sans-serif';g.textAlign='center';g.textBaseline='middle';
-      g.lineWidth=5;g.strokeStyle='#fbecd2';g.strokeText('25',0,0);g.fillStyle='#c5291f';g.fillText('25',0,0);
+      g.lineWidth=5;g.strokeStyle='#fbecd2';g.strokeText(silver?'21':'25',0,0);g.fillStyle='#c5291f';g.fillText(silver?'21':'25',0,0);
       g.restore();
       g.fillStyle='#95291e';g.beginPath();g.moveTo(272,256+side*69);g.lineTo(291,256+side*69);g.lineTo(281,256+side*93);g.fill();g.lineWidth=1.6;g.strokeStyle='#ffeaca';g.stroke()
     }
@@ -70,6 +78,6 @@ function coat(kind, seed=4){
     for(let k=0;k<3;k++)d[j+k]+=z
   }g.putImageData(im,0,0);
   let map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=4;
-  return new THREE.MeshPhongMaterial({map,shininess:25,specular:0x36352e,side:THREE.DoubleSide});
+  return new THREE.MeshPhongMaterial({map,shininess:silver?55:25,specular:silver?0x858688:0x36352e,side:THREE.DoubleSide});
 }
 function makeCanvas(w,h){let c=document.createElement('canvas');c.width=w;c.height=h;return c}
