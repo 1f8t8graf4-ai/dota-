@@ -28,13 +28,13 @@ _g = lambda x, y, cx, cy, sx, sy: np.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / s
 
 def _kozha(who):
     q = SKIN[who]
-    return mat2(mixc(q["glow"], q["base"], 0.62), q["base"], q["shade"], q["line"], "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.12, tex=1)
+    return mat2(mixc(q["glow"], q["base"], 0.22), mixc(q["base"], q["shade"], 0.10), mixc(q["shade"], q["base"], 0.42), q["line"], "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.12, tex=1)
 
 
 MAT = dict(
     shef=dict(
         kozha=_kozha("shef"),
-        kist=mat2("e6b48e", "d8a47e", "9a5852", "7e4049", "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.30),
+        kist=mat2("e2ae88", "cf9b77", "a0644f", "7e4049", "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.30),
         volos=mat2("dfe2ec", "b2b5c4", "5c5f76", "34364a", "ffffff", "8a90b0", hard=0, hiw=0.30, line=0.12, tex=1),
         nogot=mat2("ffe6d0", "f4c6ac", "b8786c", "8e4a45", "fff8ea", "f3b394", hard=0, hiw=0.4, line=0.35),
         tkan=mat2("38415f", "2b3350", "141a2c", "090c18", "8b9ac6", "3a4670", hard=0, hiw=0.06, line=0.16, tex=1),
@@ -654,7 +654,7 @@ def holst(pl):
         A[:h] = a
         q = copy.copy(pl)
         q.TX = A
-        q.L = np.array([-0.66, -0.60, 0.46])  # свет чуть ниже: край потолка больше не роняет тень на лицо
+        q.L = np.array([-0.54, -0.585, 0.60])  # свет чуть ниже: край потолка больше не роняет тень на лицо
         _L.update(pl=q, n=n, kadr=None)
         _r5.mips(A)
     return _L["pl"]
