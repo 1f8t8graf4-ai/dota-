@@ -34,7 +34,7 @@ export function osm(app, id, part, api) {
     });
     v.tint(q => { const k = key(q); if (hw) return hw.includes(k) ? [1, .58, .14, .42] : [.012, .015, .018, .74]; if (sel && has(sk, k)) return m === 'xray' ? [1, .74, .30, .52] : [1, .62, .18, .30]; if (sel && m === 'cut') return [.012, .015, .018, .48]; if (m === 'xray') { const s = S.sys === 'all' ? D.sys.find(s => has(s[3], k)) : sysOf[S.sys]; if (s && has(s[3], k)) return [...s[2], S.sys === 'all' ? .62 : .58]; } return null; });
     v.flag(q => { const k = key(q), sym = m === 'apart' && q.sym ? 1 : 0; return [m === 'cut' && D.cut.keep.includes(k) || m !== 'cut' ? 1 : 0, 0, sym, 0]; });
-    v.cut(m === 'cut' ? S.z : null); v.U.uGk.value = plane ? .50 : .7; for (const g of v.G) if (g.n === 'x25') g.skin = plane && m === 'out'; split(); marks();
+    v.cut(m === 'cut' ? S.z : null); v.U.uGk.value = plane ? .50 : .7; split(); marks();
   }
   // разлёт
   const AP = D.apart.map(a => ({ k: a[0], o: a[1], t: a[2] }));
