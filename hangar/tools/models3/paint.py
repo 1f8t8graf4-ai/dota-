@@ -45,6 +45,7 @@ def star(cu,cw,r,u,w,m,wear):
 def finish(size_out,q=(80,82,84)):
     global C
     say('краска'); 
+    C[:]=np.nan_to_num(C,nan=.3); RO[:]=np.nan_to_num(RO,nan=.6); ME[:]=np.nan_to_num(ME); H[:]=np.nan_to_num(H)
     a=np.full((S*S,3),0,np.float32); a[V]=np.clip(C,0,1); a=a.reshape(S,S,3)
     h=np.zeros(S*S,np.float32); h[V]=H; h=h.reshape(S,S); m=ok
     def slope(ax):
