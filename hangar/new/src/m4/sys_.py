@@ -95,7 +95,7 @@ def gear():
     box('nosegear','dark',(3.73,y,-.70),(.50,.24,.008),(0,.02,0),bev=.002); [bx('nosegear','paint2',(3.0,y-.06+d,-.655),(3.06,y-.03+d,-.61),.004) for d in(0,.09)]
     # кожух колеса, закрывает блоки закабинного отсека
     A=np.linspace(PI*1.02,-.05,14); O=[(4.10+.375*math.cos(a),-.435+.375*math.sin(a)) for a in A]; N=[(4.10+.369*math.cos(a),-.435+.369*math.sin(a)) for a in A[::-1]]
-    c=extr('nosegear','primer',O+N,y-.13,y+.13,'xz',cap='frame'); extr('nosegear','primer',O+[(4.45,-.76),(3.73,-.76)],y+.130,y+.134,'xz',cap='frame')
+    c=extr('bays','primer',O+N,y-.13,y+.13,'xz',cap='frame'); extr('bays','primer',O+[(4.45,-.76),(3.73,-.76)],y+.130,y+.134,'xz',cap='frame')
     boole(c,prism([(3.40,-.80),(3.665,-.47),(3.79,-.05),(3.40,.1)]))
     # главные: колесо лежит плашмя под каналом, стойка вперёд по полёту
     J=len(OBJ); wheel('maingear',(6.47,.485,-.628),.42,.28,(0,PI/2,0),hub=.52); xx=Matrix.Translation((6.47,.485,-.640))@Matrix.Rotation(-math.radians(4.5),4,'X')@Matrix.Translation((-6.47,-.485,.640))
@@ -107,7 +107,7 @@ def gear():
     tube('maingear','rubber',[(7.66,.93,-.66),(7.3,.86,-.63),(6.95,.76,-.64),(6.75,.60,-.47),(6.55,.50,-.46)],.008,n=8,smooth_path=6)
     for o in OBJ[J:]: mir(o)
     # стенки ниш
-    q=[bx('maingear','primer',(5.985,s*.0,-.79),(5.995,s*.62,-.44),0,cap='frame') for s in(1,-1)]; bx('maingear','primer',(7.86,-.40,-.78),(7.87,.40,-.44),0,cap='frame'); bx('maingear','primer',(5.985,-.43,-.445),(7.87,.43,-.435),0,cap='frame')
+    q=[bx('bays','primer',(5.985,s*.0,-.79),(5.995,s*.62,-.44),0,cap='frame') for s in(1,-1)]; bx('bays','primer',(7.86,-.40,-.78),(7.87,.40,-.44),0,cap='frame'); bx('bays','primer',(5.985,-.43,-.445),(7.87,.43,-.435),0,cap='frame')
 def fuel():
     # баки: снаружи резина протектора, внутри пористая губка
     I=len(OBJ)
@@ -115,7 +115,7 @@ def fuel():
         o=[add(mesh(*tubes([FB.ring3(x,off+d,56) for x in np.linspace(X[0]+d,X[1]-d,9)]),merge=0),part,m,cap=c,smooth=40) for d,m,c in((0,'protector','protector'),(.018,'foam','foam'))]
         in_=[prism([(X[0]-.1,cut[0]+d),(X[1]+.1,cut[1]+d),(X[1]+.1,cut[2]-d),(X[0]-.1,cut[2]-d)]) for d in(0,.018)]
         for a,b in zip(o,in_): boole(a,b,'INTERSECT')
-        boole(o[0],o[1],'DIFFERENCE',keep=True); q=bpy.context.evaluated_depsgraph_get(); c=np.array([v.co for v in o[1].data.vertices]); m=(c.max(0)+c.min(0))/2; h=(c.max(0)-c.min(0))/2; o[1].data.transform(Matrix.Translation(m)@Matrix.Diagonal((*(1-.0015/h),1))@Matrix.Translation(-m)); return o
+        boole(o[0],o[1],'DIFFERENCE',keep=True); q=bpy.context.evaluated_depsgraph_get(); c=np.array([v.co for v in o[1].data.vertices]); m=(c.max(0)+c.min(0))/2; h=(c.max(0)-c.min(0))/2; o[1].data.transform(Matrix.Translation(m)@Matrix.Diagonal((*(1-.004/h),1))@Matrix.Translation(-m)); return o
     tank('tank1',(4.60,5.42),.075,(-.735,-.735,.60)); tank('tank1',(5.44,5.965),.075,(-.60,-.60,.60)); tank('tank1',(5.985,6.612),.075,(-.42,-.42,.60)); tank('tank2',(6.648,7.968),.075,(-.42,-.42,.60))
     # бачок-аккумулятор и насосы
     cyl('tank2','steel',(7.35,0,-.40),.11,.10,n=30); cyl('pumps','alu',(7.10,.18,-.40),.050,.14,n=24); cyl('pumps','alu',(7.10,-.18,-.40),.050,.14,n=24); cyl('pumps','alu',(5.7,.20,-.70),.045,.10,n=24)

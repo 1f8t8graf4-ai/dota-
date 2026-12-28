@@ -11,6 +11,11 @@ for w in W:
         k=np.where(~see)[0]
         if not len(k): break
         d=rg.normal(size=(len(k),3)); d/=np.linalg.norm(d,axis=1,keepdims=True); q=np.sum(d*n[k],1); d[q<0]*=-1; ok=np.abs(q)>.06; h=s.run(o[k].astype(np.float32),d.astype(np.float32)); see[k[(h<0)&ok]]=True
+if name=='ext':   # изнанка обшивки: над ней почти во все стороны своя же обшивка
+    SK={'nose','fus1','fus2','fus3','nac1','nac2','nac3','belly','center','wing','slat','flap','aileron','fin','fintip','rudder','damper','stab','elev','pod','brake','chute'}; sk=np.array([P[p] in SK for p in z['p']]); s1=scene(v[sk&~gl]); k=np.where(sk&~gl)[0]; o=(v[k].mean(1)+n[k]*.0015).astype(np.float32); hit=np.zeros(len(k)); u=np.cross(n[k],np.where(np.abs(n[k][:,:1])<.8,[[1.,0,0]],[[0,1.,0]])); u/=np.linalg.norm(u,axis=1,keepdims=True); w=np.cross(n[k],u); m=0
+    for a in np.arange(0,6.28,.785):
+        for r in(.35,.8): d=n[k]*np.sqrt(1-r*r)+u*r*np.cos(a)+w*r*np.sin(a); hit+=s1.run(o,d.astype(np.float32),query='DISTANCE')<3.2; m+=1
+    inn=k[hit/m>.80]; print('изнанка',len(inn),'из них считались видимыми',int(see[inn].sum())); see[inn]=False; ou=np.setdiff1d(k,inn); print('лицо, раньше закрытое другими деталями',int((~see[ou]).sum())); see[ou]=True
 see|=gl; np.save(f'out/{name}_vis.npy',see); at=np.zeros(len(v),int)
 if name=='ext': B={'center','slat','wing','flap','aileron','flap_drive','pod','brake','stab','elev','pyl1','pyl2','pyl3','pyl4','pyl5','flares','scoop'}; at=np.array([1 if P[p] in B else 0 for p in z['p']])
 np.save(f'out/{name}_at.npy',at); print(name,'видно',see.sum(),'из',len(v))
