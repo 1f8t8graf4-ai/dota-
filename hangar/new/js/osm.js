@@ -29,7 +29,7 @@ export function osm(app, id, part, api) {
   const has = (L, k) => L.includes(k) || L.includes(k.split('/')[0] + '/*'), key = q => (q.g.o.eng2 ? 'eng' : q.g.n) + '/' + q.p.split('.')[0], spare = k => k === 'sys/gunrnd' || k === 'sys/guncase' || k === 'sys/gunbelt', sysOf = Object.fromEntries(D.sys.map(s => [s[0], s]));
   const css = c => `rgb(${c.map(q => Math.round(255 * q ** .6)).join()})`, hues = () => D.sys.flatMap(s => [[s[2], (s[5] ? s[5][3] : s[1]) + (s[2] === HUE.bang ? s[5] ? ': взрываются' : ': взрывается' : s[2] === HUE.burn ? ': горит' : '')], ...(s[5] ? [[s[5][1], s[5][2]]] : [])]);
   const ghostGlass = k => k === 'ext/glass1' || k === 'ext/glass2';
-  function paint() {
+  function paint() { if (v && v.std) v.std.on = S.mode === 'out' && !act ? 1 : 0;
     if (!v) return; if (act) { v.state(q => q.g.o.eng2 || q.g.o.arm ? 0 : act.state(key(q))); v.tint(() => null); v.flag(() => [1, 0, 0, 0]); v.cut(null); v.U.uGk.value = plane ? .32 : .7; v.move(() => [0, 0, 0]); return marks(); } const m = S.mode, sk = sel ? sel.k : [], hw = step >= 0 ? D.how[step][2] : null;
     v.state(q => {
       const k = key(q), g = q.g; if (spare(k)) return 0; if (g.o.eng2 && /^(duct|shield|extinguisher)$/.test(q.p)) return 0; if (g.o.arm && (!g.on || !S.arms)) return 0; if (!plane && k === 'x25/apu' && m === 'cut' && 0) return 0;
@@ -127,7 +127,7 @@ export function osm(app, id, part, api) {
   function end(quiet) { if (!act) return; act.stop && act.stop(X); act = null; ap = 0; v.fire([]); v.straight(); v.root.rotation.set(0, 0, 0); v.root.position.set(0, 0, 0); v.root.updateMatrixWorld(true); if (quiet) return; paint(); control(); card(); if (api.url) api.url(''); whole(.9); }
   function run(dt) {   // один шаг сцены
     if (ap) { clock += dt; if (act.loop) { aT += dt / act.cyc * (fast ? act.cyc * 25 : 1); if (fast && (fast -= dt) <= 0) { fast = 0; aT = Math.ceil(aT) + .3; mk = act.mark(aT); control(); } } else if (aT < 1) { aT = Math.min(1, aT + dt / act.dur); if (aT >= 1 && !act.hold) { ap = 0; control(); } } }
-    if (act.mark) { const n = act.mark(aT); if (n !== mk) { if (ap && n > mk) act.hit(n, !!fast); mk = n; } }
+    if (act.mark) { const n = act.mark(aT); if (n !== mk) { if (ap && n > mk) act.hit(n, fast, Math.min(3, n - mk)); mk = n; } }
     v.fire(act.frame(X, aT, !!fast, clock, !!ap)); v.pt.needsUpdate = true; const i = act.at(aT); if (i !== st0 && !fast) { st0 = i; $$('.ost.act li', aside).forEach((l, k) => l.classList.toggle('on', k === i)); }
     const r = $('.osl input', ctx); if (r && document.activeElement !== r || r && ap) r.value = act.loop ? aT % 1 : aT; const tx = act.note(aT); for (const nt of $$('.ogn', oz)) if (nt.textContent !== tx) nt.textContent = tx;
   }
@@ -168,7 +168,7 @@ export function osm(app, id, part, api) {
       const lite = matchMedia('(pointer:coarse)').matches || innerWidth < 900, q = lite ? 's' : '';
       v = new V4($('.oc', oz), { on: (k, a) => { if (k === 'frame') { loose(); place(); if (S.mode === 'xray' && !act) v.U.uGk.value = (plane ? .50 : .7) * clamp(.42, 1, Math.pow(v.c.position.distanceTo(v.k.target) / R0, .55)); } if (k === 'rest') see(); if (k === 'start') { idle = 1; oz.classList.add('mv'); } if (k === 'size') measure(); if (k === 'pick') hit(a); } }); v.tick = tick; v.r.domElement.style.touchAction = 'none';
       const first = D.groups.filter(g => !g[1]).map(g => g[0]), rest = D.groups.filter(g => g[1]).map(g => g[0]); const T = {}; const tx = [tex('dec.webp', 1).then(t => { T.uT2 = t; })]; if (plane) for (const i of [0, 1]) tx.push(tex(`col${i}${q}.webp`, 1).then(t => { T['uT' + i] = t; }), tex(`det${i}${q}.webp`).then(t => { T['uD' + i] = t; }));
-      const put = (n, o = {}) => v.add(BASE, n, { axis: D.axis, inner: n !== 'ext' && n !== 'x25' && !D.wpn, own: n === 'ext', ...o }); await Promise.all([...tx, ...first.map(n => put(n))]); if (!alive) return; v.tex(T); plan(); measure(); room(); v.look(mid(), D.home[0], D.home[1], near(mid(), D.home[0], D.home[1]) * air()); ready = 1; oz.classList.add('ok'); wait.textContent = rest.length ? 'Догружаю начинку' : ''; paint(); control();
+      const put = (n, o = {}) => v.add(BASE, n, { axis: D.axis, inner: n !== 'ext' && n !== 'x25' && !D.wpn, own: n === 'ext', ...o }); await Promise.all([...tx, ...first.map(n => put(n))]); if (!alive) return; v.tex(T); plan(); measure(); room(); v.look(mid(), D.home[0], D.home[1], near(mid(), D.home[0], D.home[1]) * air()); { const s = D.stand; if (s) v.stand(plane ? { x: s[0], y1: s[1], y0: s[1] - 1.75, r: .075, R: 1.55, F: 11 } : { x: s[0], y1: s[1], y0: s[1] - s[2], r: s[2] * .042, R: s[2] * .78, F: s[2] * 6.4 }); v.std && (v.std.on = S.mode === 'out' && !act); } ready = 1; oz.classList.add('ok'); wait.textContent = rest.length ? 'Догружаю начинку' : ''; paint(); control();
       await Promise.all(rest.map(n => put(n))); if (!alive) return; if (plane) { await put('eng', { at: D.eng2, eng2: 1 }); await hang(want); if (!alive) return; }
       wait.textContent = ''; ready = 2; plan(); if (part && byId[part]) choose(byId[part]); else if (part && part.startsWith('act-') && AC[part.slice(4)]) { mode(S.mode, 1); begin(part.slice(4)); } else mode(S.mode, 1); if (mark !== null) aim();
     } catch (e) { if (alive) { wait.textContent = 'Модель не открылась. Обнови страницу или открой в другом браузере.'; console.error(e); } }

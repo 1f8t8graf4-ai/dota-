@@ -19,10 +19,10 @@ export const snd = {
 const GB = [[-.524, .345], [-.596, .285]], XC = 1.952, TR = .24, BELT = [[-.655, .055], [-.647, .089], [-.630, .120], [-.605, .146], [-.574, .163], [-.541, .175], [-.508, .188], [-.482, .212], [-.478, .246]];
 const gun = {
   n: 'Пушка стреляет', card: 'pushka', loop: 1, cyc: 1.8, cam: [[1.60, -.60, .25], 62, 25, 2.75], ph: [[1.75, -.62, .3], 46, 28, 6], slow: 'Замедлено в 45 раз', burst: 'Очередь как в бою',
-  s: ['Лента подаёт следующий патрон.', 'Один затвор идёт вперёд, другой назад: их связывает шестерня.', 'Выстрел. Отдача толкает затвор и перезаряжает соседний ствол.', 'Пустая гильза вылетает наружу.'],
+  s: ['Выстрел. Часть пороховых газов двигает механизм.', 'Затворы связаны: один идёт назад, другой вперёд.', 'Затвор вынимает пустую гильзу.', 'Лента подаёт патрон, и стреляет второй ствол.'],
   state: k => /^sys\/(gunbrl|gunblt|gunrnd|guncase|gunbelt)$/.test(k) ? 1 : k === 'sys/gun' ? 2 : /^ext\/(nose|fus1|gunfair)$/.test(k) ? 2 : 0,
-  at: T => { const h = T * 2 % 1; return h < .22 ? 2 : h < .55 ? 1 : h < .72 ? 3 : 0; },
-  mark: T => Math.floor(T * 2), hit(n, fast) { snd.shot(fast); if (!fast) setTimeout(() => snd.clack(), 420); },
+  at: T => { const h = T * 2 % 1; return h < .22 ? 0 : h < .55 ? 1 : h < .72 ? 2 : 3; },
+  mark: T => Math.floor(T * 2), hit(n, fast, k = 1) { snd.shot(fast); if (fast && k > 1) setTimeout(() => snd.shot(fast), 20); if (!fast) setTimeout(() => snd.clack(), 420); },
   frame(c, T, fast) {
     const p = T % 1, s = T * 2, b = [TR * (.5 - .5 * Math.cos(TAU * p)), TR * (.5 + .5 * Math.cos(TAU * p))], h = s % 1, rc = .010 * Math.exp(-h * 9) * (s >= 0 ? 1 : 0), F = [], sc = fast ? .05 : 1;
     c.off('sys/gunbrl', [rc, 0, 0]); c.off('sys/gun', [rc, 0, 0]);
@@ -52,7 +52,7 @@ const eng = {
   at: t => t < .22 ? 0 : t < .34 ? 1 : t < .78 ? 2 : 3,
   start(c) { c.hum = snd.hum({ t: ['sawtooth', 'sine', 'sine'], q: .5 }); }, stop(c) { if (c.hum) c.hum.stop(); c.hum = null; },
   frame(c, t, fast, clock, play) {
-    const k = EK(t), lit = sm((t - .225) / .05), A = (t < 1 ? EA(t) * this.dur : EA(1) * this.dur + clock) * 9, ax = [1, -.0295, 0], n = Math.hypot(...ax), F = []; for (const [p, r] of [['rotor1', 1], ['rotor2', 1.37]]) c.turn('eng/' + p, [8.12, -.335, .915], ax.map(q => q / n), -A * r);
+    const k = EK(t), lit = sm((t - .225) / .05), A = (t < 1 ? (c.z = clock, EA(t) * this.dur) : EA(1) * this.dur + clock - (c.z || 0)) * 9, ax = [1, -.0295, 0], n = Math.hypot(...ax), F = []; for (const [p, r] of [['rotor1', 1], ['rotor2', 1.37]]) c.turn('eng/' + p, [8.12, -.335, .915], ax.map(q => q / n), -A * r);
     if (c.hum) c.hum.set(play ? .85 : 0, 260 + 1900 * k, .05 + .30 * k * k + .18 * lit * k, .25 * k + .75 * lit * k, [[70 + 520 * k, .010 + .018 * k], [340 + 3100 * k, .012 + .030 * k], [470 + 4250 * k, .006 + .020 * k]]);
     if (lit > .01) for (let i = 0; i < 10; i++) { const a = TAU * i / 10 + Math.PI / 10, x = 9.30, y = ex(x) + .243 * Math.sin(a), z = .915 + .243 * Math.cos(a), f = .85 + .3 * Math.sin(clock * 23 + i * 2.1) * rnd(Math.floor(clock * 30) + i); F.push({ p: [x - .04, y, z], a: [.42, -.012, 0], s: .115, c: [1, .46, .13], o: 1.1 * lit * f, k: 12, r: clock * 1.6 + i }, { p: [x + .08, y, z], s: .20, c: [1, .42, .12], o: .32 * lit * f, k: 10 }); }
     const N = 110; for (let i = 0; i < N; i++) { const r = rnd(i), u = ((clock * (.10 + .75 * k) + rnd(i + 300)) % 1), x = 7.15 + u * 5.6, a = TAU * (i * .618 + .25 * u * (x > 8.2 && x < 9.1 ? 1 : 0)), R = x < 8.15 ? .10 + .20 * r : x < 9.15 ? .20 + .07 * r - .02 * (x - 8.15) : x < 9.9 ? .19 + .10 * r : x < 11 ? .11 + .15 * r * (1 - (x - 9.9) * .25) : (.08 + .15 * r) * (1 + (x - 11) * .16), hot = sm((x - 9.15) / .25) * lit, o = sm(u / .06) * sm((1 - u) / (x > 11 ? .45 : .1)) * (.25 + .75 * k) * (hot > .5 ? .5 : .42); F.push({ p: [x, ex(x) + R * Math.sin(a), .915 + R * Math.cos(a)], a: [.10 + .26 * k, -.006, 0], s: .011, c: hot > .5 ? [1, .50 - .1 * r, .18] : [.45, .72, 1], o, k: 3 }); }
@@ -65,14 +65,14 @@ const eng = {
 /* ---------- «Клён‑ПС»: луч ушёл, вернулся, стала известна дальность ---------- */
 const LT = [-7.2, -2.7, 0], LW = [.18, -.365, 0], km = t => 2.4 - 1.2 * t;
 const laser = {
-  n: 'Лазер меряет дальность', card: 'lazer', loop: 1, cyc: 3.6, cam: [[-2.5, -1.35, 0], 60, 9, 13.5], slow: 'Луч нарисован, глазом его не видно',
+  n: 'Лазер меряет дальность', card: 'lazer', loop: 1, cyc: 4.4, cam: [[-2.5, -1.35, 0], 60, 9, 13.5], slow: 'Луч нарисован, глазом его не видно',
   s: ['Станция посылает короткую вспышку.', 'Свет долетает до цели и отражается.', 'Приёмник ловит отражение, прибор считает расстояние.'],
   state: k => k === 'sys/klen' ? 1 : /^ext\/(nose|fus1|canopy1|canopy2|gunfair|klen_win|pitot|center)$/.test(k) || /^ext\/(fus2|wing|lip|nac1)$/.test(k) ? 2 : 0,
-  at: T => { const p = T % 1; return p < .08 ? 0 : p < .55 ? 1 : 2; }, mark: T => Math.floor(T), hit() { snd.tone(1900, 1900, .05, .06, 'sine'); snd.tone(1250, 1250, .06, .09, 'sine', 2.0); },
-  frame(c, T) { const p = T % 1, F = [], P = u => LW.map((a, i) => a + (LT[i] - a) * u), d = LT.map((a, i) => a - LW[i]); F.push({ p: LT, s: .5 + .5 * Math.exp(-Math.abs(p - .5) * 14), c: [1, .16, .10], o: .5 + 1.8 * Math.exp(-Math.abs(p - .5) * 14), k: 0 }, { p: LW, a: d, s: .012, c: [1, .20, .12], o: .16, k: 3 });
+  at: T => { const p = T % 1; return p < .08 ? 0 : p < .68 ? 1 : 2; }, mark: T => Math.floor(T), hit() { snd.tone(1900, 1900, .05, .06, 'sine'); snd.tone(1250, 1250, .06, .09, 'sine', 3.1); },
+  frame(c, T) { const p = Math.min(1, T % 1 / .7), F = [], P = u => LW.map((a, i) => a + (LT[i] - a) * u), d = LT.map((a, i) => a - LW[i]); F.push({ p: LT, s: .5 + .5 * Math.exp(-Math.abs(p - .5) * 14), c: [1, .16, .10], o: .5 + 1.8 * Math.exp(-Math.abs(p - .5) * 14), k: 0 }, { p: LW, a: d, s: .012, c: [1, .20, .12], o: .16, k: 3 });
     if (p < .5) { const u = p / .5; F.push({ p: P(Math.max(0, u - .10)), a: d.map(a => a * Math.min(.10, 1 - u + .10)), s: .07, c: [1, .30, .16], o: 2.4, k: 3 }, { p: P(u), s: .35, c: [1, .3, .15], o: .9, k: 0 }); } else { const u = 1 - (p - .5) / .5; for (let i = 0; i < 9; i++) { const w = (1 - u) * 13, a = TAU * i / 9, r = i ? .035 * w * (.4 + rnd(i)) : 0, q = P(u); F.push({ p: [q[0], q[1] + Math.sin(a) * r, q[2] + Math.cos(a) * r], a: d.map(a => a * .035), s: i ? .025 : .06, c: [1, .55, .30], o: i ? .7 : 1.6, k: 3 }); } }
     return F; },
-  note: T => { const k = 1.2; return `${k.toFixed(1).replace('.', ',')} км. Туда и обратно за ${(2 * k / .299792).toFixed(1).replace('.', ',')} мкс`; }
+  note: T => { const k = 1.2, p = T % 1; return p < .35 ? 'Вспышка летит к цели' : p < .7 ? 'Отражённый свет летит обратно' : `${k.toFixed(1).replace('.', ',')} км. Туда и обратно за ${(2 * k / .299792).toFixed(1).replace('.', ',')} мкс`; }
 };
 
 /* ---------- Х‑25МЛ: от пятна до попадания ---------- */
@@ -80,11 +80,11 @@ const SP = t => { const a = sm((t - .36) / .1) * (1 - sm((t - .80) / .06)), w = 
 const fly = {
   n: 'Ракета летит на пятно', card: 'golovka', dur: 17, cam: [[.42, -.28, 0], 62, 14, 9.1], ph: [[1.5, -.15, 0], 38, 16, 16], slow: 'Время условное',
   s: ['Лазер самолёта ставит пятно. Головка видит отражённый свет.', 'Пуск. Газ бьёт из боковых сопел, ракета сходит с рельса.', 'Пятно сдвинулось. Рули поворачиваются, нос идёт за ним.', 'Топливо кончилось. Ракета летит по инерции, лазер всё ещё на цели.', 'Удар. Срабатывает взрыватель.'],
-  state: () => 1, at: t => t < .15 ? 0 : t < .36 ? 1 : t < .66 ? 2 : t < .88 ? 3 : 4,
+  state: () => 1, at: t => t < .15 ? 0 : t < .36 ? 1 : t < .66 ? 2 : t < .965 ? 3 : 4,
   start(c) { c.hum = snd.hum({ t: ['sine'], q: .4 }); c.boom = c.ign = 0; }, stop(c) { if (c.hum) c.hum.stop(); c.hum = null; c.tilt(0, [1.9, 0, 0]); },
   frame(c, t, fast, clock, play) {
     const S = SP(t), burn = sm((t - .155) / .015) * (1 - sm((t - .60) / .08)), go = Math.max(0, t - .175), rail = 380 * go * go, F = [], hit = t > .965, yaw = YA(t); c.tilt(yaw, [1.9, 0, 0]);
-    if (play && t > .155 && !c.ign && t < .3) { c.ign = 1; snd.noise(1800, .4, .8, .5, 'lowpass', 0, 200); snd.tone(90, 36, .6, .5); } if (play && hit && !c.boom) { c.boom = 1; snd.noise(1500, .4, 1, 2.2, 'lowpass', 0, 60); snd.tone(75, 24, 1, 1.4); } if (t < .1) c.ign = c.boom = 0; if (c.hum) c.hum.set(play && !hit ? .8 : 0, 420 + 500 * burn, .10 * sm(go * 8) + .42 * burn, .9 * burn, [[60, .03 * burn]]);
+    if (play && t > .155 && !c.ign && t < .3) { c.ign = 1; snd.noise(1800, .4, .8, .5, 'lowpass', 0, 200); snd.tone(90, 36, .6, .5); } if (play && hit && !c.boom) { c.boom = 1; snd.noise(1500, .4, 1, 2.2, 'lowpass', 0, 60); snd.tone(75, 24, 1, 1.4); } if (t < .9) c.boom = 0; if (t < .1) c.ign = 0; if (c.hum) c.hum.set(play && !hit ? .8 : 0, 420 + 500 * burn, .10 * sm(go * 8) + .42 * burn, .9 * burn, [[60, .03 * burn]]);
     if (hit) c.hideAll(); else { if (c.gone) c.showAll(); c.vis('x25/apu', rail < 7); } c.gone = hit; c.off('x25/apu', [rail, rail * .05, 0]); const vb = burn * .0025 * Math.sin(clock * 140);
     for (let i = 0; i < 4; i++) { const a = Math.PI / 4 + i * Math.PI / 2, y = Math.cos(a), z = -Math.sin(a), u = [0, y, z], dfl = .30 * sm((t - .36) / .05) * (1 - sm((t - .82) / .06)) * Math.cos((t - .36) * 21) * (y > 0 ? 1 : -1); c.turn(`x25/canards.${i + 1}`, [.955, .1375 * y, .1375 * z], u, dfl); }
     if (!hit) { const f = .8 + .4 * rnd(Math.floor(clock * 24)); F.push({ p: S, s: .16, c: [1, .10, .06], o: 2.2 * f, k: 0 }, { p: S, s: .7, c: [1, .12, .07], o: .45 * f, k: 0 }); for (let i = 0; i < 12; i++) { const u = (clock * .55 + rnd(i)) % 1, r = (1 - u) * .10; const p = [S[0] + (.0 - S[0]) * u, S[1] * (1 - u) + r * Math.sin(i * 2.4), S[2] * (1 - u) + (yaw * 1.9) * u + r * Math.cos(i * 2.4)]; F.push({ p, a: [.20, -S[1] * .03, -S[2] * .03], s: .010, c: [1, .30, .18], o: .8 * sm(u / .1) * sm((1 - u) / .12), k: 3 }); } }
