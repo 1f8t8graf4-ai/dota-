@@ -18,4 +18,5 @@ if __name__=='__main__':
         if k=='eng': import eng; eng.build(False)
         if k=='sys': import sys_; sys_.build()
         if k=='x25': import x25; x25.build()
+        if k[0]=='w' and k[1:].isdigit(): import arms; arms.build(k)
         dump(k)
