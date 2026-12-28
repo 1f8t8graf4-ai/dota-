@@ -74,7 +74,7 @@ function look(m, same) {
   stage.names(tab === 'u' ? m.parts : [], a);
   stage.do(v => {
     if (id === 'su25') hangSu(v).then(() => { if (cur.id === id) v.markW(cur.tab === 'w' ? cur.node : null); }); else hangBmp(v).then(() => v.markW(null));
-    if (p) v.focus(p.p, p.v); else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? id === 'su25' ? [.56, -.16, .86] : [.74, .3, .8] : m.v3.view); }
+    if (p) v.focus(p.p, p.v); else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? id === 'su25' ? [.56, -.16, big.matches ? .86 : 1.02] : [.74, .3, big.matches ? .8 : 1] : m.v3.view); }
   });
 }
 function vm(k) { cur.vm = k; $$('[data-vm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vm === k)); stage.do(v => { if (v.mode !== k) v.set(k); }); }

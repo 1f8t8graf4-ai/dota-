@@ -86,7 +86,7 @@ dialog{border:0;padding:0;color:inherit;background:var(--bg);width:100vw;max-wid
 /* карта */
 .mp{position:relative;background:#1a1712;overflow:hidden}.mp canvas{display:block;width:100%;touch-action:manipulation}
 .tl{display:flex;align-items:center;gap:12px;padding:12px 16px 0}.tl .btn{min-width:104px}.tl input{flex:1;accent-color:var(--w);height:36px}
-.sp{display:block;width:100%;padding:14px 0;border-top:1px solid var(--l);color:var(--d)}.sp b{color:var(--t);font-weight:500;display:block}.sp p{display:none;margin-top:5px;color:var(--m)}.sp[aria-current=true] p{display:block}.sp[aria-current=true] b{color:var(--w)}
+.sp{border-top:1px solid var(--l)}.sp button{display:block;width:100%;padding:13px 0;font-weight:500}.sp p{display:none;padding-bottom:15px;margin-top:-5px;color:var(--m)}.sp[aria-current=true] p{display:block}.sp[aria-current=true] b{color:var(--w)}.sp b{font-weight:500}.sp a{color:var(--d)}.sp .xl{display:inline-block;margin-top:9px;color:var(--w)}
 
 @media(min-width:900px){
   :root{--th:62px}.bot{display:none}main{padding-bottom:60px}
@@ -101,7 +101,7 @@ dialog{border:0;padding:0;color:inherit;background:var(--bg);width:100vw;max-wid
   .pg{padding:44px 28px 0}.pg>h1{font-size:clamp(52px,4.6vw,84px)}.big{grid-template-columns:1fr 1fr;gap:14px}.card{height:clamp(300px,25vw,470px)}.card b{font-size:34px}.card:hover img{transform:scale(1.035)}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px}
   .wl{grid-template-columns:1fr 1fr;gap:10px}.wl a:hover,.set:hover{background:var(--up)}
   dialog{width:min(680px,92vw);height:auto;max-height:76dvh;margin:84px auto 0;border-radius:14px;box-shadow:0 0 0 1px var(--l)}
-  .ex{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,28vw,520px)}.ex .rg,.ex .mp{height:calc(100dvh - var(--th))!important;position:sticky;top:var(--th)}.ex .sd{border-left:1px solid var(--l);padding-bottom:40px}.ctl{padding:18px 32px}.say{padding:0 32px}.sd .pn{padding-top:26px}.tl{padding:14px 32px 0}
+  .ex{display:grid;grid-template-columns:minmax(0,1fr) clamp(380px,28vw,520px)}.ex .rg,.ex .ml{height:calc(100dvh - var(--th))!important;position:sticky;top:var(--th)}.ml .mp{height:100%!important}.ml .tl{position:absolute;left:28px;bottom:24px;padding:0}.ml .btn.o{background:rgba(28,33,37,.92)}.ex .sd{border-left:1px solid var(--l);padding-bottom:40px}.ctl{padding:18px 32px}.say{padding:0 32px}.sd .pn{padding-top:26px}.tl{padding:14px 32px 0}
 }
 @media(min-width:1900px){body{font-size:18px}.lead{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
