@@ -6,12 +6,16 @@
 <meta name="theme-color" content="#0f1214">
 <title>Выкатка</title>
 <meta name="description" content="Справочник по War Thunder: машины и оружие в 3D, карты с маршрутами, упражнения.">
-<link rel="stylesheet" href="css/site.css">
-<link rel="modulepreload" href="js/data.js">
+<!--V-->
+<script>window.VKV={v:1798493158,t:'28.12, 22:25'};window.VKH={"cab":"2489e00a","eng":"b2482707","ext":"5a0d2934","fr":"7ea24ea6","sys":"97af630d","w186":"a00da814","w348":"7b6c97e2","w356":"da78e0ff","w363":"9849f929","w366":"94546956","w439":"18bb2235","x25":"3b26e778"}</script>
+<script type="importmap">{"imports":{"./js/app.js":"./js/app.js?v=f825c881","./js/data.js":"./js/data.js?v=ae370905","./js/klav-data.js":"./js/klav-data.js?v=598c9be3","./js/klav.js":"./js/klav.js?v=e6a9f65b","./js/list.js":"./js/list.js?v=f7c2f550","./js/map.js":"./js/map.js?v=3dba0e7b","./js/osm-act.js":"./js/osm-act.js?v=42afe0b0","./js/osm-arms.js":"./js/osm-arms.js?v=6b4fd521","./js/osm-card.js":"./js/osm-card.js?v=30d9a6ca","./js/osm-data.js":"./js/osm-data.js?v=53afff56","./js/osm.js":"./js/osm.js?v=a9419ac5","./js/range.js":"./js/range.js?v=8a8983a9","./js/v3.js":"./js/v3.js?v=c84b15be","./js/v4.js":"./js/v4.js?v=563e6f13"}}</script>
+<link rel="stylesheet" href="css/site.css?v=87a44f33">
+<link rel="modulepreload" href="js/data.js?v=ae370905">
+<!--/V-->
 </head>
 <body>
 <header class="top">
-<a class="logo" href="#/">Выкатка</a>
+<a class="logo" href="#/">Выкатка</a><small class="vr" id="vr"></small>
 <nav class="nav" aria-label="Разделы"><a href="#/" data-s="t">Техника</a><a href="#/karty" data-s="k">Карты</a><a href="#/poligon" data-s="p">Полигон</a><a href="#/klavishi" data-s="l">Клавиши</a><a href="#/boi" data-s="b">Бои</a></nav>
 <button class="fnd" id="fnd" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7.500" cy="7.500" r="5.500"/><path d="M12 12l4.500 4.500"/></svg><span>Машина, оружие или карта</span></button>
 </header>
@@ -24,6 +28,16 @@
 <a href="#/boi" data-s="b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c0-7 4-4 6-9s5-4 9-5M15.500 3.500L19.500 5l-1.700 4"/><circle cx="4" cy="19.500" r="1.500"/></svg>Бои</a>
 </nav>
 <dialog id="dlg" aria-label="Поиск"><div class="sb"><input id="q" type="search" placeholder="Машина, оружие или карта" aria-label="Поиск" autocomplete="off" spellcheck="false" enterkeyhint="go"><button type="button" id="qx">Закрыть</button></div><div id="qr"></div></dialog>
-<script type="module" src="js/app.js"></script>
+<script>
+// сама следит за свежей версией: спрашивает номер при открытии и когда вернулся на вкладку
+(function () {
+  var n = document.getElementById('vr'), gone = 0, busy = 0, KEY = 'vk_up'; if (!window.VKV) return; n.textContent = VKV.t; n.title = 'Когда обновлён сайт';
+  function fresh(to) { var c = {}; try { c = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { } if (c.v === to && c.n > 1) return pill(to); fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (h) { var m = /VKV=\{v:(\d{10})/.exec(h); if (!m || +m[1] <= VKV.v) return setTimeout(function () { ask(1); }, 15000); /* сервер ещё отдаёт старую страницу */ try { sessionStorage.setItem(KEY, JSON.stringify({ v: to, n: c.v === to ? c.n + 1 : 1 })); } catch (e) { return pill(to); } location.reload(); }); }
+  function pill(to) { if (document.querySelector('.upd')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'upd'; b.textContent = 'Есть новая версия. Обновить'; b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) { } fresh(to); }; document.body.appendChild(b); }
+  function ask(now) { if (busy || document.hidden || location.protocol === 'file:') return; busy = 1; fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { busy = 0; t = t.trim(); if (!/^\d{10}$/.test(t) || +t <= VKV.v) return; if (now) fresh(t); else pill(t); }).catch(function () { busy = 0; }); }
+  ask(1); document.addEventListener('visibilitychange', function () { if (document.hidden) gone = Date.now(); else ask(Date.now() - gone > 60000); }); addEventListener('pageshow', function (e) { if (e.persisted) ask(1); }); setInterval(function () { ask(0); }, 180000);
+})();
+</script>
+<script type="module" src="js/app.js?v=f825c881"></script>
 </body>
 </html>

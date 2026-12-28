@@ -72,7 +72,7 @@ else{float px=px0(),g=nf(vO,px,38.),h=nf(vO,px,260.);c*=.90+.20*g;ro=clamp(ro*(.
 if(uIn>.5)so=.75;}
 if(!cap){vec3 nx=dFdx(vN),ny=dFdy(vN);float va=dot(nx,nx)+dot(ny,ny);ro=sqrt(clamp(ro*ro+min(va*.7,.32),0.,1.));}
 vec3 L=lit(P,N,G,V,c,ro,me,ao,so);
-L=mix(L,L*.42+vT.rgb*(.40+1.5*pow(1.-max(0.,dot(N,V)),2.)),vT.a);
+{float hot=step(.05,max(vT.r,max(vT.g,vT.b)));L=mix(L,L*mix(.42,.07,hot)+vT.rgb*(.34+hot*min(.55,.62*dot(L,vec3(.3,.6,.1)))+1.25*pow(1.-max(0.,dot(N,V)),2.)),vT.a);}
 o=vec4(L*uExp,1.);}`;
 const GLASSF = HEADF + CUT + PBR + `out vec4 o;void main(){bool cap;vec3 P;cutaway(vW,cap,P);if(cap&&distance(P,vW)>.022){cap=false;P=vW;}vec3 V=normalize(cameraPosition-P),N=normalize(vN);if(!gl_FrontFacing)N=-N;if(cap){o=vec4(uCap[3]*.8*uExp,.9)*vec4(vec3(.9),1.);return;}float nv=max(1e-3,dot(N,V)),f=.04+.96*pow(1.-nv,5.);vec3 r=min(refl(reflect(-V,N),.12),vec3(3.2))*min(f,.55)*(gl_FrontFacing?1.:.25);float a=clamp(.10+.55*pow(1.-nv,3.),0.,.8)*(gl_FrontFacing?1.:.4);vec3 t=uMat[vI.y].rgb;o=vec4((r+t*a*.25)*uExp,a);}`;
 const GHOSTF = HEADF + CUT + `uniform vec3 uGh;uniform float uGk;out vec4 o;void main(){if(vI.w==3)discard;bool c;vec3 Q;cutaway(vW,c,Q);vec3 V=normalize(cameraPosition-vW),N=normalize(vN);float f=1.-abs(dot(N,V));f=.012+.30*pow(f,2.6)+.12*pow(f,8.);if(c)f=.5;o=vec4(uGh*f*uGk,0.);}`;
@@ -94,7 +94,8 @@ const MIXF = 'precision highp float;in vec2 v;out vec4 o;uniform sampler2D a,b;u
 
 /* ---------- загрузка ---------- */
 const CACHE = new Map();
-const grab = (base, n) => { const k = base + n; if (!CACHE.has(k)) CACHE.set(k, Promise.all([fetch(`${base}${n}.json`).then(r => r.json()), fetch(`${base}${n}.bin`).then(r => r.arrayBuffer()), MeshoptDecoder.ready]).then(([j, b]) => {
+const hv = n => (globalThis.VKH && VKH[n]) ? '?v=' + VKH[n] : '';   // метка версии: новая модель не путается со старой из памяти браузера
+const grab = (base, n) => { const k = base + n; if (!CACHE.has(k)) CACHE.set(k, Promise.all([fetch(`${base}${n}.json${hv(n)}`).then(r => r.json()), fetch(`${base}${n}.bin${hv(n)}`).then(r => r.arrayBuffer()), MeshoptDecoder.ready]).then(([j, b]) => {
   const u = new Uint8Array(b), V = new Uint8Array(j.n * 20), I = new Uint32Array(j.ni); MeshoptDecoder.decodeVertexBuffer(V, j.n, 20, u.subarray(j.ev[0], j.ev[0] + j.ev[1])); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(I.buffer), j.ni, 4, u.subarray(j.ei[0], j.ei[0] + j.ei[1]));
   const n = j.n, A = new Uint16Array(n * 4), N = new Int16Array(n * 2), M = new Uint8Array(n * 4), U = new Uint16Array(n * 2), v16 = new Uint16Array(V.buffer), i16 = new Int16Array(V.buffer); for (let i = 0; i < n; i++) { const a = i * 10; A[i * 4] = v16[a]; A[i * 4 + 1] = v16[a + 1]; A[i * 4 + 2] = v16[a + 2]; A[i * 4 + 3] = v16[a + 3]; N[i * 2] = i16[a + 4]; N[i * 2 + 1] = i16[a + 5]; const m = i * 20 + 12; M[i * 4] = V[m]; M[i * 4 + 1] = V[m + 1]; M[i * 4 + 2] = V[m + 2]; M[i * 4 + 3] = V[m + 3]; U[i * 2] = v16[a + 8]; U[i * 2 + 1] = v16[a + 9]; }
   const ib = new InterleavedBuffer(A, 4), g = o => { const q = new BufferGeometry(); q.setAttribute('position', new InterleavedBufferAttribute(ib, 3, 0, true)); q.setAttribute('aId', new InterleavedBufferAttribute(ib, 1, 3, false)); q.setAttribute('aN', aN); q.setAttribute('aM', aM); q.setAttribute('aU', aU); q.setIndex(idx); q.setDrawRange(o[2], o[3]); q.boundingSphere = new Sphere(new Vector3(), 1e6); return q; }, aN = new BufferAttribute(N, 2, true), aM = new BufferAttribute(M, 4, false), aU = new BufferAttribute(U, 2, true), idx = new BufferAttribute(I, 1);

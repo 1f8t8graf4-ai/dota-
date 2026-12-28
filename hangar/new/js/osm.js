@@ -1,6 +1,7 @@
 // Осмотр на весь экран: снаружи, разрез, рентген, по частям, чертёж. Модель и обзорщик новые, старые файлы не нужны.
 import { V4 } from './v4.js';
 import { OSM } from './osm-data.js';
+import { HUE } from './osm-arms.js';
 import { CARD, partCard } from './osm-card.js';
 import { ARMS } from './data.js';
 import { ACT, snd } from './osm-act.js';
@@ -13,7 +14,7 @@ const GRP = { 355: 'x25' }, grp = w => GRP[w] || 'w' + w, ARMN = Object.fromEntr
 // app: куда вставить. api.inn: сначала внутри страницы, раскрыть на весь экран можно через full(true)
 export function osm(app, id, part, api) {
   let full = !api.inn;
-  const D = OSM[id], S = MEM[id] = MEM[id] || { mode: 'out', arms: 1, sys: D.sys[0][0], z: D.cut.at, pre: wide.matches ? 2 : 0, T: 0 }, plane = id === 'su25';
+  const D = OSM[id], S = MEM[id] = MEM[id] || { mode: 'out', arms: 1, sys: 'all', z: D.cut.at, pre: wide.matches ? 2 : 0, T: 0 }, plane = id === 'su25';
   const CD = CARD[id] || {}, P = D.parts.map(p => ({ id: p[0], k: p[1], n: p[2], v: p[3], c: CD[p[0]] || { t: '' } })), byId = Object.fromEntries(P.map(p => [p.id, p]));
   const inside = k => k !== 'x25/*' && !k.startsWith('ext/') && !(k.startsWith('x25/') && /(dome|head|ctl|canards|fwd|motor|aft|wings|tailcap|lugs|apu|nozzle|hatch|band|conduit)$/.test(k)) && !(k[0] === 'w' && D.wpn && D.ext.includes(k.split('/')[1])) && !/^w\d+\/\*$/.test(k);
   let v, alive = true, sel = null, story = null, step = -1, lab = [], ready = 0, play = 0, idle = 0, drawn = 0, sub = -1, held = 0, drift = 0, lost = null, act = null, aT = 0, ap = 0, fast = 0, clock = 0, mk = 0, st0 = -1, hung = [], mark = null;
@@ -28,6 +29,7 @@ export function osm(app, id, part, api) {
 
   /* ---------- состояние модели ---------- */
   const has = (L, k) => L.includes(k) || L.includes(k.split('/')[0] + '/*'), key = q => (q.g.o.eng2 ? 'eng' : q.g.n) + '/' + q.p.split('.')[0], spare = k => k === 'sys/gunrnd' || k === 'sys/guncase' || k === 'sys/gunbelt', sysOf = Object.fromEntries(D.sys.map(s => [s[0], s]));
+  const css = c => `rgb(${c.map(q => Math.round(255 * q ** .6)).join()})`, hues = () => D.sys.flatMap(s => [[s[2], (s[5] ? s[5][3] : s[1]) + (s[2] === HUE.bang ? ': взрывается' : s[2] === HUE.burn ? ': горит' : '')], ...(s[5] ? [[s[5][1], s[5][2]]] : [])]);
   const ghostGlass = k => k === 'ext/glass1' || k === 'ext/glass2';
   function paint() {
     if (!v) return; if (act) { v.state(q => q.g.o.eng2 || q.g.o.arm ? 0 : act.state(key(q))); v.tint(() => null); v.flag(() => [1, 0, 0, 0]); v.cut(null); v.U.uGk.value = plane ? .32 : .7; v.move(() => [0, 0, 0]); return marks(); } const m = S.mode, sk = sel ? sel.k : [], hw = step >= 0 ? D.how[step][2] : null;
@@ -39,7 +41,7 @@ export function osm(app, id, part, api) {
       if (m === 'xray') { if (sel && has(sk, k)) return 1; if (g.o.arm) return S.sys === 'gun' || S.sys === 'all' ? 1 : 2; if (S.sys === 'all') { const s = D.sys.some(s => has(s[3], k)); return s ? 1 : inside(k) || g.n === 'fr' ? 0 : ghostGlass(k) ? 0 : 2; } if (has(sysOf[S.sys][3], k)) return 1; return inside(k) || g.n === 'fr' || ghostGlass(k) ? 0 : 2; }
       return 1;
     });
-    v.tint(q => { const k = key(q); if (mark !== null && !sel && m === 'out') return q.g.o.arm && q.g.n === (v.G.find(g => g.on && g.node === mark) || {}).n ? [1, .62, .18, .30] : null; if (hw) return hw.includes(k) ? [1, .58, .14, .42] : [.012, .015, .018, .74]; if (sel && has(sk, k)) { const L = sub >= 0 && sel.c.p ? sel.c.p[sub][1] : null; if (L) return has(L, k) ? [1, .60, .14, .62] : [.012, .015, .018, .46]; return m === 'xray' ? [1, .74, .30, .52] : [1, .62, .18, .30]; } if (sel && m === 'cut') return [.012, .015, .018, .48]; if (m === 'xray') { const ar = q.g.o.arm, s = S.sys === 'all' ? D.sys.find(s => has(s[3], k) || ar && s[0] === 'gun') : sysOf[S.sys]; if (s && (has(s[3], k) || ar && s[0] === 'gun')) return [...s[2], S.sys === 'all' ? .62 : .58]; } return null; });
+    v.tint(q => { const k = key(q); if (mark !== null && !sel && m === 'out') return q.g.o.arm && q.g.n === (v.G.find(g => g.on && g.node === mark) || {}).n ? [1, .62, .18, .30] : null; if (hw) return hw.includes(k) ? [1, .58, .14, .42] : [.012, .015, .018, .74]; if (sel && has(sk, k)) { const L = sub >= 0 && sel.c.p ? sel.c.p[sub][1] : null; if (L) return has(L, k) ? [1, .60, .14, .62] : [.012, .015, .018, .46]; return m === 'xray' ? [1, .74, .30, .52] : [1, .62, .18, .30]; } if (sel && m === 'cut') return [.012, .015, .018, .48]; if (m === 'xray') { const ar = q.g.o.arm, s = S.sys === 'all' ? D.sys.find(s => has(s[3], k) || ar && s[0] === 'gun') : sysOf[S.sys]; if (s && (has(s[3], k) || ar && s[0] === 'gun')) return [...(s[5] && has(s[5][0], k) ? s[5][1] : s[2]), S.sys === 'all' ? .84 : .74]; } return null; });
     v.flag(q => { const k = key(q), sym = m === 'apart' && q.sym ? 1 : 0; return [m === 'cut' && D.cut.keep.includes(k) || m !== 'cut' ? 1 : 0, 0, sym, 0]; });
     v.cut(m === 'cut' ? S.z : null); v.U.uGk.value = plane ? .50 : .7; split(); marks();
   }
@@ -52,7 +54,7 @@ export function osm(app, id, part, api) {
   const mid = () => { const f = D.fit, a = [0, 1, 2].map(i => (Math.min(...f.map(p => p[i])) + Math.max(...f.map(p => p[i]))) / 2); return a; };
   let R0 = 20; const room = () => { const w = oz.clientWidth, h = oz.clientHeight, a = !aside.hidden && !aside.classList.contains('mini'), bx = wide.matches && a ? -(aside.offsetWidth + 24) / 2 : 0, top = full ? wide.matches ? 64 : 104 : wide.matches ? 170 : 6, bot = $('.of', oz).offsetHeight + 12, by = !wide.matches && a ? Math.max(0, h - aside.getBoundingClientRect().top - bot) : 0; v.pad(bx, (bot + by - top) / 2); return { w, h, bx, by: (bot + by + top) / 2 }; };
   function measure() { if (!v) return; const f = D.fit.map(p => v.vec(p)), c = mid(); v.bounds(plane ? [-.9, -1.1, -7.2] : [0, D.wpn ? -D.fit[2][1] : -.32, D.wpn ? -D.fit[2][1] : -.32], plane ? [14.5, 3.3, 7.2] : [D.fit[1][0], D.wpn ? D.fit[2][1] + .15 : .4, D.wpn ? D.fit[2][1] : .32]); v.mid = v.vec(c); const q = room(), px = v.px, py = v.py; v.px = q.bx; v.py = q.by; R0 = v.fitR(f, 1.05); v.px = px; v.py = py; v.k.maxDistance = R0 * 2.2; v.k.minDistance = plane ? 1.1 : .35; v.view(); }
-  const whole = (d = .9) => { const c = S.mode === 'apart' && S.T > .3 ? D.apartMid : mid(), k = S.mode === 'apart' ? 1 + (D.apartFit - 1) * S.T : 1, n = v.angles(); v.look(c, n.a, n.e, R0 * k, slow.matches ? 0 : d); };
+  const whole = (d = .9) => { const c = S.mode === 'apart' && S.T > .3 ? D.apartMid : mid(), k = S.mode === 'apart' ? 1 + (D.apartFit - 1) * S.T : 1, n = v.angles(); v.look(c, n.a, n.e, S.mode === 'apart' ? R0 * k : Math.min(R0, near(c, n.a, n.e) * (plane ? 1.14 : 1.05)), slow.matches ? 0 : d); };
   const refit = () => { if (!v || ready < 2 || held || S.mode === 'cut' && S.pre !== 2) return; const n = v.angles(), far = n.r > R0 * D.home[2] * .8; measure(); if (!far) return; if (S.mode === 'apart') return whole(.7); const c = mid(); v.look(c, n.a, n.e, near(c, n.a, n.e) * (plane ? 1.12 : 1.05), slow.matches ? 0 : .7); };   // карточка открылась или закрылась: машина целиком в свободном месте
   const ang = () => { const n = v.angles(); S.cam = { t: v.k.target.toArray(), a: n.a, e: n.e, r: n.r }; };
   const near = (c, a, e) => { const m = v.mid, r = room(), x = v.px, y = v.py; v.mid = v.vec(c); v.px = r.bx; v.py = r.by; const R = v.fitAt(D.fit.filter(f => S.mode !== 'cut' || Math.abs(f[2]) < 1.2).map(f => v.vec(f)), 1.06, a, e); v.mid = m; v.px = x; v.py = y; return R; };
@@ -97,7 +99,7 @@ export function osm(app, id, part, api) {
     if (act) { ctx.innerHTML = `<button type="button" class="btn w" data-g="play">${ap ? 'Пауза' : 'Пуск'}</button><label class="osl"><span>${act.loop ? 'Цикл' : 'Время'}</span><input type="range" min="0" max="1" step=".002" value="${act.loop ? aT % 1 : aT}" aria-label="Перемотка"></label>${act.burst ? chip('data-g="burst"', wide.matches ? act.burst : 'Очередь', fast) : ''}${chip('data-g="snd"', wide.matches ? snd.on ? 'Звук включён' : 'Звук выключен' : 'Звук', snd.on)}<span class="ogn"></span>`; return; }
     if (m === 'out' && plane) h = chip('data-a="1"', 'С ракетами', S.arms) + chip('data-a="0"', 'Без ракет', !S.arms);
     if (m === 'cut') h = D.cut.p.map((p, i) => chip(`data-c="${i}"`, p[0], S.pre === i)).join('') + `<label class="osl"><span>Где режем</span><input type="range" min="${D.cut.a}" max="${D.cut.b}" step="${(D.cut.b - D.cut.a) / 400}" value="${S.z}" aria-label="Где проходит срез"></label>`;
-    if (m === 'xray') h = D.sys.map(s => chip(`data-y="${s[0]}" style="--c:rgb(${s[2].map(c => Math.round(255 * c ** .6)).join()})"`, `<i></i>${s[1]}`, S.sys === s[0])).join('') + chip('data-y="all"', 'Все системы', S.sys === 'all');
+    if (m === 'xray') h = chip('data-y="all"', 'Все системы', S.sys === 'all') + D.sys.map(s => chip(`data-y="${s[0]}" style="--c:${css(s[2])}"`, `<i></i>${s[1]}`, S.sys === s[0])).join('');
     if (m === 'apart') h = `<button type="button" class="btn w" data-t="go">${play ? 'Пауза' : S.T >= .999 ? 'Собрать' : S.T <= .001 ? 'Разобрать' : S.dir < 0 ? 'Собрать' : 'Дальше'}</button><label class="osl"><span>Разлёт</span><input type="range" min="0" max="1" step=".002" value="${S.T}" aria-label="Насколько разобрана модель"></label>`;
     if (m === 'draw') h = `<p class="onote">${D.note}</p>`;
     ctx.innerHTML = h; const cur = $('[aria-pressed=true]', ctx); if (cur && ctx.scrollWidth > ctx.clientWidth) ctx.scrollLeft = cur.offsetLeft - ctx.clientWidth / 2 + cur.offsetWidth / 2;
@@ -112,7 +114,7 @@ export function osm(app, id, part, api) {
     else if (story === 'acts') h = `<div class="ohd"><h2>В действии</h2>${x}</div><div class="olst one">${Object.keys(AC).map(k => `<button type="button" data-act="${k}">${AC[k].n}</button>`).join('')}${plane ? '<a href="#/o/355/3d/act-fly">Ракета летит на пятно</a>' : ''}</div>`;
     else if (story === 'list') h = `<div class="ohd"><h2>Детали</h2>${x}</div><div class="olst">${P.filter(p => !p.w).map(p => `<button type="button" data-p="${p.id}">${p.n}</button>`).join('')}</div>`;
     else if (story === 'story') h = `<div class="ohd"><h2>История</h2>${x}</div>${D.story.map(s => `<h3>${s[0]}</h3>${s.slice(1).map(a => `<p>${a}</p>`).join('')}`).join('')}<p class="osr">${D.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p><p class="osr">${D.note}</p>`;
-    else if (S.mode === 'xray' && wide.matches) { h = S.sys === 'all' ? '' : `<div class="ohd"><h2>${sysOf[S.sys][1]}</h2></div><p>${sysOf[S.sys][4]}</p>`; }
+    else if (S.mode === 'xray' && wide.matches) { h = S.sys === 'all' ? `<div class="ohd"><h2>Что какого цвета</h2></div><ul class="hue">${hues().map(q => `<li style="--c:${css(q[0])}"><i></i>${q[1]}</li>`).join('')}</ul>` : `<div class="ohd"><h2>${sysOf[S.sys][1]}</h2></div><p>${sysOf[S.sys][4]}</p>`; }
     if (lost && S.mode === 'xray' && !sel && !story && S.sys !== 'all') h += `<div class="ohd"><h2>${sysOf[S.sys][1]}</h2></div><p>${sysOf[S.sys][4]}</p>`; aside.innerHTML = h; aside.hidden = !h; aside.classList.toggle('mini', !sel && !story && !act && !!h); oz.classList.toggle('act', !!act); aside.style.bottom = act && !wide.matches ? $('.of', oz).offsetHeight + 20 + 'px' : ''; if (!keep) aside.scrollTop = 0; $$('[data-x=list],[data-x=story],[data-x=acts]', oz).forEach(b => b.setAttribute('aria-expanded', story === b.dataset.x && !sel)); if (v) room();
   }
 
