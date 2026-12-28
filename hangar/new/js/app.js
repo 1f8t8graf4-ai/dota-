@@ -134,7 +134,7 @@ async function battles(id) { open('battles', 'Бои'); cur = {}; let q = null; 
 
 // ---------- переходы
 function open(key, title) { if (stage) { stage.stop(); stage = null; } if (document.body.classList.contains('insp')) insp(false); page = key; document.title = title + ' · Выкатка'; scrollTo(0, 0); }
-const SEC = { karty: 'k', poligon: 'p', boi: 'b' };
+const SEC = { karty: 'k', poligon: 'p', klavishi: 'l', boi: 'b' };
 let prev = '';
 function route(e) {
   if (e && e.type === 'hashchange') { const h = location.hash; if (/\/3d$/.test(h) && !/\/3d/.test(prev)) came = !!prev; else if (!/\/3d/.test(h)) came = false; } prev = location.hash || '#/';
@@ -142,6 +142,7 @@ function route(e) {
   if (M[a]) return b === '3d' ? machine(a, 'u', c, d, 1) : machine(a, PN[b || ''] ? b || '' : '', c, d); if (a === 'o') return weapon(b, c === '3d');
   if (a === 'karty') return b === 'aral' ? sub('aral', 'Аральское море', './map.js', 'aral', c) : maps();
   if (a === 'poligon') return b === 'stvol' ? sub('stvol', EX.stvol.n, './range.js', 'stvol', c) : b === 'laser' ? sub('laser', EX.laser.n, './range.js', 'laser', c) : range();
+  if (a === 'klavishi') return sub('klavishi', 'Клавиши', './klav.js', 'klav');
   if (a === 'boi') return battles(b); list();
 }
 addEventListener('hashchange', route);
@@ -165,6 +166,7 @@ const nrm = s => String(s).toLowerCase().replace(/[‑\s.\-«»"]/g, '').replace
 let IX = null; const index = () => IX || (IX = [
   ...Object.keys(M).map(k => ({ h: '#/' + k, n: M[k].n, s: M[k].cls + ', ' + M[k].c, q: nrm(M[k].n + M[k].nick) + ' ' + (WORDS[k] || '') })),
   ...Object.keys(ARMS).map(k => ({ h: '#/o/' + k, n: ARMS[k].n, s: ARMS[k].t, q: nrm(ARMS[k].n + (ARMS[k].nick || '') + ARMS[k].t) + ' ' + (WORDS[k] || '') })),
+  { h: '#/klavishi', n: 'Клавиши', s: 'Раскладка управления', q: nrm('Клавиши кнопки управление раскладка настройка клавиатура мышь') + ' blk hotkey' },
   { h: '#/karty/aral', n: 'Аральское море', s: 'Карта', q: nrm('Аральское море') + ' ' + WORDS.aral }, ...Object.keys(EX).map(k => ({ h: '#/poligon/' + k, n: EX[k].n, s: 'Упражнение', q: nrm(EX[k].n) + ' ' + WORDS[k] })),
   ...Object.keys(M).flatMap(k => M[k].parts.map(p => ({ h: `#/${k}/u/${p.id}`, n: p.n, s: M[k].n, q: nrm(p.n + M[k].n), w: 1 })))]);
 let sel = 0;
