@@ -64,12 +64,12 @@ X.route('p', function (a, m) {
     b.setAttribute('data-t', ''); b.innerHTML = k === 'info' ? sumH(p) : k === 'eye' ? radH(p) : k === 'hist' ? histH(p) : gunsH(p); X.terms(P); if (k === 'eye' && X.scopes) sc = X.scopes(b, p);
   }
   function go(k, quiet) {
-    var q = st.api(); if (q && q.sel) { q.focus(null); } if (!C.hidden) { var cx = $('.prt .x', C); if (cx) cx.click(); }
+    var q = st.api(); if (q && q.sel) { q.focus(null); } var cx = $('.prt .x', R); if (cx) cx.click();
     if (k === tab && !quiet) { top(); return; } tab = k; R.dataset.tab = k; $$('button', tabs).forEach(function (b) { b.setAttribute('aria-selected', b.dataset.k === k); b.tabIndex = b.dataset.k === k ? 0 : -1; }); $$('.vxp>div', R).forEach(function (d) { d.hidden = d.className !== 'vp-' + k; }); fill(k); if (!quiet) { X.set('p/' + id + (k === 'info' ? '' : '/' + k)); top(); }
   }
   tabs.onclick = function (e) { var b = e.target.closest('button'); if (b) go(b.dataset.k); };
   tabs.onkeydown = function (e) { var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); var i = T.findIndex(function (q) { return q[0] === tab; }); go(T[(i + d + T.length) % T.length][0]); $('[aria-selected=true]', tabs).focus(); };
-  P.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+  R.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
   go(tab, 1);
   return { t: p.n, off: function () { st.off(); if (bay) bay.off(); if (sc) sc(); } };
 });
