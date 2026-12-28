@@ -997,3 +997,8 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 @media(min-width:1000px) and (max-width:1239px){.vxt{gap:0}.vxt button{padding-inline:12px;font-size:15.5px}.vxt button:first-child{margin-left:-12px}.vxv{left:0;right:0;top:auto;bottom:88px;transform:none;flex-direction:row;justify-content:center}.vxv button{padding:8px 9px;font-size:14.5px}.vxv button::before{display:none}.vxv button[aria-pressed=true]{color:var(--ac)}.vxq{bottom:146px}}
 .vxc .more{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:719px){.hmq a:nth-of-type(5){display:none}}
+/* плашка о замене: что снято и как вернуть */
+.bts{position:fixed;z-index:60;left:50%;bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:6px 18px;width:max-content;max-width:min(620px,calc(100vw - 24px));padding:12px 14px 12px 20px;border-radius:18px;background:#eef2f5;color:#12181e;font-size:16px;line-height:1.35;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:translate(-50%,24px);opacity:0;visibility:hidden;transition:transform .35s var(--ez),opacity .25s,visibility 0s .35s}
+.bts.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s var(--ez),opacity .25s}
+.bts button{flex:none;min-height:44px;padding:8px 16px;border-radius:12px;background:#dd4a20;color:#fff;font-weight:500}.bts button:hover{background:#c23a15}
+@media(max-width:719px){.bts{width:calc(100vw - 24px);justify-content:space-between;font-size:15px}}
