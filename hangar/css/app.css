@@ -1002,3 +1002,5 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 .bts.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .35s var(--ez),opacity .25s}
 .bts button{flex:none;min-height:44px;padding:8px 16px;border-radius:12px;background:#dd4a20;color:#fff;font-weight:500}.bts button:hover{background:#c23a15}
 @media(max-width:719px){.bts{width:calc(100vw - 24px);justify-content:space-between;font-size:15px}}
+/* на весь экран: поверх шапки и правой колонки, название маленькое */
+.vxl:has(.st1.full){z-index:70}.st1.sthero.full .ttl h1{font-size:44px!important;letter-spacing:-.02em}
