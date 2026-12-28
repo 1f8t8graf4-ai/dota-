@@ -97,7 +97,7 @@ const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(
 const AR = {
   '': (a, id) => `<p class="lead">${a.lead}</p><dl class="onu">${nums4(a).map(n => `<div><dt>${n[1]}</dt><dd>${n[0]}</dd></div>`).join('')}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">${id === '355' ? 'Попробовать на полигоне' : 'Упражнение с Х‑25МЛ'}</a></div>` : ''}`,
   p: a => `${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p>`,
-  c: a => `<dl>${facts(a)}</dl><p class="ver">Данные игры, версия ${VER}</p>`,
+  c: a => `<dl>${facts(a)}</dl><p class="ver">Данные игры, версия ${VER}. Крупное имя на корпусе написали мы, чтобы ракету было легко узнать.</p>`,
   n: (a, id) => { if (CARRY) return carry4(id); import('./list.js').then(q => { CARRY = q.CARRY; if (cur.sc && cur.tab === 'n') fill(); }); return ''; }
 };
 const carry4 = id => CARRY[id].map(c => c[2] === 'su_25' ? `<a class="row" href="#/su25/w"><b>${c[0]}</b><i>${c[1]}</i></a>` : `<div class="row off">${c[0]}<i>${c[1]}</i></div>`).join('') + `<p class="ver">БР в танковых РБ, версия ${VER}</p>`;
@@ -262,7 +262,7 @@ function route(e) {
   if (history.state && history.state.i !== undefined) hi = history.state.i; else { hi = e ? hi + 1 : 0; history.replaceState({ i: hi }, ''); }
   if (e && e.type === 'hashchange') { const h = location.hash; if (/\/3d$/.test(h) && !/\/3d/.test(prev)) came = !!prev; else if (!/\/3d/.test(h)) came = false; } prev = location.hash || '#/';
   const [a, b, c, d] = location.hash.replace(/^#\/?/, '').split('/'), s = SEC[a] || 't'; $$('[data-s]').forEach(x => x.dataset.s === s ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); if ($('#dlg').open) $('#dlg').close();
-  if (FRESH[a]) return b === '3d' ? fresh(a, c && !c.startsWith('act-') ? 'u' : '', c, d, !c) : fresh(a, SU[b || ''] || b === 'u' || b === 'd' ? b || '' : '', c, d);
+  if (FRESH[a] && M[a]) return b === '3d' ? fresh(a, c && !c.startsWith('act-') ? 'u' : '', c, d, !c) : fresh(a, SU[b || ''] || b === 'u' || b === 'd' ? b || '' : '', c, d);
   if (M[a]) return b === '3d' ? machine(a, 'u', c, d, 1) : machine(a, PN[b || ''] ? b || '' : '', c, d);
   if (a === 'o' && FRESH[b]) return c === '3d' ? freshArm(b, !d, d && !d.startsWith('act-') ? 'u' : '', d) : freshArm(b, 0, AR[c || ''] || c === 'u' || c === 'd' ? c || '' : '', d);
   if (a === 'o') return weapon(b, c === '3d', d);
