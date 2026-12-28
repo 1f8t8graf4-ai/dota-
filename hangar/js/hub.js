@@ -14,14 +14,14 @@ var IC = {
   rot: '<path d="M12 20v-9M9 20h6M12 11a1.800 1.800 0 100-3.600 1.800 1.800 0 000 3.600zM10.300 9H2.500M13.700 9h7.800M8 14.500h8"/>'
 };
 X.hub = function (k) {
-  var nh = K.P.filter(K.heli).length, L = [['air', '#planes', 'Самолёты', K.P.length - nh], ['heli', '#planes/heli', 'Вертолёты', nh], ['tank', '#tanks', 'Танки и зенитки', 5], ['eng', '#engines', 'Моторы', (window.EN || []).length], ['rot', '#vint/mi', 'Винт', 'в разрезе']];
+  var nh = K.P.filter(K.heli).length, L = [['air', '#planes', 'Самолёты', K.P.length - nh], ['heli', '#planes/heli', 'Вертолёты', nh], ['tank', '#tanks', 'Танки и зенитки', X.GVS.length], ['eng', '#engines', 'Моторы', (window.EN || []).length], ['rot', '#vint/mi', 'Винт', 'в разрезе']];
   return '<nav class="hub" aria-label="Что разбираем">' + L.map(function (q) { return '<a href="' + q[1] + '"' + (q[0] === k ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[q[0]] + '</svg><b>' + q[2] + '</b>' + (q[3] ? '<span>' + q[3] + '</span>' : '') + '</a>'; }).join('') + '</nav>';
 };
 
 /* ---------- танки ---------- */
 X.route('tanks', function (a, m) {
-  var T = [['t72', 'Т‑72Б', 'СССР, 1985', 'Снаряды стоят кругом под экипажем.'], ['leo', 'Леопард 2A5', 'Германия, 1995', 'Лоб не пробить, зато крыша тонкая.'], ['abrams', 'Абрамс M1A2', 'США, 1992', 'Снаряды за стальной дверью, бей в людей и мотор.'], ['pantsir', 'Панцирь‑С1', 'Россия, 2008', 'Достаёт на 20 километров. Снимай первым.'], ['tung', 'Тунгуска', 'СССР, 1986', 'Дальше восьми километров бессильна.']];
-  m.innerHTML = '<div class="wrap sec hubp">' + X.hub('tank') + '<h1>Танки и зенитки</h1><p class="lead" style="margin-top:20px">Твои цели. Разрежь и посмотри, где у них снаряды и люди.</p><div class="tkg">' + T.map(function (t) { return '<a class="tkc" href="#v/' + t[0] + '"><span><img src="img/v/' + t[0] + '.webp" alt="" loading="lazy"></span><strong>' + t[1] + '</strong><small>' + t[2] + '</small><p>' + t[3] + '</p></a>'; }).join('') + '<a class="tkc gm3" href="#games/tank"><strong>Куда бить?</strong><p>Игра на минуту: жми туда, где танк взорвётся.</p></a></div></div>';
+  function card(k, big) { var g = X.GV[k]; return '<a class="tkc' + (big ? ' big' : '') + '" href="#v/' + k + '"><span><img src="img/v/' + k + '.webp" alt="" loading="lazy"></span><strong>' + g.n + '</strong><small>' + g.y + '</small><p>' + g.s + '</p></a>'; }
+  m.innerHTML = '<div class="wrap sec hubp">' + X.hub('tank') + '<h1>Танки и зенитки</h1><p class="lead" style="margin-top:20px">На одних играешь сам, в другие стреляешь. Разрежь и посмотри, где снаряды и люди.</p><h2 class="tkh">Играешь сам</h2><div class="tkg">' + X.GVS.filter(function (k) { return X.GV[k].me; }).map(function (k) { return card(k, 1); }).join('') + '</div><h2 class="tkh">Твои цели</h2><div class="tkg">' + X.GVS.filter(function (k) { return !X.GV[k].me; }).map(function (k) { return card(k); }).join('') + '<a class="tkc gm3" href="#games/tank"><strong>Куда бить?</strong><p>Игра на минуту: жми туда, где танк взорвётся.</p></a></div></div>';
   return { t: 'Танки и зенитки' };
 });
 

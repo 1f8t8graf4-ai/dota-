@@ -11,7 +11,7 @@ X.seen = function (id) { var L = X.mem('seen') || []; if (id) { L = [id].concat(
 X.route('home', function (a, m) {
   var p = today(), nk = K.nick(p), x = K.tx(p), sale = K.P.filter(K.sale).sort(function (a, b) { return (b.g || b.h) - (a.g || a.h); }), nh = K.P.filter(K.heli).length, np = K.P.length - nh, seen = X.seen().map(function (i) { return K.by[i]; }).filter(Boolean), ne = (window.EN || []).length;
   var fast = (seen.length > 2 ? seen : ['su_25', 'mi_28nm', 'a_10a_early', 'mig_29_9_12_sniper', 'su_33'].map(function (i) { return K.by[i]; }).filter(Boolean)).slice(0, 5);
-  var DO = [['#planes', 'Самолёты', np], ['#planes/heli', 'Вертолёты', nh], ['#tanks', 'Танки и зенитки', 5], ['#engines', 'Моторы', ne]];
+  var DO = [['#planes', 'Самолёты', np], ['#planes/heli', 'Вертолёты', nh], ['#tanks', 'Танки и зенитки', X.GVS.length], ['#engines', 'Моторы', ne]];
   var Q = [
     ['find', 'Купил машину. Что на неё вешать?', 'У каждой готовые наборы: на танки, на зенитку, на самолёты.', X.wimg(253)],
     ['#l/spo', 'Пищит в кабине. Это по мне?', 'Кто на тебя смотрит, с какой стороны и пора ли уходить.', '<canvas class="sc" data-s="spo" width="420" height="420"></canvas>'],

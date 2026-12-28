@@ -14,15 +14,23 @@ function bars(p) {
   var R = [['spd', 0, 'Скорость', nf(Math.round((p.spd || 0) / 10) * 10, 0) + ' км/ч', ['быстрее почти всех', 'быстрее многих', 'как у всех', 'медленнее многих', 'догонит почти любой']],
     ['turn', 1, 'Вираж', p.turn ? nf(p.turn, 0) + ' с на круг' : '', ['перекрутит почти любого', 'крутится лучше многих', 'как у всех', 'в карусель не лезь', 'разворачивается как автобус']],
     ['climb', 0, 'Набор высоты', p.climb ? nf(p.climb, p.climb < 10 ? 1 : 0) + ' м/с' : '', ['вверх уходит от всех', 'лезет бодро', 'как у всех', 'лезет неохотно', 'вверх почти не едет']]]
-    .map(function (q) { var v = place(p, q[0], q[1]); return v == null ? '' : '<div class="vb" style="--v:' + Math.max(.03, Math.min(1, v)).toFixed(3) + '"><span>' + q[2] + '</span><b>' + q[3] + '</b><i></i><small>' + word(v, q[4]) + '</small></div>'; }).join('');
+    .filter(function (q) { return !(K.heli(p) && q[0] === 'turn'); }).map(function (q) { var v = place(p, q[0], q[1]); return v == null ? '' : '<div class="vb" style="--v:' + Math.max(.03, Math.min(1, v)).toFixed(3) + '"><span>' + q[2] + '</span><b>' + q[3] + '</b><i></i><small>' + word(v, q[4]) + '</small></div>'; }).join('');
   return R ? '<div class="vbs">' + R + '</div><p class="cap">Полоска показывает место среди похожих по рейтингу машин с этого сайта.</p>' : '';
 }
 /* короткая игровая сводка: что это, чего ждать, как играть */
+/* чем машина интересна: первое оружие из первого набора, на нём и урок */
+function lead(p) {
+  var D = window.START && START[p.id], w = D && D.t[0] && D.t[0].s[0] && D.t[0].s[0].w[0], S = K.sets(p), q; if (w) q = [w[1], D.t[0].s[0].w.reduce(function (s, z) { return s + (z[1] === w[1] ? z[2] : 0); }, 0)]; else if (S.length) { var z = K.sum(S[0])[0]; if (z) q = [z.i, z.q]; }
+  if (!q || !K.A[q[0]]) return null; var a = K.A[q[0]], L = X.lesson(a, q[0], p, q[1]); return { h: L.h, t: L.on ? 'Урок: ' + (L.n || 'как бить') : 'Попробовать ' + K.nb(a.n), on: L.on };
+}
+function col(c, n, L) { return L.length ? '<div><h3 class="' + c + '">' + n + '</h3><ul>' + L.map(li).join('') + '</ul></div>' : ''; }
 function sumH(p) {
-  var x = K.tx(p), T = K.traits(p), W = p.w.length, s = K.sale(p), pr = K.price(p);
+  var x = K.tx(p), T = K.traits(p), W = p.w.length, s = K.sale(p), pr = K.price(p), E = (window.EXP || {})[p.id], Y = (window.BOY || {})[p.id], l = W ? lead(p) : null;
   return '<p class="vmo">' + x[1].replace(/ — /g, '\u00a0— ') + '</p>' + (x[2] ? '<p class="vbg">' + x[2] + '</p>' : '') +
-    '<div class="vgb"><div><h3 class="ok">Порадует</h3><ul>' + T.good.map(li).join('') + '</ul></div><div><h3 class="no">Взбесит</h3><ul>' + T.bad.map(li).join('') + '</ul></div></div>' +
-    (x[3] ? '<div class="vho"><h3>Как играть</h3><p>' + X.k(x[3]) + '</p></div>' : '') + '<p class="cta">' + (W ? '<button type="button" class="btn a" data-go="set">Что повесить</button>' : '') + '<a class="btn o" href="#l/fly/' + p.id + '">Полетать</a></p>' +
+    (E ? '<div class="vex"><h3>Чего ждать <i title="Моё мнение, не цифры игры">имхо</i></h3><p><b>Бери, если</b> ' + E[0] + '.</p><p><b>Пропусти, если</b> ' + E[1] + '.</p></div>' : '') +
+    '<div class="vgb">' + col('ok', 'Порадует', T.good) + col('no', 'Взбесит', T.bad) + '</div>' +
+    (Y ? '<div class="vst"><h3>Как пройдёт бой</h3><ol>' + Y.map(function (q) { return '<li><b>' + q[0] + '</b><p>' + X.k(q[1]) + '</p>' + (q[2] ? '<a class="lnk" href="' + q[2] + '">' + q[3] + '</a>' : '') + '</li>'; }).join('') + '</ol></div>' : x[3] ? '<div class="vho"><h3>Как играть</h3><p>' + X.k(x[3]) + '</p></div>' : '') +
+    '<p class="cta">' + (W ? '<button type="button" class="btn a" data-go="set">Что повесить</button>' : '') + (l && !l.on ? '<a class="btn o" href="' + l.h + '">' + esc(l.t) + '</a>' : '<a class="btn o" href="' + (K.heli(p) ? '#l/heli' : '#l/fly/' + p.id) + '">Полетать</a>') + '</p>' +
     bars(p) + '<p class="vpr">' + (s ? '<b class="vsl">Скидка</b> ' : '') + pr[0] + (pr[1] ? ', ' + pr[1] : '') + '</p>';
 }
 /* то, что нужно только любопытным */
