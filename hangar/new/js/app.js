@@ -1,5 +1,8 @@
 // Выкатка: разделы, страницы машин и оружия, поиск. Адрес страницы хранит всё, что выбрано.
-import { M, ARMS, EX, MODES, WORDS, VER, MORE, su25At } from './data.js';
+import { M, ARMS, EX, MODES, WORDS, VER, MORE } from './data.js';
+import { CARD, partCard } from './osm-card.js';
+import { OSM } from './osm-data.js';
+import { ACT } from './osm-act.js';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], app = $('#app'), big = matchMedia('(min-width:900px)');
 const st = (() => { try { return JSON.parse(localStorage.getItem('vk2')) || {}; } catch (e) { return {}; } })(); st.mode = st.mode || 0; st.set = st.set || 0; st.mod = st.mod || 0;
 const save = () => { try { localStorage.setItem('vk2', JSON.stringify(st)); } catch (e) { /* без памяти тоже работает */ } };
@@ -22,6 +25,17 @@ class Stage {
   stop() { this.dead = true; if (this.v) this.v.destroy(); }
 }
 
+// новый обзорщик внутри страницы: та же модель раскрывается на весь экран без перезагрузки
+class Look {
+  constructor(el, id, api) {
+    this.look = 1; this.q = [];
+    import('./osm.js').then(m => { if (this.dead) return; this.v = m.osm(el, id, api.part, api); this.q.forEach(f => f(this.v)); this.q = []; }).catch(e => { console.error(e); if (!this.dead) el.insertAdjacentHTML('beforeend', '<p class="er">3D здесь не запустилось. Всё остальное на странице работает.</p>'); });
+  }
+  do(f) { if (this.v) f(this.v); else this.q.push(f); }
+  stop() { this.dead = true; if (this.v) this.v.stop(); }
+}
+const FRESH = { su25: 1, 355: 1, 356: 1, 439: 1, 363: 1, 366: 1, 186: 1, 348: 1 }, close3 = () => hi > 0 ? history.back() : go(cur.id ? '#/' + cur.id : '#/o/' + cur.arm);
+
 // ---------- страница машины
 const TABS = [['', 'Обзор'], ['w', 'Вооружение'], ['b', 'В бою'], ['u', 'Устройство'], ['h', 'История']];
 const VIEWS = [['paint', 'Снаружи'], ['cut', 'Разрез'], ['xray', 'Рентген']];
@@ -36,32 +50,61 @@ const PN = {
   '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}<h2>Характеристики</h2>${spec(m)}<p class="ver">Данные игры, версия ${VER}</p>`,
   w: (m, id) => id === 'su25' ? suArms(m) : bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
-  u: (m, id, a) => m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd">${about(p)}</div>` : ''}`; }).join(''),
+  u: (m, id, a) => FRESH[id] ? newParts(id, a) : m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd">${about(p)}</div>` : ''}`; }).join(''),
   h: m => m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')
 };
+// детали новой модели: по группам, выбранная раскрыта сверху
+const partName = (id, a) => OSM[id].parts.find(p => p[0] === a);
+function newParts(id, a) {
+  const D = OSM[id], p = a && partName(id, a), used = new Set(), G = (D.list || []).map(g => [g[0], g[1].filter(x => partName(id, x) && !used.has(x) && used.add(x))]), rest = D.parts.map(x => x[0]).filter(x => !used.has(x)), act = p && Object.keys(ACT[id] || {}).find(k => ACT[id][k].card === a);
+  const card = p ? `<div class="npc"><div class="ohd"><h2>${p[2]}</h2><button type="button" class="oxx" data-npx aria-label="Закрыть описание">×</button></div>${partCard((CARD[id] || {})[a] || { t: '' }, { act, href: act && `#/${id === '355' ? 'o/' : ''}${id}/3d/act-${act}` })}</div>` : '';
+  return card + [...G, ...rest.length ? [[G.length ? 'Остальное' : '', rest]] : []].map(g => `${g[0] ? `<h3 class="ngh">${g[0]}</h3>` : ''}<div class="ngl">${g[1].map(x => `<button type="button" data-np="${x}" ${pr(x === a)}>${partName(id, x)[2]}</button>`).join('')}</div>`).join('');
+}
+const kinds = s => { const K = new Map(); for (const k of Object.keys(s.p)) K.set(s.p[k], [...K.get(s.p[k]) || [], +k]); return [...K].sort((a, b) => (a[0] === 348) - (b[0] === 348)); }, nodesOf = (s, id) => { const L = kinds(s).find(q => q[0] === id)[1]; return (L.length > 1 ? 'узлы ' : 'узел ') + L.join(', '); };
 function suArms(m) {
   const s = m.sets[st.set], n = cur.a && s.p[cur.b] ? +cur.b : +Object.keys(s.p).find(k => s.p[k] !== 348), id = s.p[n], a = ARMS[id]; cur.node = n;
   return `${m.sets.map((q, i) => `<button class="set" data-set="${i}" ${pr(i === st.set)}><b>${q.n}</b><i>${kgOf(q)}</i><span>${q.s}</span>${i === st.set ? `<p>${q.y}</p>` : ''}</button>`).join('')}
-<div class="nd" role="group" aria-label="Узлы подвески, слева направо">${Array.from({ length: 11 }, (_, i) => i + 1).map(k => s.p[k] ? `<button data-node="${k}" ${pr(k === n)} aria-label="Узел ${k}: ${ARMS[s.p[k]].n}">${k}</button>` : `<span aria-hidden="true">${k}</span>`).join('')}</div>
-<div class="arm"><img src="img/o${id}.webp" alt="" loading="lazy"><h3>${a.n}<small>узел ${n}</small></h3><p class="sub">${a.t}</p><dl>${facts(a)}</dl><div class="btns"><a class="btn" href="#/o/${id}">Открыть ${a.n}</a>${a.ex ? `<a class="btn o" href="#/poligon/${a.ex}">${id === 355 ? 'На полигон' : 'Пуск на примере Х‑25МЛ'}</a>` : ''}</div></div>${gun(m.gun)}`;
+<div class="nd2" role="group" aria-label="Что висит">${kinds(s).map(q => `<button data-node="${q[1][0]}" ${pr(q[0] === id)}><b>${ARMS[q[0]].n}</b><span>${q[1].length} ${ARMS[q[0]].pod ? 'блока' : 'штуки'}</span></button>`).join('')}</div>
+<div class="arm"><img src="img/o${id}.webp" alt="" loading="lazy"><h3>${a.n}<small>${nodesOf(s, id)}</small></h3><p class="sub">${a.t}</p><dl>${facts(a)}</dl><div class="btns"><a class="btn" href="#/o/${id}">Открыть ${a.n}</a>${a.ex ? `<a class="btn o" href="#/poligon/${a.ex}">${id === 355 ? 'На полигон' : 'Пуск на примере Х‑25МЛ'}</a>` : ''}</div></div>${gun(m.gun)}`;
 }
 function bmpArms(m) {
   const d = m.mod, on = st.mod;
   return `<h2>Что меняет модуль «${d.n}»</h2><div class="md2">${d.q.map(r => `<span>${r[0]}</span><span class="${on ? '' : 'cur'}">${r[1]}</span><span class="${on ? 'cur' : ''}">${r[2]}</span>`).join('')}</div><p class="nt" style="margin-top:14px">${d.say[on]}</p>
 <h2>Чем стрелять</h2><div class="wl">${m.ammo.filter(k => k !== (on ? 'm14' : 'm113')).map(wrow).join('')}</div><div class="btns"><a class="btn" href="#/poligon/stvol">Проверить, достаёт ли пушка</a></div>${gun(m.gun)}`;
 }
-const wrow = k => { const a = ARMS[k]; return `<a href="#/o/${k}"><img src="img/o${k}.webp" alt="" loading="lazy"><div><b>${a.n}</b><span>${a.t}</span></div><i>${a.pen ? a.pen + ' мм' : num(a.e) + ' кг'}</i></a>`; };
+const wrow = k => { const a = ARMS[k]; return `<a href="#/o/${k}"><img src="img/o${k}.webp" alt="" loading="lazy"><div><b>${a.n}</b><span>${a.t}</span></div><i>${a.pen ? a.pen + ' мм' : num(a.e) + ' кг'}<small>${a.pen ? 'пробитие' : 'взрывчатка'}</small></i></a>`; };
 const modeBox = m => `<div class="mode"><div class="seg" role="group" aria-label="Режим боя">${m.br.map((b, i) => b ? `<button data-mode="${i}" ${pr(i === st.mode)}><b>${b}</b>${MODES[i]}</button>` : '').join('')}</div><p aria-live="polite">${m.say[st.mode] || m.say[0]}</p>${m.mod ? `<div class="seg one mod" role="group" aria-label="Модуль ${m.mod.n}"><button data-mod="0" ${pr(!st.mod)}>${m.mod.off}</button><button data-mod="1" ${pr(st.mod)}>${m.mod.on}</button></div>` : ''}</div>`;
-function hangSu(v) { const s = M.su25.sets[st.set]; return v.hang(Object.keys(s.p).map(n => ({ key: +n, id: s.p[n], at: su25At(+n, ARMS[s.p[n]]) }))); }
+const suLoad = () => { const s = M.su25.sets[st.set]; return Object.keys(s.p).map(n => ({ n: +n, w: s.p[n], at: OSM.su25.hang(+n, s.p[n]) })); };
 const hangBmp = v => v.hang(st.mod ? [{ key: 'm', id: '9m113', at: [3.02, 2.11, -.10] }] : [{ key: 'm', id: '9m14', at: [2.16, 1.925, 0] }]);
 
+// машина с новой моделью: слева обзорщик, справа вкладки
+function fresh(id, tab, a, b, full) {
+  const m = M[id], same = page === 'm:' + id, was = cur.full, wt = cur.tab; cur = { id, tab, a, b, full, node: cur.node };
+  if (!same) {
+    open('m:' + id, m.n);
+    app.innerHTML = `<div class="mc fr"><div class="lf"><header class="hd"><a class="crumb" href="#/">${back}Техника</a><h1>${m.n}<span>${m.nick}</span></h1><p>${m.who}</p></header><div class="sw"><div class="st"></div>${eye(id)}</div></div><div class="rt"><div id="mode"></div><nav class="tabs" aria-label="Страница машины"></nav><div class="pn" id="pn"></div></div></div>`;
+    if (tab === 'w' && m.sets[a]) st.set = +a;
+    stage = new Look($('.st'), id, { inn: !full, part: tab === 'u' ? a : null, arms: suLoad(), close: close3, arm: n => go(`#/su25/w/${st.set}/${n}`), url: q => {
+      if (cur.id !== id) return; const put = h => { history.replaceState(history.state, '', h); prev = location.hash; };
+      if (cur.full) { put(`#/${id}/3d${q ? '/' + q : ''}`); cur.a = q; } else if (q || cur.tab === 'u' && cur.a) { put(`#/${id}/u${q ? '/' + q : ''}`); cur.tab = 'u'; cur.a = q; side(m, id, 'u', q); }
+    } });
+  }
+  $('.rt').inert = !!full; if (!full || !same) side(m, id, full ? '' : tab, a);
+  if (!same) return stage.do(v => { if (tab === 'w' && !full) v.arms(cur.node); });
+  stage.do(v => { v.full(!!full, a); if (full) { if (was) v.sel(a); return; } if (tab === 'w') { v.sel(null); v.hang(suLoad()); v.arms(cur.node); } else { if (wt === 'w' && !was) v.arms(null); v.sel(tab === 'u' ? a : null); } });
+}
+function side(m, id, tab, a) {
+  $('#mode').innerHTML = modeBox(m); $('.tabs').innerHTML = TABS.map(t => `<a href="#/${id}${t[0] ? '/' + t[0] : ''}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join(''); $('.tabs [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  if (tab === 'w' && id === 'su25' && a !== undefined && m.sets[a]) { st.set = +a; save(); }
+  $('#pn').innerHTML = PN[tab](m, id, a); const l = $('.osm'); if (l) l.href = `#/${id}/3d${tab === 'u' && a ? '/' + a : ''}`; if (tab === 'w' || tab === 'u') { st.last = location.hash; save(); }
+}
 function machine(id, tab, a, b, full) {
-  const m = M[id]; if (!m) return list(); if (!m.br[st.mode]) { st.mode = 0; save(); }
+  const m = M[id]; if (!m) return list(); if (!m.br[st.mode]) { st.mode = 0; save(); } if (FRESH[id]) return fresh(id, tab, a, b, full);
   const same = page === 'm:' + id; cur = { id, tab, a, b, full, vm: same ? cur.vm : 'paint' };
   if (!same) {
     open('m:' + id, m.n);
     app.innerHTML = `<div class="mc"><div class="lf"><header class="hd"><a class="crumb" href="#/">${back}Техника</a><h1>${m.n}<span>${m.nick}</span></h1><p>${m.who}</p></header><div class="st"><img class="po" src="img/${id}.webp" alt="${m.n}">${eye(id)}</div><div class="vb chips" role="group" aria-label="Вид">${VIEWS.map(v => `<button data-vm="${v[0]}" ${pr(v[0] === 'paint')}>${v[1]}</button>`).join('')}</div>${over()}</div><div class="rt"><div id="mode"></div><nav class="tabs" aria-label="Страница машины"></nav><div class="pn" id="pn"></div></div></div>`;
-    stage = new Stage($('.st'), pick); stage.start(async v => { await v.load(id, m.v3); await (id === 'su25' ? hangSu(v) : hangBmp(v)); });
+    stage = new Stage($('.st'), pick); stage.start(async v => { await v.load(id, m.v3); await hangBmp(v); });
   }
   $('#mode').innerHTML = modeBox(m); $('.tabs').innerHTML = TABS.map(t => `<a href="#/${id}${t[0] ? '/' + t[0] : ''}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join(''); $('.tabs [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
   if (tab === 'w' && id === 'su25' && a !== undefined && m.sets[a]) { st.set = +a; save(); }
@@ -74,13 +117,13 @@ function look(m, same) {
   const mode = p ? p.m || cur.vm : same && tab === 'u' ? cur.vm : 'paint'; vm(mode);
   stage.names(tab === 'u' ? p && !m.parts.includes(p) ? [...m.parts, p] : m.parts : [], a);
   stage.do(v => {
-    if (id === 'su25') hangSu(v).then(() => { if (cur.id === id) v.markW(cur.tab === 'w' ? cur.node : null); }); else hangBmp(v).then(() => v.markW(p && p.id === 'raketa' && st.mod ? 'm' : null));
-    if (p) { v.focus(p.p, p.v); if (p.id === 'raketa' && st.mod) v.markW('m'); } else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? id === 'su25' ? [.56, -.16, big.matches ? .86 : 1.02] : [.74, .3, big.matches ? .8 : 1] : m.v3.view); }
+    hangBmp(v).then(() => v.markW(p && p.id === 'raketa' && st.mod ? 'm' : null));
+    if (p) { v.focus(p.p, p.v); if (p.id === 'raketa' && st.mod) v.markW('m'); } else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? [.74, .3, big.matches ? .8 : 1] : m.v3.view); }
   });
 }
 function vm(k) { cur.vm = k; $$('[data-vm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vm === k)); stage.do(v => { if (v.mode !== k) v.set(k); }); }
 function pick(k, x) {
-  if (k === 'node' && cur.full) return go(`#/o/${cur.id === 'su25' ? M.su25.sets[st.set].p[x] : st.mod ? 'm113' : 'm14'}/3d`); if (k === 'node' && cur.id === 'su25') return go(`#/su25/w/${st.set}/${x}`); if (k === 'node') return go(`#/o/${st.mod ? 'm113' : 'm14'}`);
+  if (k === 'node' && cur.full) return go(`#/o/${st.mod ? 'm113' : 'm14'}/3d`); if (k === 'node') return go(`#/o/${st.mod ? 'm113' : 'm14'}`);
   if (k === 'start') return seen();
   if (k === 'pick' && cur.full && !x) return cur.id ? cur.a && swap(`#/${cur.id}/3d`) : cur.sec >= 0 && sect(cur.sec);
   if (k === 'pick' && cur.id && x) { const p = [...M[cur.id].parts, ...cur.full ? MORE[cur.id] : []].find(q => q.p.includes(x)); if (p) cur.full ? swap(`#/${cur.id}/3d/${p.id}`) : go(`#/${cur.id}/u/${p.id}`); }
@@ -106,8 +149,21 @@ addEventListener('resize', room);
 
 // ---------- страница оружия
 let CARRY = null;
-function weapon(id, full) {
-  const a = ARMS[id]; if (!a) return list(); if (page === 'o:' + id && stage) { cur.full = full; insp(full, full && cur.sec >= 0 && wpart()); return; } open('o:' + id, a.n); cur = { arm: id, vm: 'paint', full, sec: -1 }; const bmp = isNaN(id), L = a.len, home = bmp ? '#/bmp1/w' : '#/su25/w', from = st.last && st.last.startsWith(bmp ? '#/bmp1' : '#/su25') ? st.last : home, node = from.match(/w\/\d\/(\d+)/);
+// оружие с новой моделью
+function freshArm(id, full, part) {
+  const a = ARMS[id], same = page === 'o:' + id, was = cur.full, from = st.last && st.last.startsWith('#/su25') ? st.last : '#/su25/w', node = from.match(/w\/\d\/(\d+)/); cur = { arm: id, full, sec: -1, fr: 1, a: part };
+  if (!same) {
+    open('o:' + id, a.n);
+    app.innerHTML = `<div class="mc fr"><div class="lf"><header class="hd"><a class="crumb" href="${from}">${back}Су‑25${node ? ', узел ' + node[1] : ''}</a><h1>${a.n}</h1><p>${a.t}</p></header><div class="sw"><div class="st"></div>${eye('o/' + id)}</div></div><div class="rt"><div class="pn"><p class="lead">${a.lead}</p><dl>${facts(a)}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">${id === '355' ? 'Попробовать на полигоне' : 'Упражнение на примере Х‑25МЛ'}</a></div>` : ''}<h2>Как применять</h2>${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p><h2 id="inh">Что внутри</h2><div id="ins"></div><div id="car"></div></div></div></div>`;
+    stage = new Look($('.st'), id, { inn: !full, part, close: close3, url: q => { if (cur.arm !== id) return; cur.a = q; if (cur.full) { history.replaceState(history.state, '', `#/o/${id}/3d${q ? '/' + q : ''}`); prev = location.hash; } else inside(id, q); } });
+    import('./list.js').then(q => { CARRY = q.CARRY; if (cur.arm === id) carry(id); });
+  }
+  $('.rt').inert = !!full; inside(id, full ? null : part); if (same) stage.do(v => { v.full(!!full, part); if (!full) v.sel(null); else if (was) v.sel(part); });
+}
+function inside(id, a) { $('#ins').innerHTML = newParts(id, a); const l = $('.osm'); if (l) l.href = `#/o/${id}/3d${a ? '/' + a : ''}`; }
+const carry = id => { $('#car').innerHTML = `<h2>Кто носит</h2>${CARRY[id].map(c => c[2] === 'su_25' ? `<a class="row" href="#/su25/w"><b>${c[0]}</b><i>${c[1]}</i></a>` : `<div class="row off">${c[0]}<i>${c[1]}</i></div>`).join('')}<p class="ver">БР в танковых РБ, версия ${VER}</p>`; };
+function weapon(id, full, part) {
+  const a = ARMS[id]; if (!a) return list(); if (FRESH[id]) return freshArm(id, full, part); if (page === 'o:' + id && stage) { cur.full = full; insp(full, full && cur.sec >= 0 && wpart()); return; } open('o:' + id, a.n); cur = { arm: id, vm: 'paint', full, sec: -1 }; const bmp = isNaN(id), L = a.len, home = bmp ? '#/bmp1/w' : '#/su25/w', from = st.last && st.last.startsWith(bmp ? '#/bmp1' : '#/su25') ? st.last : home, node = from.match(/w\/\d\/(\d+)/);
   app.innerHTML = `<div class="mc"><div class="lf"><header class="hd"><a class="crumb" href="${from}">${back}${bmp ? 'БМП‑1' : 'Су‑25'}${node ? ', узел ' + node[1] : ''}</a><h1>${a.n}${a.nick ? `<span>${a.nick}</span>` : ''}</h1><p>${a.t}</p></header><div class="st"><img class="po" src="img/o${id}b.webp" alt="${a.n}">${eye('o/' + id)}</div><div class="vb chips" role="group" aria-label="Вид">${VIEWS.slice(0, 2).map(v => `<button data-vm="${v[0]}" ${pr(v[0] === 'paint')}>${v[1]}</button>`).join('')}</div>${over()}</div><div class="rt"><div class="pn"><p class="lead">${a.lead}</p><dl>${facts(a)}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">${id === '355' ? 'Попробовать на полигоне' : 'Упражнение на примере Х‑25МЛ'}</a></div>` : id === 'pg9' ? '<div class="btns"><a class="btn" href="#/poligon/stvol">Проверить, достаёт ли пушка</a></div>' : ''}<h2>Как применять</h2>${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p><h2>Что внутри</h2><div id="ins"></div><div id="car"></div></div></div></div>`;
   ins(-1); stage = new Stage($('.st'), pick); stage.start(v => v.weapon(a.m || id, { len: L, w: L * .3, h: L * .3, mid: [L / 2, 0, 0], view: [.66, .2, 1] }).then(() => { if (cur.arm === id) v.view([.66, .2, 1], 1); })); insp(full);
   if (!bmp) import('./list.js').then(q => { CARRY = q.CARRY; if (cur.arm !== id) return; const C = CARRY[id]; $('#car').innerHTML = `<h2>Кто носит</h2>${C.map(c => c[2] === 'su_25' ? `<a class="row" href="#/su25/w"><b>${c[0]}</b><i>${c[1]}</i></a>` : `<div class="row off">${c[0]}<i>${c[1]}</i></div>`).join('')}<p class="ver">БР в танковых РБ, версия ${VER}</p>`; });
@@ -135,20 +191,12 @@ async function battles(id) { open('battles', 'Бои'); cur = {}; let q = null; 
 // ---------- переходы
 function open(key, title) { if (stage) { stage.stop(); stage = null; } if (document.body.classList.contains('insp')) insp(false); page = key; document.title = title + ' · Выкатка'; scrollTo(0, 0); }
 const SEC = { karty: 'k', poligon: 'p', klavishi: 'l', boi: 'b' };
-// ---------- новый осмотр: Су‑25 и Х‑25МЛ, модели с нуля
-const NEW = { su25: ['Су‑25, осмотр', '#/su25'], 355: ['Х‑25МЛ, осмотр', '#/o/355'] };
-async function osmotr(id, part) {
-  if (page === 'z:' + id) { if (stage && stage.osm) stage.sel(part); return; }
-  open('z:' + id, NEW[id][0]); cur = {}; const h = id === 'su25' ? '#/su25/3d' : '#/o/355/3d';
-  try { const q = await import('./osm.js'); if (page === 'z:' + id) stage = q.osm(app, id, part, { close: () => hi > 0 ? history.back() : go(NEW[id][1]), url: a => { if (page === 'z:' + id) { history.replaceState(history.state, '', h + (a ? '/' + a : '')); prev = location.hash; } } }); } catch (e) { if (page === 'z:' + id) app.innerHTML = '<div class="pg"><h1>Осмотр не открылся</h1><p>Проверь связь и обнови страницу.</p></div>'; throw e; }
-}
 let prev = '', hi = 0;
 function route(e) {
   if (history.state && history.state.i !== undefined) hi = history.state.i; else { hi = e ? hi + 1 : 0; history.replaceState({ i: hi }, ''); }
   if (e && e.type === 'hashchange') { const h = location.hash; if (/\/3d$/.test(h) && !/\/3d/.test(prev)) came = !!prev; else if (!/\/3d/.test(h)) came = false; } prev = location.hash || '#/';
   const [a, b, c, d] = location.hash.replace(/^#\/?/, '').split('/'), s = SEC[a] || 't'; $$('[data-s]').forEach(x => x.dataset.s === s ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); if ($('#dlg').open) $('#dlg').close();
-  if (b === '3d' && a === 'su25') return osmotr('su25', c); if (a === 'o' && b === '355' && c === '3d') return osmotr('355', d);
-  if (M[a]) return b === '3d' ? machine(a, 'u', c, d, 1) : machine(a, PN[b || ''] ? b || '' : '', c, d); if (a === 'o') return weapon(b, c === '3d');
+  if (M[a]) return b === '3d' ? machine(a, 'u', c, d, 1) : machine(a, PN[b || ''] ? b || '' : '', c, d); if (a === 'o') return weapon(b, c === '3d', d);
   if (a === 'karty') return b === 'aral' ? sub('aral', 'Аральское море', './map.js', 'aral', c) : maps();
   if (a === 'poligon') return b === 'stvol' ? sub('stvol', EX.stvol.n, './range.js', 'stvol', c) : b === 'laser' ? sub('laser', EX.laser.n, './range.js', 'laser', c) : range();
   if (a === 'klavishi') return sub('klavishi', 'Клавиши', './klav.js', 'klav');
@@ -160,6 +208,11 @@ document.addEventListener('click', e => {
   if (d.mode !== undefined || d.lm !== undefined) { st.mode = +(d.mode ?? d.lm); save(); if (d.lm !== undefined) { const y = scrollY; list().then(() => scrollTo(0, y)); } else { $('#mode').innerHTML = modeBox(M[cur.id]); $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); if (!cur.tab) $('#pn').innerHTML = PN[''](M[cur.id]); } }
   else if (d.nat) { nat = d.nat; list.draw(); }
   else if (d.vm) { vm(d.vm); if (cur.arm) { const a = ARMS[cur.arm]; cur.sec = -1; ins(-1); stage.names(d.vm === 'cut' ? a.q.map((q, k) => ({ id: String(k), n: q[1], p: [q[0]] })) : [], ''); stage.do(v => v.mark(null)); } }
+  else if (d.np && cur.fr) { const q = cur.a === d.np ? null : d.np; cur.a = q; inside(cur.arm, q); stage.do(v => v.sel(q)); if (q) $('#inh').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  else if (d.npx !== undefined && cur.fr) { cur.a = null; inside(cur.arm, null); stage.do(v => v.sel(null)); }
+  else if (d.np) { const on = cur.a === d.np; history.replaceState(history.state, '', `#/${cur.id}/u${on ? '' : '/' + d.np}`); route(); const n = $('.npc'); if (n) n.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  else if (d.npx !== undefined) { history.replaceState(history.state, '', `#/${cur.id}/u`); route(); }
+  else if (d.k !== undefined && t.closest('.npc')) { const on = t.getAttribute('aria-pressed') === 'true'; $$('.npc [data-k]').forEach(q => q.setAttribute('aria-pressed', 'false')); t.setAttribute('aria-pressed', !on); stage.do(v => v.sub(on ? -1 : +d.k)); }
   else if (d.set !== undefined) { st.set = +d.set; save(); const h = `#/su25/w/${d.set}`; if (location.hash === h) route(); else history.replaceState(history.state, '', h), route(); }
   else if (d.node) { history.replaceState(history.state, '', `#/su25/w/${st.set}/${d.node}`); route(); $(`[data-node="${d.node}"]`)?.focus({ preventScroll: true }); }
   else if (d.mod !== undefined) { st.mod = +d.mod; save(); route(); }

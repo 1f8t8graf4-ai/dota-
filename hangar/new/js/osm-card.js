@@ -1,3 +1,4 @@
+import { CARDW } from './osm-arms.js';
 // Карточки осмотра. t: что это; n: цифры [значение, подпись]; s: как работает, по шагам; p: из чего состоит [название, части модели]; g: что это даёт в бою; e: примечание
 const G = 'Данные игры 2.63.0.31', A = ['Уголок неба, Су‑25', 'https://www.airwar.ru/enc/attack/su25.html'], R = ['Ракетная техника, Х‑25МЛ', 'https://missilery.info/missile/x25ml'];
 export const CARD = {
@@ -60,4 +61,10 @@ export const CARD = {
     zhgut: { t: 'Провода и батарея.', s: ['Жгуты идут вдоль корпуса под кожухом.', 'Батарея питает ракету после схода.'], p: [['Жгуты', ['x25/cable']], ['Кожух', ['x25/conduit']], ['Батарея', ['x25/battery']]] },
     obsh: { t: 'Корпус из отсеков.', s: ['Отсеки стянуты винтами, стыки видны как тонкие кольца.', 'На общий корпус ставят разные головки.', 'Чёрные надписи: тип головки, номер ракеты, канал руля.'], g: '', e: 'Номер условный, маркировка восстановлена по фотографиям.', src: [R] }
   }
+};
+Object.assign(CARD, CARDW);
+// карточка детали: одна и та же в осмотре и на странице машины. o.act: сцена «в действии», o.href: ссылка на неё, o.sub: выбранный кусок
+export const partCard = (c, o = {}) => {
+  const see = (c.p || []).filter(q => !o.seen || o.seen(q[1]));
+  return `<p class="lead">${c.t}</p>${c.n ? `<dl class="onu">${c.n.map(n => `<div><dt>${n[1]}</dt><dd>${n[0]}</dd></div>`).join('')}</dl>` : ''}${o.act ? o.href ? `<a class="btn oab" href="${o.href}">Показать в действии</a>` : `<button type="button" class="btn w oab" data-act="${o.act}">Показать в действии</button>` : ''}${c.s ? `<h3>Как работает</h3><ol class="ost">${c.s.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${c.u ? `<h3>Как применять</h3><ol class="ost">${c.u.map(s => `<li>${s}</li>`).join('')}</ol>` : ''}${see.length > 1 ? `<h3>Из чего состоит</h3><div class="opt">${see.map(q => `<button type="button" data-k="${c.p.indexOf(q)}" aria-pressed="${o.sub === c.p.indexOf(q)}">${q[0]}</button>`).join('')}</div>` : ''}${c.g ? `<h3>В бою</h3><p>${c.g}</p>` : ''}${c.e ? `<p class="osr">${c.e}</p>` : ''}${c.src ? `<p class="osr">${c.src.map(s => typeof s === 'string' ? s : `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p>` : ''}`;
 };
