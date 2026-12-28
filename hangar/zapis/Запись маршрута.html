@@ -66,7 +66,7 @@ W.onmessage = e => { const d = e.data;
   if (d.ty) S.type = d.ty; const m = toM(d.me), t = (d.now - S.t0) / 1000, l = S.tr[S.tr.length - 1];
   if (l && D(l.slice(1), m) > 30 + 25 * (t - l[0])) { S.end = true; return; }
   /* пока стоит на респе, отсчёт не идёт */
-  if (l && D(S.tr[0].slice(1), m) < 15 && len() < 20) { S.tr = [[0, Math.round(m[0]), Math.round(m[1])]]; S.t0 = d.now; st('rec', 'Готов, трогайся'); draw(); return; }
+  if (l && D(S.tr[0].slice(1), m) < 15 && len() < 20) { S.tr = [[0, S.tr[0][1], S.tr[0][2]]]; S.t0 = d.now; st('rec', 'Готов, трогайся'); draw(); return; }
   S.tr.push([+t.toFixed(1), Math.round(m[0]), Math.round(m[1])]); st('rec', 'Пишу' + (S.type ? ' · ' + S.type.replace(/^tankModels\//, '') : '')); stop(t, m, d.me); draw(); };
 /* стоянка: шесть секунд на пятачке в восемь метров */
 function stop(t, m, q) { let i = S.tr.length - 1; while (i > 0 && D(S.tr[i - 1].slice(1), m) < 8) i--; const from = S.tr[i][0]; if (S.cur && D(S.cur.p, m) < 12) { S.cur.t1 = t; return; } S.cur = null; if (t - from >= 6 && t > 8) { S.cur = { t0: from, t1: t, p: m.map(Math.round), hd: Math.round((Math.atan2(q.dx, -q.dy) * 180 / Math.PI + 360) % 360), name: '', pic: null }; S.stops.push(S.cur); list(); } }
