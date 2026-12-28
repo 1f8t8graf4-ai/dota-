@@ -27,7 +27,7 @@ export function osm(app, id, part, api) {
 
   /* ---------- состояние модели ---------- */
   const has = (L, k) => L.includes(k) || L.includes(k.split('/')[0] + '/*'), key = q => (q.g.o.eng2 ? 'eng' : q.g.n) + '/' + q.p.split('.')[0], spare = k => k === 'sys/gunrnd' || k === 'sys/guncase' || k === 'sys/gunbelt', sysOf = Object.fromEntries(D.sys.map(s => [s[0], s]));
-  const css = c => `rgb(${c.map(q => Math.round(255 * q ** .6)).join()})`, hues = () => D.sys.flatMap(s => [[s[2], (s[5] ? s[5][3] : s[1]) + (s[2] === HUE.bang ? s[5] ? ': взрываются' : ': взрывается' : s[2] === HUE.burn ? ': горит' : '')], ...(s[5] ? [[s[5][1], s[5][2]]] : [])]);
+  const css = c => `rgb(${c.map(q => Math.round(255 * q ** .6)).join()})`, hues = () => D.sys.flatMap(s => [[s[2], (s[5] ? s[5][3] : s[1]) + (s[2] === HUE.bang ? s[5] ? ': могут взорваться' : ': может взорваться' : s[2] === HUE.burn ? ': может гореть' : '')], ...(s[5] ? [[s[5][1], s[5][2]]] : [])]);
   const ghostGlass = k => k === 'ext/glass1' || k === 'ext/glass2';
   function paint() { if (v && v.std) v.std.on = S.mode === 'out' && !act ? 1 : 0;
     if (!v) return; if (act) { v.state(q => q.g.o.eng2 || q.g.o.arm ? 0 : act.state(key(q))); v.tint(() => null); v.flag(() => [1, 0, 0, 0]); v.cut(null); v.U.uGk.value = plane ? .32 : .7; v.move(() => [0, 0, 0]); return marks(); } const m = S.mode, sk = sel ? sel.k : [], hw = step >= 0 ? D.how[step][2] : null;
