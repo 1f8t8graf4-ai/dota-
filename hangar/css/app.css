@@ -1004,3 +1004,4 @@ html[data-th=d] .h9{background:none}.h9m{order:3;position:relative;inset:auto;he
 @media(max-width:719px){.bts{width:calc(100vw - 24px);justify-content:space-between;font-size:15px}}
 /* на весь экран: поверх шапки и правой колонки, название маленькое */
 .vxl:has(.st1.full){z-index:70}.st1.sthero.full .ttl h1{font-size:44px!important;letter-spacing:-.02em}
+@media(max-width:719px){.top{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
