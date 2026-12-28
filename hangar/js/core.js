@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (r || D).querySelector(s); }, $$ = X.$$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
-var main = $('#main'), V = '321';
+var main = $('#main'), V = '322';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
 X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
@@ -129,7 +129,7 @@ X.out = function () { var e = X.exit; return e && e.k === 'p' ? ['#' + e.h, 'Н�
 /* адреса */
 var R = X.routes = {}, clean = null, pos = {}, cur = null, link = false, first = true;
 X.route = function (k, f) { R[k] = f; };
-var NV = { r: 'radars', s: 'radars', radars: 'radars', games: 'learn', tanks: 'planes', brif: 'learn', planes: 'planes', engines: 'planes', p: 'planes', e: 'planes', f: 'planes', arms: 'arms', w: 'arms', v: 'planes', vint: 'planes', learn: 'learn', when: 'radars', l: 'learn', dict: 'dict', keys: 'keys' };
+var NV = { stat: 'stat', r: 'radars', s: 'radars', radars: 'radars', games: 'games', tanks: 'planes', brif: 'brif', planes: 'planes', engines: 'engines', p: 'planes', e: 'engines', f: 'planes', arms: 'arms', w: 'arms', v: 'planes', vint: 'planes', learn: 'learn', when: 'radars', l: 'learn', dict: 'dict', keys: 'keys' };
 /* запоминаем, где на экране была нажатая ссылка. Вернулся — держим её на том же месте, пока страница достраивается. Начал листать сам — отпускаем */
 var AN = {};
 function hold(h) {
@@ -151,7 +151,7 @@ function go() {
     D.body.classList.remove('menu', 'play'); $('#brg').setAttribute('aria-expanded', 'false'); main.textContent = ''; cur = h;
     var r; try { r = f(a, main) || {}; } catch (e) { console.error(e); r = {}; main.innerHTML = '<div class="wrap sec"><h2>Здесь что‑то сломалось</h2><p class="lead">Обнови страницу. Не помогло — вернись в <a class="lnk" href="#planes">самолёты</a></p></div>'; }
     clean = r.off; if (k !== 'l') X.exit = { h: h, k: k, t: r.t || '' }; D.title = (r.t ? r.t + ' · ' : '') + 'Выкатка';
-    $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); }); X.navi();
+    $$('#nav a').forEach(function (q) { if (q.hash === '#' + NV[k]) q.setAttribute('aria-current', 'page'); else q.removeAttribute('aria-current'); }); var mo = $('#more'), mi = $('#mre [aria-current]'); mo.classList.toggle('in', !!mi); mo.textContent = mi ? $('b', mi).textContent : 'Ещё'; mshut(); X.navi();
     X.terms(main); X.reveal(main); scrollTo(0, back ? pos[h] || 0 : 0); if (back) hold(h);
     requestAnimationFrame(function () { main.classList.remove('go'); });
     if (!first && !back) main.focus({ preventScroll: true }); first = false;
@@ -164,11 +164,16 @@ function go() {
 X.again = function () { pos[decodeURIComponent(location.hash.slice(1)) || 'home'] = scrollY; link = false; go(); };
 /* пилюля в шапке: стоит на своём разделе, едет за мышью и возвращается */
 var nv = $('#nav'), nvi = X.el('<i class="nvi" aria-hidden="true"></i>'); nv.insertBefore(nvi, nv.firstChild);
-X.navi = function (a) { a = a || $('#nav a[aria-current]'); if (!a || !a.offsetWidth) { nvi.style.opacity = 0; return; } if (nvi.style.opacity === '0' || !nvi.style.opacity) nvi.classList.remove('go'); nvi.style.transform = 'translateX(' + a.offsetLeft + 'px)'; nvi.style.width = a.offsetWidth + 'px'; void nvi.offsetWidth; nvi.classList.add('go'); nvi.style.opacity = 1; };
-nv.addEventListener('pointerover', function (e) { var a = e.target.closest('a'); if (a && e.pointerType === 'mouse') X.navi(a); }); nv.addEventListener('pointerleave', function () { X.navi(); });
+X.navi = function (a) { a = a || $('#nav>a[aria-current]') || $('#nav .in'); if (!a || !a.offsetWidth) { nvi.style.opacity = 0; return; } if (nvi.style.opacity === '0' || !nvi.style.opacity) nvi.classList.remove('go'); nvi.style.transform = 'translateX(' + a.offsetLeft + 'px)'; nvi.style.width = a.offsetWidth + 'px'; void nvi.offsetWidth; nvi.classList.add('go'); nvi.style.opacity = 1; };
+nv.addEventListener('pointerover', function (e) { var a = e.target.closest('#nav>a,#more'); if (a && e.pointerType === 'mouse') X.navi(a); }); nv.addEventListener('pointerleave', function () { X.navi(); });
 if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { X.navi(); }); addEventListener('resize', function () { X.navi(); });
+/* «Ещё»: всё, что нужно реже */
+function mshut() { $('#more').setAttribute('aria-expanded', 'false'); nv.classList.remove('mo'); }
+$('#more').onclick = function () { var v = !nv.classList.contains('mo'); nv.classList.toggle('mo', v); this.setAttribute('aria-expanded', v); if (v) $('#mre').style.left = Math.min(this.offsetLeft, nv.offsetWidth - $('#mre').offsetWidth) + 'px'; };
+D.addEventListener('pointerdown', function (e) { if (nv.classList.contains('mo') && !nv.contains(e.target)) mshut(); });
+D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nv.classList.contains('mo')) { mshut(); $('#more').focus(); } });
 /* сменить адрес без перерисовки */
-X.set = function (h) { history.replaceState(null, '', '#' + h); cur = decodeURIComponent(h); };
+X.set = function (h) { history.replaceState(null, '', '#' + h); cur = decodeURIComponent(h); if (X.exit && X.exit.k === cur.split('/')[0]) X.exit.h = cur; };
 D.addEventListener('click', function (e) {
   var a = e.target.closest('a[href^="#"]'); if (!a) return;
   if (a.dataset.skip != null) { e.preventDefault(); main.focus(); return; }
