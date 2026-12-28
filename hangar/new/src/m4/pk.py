@@ -2,20 +2,49 @@
 import sys,json,time; from chk import *; import subprocess
 PAL=json.load(open('out/pal.json'))
 CAPS=['','skin','frame','glasscut','duct','case','armor','panel','protector','rubber','foam','steelcut','liner','grain','warsteel','he','brass','gunsteel','avio','pcb','battery','gearp']
-def rays(s,o,n,D,N,seed=5):
+def rays(s,o,n,D,N,seed=5,nr=.006):
     """доля открытого неба над точкой: лучи по косинусу, не дальше D"""
-    rg=np.random.default_rng(seed); a=np.where(np.abs(n[:,:1])<.8,np.array([[1.,0,0]]),np.array([[0,1.,0]])); u=np.cross(a,n); u/=np.linalg.norm(u,axis=1,keepdims=True)+1e-9; w=np.cross(n,u); t=np.zeros(len(o)); o=(o+n*.0012).astype(np.float32)
+    rg=np.random.default_rng(seed); a=np.where(np.abs(n[:,:1])<.8,np.array([[1.,0,0]]),np.array([[0,1.,0]])); u=np.cross(a,n); u/=np.linalg.norm(u,axis=1,keepdims=True)+1e-9; w=np.cross(n,u); t=np.zeros(len(o)); near=np.zeros(len(o)); o=(o+n*.0012).astype(np.float32)
     for i in range(N):
-        r=np.sqrt((i+rg.random(len(o)))/N); f=2*np.pi*((i*.618034+rg.random(len(o))*.25)%1); d=u*(r*np.cos(f))[:,None]+w*(r*np.sin(f))[:,None]+n*np.sqrt(np.maximum(0,1-r*r))[:,None]; h=s.run(o,d.astype(np.float32),query='DISTANCE'); t+=np.where(h<D,np.clip(h/D,0,1)**1.5,1)
-    return t/N
-def pack(name,z,occ,D,N=40,uv=None,vis=None,at=None):
+        r=np.sqrt((i+rg.random(len(o)))/N); f=2*np.pi*((i*.618034+rg.random(len(o))*.25)%1); d=u*(r*np.cos(f))[:,None]+w*(r*np.sin(f))[:,None]+n*np.sqrt(np.maximum(0,1-r*r))[:,None]; h=s.run(o,d.astype(np.float32),query='DISTANCE'); near+=h<nr; t+=np.where(h<D,np.clip(h/D,0,1)**1.5,1)
+    return t/N,near/N
+def refine(v,n,U,ex,L):
+    """длинные рёбра пополам, пока не короче L: тень считается по всей длине, а не только на концах"""
+    for _ in range(9):
+        e=np.linalg.norm(v-v[:,[1,2,0]],axis=2)>L; c=e.sum(1)
+        if not c.any(): break
+        mid=lambda a,i,j:(a[:,i]+a[:,j])/2
+        def cat(a):
+            O=[a[c==0]]
+            for r in range(3):
+                q=np.array([r,(r+1)%3,(r+2)%3]); k=(c==1)&e[:,r]; b=a[k][:,q]; m=mid(b,0,1); O+= [np.stack([b[:,0],m,b[:,2]],1),np.stack([m,b[:,1],b[:,2]],1)]
+                k=(c==2)&~e[:,r]; b=a[k][:,q]; m1=mid(b,1,2); m2=mid(b,2,0); O+= [np.stack([b[:,0],b[:,1],m1],1),np.stack([b[:,0],m1,m2],1),np.stack([m2,m1,b[:,2]],1)]
+            b=a[c==3]; x,y,w=mid(b,0,1),mid(b,1,2),mid(b,2,0); O+= [np.stack([b[:,0],x,w],1),np.stack([x,b[:,1],y],1),np.stack([w,y,b[:,2]],1),np.stack([x,y,w],1)]; return np.concatenate(O)
+        ix=np.arange(len(v)); O=[ix[c==0]]
+        for r in range(3): k=(c==1)&e[:,r]; O+=[ix[k]]*2; k=(c==2)&~e[:,r]; O+=[ix[k]]*3
+        O+=[ix[c==3]]*4; ix=np.concatenate(O); v,n,U=cat(v),cat(n),cat(U); ex=[a[ix] for a in ex]
+    return v,n/(np.linalg.norm(n,axis=2,keepdims=True)+1e-12),U,ex
+def spread(P,F,ao,bad):
+    """точка закрыта вплотную другой деталью: тень берём с соседей по поверхности"""
+    E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); E=np.concatenate([E,E[:,::-1]]); a=np.where(bad,np.nan,ao)
+    for _ in range(60):
+        k=np.isnan(a)
+        if not k.any(): break
+        q=E[k[E[:,0]]&~k[E[:,1]]]
+        if not len(q): break
+        s=np.bincount(q[:,0],a[q[:,1]],len(a)); c=np.bincount(q[:,0],minlength=len(a)); a[c>0]=s[c>0]/c[c>0]
+    return np.where(np.isnan(a),.8,a)
+def pack(name,z,occ,D,N=40,uv=None,vis=None,at=None,Lm=None,Lp=None):
     v=z['v'].copy(); n=z['n'].copy(); P=[str(a) for a in z['P']]; M=[str(a) for a in z['M']]; C=[str(a) for a in z['C']]; p=z['p']; m=z['m']; c=np.array([CAPS.index(x) for x in C])[z['c']]
     n/=np.linalg.norm(n,axis=2,keepdims=True)+1e-12; A=np.linalg.norm(np.cross(v[:,1]-v[:,0],v[:,2]-v[:,0]),axis=1); ok=A>1e-10; v,n,p,m,c=v[ok],n[ok],p[ok],m[ok],c[ok]; U=np.zeros((len(v),3,2),np.float32) if uv is None else uv[ok]; S=np.zeros(len(v),int) if vis is None else np.where(vis[ok],at[ok]+1,0)
+    if Lm: k=np.isin(p,[P.index(x) for x in Lp]) if Lp else np.ones(len(p),bool); w=refine(v[k],n[k],U[k].astype(np.float64),[p[k],m[k],c[k],S[k]],Lm); v=np.concatenate([v[~k],w[0]]); n=np.concatenate([n[~k],w[1]]); U=np.concatenate([U[~k],w[2]]); p,m,c,S=[np.concatenate([a[~k],b]) for a,b in zip((p,m,c,S),w[3])]; print('после деления',len(v))
     lo=v.reshape(-1,3).min(0); hi=v.reshape(-1,3).max(0); q=np.round((v-lo)/(hi-lo)*65535).astype(np.int64); nq=np.round(n*500).astype(np.int64); uq=np.round(U*65535).astype(np.int64)
     K=np.concatenate([q,nq,uq,np.repeat(p[:,None,None],3,1),np.repeat(m[:,None,None],3,1),np.repeat(c[:,None,None],3,1),np.repeat(S[:,None,None],3,1)],2).reshape(-1,12); _,i,inv=np.unique(np.ascontiguousarray(K).view([('',K.dtype)]*12).ravel(),return_index=True,return_inverse=True); K=K[i]; F=inv.reshape(-1,3)
-    vv=v.reshape(-1,3)[i]; nn=n.reshape(-1,3)[i]; ao=np.ones(len(vv))
+    vv=v.reshape(-1,3)[i]; nn=n.reshape(-1,3)[i]; ao=np.ones(len(vv)); bad=np.zeros(len(vv),bool)
     for ids,(occl,d) in occ(P):
-        k=np.isin(K[:,8],ids); ao[k]=rays(scene(occl),vv[k],nn[k],d,N) if k.any() else 1
+        k=np.isin(K[:,8],ids); 
+        if k.any(): ao[k],q=rays(scene(occl),vv[k],nn[k],d,N); bad[k]=q>.62
+    if Lm: ao=spread(vv,F,ao,bad); print('закрытых точек',int(bad.sum()))
     # оси сайта: x назад, y вверх, z левый борт; порядок вершин меняем
     out=np.zeros(len(vv),dtype=[('p','<u2',3),('id','<u2'),('n','<i2',2),('ao','u1'),('mat','u1'),('cap','u1'),('s','u1'),('uv','<u2',2)]); out['p']=K[:,[0,2,1]]; out['id']=K[:,8]; o=nn[:,[0,2,1]]; o=o/np.abs(o).sum(1,keepdims=True); e=np.where(o[:,2:3]>=0,o[:,:2],(1-np.abs(o[:,[1,0]]))*np.where(o[:,:2]>=0,1,-1)); out['n']=np.round(e*32767); out['ao']=np.round(np.clip(ao,0,1)*255); out['mat']=K[:,9]; out['cap']=K[:,10]; out['s']=K[:,11]; out['uv']=K[:,6:8]
     F=F[:,[0,2,1]]; g=S; J=[]; R=[]; 
@@ -39,12 +68,12 @@ def pack(name,z,occ,D,N=40,uv=None,vis=None,at=None):
 if __name__=='__main__':
     import os; k=sys.argv[1]; t=time.time()
     if k=='x25':
-        import dec; z=L(k); dv,dn,du=dec.patches(z,[(2.10,.0,.46,.10,(.0,.60,.50,.74))],.6); P=[str(a) for a in z['P']]; nn=len(dv); uv=np.concatenate([np.load('out/x25_uv.npy'),du]); vis=np.concatenate([np.load('out/x25_vis.npy'),np.ones(nn,bool)]); at=np.concatenate([np.load('out/x25_at.npy'),np.full(nn,2)]); z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],np.full(nn,P.index('motor'))]),m=np.concatenate([z['m'],np.full(nn,[str(a) for a in z['M']].index('white'))]),c=np.concatenate([z['c'],np.zeros(nn,int)])); OUT={'dome','head','ctl','fwd','motor','aft','tailcap','screws','band','canards','wings','nozzle','hatch','lugs','conduit','apu'}; o=np.array([str(z['P'][a]) in OUT for a in z['p']])
-        pack(k,z,lambda P:[([i for i,x in enumerate(P) if x in OUT],(z['v'],.35)),([i for i,x in enumerate(P) if x not in OUT],(z['v'][~o],.07))],0,uv=uv,vis=vis,at=at)
+        import dec; z=L(k); dv,dn,du,dp=dec.patches(z,dec.missile(),.6); P=[str(a) for a in z['P']]; nn=len(dv); m0=len(z['v']); uv=np.concatenate([np.zeros((m0,3,2),np.float32),du]); vis=np.concatenate([np.zeros(m0,bool),np.ones(nn,bool)]); at=np.concatenate([np.zeros(m0,int),np.full(nn,2)]); z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],dp]),m=np.concatenate([z['m'],np.full(nn,[str(a) for a in z['M']].index('white'))]),c=np.concatenate([z['c'],np.zeros(nn,int)])); OUT={'dome','head','ctl','fwd','motor','aft','tailcap','screws','band','canards','wings','nozzle','hatch','lugs','conduit','apu'}; o=np.array([str(z['P'][a]).split('.')[0] in OUT for a in z['p']])
+        pack(k,z,lambda P:[([i for i,x in enumerate(P) if x.split('.')[0] in OUT],(z['v'][o&(z['p']!=P.index('apu'))],.30)),([i for i,x in enumerate(P) if x.split('.')[0] not in OUT],(z['v'][~o],.07))],0,uv=uv,vis=vis,at=at,Lm=.075,Lp=['head','ctl','fwd','motor','aft'])
     elif k=='ext':
-        import dec; z=L(k); e=L('eng')['v']; dv,dn,du=dec.patches(z); uv=np.concatenate([np.load('out/ext_uv.npy'),du]); vis=np.concatenate([np.load('out/ext_vis.npy'),np.ones(len(dv),bool)]); at=np.concatenate([np.load('out/ext_at.npy'),np.full(len(dv),2)]); P=[str(a) for a in z['P']]; fin=dv[:,:,0].mean(1)>9
-        z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],np.where(fin,P.index('fin'),P.index('fus1'))]),m=np.concatenate([z['m'],np.full(len(dv),[str(a) for a in z['M']].index('paint'))]),c=np.concatenate([z['c'],np.full(len(dv),[str(a) for a in z['C']].index('skin'))]))
-        pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],e,e-np.array([0,1.83,0])]),1.4))],0,uv=uv,vis=vis,at=at)
+        import dec; z=L(k); e=L('eng')['v']; dv,dn,du,dp=dec.patches(z); uv=np.concatenate([np.load('out/ext_uv.npy'),du]); vis=np.concatenate([np.load('out/ext_vis.npy'),np.ones(len(dv),bool)]); at=np.concatenate([np.load('out/ext_at.npy'),np.full(len(dv),2)]); P=[str(a) for a in z['P']]; fin=dv[:,:,0].mean(1)>9
+        z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],dp]),m=np.concatenate([z['m'],np.full(len(dv),[str(a) for a in z['M']].index('paint'))]),c=np.concatenate([z['c'],np.full(len(dv),[str(a) for a in z['C']].index('skin'))]))
+        pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],e,e-np.array([0,1.83,0])]),1.4))],0,uv=uv,vis=vis,at=at,Lm=.45)
     else:
         z=L(k); O=[L(x)['v'] for x in('fr','cab','eng','sys')]; O.append(O[2]-np.array([0,1.83,0])); O=np.concatenate(O); D=.10 if k=='cab' else .16; big={'duct','eng_nose'}; pack(k,z,lambda P:[([i for i,x in enumerate(P) if x not in big],(O,D)),([i for i,x in enumerate(P) if x in big],(O,2.6))],0,N=32)
     print(k,round(time.time()-t))

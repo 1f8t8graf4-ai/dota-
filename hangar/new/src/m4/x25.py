@@ -6,7 +6,18 @@ ro=lambda x:float(np.interp(x,[p[0] for p in OUT],[p[1] for p in OUT]))
 def sec(part,mat,a,b,t=.004,n=64,cap='skin',ends=(0,0),**k):
     """секция корпуса с толщиной"""
     X=sorted(set([a,b]+[p[0] for p in OUT if a<p[0]<b])); P=[(x,ro(x)) for x in X]+[(x,ro(x)-t) for x in X[::-1]]; return lathe(part,mat,P,n=n,shut=True,cap=cap,smooth=25,**k)
-def screws(part,x,r,n,rb=.0045,mat='steel',ph=0): return many(part,mat,rev([(-.0012,rb),(.0012,rb*.9)],8),[T4(x,r*math.cos(a),r*math.sin(a),0,0,0)@Euler((a,0,0)).to_matrix().to_4x4()@Matrix.Rotation(PI/2,4,'Z') for a in np.linspace(ph,ph+2*PI,n,endpoint=False)])
+def cpatch(part,mat,x0,x1,a0,a1,h,cr=.008,r=R0,na=14,oval=False,**k):
+    """накладка по кривизне корпуса: лючок, табличка. a: угол от левого борта к верху, cr: скругление углов"""
+    A=np.linspace(a0,a1,na); am=(a0+a1)/2; L=(a1-a0)/2*r; cr=min(cr,L,(x1-x0)/2) if not oval else L; Q=[]
+    for a in A:
+        d=max(0,abs(a-am)*r-(L-cr)); e=cr-math.sqrt(max(0,cr*cr-d*d)); u,w=x0+e+1e-5,x1-e-1e-5; Q.append(np.array([(x,q*math.cos(a),q*math.sin(a)) for x,q in((u,r+h),(w,r+h),(w,r-.0012),(u,r-.0012))]))
+    v,f=tubes(Q); return add(mesh(v,f,merge=0),part,mat,smooth=25,**k)
+def hatch(x,a,w,h,s=1,n=4,mat='white',oval=False):
+    """лючок с тёмной щелью и винтами заподлицо; a градусы вверх от борта, w длина, h высота по дуге"""
+    a=math.radians(a); da=h/2/R0; g=.0011; f=(lambda q:q) if s>0 else (lambda q:PI-q); lo,hi=sorted((f(a-da),f(a+da))); cpatch('hatch','dark',x-w/2-g,x+w/2+g,lo-g/R0,hi+g/R0,.0002,oval=oval); cpatch('hatch',mat,x-w/2,x+w/2,lo,hi,.0008,oval=oval); m=.0095
+    P=[(sx*(w/2-m),sz*(h/2-m)) for sx in(1,-1) for sz in(1,-1)] if n==4 else [(0,0)] if n==1 else [((i/(n-1)-.5)*(w-h*.9),0) for i in range(n)]
+    many('hatch','steel',rev([(-.001,.0030),(.0004,.0030),(.0006,.0024)],10),[T4(x+u,(R0+.0008)*math.cos(q),(R0+.0008)*math.sin(q),0,0,0)@Euler((q,0,0)).to_matrix().to_4x4()@Matrix.Rotation(PI/2,4,'Z') for u,w1 in P for q in [f(a+w1/R0)]])
+def screws(part,x,r,n,rb=.0031,mat='steel',ph=0): return many(part,mat,rev([(-.0012,rb),(.0005,rb),(.0007,rb*.8)],8),[T4(x,r*math.cos(a),r*math.sin(a),0,0,0)@Euler((a,0,0)).to_matrix().to_4x4()@Matrix.Rotation(PI/2,4,'Z') for a in np.linspace(ph,ph+2*PI,n,endpoint=False)])
 def fin(part,mat,prof,t0,t1,r,cap='skin',edge=.0,**k):
     """перо: контур (x, радиус), толщина у корня t0 и на конце t1, ромбический профиль"""
     x0r,x1r,x0t,x1t,rt=prof; R=[]
@@ -28,10 +39,12 @@ def outside():
     lathe('tailcap','white',[(3.656,.0585),(3.69,.052),(3.712,.036),(3.722,.012),(3.722,.0),(3.717,.0),(3.717,.010),(3.708,.033),(3.688,.048),(3.656,.0545)],n=40,cap='skin',shut=True,smooth=40); cyl('tailcap','dark',(3.7225,0,0),.011,.003,'x',n=20)
     for x,n in((1.12,20),(1.142,20),(1.452,20),(1.612,18),(1.632,18),(2.69,20),(2.712,20),(3.29,20),(3.312,20)): screws('screws',x,ro(x)+.0004,n)
     # полосы хомутов
-    for x in(1.13,1.46,1.62,2.70): lathe('band','white2',[(x-.012,R0-.0002),(x+.012,R0-.0002),(x+.012,R0+.0016),(x-.012,R0+.0016)],n=64,shut=True)
+    for x in(1.13,1.46,1.62,2.70,3.30): lathe('band','dark',[(x-.006,R0-.0070),(x+.008,R0-.0070),(x+.008,R0-.0046),(x-.006,R0-.0046)],n=64,shut=True)
     for i,a in enumerate(XA):
-        turn(fin('canards','white',(.815,1.000,.985,1.075,.2465),.020,.006,R0+.004),a); o=turn(cyl('canards','steel',(.955,0,R0+.001),.022,.010,n=20),a)
+        turn(fin('canards.%d'%(i+1),'white',(.815,1.000,.985,1.075,.2465),.020,.006,R0+.004),a); o=turn(cyl('canards.%d'%(i+1),'steel',(.955,0,R0+.001),.022,.010,n=20),a)
         turn(fin('wings','white',(2.62,3.40,3.37,3.57,.41),.022,.007,R0-.002),a); turn(fin('ailerons','white',(3.505,3.585,3.425,3.505,.40),.010,.006,R0+.005) if 0 else box('wings','white',(3.06,0,R0+.005),(.90,.030,.016),bev=.005),a)
+        # красная кромка на конце крыла
+        turn(fin('wings','red',(3.345,3.560,3.371,3.5705,.4106),.0076,.0074,.396),a)
         # петли и приводы элерона
         turn(extr('wings','steel',[(3.36,R0+.02),(3.43,R0+.02),(3.42,R0+.055),(3.38,R0+.05)],-.017,.017,'xz',bev=.004),a)
     # боковые сопла двигателя между крыльями
@@ -42,12 +55,12 @@ def outside():
         OBJ.remove(c); bpy.data.objects.remove(c)
         o=lathe('nozzle','hot',[(-.13,.046),(-.06,.030),(-.045,.026),(-.03,.027),(.10,.0495),(.10,.0535),(-.03,.036),(-.045,.034),(-.06,.037),(-.13,.050)],n=36,shut=True,cap='case'); o.data.transform(M); o=lathe('nozzle','black',[(-.046,.0),(-.046,.0262),(-.043,.0262),(-.043,.0)],n=24); o.data.transform(M)
     # лючки, разъём, бугели
-    for x,a,w in((.86,PI*.5,.05),(1.30,-PI*.5,.055),(1.30,PI*.5,.055)): o=cyl('hatch','white2',(x,0,R0+.0004),w*.6,.003,n=28,bev=.001); turn(o,a); screws('hatch',x,0,1) if 0 else None
+    for s in(1,-1): hatch(.835,-2,.040,.044,s,1); hatch(1.045,-4,.090,.072,s,4); hatch(1.205,26,.096,.034,s,3,'steel2',True); hatch(1.395,-18,.030,.030,s,1,'white2',True); hatch(1.545,4,.052,.060,s,4)
     for x in(1.66,2.36): bx('lugs','steel',(x-.035,-.030,R0-.004),(x+.035,.030,R0+.012),.003); [bx('lugs','steel',(x-.035,s*.018-.010,R0+.010),(x+.035,s*.018+.010,R0+.026),.003) for s in(1,-1)]
     bx('lugs','dark',(1.21,-.028,R0-.004),(1.29,.028,R0+.010),.004); [cyl('lugs','brass',(1.225+i*.017,d,R0+.011),.0035,.004,n=8,bev=0) for i in range(4) for d in(-.012,.012)]
     for s in(1,-1): bx('conduit','white2',(1.50,s*R0-.004,-.016),(3.0,s*R0+.008,.016),.005) if 0 else None
     tube('conduit','white2',[(1.18,0,-R0-.004),(2.95,0,-R0-.004)],.014,n=14)
-    for x in(.80,1.05,1.3): turn(box('hatch','dark',(x,0,R0),(.018,.004,.001),bev=0),PI*.35)
+    for x in(.80,1.05,1.3): turn(box('hatch','dark',(x,0,R0),(.018,.004,.001),bev=0),PI*.35) if 0 else None
 def disc(part,mat,x,r,t,holes=0,**k): return cyl(part,mat,(x,0,0),r,t,'x',n=48,**k)
 def inside():
     # головка 24Н1: карданов подвес, зеркало, приёмник из четырёх площадок, гироскоп
@@ -80,7 +93,7 @@ def inside():
     lathe('airball','gearp',[(1.000,0),(1.003,.018),(1.015,.034),(1.035,.042),(1.055,.042),(1.075,.034),(1.088,.018),(1.091,0)],n=36,cap='gearp'); cyl('airball','brass',(.985,0,0),.009,.035,'x',n=14); [tube('airball','steel',[(.97,0,0),(.92,.02*math.cos(a),.02*math.sin(a)),(.83,.05*math.cos(a),.05*math.sin(a)),(.80,.052*math.cos(a),.052*math.sin(a))],.0025,n=6,smooth_path=4) for a in XA]
     # боевая часть спереди и сзади: толстая сталь, взрывчатка, взрыватель
     def war(part,a,b,rr,t):
-        k=t; lathe(part,'warsteel',[(a,.0),(a,rr*.55),(a+.03,rr*.86),(a+.07,rr),(b-.012,rr),(b,rr-.010),(b,0),(b-k,0),(b-k,rr-k),(a+.072,rr-k+.0005),(a+.032+k*.6,rr*.86-k*.8+.0005),(a+k*1.2-.0005,rr*.50),(a+k*1.2-.0005,0)],n=56,cap='warsteel',shut=True); lathe(part,'he',[(a+k*1.2,.0),(a+k*1.2,rr*.50),(a+.032+k*.6,rr*.86-k*.8),(a+.072,rr-k),(b-k-.004,rr-k),(b-k-.004,0)],n=56,cap='he')
+        k=t; lathe(part,'warsteel',[(a,.0),(a,rr*.55),(a+.03,rr*.86),(a+.07,rr),(b-.012,rr),(b,rr-.010),(b,0),(b-k,0),(b-k,rr-k),(a+.072,rr-k+.0005),(a+.032+k*.6,rr*.86-k*.8+.0005),(a+k*1.2-.0005,rr*.50),(a+k*1.2-.0005,0)],n=56,cap='warsteel',shut=True); lathe(part,'he',[(a+k*1.2+.0012,.0),(a+k*1.2+.0012,rr*.50-.0012),(a+.0325+k*.6,rr*.86-k*.8-.0012),(a+.072,rr-k-.0014),(b-k-.005,rr-k-.0014),(b-k-.005,0)],n=56,cap='he')
     war('war1',1.135,1.455,.131,.013); war('war2',2.86,3.235,.131,.012)
     for x0,x1,p in((1.395,1.50,'fuze'),(2.80,2.92,'fuze')): cyl(p,'brass',((x0+x1)/2,0,0),.026,x1-x0,'x',n=28,cap='brass'); cyl(p,'steel',((x0+x1)/2-.03*(1 if x0<2 else -1),0,0),.034,.02,'x',n=28)
     # автопилот между боевой частью и двигателем
@@ -122,7 +135,7 @@ def build(r=True):
     I=len(OBJ); outside(); inside(); clearwar(); 
     if r: rail()
     return OBJ[I:]
-CLR.update(white=(.72,.72,.69),white2=(.60,.60,.57),steel2=(.52,.52,.51),lens2=(.02,.03,.03),gold=(.70,.45,.12),sensor=(.10,.05,.18),pcb=(.03,.16,.06),capb=(.55,.25,.04),warsteel=(.16,.17,.18),he=(.70,.52,.24),grain=(.23,.21,.19),liner=(.05,.04,.035),railp=(.45,.47,.46),mirror=(.75,.6,.35),gearp=(.52,.55,.56),chrome=(.75,.75,.76),battery=(.12,.13,.13),avio=(.09,.10,.105),wireb=(.30,.13,.05)); MET.update(steel2=.95,gold=.95,warsteel=.7,mirror=1,chrome=1); RGH.update(lens2=.05,gold=.25,white=.42,white2=.5,steel2=.28,mirror=.03,chrome=.1,sensor=.1)
+CLR.update(white=(.76,.76,.74),white2=(.60,.60,.57),steel2=(.52,.52,.51),lens2=(.02,.03,.03),gold=(.70,.45,.12),sensor=(.10,.05,.18),pcb=(.03,.16,.06),capb=(.55,.25,.04),warsteel=(.16,.17,.18),he=(.70,.52,.24),grain=(.23,.21,.19),liner=(.05,.04,.035),railp=(.45,.47,.46),mirror=(.75,.6,.35),gearp=(.52,.55,.56),chrome=(.75,.75,.76),battery=(.12,.13,.13),avio=(.09,.10,.105),wireb=(.30,.13,.05)); MET.update(steel2=.95,gold=.95,warsteel=.7,mirror=1,chrome=1); RGH.update(lens2=.05,gold=.25,white=.42,white2=.5,steel2=.28,mirror=.03,chrome=.1,sensor=.1)
 if __name__=='__main__':
     import sys; reset(); build(); mats(); print('объектов',len(OBJ),'граней',sum(len(o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data.polygons) for o in OBJ))
     if 'a' in sys.argv: shot('shots/x_a.png',az=50,el=14,d=6.2,tgt=(1.85,0,.05),res=(1500,760),spp=24,lens=55)
