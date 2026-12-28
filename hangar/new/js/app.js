@@ -51,7 +51,7 @@ const PN = {
   w: (m, id) => id === 'su25' ? suArms(m) : bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
   u: (m, id, a) => FRESH[id] ? newParts(id, a) : m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd">${about(p)}</div>` : ''}`; }).join(''),
-  h: m => m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')
+  h: (m, id) => (FRESH[id] && OSM[id].story ? OSM[id].story.map(s => `<section class="sto"><h3>${s[0]}</h3>${s.slice(1).map(a => `<p>${a}</p>`).join('')}</section>`).join('') + `<p class="ver">${OSM[id].src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join(', ')}</p><h2>Даты</h2>` : '') + m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')
 };
 // детали новой модели: по группам, выбранная раскрыта сверху
 const partName = (id, a) => OSM[id].parts.find(p => p[0] === a);
