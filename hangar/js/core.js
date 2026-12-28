@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (r || D).querySelector(s); }, $$ = X.$$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
-var main = $('#main'), V = '326';
+var main = $('#main'), V = '327';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
 X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
@@ -196,6 +196,7 @@ function index() {
   EN.forEach(function (e) { ix.push({ h: '#e/' + e[0], n: e[2], s: 'Двигатель, ' + e[3], q: norm(e[2]), w: 1 }); });
   Object.keys(MK).forEach(function (k) { ix.push({ h: '#f/' + k, n: MK[k][0], s: 'Фирма. ' + MK[k][1], q: norm(MK[k][0]), w: 1 }); });
   Object.keys(W.DICT || {}).forEach(function (k) { ix.push({ h: '#dict/' + k, n: DICT[k].t, s: 'Словарь', q: norm(DICT[k].t), w: 2 }); });
+  ix.push({ h: '#v/bmp', n: 'БМП‑1', s: 'Лёгкий танк, СССР, 7,7', q: 'бмп1|bmp1|бмп|bmp|копейка', w: 3 });
   [['t72', 'Т‑72', 'т72|танк'], ['leo', 'Леопард 2', 'леопард2|leopard|танк'], ['abrams', 'Абрамс', 'абрамс|abrams|m1|танк'], ['pantsir', 'Панцирь‑С1', 'панцирьс1|pantsir|зенитка'], ['tung', 'Тунгуска', 'тунгуска|2с6|зенитка']].forEach(function (v) { ix.push({ h: '#v/' + v[0], n: v[1], s: 'Куда бить', q: v[2], w: 2 }); });
   (W.LS || []).forEach(function (l) { ix.push({ h: '#l/' + l.k, n: l.n, s: 'Урок', q: norm(l.n + '|' + l.s), w: 1 }); });
 }
