@@ -27,7 +27,7 @@ const TABS = [['', 'Обзор'], ['w', 'Вооружение'], ['b', 'В бо�
 const VIEWS = [['paint', 'Снаружи'], ['cut', 'Разрез'], ['xray', 'Рентген']];
 const kgOf = s => kg(s.kg), armOf = n => M.su25.sets[st.set].p[n];
 function spec(m) { const k = st.mode === 2 ? 2 : 0; return `<table><tr><th>${k ? 'Аркада' : 'Реалистичные бои'}</th><th>Куплен</th><th>Изучен</th></tr>${m.spec.map(r => { const ch = k && r[5] !== r[3]; return `<tr><td>${r[0]}</td><td class="k">${r[2 + k]}</td><td class="v">${r[3 + k]}${r[1] && r[3 + k] ? ' ' + r[1] : ''}${ch ? `<small>в РБ ${r[3]}</small>` : ''}</td></tr>`; }).join('')}</table>`; }
-const notes = (L, g) => L.map(x => `<p class="nt ${g || ''}"><b>${x[0]}</b> ${x[1]}</p>`).join('');
+const own = L => L.filter(x => x[2] === undefined || x[2] === st.mod), notes = (L, g) => own(L).map(x => `<p class="nt ${g || ''}"><b>${x[0]}</b> ${x[1]}</p>`).join('');
 const how = L => `<ol class="how">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const gun = g => `<h2>${g.n}</h2><div class="scr"><table><tr>${g.h.map(x => `<th>${x}</th>`).join('')}</tr>${g.r.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const facts = a => [['Наведение', a.g], a.pen && ['Пробитие', a.pen + ' мм'], a.kg && ['Масса' + (a.pod ? ' одной' : ''), kg(a.kg)], a.e && ['Взрывчатка', num(a.e) + ' кг'], a.d && ['Дальность', a.d], a.cnt && ['В машине', a.cnt + ' штуки'], a.max && ['На самолёт', 'до ' + a.max]].filter(Boolean).map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
@@ -35,22 +35,22 @@ const PN = {
   '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}<h2>Характеристики</h2>${spec(m)}<p class="ver">Данные игры, версия ${VER}</p>`,
   w: (m, id) => id === 'su25' ? suArms(m) : bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
-  u: (m, id, a) => m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd"><p>${p.d}</p>${p.r.length ? `<dl>${p.r.map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` : ''}${p.et ? `<div class="btns"><a class="btn" href="#/${p.ex ? 'poligon/' + p.ex : p.to}">${p.et}</a></div>` : ''}</div>` : ''}`; }).join(''),
+  u: (m, id, a) => m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd"><p>${st.mod && p.d1 || p.d}</p>${p.r.length ? `<dl>${own(p.r).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` : ''}${p.et ? `<div class="btns"><a class="btn" href="#/${p.ex ? 'poligon/' + p.ex : st.mod && p.to1 || p.to}">${st.mod && p.et1 || p.et}</a></div>` : ''}</div>` : ''}`; }).join(''),
   h: m => m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')
 };
 function suArms(m) {
   const s = m.sets[st.set], n = cur.a && s.p[cur.b] ? +cur.b : +Object.keys(s.p).find(k => s.p[k] !== 348), id = s.p[n], a = ARMS[id]; cur.node = n;
   return `${m.sets.map((q, i) => `<button class="set" data-set="${i}" ${pr(i === st.set)}><b>${q.n}</b><i>${kgOf(q)}</i><span>${q.s}</span>${i === st.set ? `<p>${q.y}</p>` : ''}</button>`).join('')}
 <div class="nd" role="group" aria-label="Узлы подвески, слева направо">${Array.from({ length: 11 }, (_, i) => i + 1).map(k => s.p[k] ? `<button data-node="${k}" ${pr(k === n)} aria-label="Узел ${k}: ${ARMS[s.p[k]].n}">${k}</button>` : `<span aria-hidden="true">${k}</span>`).join('')}</div>
-<div class="arm"><img src="img/o${id}.webp" alt="" loading="lazy"><h3>${a.n}<small>узел ${n}</small></h3><p class="sub">${a.t}</p><dl>${facts(a)}</dl><div class="btns"><a class="btn" href="#/o/${id}">Открыть ${a.n}</a>${a.ex ? `<a class="btn o" href="#/poligon/${a.ex}">На полигон</a>` : ''}</div></div>${gun(m.gun)}`;
+<div class="arm"><img src="img/o${id}.webp" alt="" loading="lazy"><h3>${a.n}<small>узел ${n}</small></h3><p class="sub">${a.t}</p><dl>${facts(a)}</dl><div class="btns"><a class="btn" href="#/o/${id}">Открыть ${a.n}</a>${a.ex ? `<a class="btn o" href="#/poligon/${a.ex}">${id === 355 ? 'На полигон' : 'Пуск на примере Х‑25МЛ'}</a>` : ''}</div></div>${gun(m.gun)}`;
 }
 function bmpArms(m) {
   const d = m.mod, on = st.mod;
-  return `<h2>Модуль «${d.n}»</h2><div class="seg one" role="group" aria-label="Модуль ${d.n}"><button data-mod="0" ${pr(!on)}>${d.off}</button><button data-mod="1" ${pr(on)}>${d.on}</button></div><div class="md2">${d.q.map(r => `<span>${r[0]}</span><span class="${on ? '' : 'cur'}">${r[1]}</span><span class="${on ? 'cur' : ''}">${r[2]}</span>`).join('')}</div><p class="nt" style="margin-top:14px">${d.say[on]}</p>
+  return `<h2>Что меняет модуль «${d.n}»</h2><div class="md2">${d.q.map(r => `<span>${r[0]}</span><span class="${on ? '' : 'cur'}">${r[1]}</span><span class="${on ? 'cur' : ''}">${r[2]}</span>`).join('')}</div><p class="nt" style="margin-top:14px">${d.say[on]}</p>
 <h2>Чем стрелять</h2><div class="wl">${m.ammo.filter(k => k !== (on ? 'm14' : 'm113')).map(wrow).join('')}</div><div class="btns"><a class="btn" href="#/poligon/stvol">Проверить, достаёт ли пушка</a></div>${gun(m.gun)}`;
 }
 const wrow = k => { const a = ARMS[k]; return `<a href="#/o/${k}"><img src="img/o${k}.webp" alt="" loading="lazy"><div><b>${a.n}</b><span>${a.t}</span></div><i>${a.pen ? a.pen + ' мм' : num(a.e) + ' кг'}</i></a>`; };
-const modeBox = m => `<div class="mode"><div class="seg" role="group" aria-label="Режим боя">${m.br.map((b, i) => b ? `<button data-mode="${i}" ${pr(i === st.mode)}><b>${b}</b>${MODES[i]}</button>` : '').join('')}</div><p aria-live="polite">${m.say[st.mode] || m.say[0]}</p></div>`;
+const modeBox = m => `<div class="mode"><div class="seg" role="group" aria-label="Режим боя">${m.br.map((b, i) => b ? `<button data-mode="${i}" ${pr(i === st.mode)}><b>${b}</b>${MODES[i]}</button>` : '').join('')}</div><p aria-live="polite">${m.say[st.mode] || m.say[0]}</p>${m.mod ? `<div class="seg one mod" role="group" aria-label="Модуль ${m.mod.n}"><button data-mod="0" ${pr(!st.mod)}>${m.mod.off}</button><button data-mod="1" ${pr(st.mod)}>${m.mod.on}</button></div>` : ''}</div>`;
 function hangSu(v) { const s = M.su25.sets[st.set]; return v.hang(Object.keys(s.p).map(n => ({ key: +n, id: s.p[n], at: su25At(+n, ARMS[s.p[n]]) }))); }
 const hangBmp = v => v.hang(st.mod ? [{ key: 'm', id: '9m113', at: [3.02, 2.11, -.10] }] : [{ key: 'm', id: '9m14', at: [2.16, 1.925, 0] }]);
 
@@ -73,8 +73,8 @@ function look(m, same) {
   const mode = p ? p.m : same && tab === 'u' ? cur.vm : 'paint'; vm(mode);
   stage.names(tab === 'u' ? m.parts : [], a);
   stage.do(v => {
-    if (id === 'su25') hangSu(v).then(() => { if (cur.id === id) v.markW(cur.tab === 'w' ? cur.node : null); }); else hangBmp(v).then(() => v.markW(null));
-    if (p) v.focus(p.p, p.v); else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? id === 'su25' ? [.56, -.16, big.matches ? .86 : 1.02] : [.74, .3, big.matches ? .8 : 1] : m.v3.view); }
+    if (id === 'su25') hangSu(v).then(() => { if (cur.id === id) v.markW(cur.tab === 'w' ? cur.node : null); }); else hangBmp(v).then(() => v.markW(p && p.id === 'raketa' && st.mod ? 'm' : null));
+    if (p) { v.focus(p.p, p.v); if (p.id === 'raketa' && st.mod) v.markW('m'); } else { v.mark(null); if (same || tab === 'w') v.view(tab === 'w' ? id === 'su25' ? [.56, -.16, big.matches ? .86 : 1.02] : [.74, .3, big.matches ? .8 : 1] : m.v3.view); }
   });
 }
 function vm(k) { cur.vm = k; $$('[data-vm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vm === k)); stage.do(v => { if (v.mode !== k) v.set(k); }); }
@@ -89,7 +89,7 @@ const go = h => { if (location.hash !== h) location.hash = h; };
 let CARRY = null;
 function weapon(id) {
   const a = ARMS[id]; if (!a) return list(); open('o:' + id, a.n); cur = { arm: id, vm: 'paint' }; const bmp = isNaN(id), L = a.len, home = bmp ? '#/bmp1/w' : '#/su25/w', from = st.last && st.last.startsWith(bmp ? '#/bmp1' : '#/su25') ? st.last : home, node = from.match(/w\/\d\/(\d+)/);
-  app.innerHTML = `<div class="mc"><div class="lf"><header class="hd"><a class="crumb" href="${from}">${back}${bmp ? 'БМП‑1' : 'Су‑25'}${node ? ', узел ' + node[1] : ''}</a><h1>${a.n}${a.nick ? `<span>${a.nick}</span>` : ''}</h1><p>${a.t}</p></header><div class="st"><img class="po" src="img/o${id}b.webp" alt="${a.n}"></div><div class="vb chips" role="group" aria-label="Вид">${VIEWS.slice(0, 2).map(v => `<button data-vm="${v[0]}" ${pr(v[0] === 'paint')}>${v[1]}</button>`).join('')}</div></div><div class="rt"><div class="pn"><p class="lead">${a.lead}</p><dl>${facts(a)}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">Попробовать на полигоне</a></div>` : id === 'pg9' ? '<div class="btns"><a class="btn" href="#/poligon/stvol">Проверить, достаёт ли пушка</a></div>' : ''}<h2>Как применять</h2>${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p><h2>Что внутри</h2><div id="ins"></div><div id="car"></div></div></div></div>`;
+  app.innerHTML = `<div class="mc"><div class="lf"><header class="hd"><a class="crumb" href="${from}">${back}${bmp ? 'БМП‑1' : 'Су‑25'}${node ? ', узел ' + node[1] : ''}</a><h1>${a.n}${a.nick ? `<span>${a.nick}</span>` : ''}</h1><p>${a.t}</p></header><div class="st"><img class="po" src="img/o${id}b.webp" alt="${a.n}"></div><div class="vb chips" role="group" aria-label="Вид">${VIEWS.slice(0, 2).map(v => `<button data-vm="${v[0]}" ${pr(v[0] === 'paint')}>${v[1]}</button>`).join('')}</div></div><div class="rt"><div class="pn"><p class="lead">${a.lead}</p><dl>${facts(a)}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">${id === '355' ? 'Попробовать на полигоне' : 'Упражнение на примере Х‑25МЛ'}</a></div>` : id === 'pg9' ? '<div class="btns"><a class="btn" href="#/poligon/stvol">Проверить, достаёт ли пушка</a></div>' : ''}<h2>Как применять</h2>${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p><h2>Что внутри</h2><div id="ins"></div><div id="car"></div></div></div></div>`;
   ins(-1); stage = new Stage($('.st'), pick); stage.start(v => v.weapon(a.m || id, { len: L, h: L * .3, mid: [L / 2, 0, 0], view: [.66, .2, 1] }));
   if (!bmp) import('./list.js').then(q => { CARRY = q.CARRY; if (cur.arm !== id) return; const C = CARRY[id]; $('#car').innerHTML = `<h2>Кто носит</h2>${C.map(c => c[2] === 'su_25' ? `<a class="row" href="#/su25/w"><b>${c[0]}</b><i>${c[1]}</i></a>` : `<div class="row off">${c[0]}<i>${c[1]}</i></div>`).join('')}<p class="ver">БР в танковых РБ, версия ${VER}</p>`; });
 }

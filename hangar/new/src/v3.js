@@ -95,4 +95,4 @@ export class V3 {
   shot() { this.r.render(this.s, this.c); return this.r.domElement.toDataURL('image/png'); }
   destroy() { this.alive = false; this.ro.disconnect(); this.io.disconnect(); this.k.dispose(); this.s.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { ['map', 'normalMap', 'aoMap'].forEach(k => m[k] && m[k].dispose()); m.dispose(); }); }); this.r.dispose(); this.r.forceContextLoss(); this.r.domElement.remove(); }
 }
-export { Strike } from './strike.js';
+export { Strike, lim } from './strike.js';
