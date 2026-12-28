@@ -2,6 +2,13 @@
 <html lang="ru" data-th="d">
 <head>
 <meta charset="utf-8">
+<script>
+// главная, Су-25 и БМП-1 живут на новом сайте; остальные машины пока здесь. Старую главную можно открыть с ?old
+(function () {
+  function go() { var h = decodeURIComponent(location.hash), t = !h || h === '#' || h === '#home' ? '#/' : /^#p\/su_25(\/|$)/.test(h) ? '#/su25' : /^#v\/bmp(\/|$)/.test(h) ? '#/bmp1' : ''; if (t) { location.replace('new/' + t); return 1; } }
+  if (/[?&]old\b/.test(location.search)) return; if (!go()) addEventListener('hashchange', function (e) { if (go()) e.stopImmediatePropagation(); });
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Выкатка</title>
 <meta name="description" content="Техника War Thunder до винтика: 413 самолётов, 15 вертолётов, танки и 102 мотора в 3D. Что вешать, когда пускать, как выжить.">
@@ -15,6 +22,7 @@
 </head>
 <body>
 <a class="skip" href="#main" data-skip>К содержанию</a>
+<p style="margin:0;padding:9px 16px;background:#E3A651;color:#14181a;font-weight:600;text-align:center;font-size:15px">Это старая версия. <a href="new/" style="color:inherit;text-decoration:underline">Открыть новую</a></p>
 <header class="top" id="top">
   <a class="logo" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 1l1.7 7.2L22 14v2.2l-8.1-2.4-.5 5L16 21v1.4L12 21.300l-4 1.100V21l2.600-2.200-.5-5L2 16.200V14l8.300-5.800z"/></svg>Выкатка</a>
   <nav id="nav" aria-label="Разделы"><a href="#planes">Техника</a><a href="#learn">Уроки</a><a href="#dict">Словарь</a><a href="#stat">Статистика</a><button type="button" id="more" aria-haspopup="true" aria-expanded="false" aria-controls="mre">Ещё</button><div id="mre"><a href="#arms"><b>Оружие</b><span>ракеты, бомбы, пушки</span></a><a href="#radars"><b>Радары</b><span>что включить и когда пускать</span></a><a href="#engines"><b>Моторы</b><span>завести и разобрать</span></a><a href="#keys"><b>Кнопки</b><span>раскладка и файл для игры</span></a><a href="#games"><b>Мини‑игры</b><span>проверить себя за минуту</span></a><a href="#brif"><b>Маршрут до боя</b><span>карты из игры</span></a></div></nav>
