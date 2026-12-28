@@ -13,20 +13,50 @@ def rev(prof,n=10):
     for k in range(m-1): F+=[(k*n+i,k*n+(i+1)%n,(k+1)*n+(i+1)%n,(k+1)*n+i) for i in range(n)]
     F+=[tuple(range(n))[::-1],tuple(range((m-1)*n,m*n))]; return V,F
 T4=lambda x,y,z,rx=0,ry=0,rz=0:Matrix.Translation((x,y,z))@Euler((rx,ry,rz),'XYZ').to_matrix().to_4x4()
+ROUND=[(0,.0150),(.004,.0195),(.012,.0195),(.017,.0172),(.140,.0182),(.150,.0157),(.165,.0157)]; SHELL=[(.165,.0148),(.171,.0151),(.178,.0148),(.205,.0148),(.232,.0112),(.254,.0062),(.264,.0030),(.267,.0005)]
+def _belt(n=9):
+    P=np.array([(.055,-.655),(.105,-.640),(.150,-.600),(.172,-.548),(.190,-.505),(.216,-.480),(.246,-.478)]); Q=np.vstack([2*P[0]-P[1],P,2*P[-1]-P[-2]]); o=[]
+    for i in range(1,len(Q)-2):
+        for u in np.linspace(0,1,40,endpoint=False): a,b,c,d=Q[i-1:i+3]; o.append(.5*((2*b)+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3))
+    o=np.array(o+[P[-1]]); s=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(o,axis=0),axis=1))]); u=np.linspace(0,s[-1],n); q=np.stack([np.interp(u,s,o[:,k]) for k in(0,1)],1); g=np.gradient(q,axis=0); return [tuple(map(float,x)) for x in q],[float(-math.atan2(b,a)) for a,b in g]
+BELT,BELTA=_belt()
 def gun():
-    y0,z0=.315,-.560; d=(.030,.036)
-    for i,s in enumerate((1,-1)):   # стволы, дульники, направляющие
-        y,z=y0+s*d[0],z0+s*d[1]; xm=.80+.0*i
-        lathe('gun','gunsteel',[(xm,.0165),(xm,.0255),(xm+.05,.0265),(xm+.06,.0235),(xm+.42,.0245),(xm+.43,.029),(xm+.78,.030),(xm+.80,.036),(xm+1.06,.036),(xm+1.08,.041),(xm+1.14,.041),(xm+1.14,.0155),(xm+.02,.0152)],(0,y,z),n=26,shut=True,cap='gunsteel')
-        for q in(.47,.60,.73): lathe('gun','gunsteel',[(xm+q,.0292),(xm+q,.034),(xm+q+.018,.034),(xm+q+.018,.0292)],(0,y,z),n=24,shut=True)
-        tube('gun','steel',[(xm+.36,y0-s*d[0]*1.1,z0+s*d[1]*1.05),(1.93,y0-s*d[0]*1.1,z0+s*d[1]*1.05)],.0135,n=14)
-    bx('gun','gunsteel',(1.86,.235,-.655),(1.94,.395,-.465),.012); bx('gun','gunsteel',(1.94,.222,-.665),(2.62,.408,-.455),.014); bx('gun','gunsteel',(2.62,.240,-.650),(2.86,.390,-.475),.022,seg=3)
-    for x in(2.02,2.14,2.26,2.42,2.56):
-        for z in(-.63,-.49): cyl('gun','steel',(x,.410,z),.0085,.008,'y',n=6,bev=0)
-    o=lathe('gun','gunsteel',[(0,0),(.0,.052),(.012,.052),(.016,.030),(.024,.028),(.024,0)],(2.30,.407,-.56),n=28,rot=(0,0,PI/2),smooth=40); cyl('gun','steel',(2.30,.434,-.56),.012,.01,'y',n=6,bev=0)
-    bx('gun','gunsteel',(2.05,.26,-.455),(2.55,.37,-.425),.008); tube('gun','wire',[(2.70,.39,-.50),(2.75,.44,-.44),(2.5,.46,-.42),(2.0,.47,-.43),(1.6,.45,-.42)],.012,n=8,smooth_path=6)
-    for x in(1.90,2.74): bx('gun','primer',(x-.03,.20,-.46),(x+.03,.44,-.43),.004); [tube('gun','steel',[(x,y,-.445),(x,y,-.50)],.012,n=10) for y in(.225,.42)]
-    extr('gun','primer',[(.86,-.735),(2.95,-.735),(2.95,-.70),(.86,-.70)],.21,.42,'xz',bev=.004) if 0 else None
+    y0,z0=.315,-.560; d=(.030,.036); xc=1.94
+    for i,s in enumerate((1,-1)):
+        y,z=y0+s*d[0],z0+s*d[1]; xm=.80
+        # ствол: дульник с окнами, утолщение, продольные долы, казённик
+        lathe('gunbrl','gunsteel',[(xm,.0165),(xm,.0262),(xm+.012,.0275),(xm+.050,.0275),(xm+.060,.0235),(xm+.30,.0240),(xm+.31,.0268),(xm+.335,.0268),(xm+.345,.0244),(xm+.42,.0248),(xm+.43,.029),(xm+.78,.030),(xm+.80,.036),(xm+1.06,.036),(xm+1.08,.041),(xm+1.14,.041),(xm+1.14,.0190),(xm+.98,.0186),(xm+.96,.0155),(xm+.02,.0152)],(0,y,z),n=32,shut=True,cap='gunsteel')
+        for k in range(8): a=2*PI*k/8; box('gunbrl','dark',(xm+.031,y+.0272*math.cos(a),z+.0272*math.sin(a)),(.022,.0050,.0022),(a+PI/2,0,0),bev=.0008)
+        for q in(.47,.52,.57,.62,.67,.72): lathe('gunbrl','gunsteel',[(xm+q,.0292),(xm+q+.002,.0345),(xm+q+.014,.0345),(xm+q+.016,.0292)],(0,y,z),n=28,shut=True)
+        lathe('gunbrl','steel',[(xm+1.045,.0358),(xm+1.047,.0400),(xm+1.066,.0400),(xm+1.068,.0358)],(0,y,z),n=8,shut=True,smooth=10)
+        tube('gunbrl','steel',[(xm+.36,y0-s*d[0]*1.1,z0+s*d[1]*1.05),(1.93,y0-s*d[0]*1.1,z0+s*d[1]*1.05)],.0125,n=16)
+        # затвор с ползуном: в переднем положении закрывает ствол, назад уходит на 0,24 м
+        b='gunblt.%d'%(i+1); lathe(b,'chrome',[(xc+.012,0),(xc+.012,.0130),(xc+.018,.0178),(xc+.050,.0178),(xc+.054,.0150),(xc+.066,.0150),(xc+.070,.0184),(xc+.165,.0184),(xc+.170,.0150),(xc+.196,.0150),(xc+.200,0)],(0,y,z),n=28,cap='steelcut')
+        for k in range(3): lathe(b,'steel',[(xc+.084+k*.026,.0182),(xc+.084+k*.026,.0192),(xc+.092+k*.026,.0192),(xc+.092+k*.026,.0182)],(0,y,z),n=28,shut=True)
+        bx(b,'gunsteel',(xc+.075,min(y,y+s*.036),z-.014),(xc+.300,max(y,y+s*.036),z+.014),.003,cap='gunsteel'); [bx(b,'steel',(xc+.100+k*.018,y-s*.0-.010 if s>0 else y-.002,z-s*.0190-.004),(xc+.109+k*.018,y+.002 if s>0 else y+.010,z-s*.0190+.004),.001) for k in range(10)]
+        # патрон, который подаётся в ствол
+        r='gunrnd.%d'%(i+1); o=lathe(r,'brass',[(q,w) for q,w in ROUND]+[(.165,0)],(0,0,0),n=22,cap='brass'); o2=lathe(r,'shell',[(.165,0)]+SHELL,(0,0,0),n=22,cap='gunsteel')
+        for q in(o,o2): q.data.transform(Matrix.Translation((xc+.012,y,z))@Matrix.Rotation(PI,4,'Z'))
+    # лента: патроны на пути из ящика к приёмнику, каждый отдельной деталью
+    for k,(by,bz) in enumerate(BELT):
+        o=lathe('gunbelt.%d'%(k+1),'brass',ROUND+[(.165,0)],(0,0,0),n=18,cap='brass'); o2=lathe('gunbelt.%d'%(k+1),'shell',[(.165,0)]+SHELL,(0,0,0),n=18,cap='gunsteel'); o3=box('gunbelt.%d'%(k+1),'gunsteel',(.075,0,.0215),(.030,.030,.003),bev=.001); o4=box('gunbelt.%d'%(k+1),'gunsteel',(.120,0,.0215),(.018,.034,.003),bev=.001)
+        for q in(o,o2,o3,o4): q.data.transform(Matrix.Translation((2.205,by,bz))@Matrix.Rotation(PI,4,'Z')@Matrix.Rotation(BELTA[k],4,'X'))
+    # гильзы в полёте: в покое спрятаны
+    for k in range(8): o=lathe('guncase.%d'%(k+1),'brass',[(0,0)]+ROUND+[(.165,.0140),(.010,.0125),(.010,0)],(0,0,0),n=18,cap='brass'); o.data.transform(Matrix.Translation((2.30,.405,-.60))@Matrix.Rotation(PI,4,'Z'))
+    # коробка: полая, внутри направляющие и шестерня, которая связывает затворы
+    def hollow(a,b,w,bev): o=bx('gun','gunsteel',a,b,bev,cap='gunsteel'); c=bx('_','steel',tuple(np.array(a)+w),tuple(np.array(b)-w),0); boole(o,c); return o
+    bx('gun','gunsteel',(1.86,.235,-.655),(1.938,.395,-.465),.012,cap='gunsteel'); [boole(OBJ[-1],(lambda c:c)(cyl('_','steel',(1.90,y0+s*d[0],z0+s*d[1]),.0415,.12,'x',n=32,bev=0)),keep=False) for s in(1,-1)]
+    hollow((1.940,.222,-.665),(2.62,.408,-.455),np.array([.004,.012,.012]),.012); bx('gun','gunsteel',(2.622,.240,-.650),(2.86,.390,-.475),.020,seg=3,cap='gunsteel')
+    cyl('gun','steel',(2.20,y0,z0),.0135,.150,'y',n=20,cap='steelcut',bev=.001); many('gun','steel',rev([(-.006,.0032),(.006,.0032)],5),[T4(2.20+.0150*math.cos(a),y0,z0+.0150*math.sin(a),0,0,PI/2) for a in np.linspace(0,2*PI,14,endpoint=False)],cap='steelcut')
+    for s in(1,-1): bx('gun','steel',(1.96,y0+s*.0745-.004,z0+s*d[1]-.022),(2.61,y0+s*.0745+.004,z0+s*d[1]+.022),.001,cap='steelcut')
+    for x in np.linspace(1.985,2.585,9):
+        for z in(-.645,-.475): cyl('gun','steel',(x,.410,z),.0070,.007,'y',n=6,bev=0)
+    for x in(1.99,2.10,2.46,2.56): bx('gun','gunsteel',(x,.402,-.655),(x+.018,.414,-.465),.003)
+    lathe('gun','gunsteel',[(0,0),(.0,.046),(.010,.046),(.014,.030),(.022,.028),(.022,0)],(2.22,.407,-.56),n=32,rot=(0,0,PI/2),smooth=40); cyl('gun','steel',(2.22,.434,-.56),.012,.01,'y',n=6,bev=0); [cyl('gun','steel',(2.22+.037*math.cos(a),.418,-.56+.037*math.sin(a)),.0045,.004,'y',n=6,bev=0) for a in np.linspace(0,2*PI,6,endpoint=False)]
+    bx('gun','dark',(2.25,.404,-.632),(2.44,.411,-.588),.004); bx('gun','gunsteel',(2.05,.26,-.455),(2.55,.37,-.425),.008); [bx('gun','steel',(2.08+k*.055,.27,-.427),(2.10+k*.055,.36,-.419),.002) for k in range(9)]
+    for x in(2.66,2.72,2.78): bx('gun','gunsteel',(x,.236,-.654),(x+.022,.394,-.471),.006,seg=2)
+    cyl('gun','gunsteel',(2.875,.315,-.56),.030,.05,'x',n=24); tube('gun','wire',[(2.70,.39,-.50),(2.75,.44,-.44),(2.5,.46,-.42),(2.0,.47,-.43),(1.6,.45,-.42)],.010,n=8,smooth_path=6); tube('gun','wireb',[(2.80,.38,-.49),(2.80,.44,-.42),(2.5,.475,-.405),(2.0,.482,-.415),(1.6,.465,-.41)],.007,n=8,smooth_path=6); cyl('gun','red',(2.70,.394,-.50),.016,.02,'y',n=16)
+    for x in(1.90,2.74): bx('gun','primer',(x-.03,.20,-.448),(x+.03,.44,-.418),.004); [cyl('gun','steel',(x,y,-.415),.010,.012,n=6,bev=0) for y in(.225,.42)]
     # патронный ящик: стенки, рёбра, лента
     A=(1.42,-.100,-.732); B=(2.95,.188,-.506); t=.004
     for a,b in(((A[0],A[1],A[2]),(B[0],B[1],A[2]+t)),((A[0],A[1],B[2]-t),(B[0],B[1],B[2])),((A[0],A[1],A[2]),(B[0],A[1]+t,B[2])),((A[0],B[1]-t,A[2]),(2.10,B[1],B[2])),((A[0],A[1],A[2]),(A[0]+t,B[1],B[2])),((B[0]-t,A[1],A[2]),(B[0],B[1],B[2]))): bx('ammo','dark',a,b,0,cap='frame')
@@ -47,20 +77,26 @@ def klen():
     cyl('klen','mirror',(.262,0,-.365),.066,.012,rot=(0,PI/2-.32,0),n=36); lathe('klen','steel',[(-.008,.066),(.010,.066),(.010,.074),(-.008,.074)],(.262,0,-.365),n=36,rot=(0,-.32,0),shut=True)
     for s in(1,-1): cyl('klen','brass',(.262,s*.073,-.365),.012,.018,'y',n=14)
     for i in range(4):
-        for j in range(2): cyl('klen','red',(.50+i*.055,.172,-.42-j*.05),.014,.022,'y',n=16,bev=.003)
-    for i in range(3): cyl('klen','red',(.76+i*.045,.172,-.43),.012,.022,'y',n=16,bev=.003)
+        for j in range(2): lathe('klen','alu',[(0,.0165),(0,.010),(.010,.010),(.012,.0155),(.018,.0155),(.018,.011),(.030,.008),(.030,0)],(.50+i*.055,.169,-.42-j*.05),n=16,rot=(0,0,PI/2))
+    for i in range(3): cyl('klen','alu',(.76+i*.045,.172,-.43),.012,.016,'y',n=16,bev=.002); cyl('klen','red' if i==1 else 'dark',(.76+i*.045,.182,-.43),.008,.008,'y',n=12,bev=.001)
+    for s in(1,-1): bx('klen','steel2',(.60,s*.1725-.001,-.300),(.74,s*.1725+.001,-.230),0); [cyl('klen','steel',(x,s*.171,z),.0055,.006,'y',n=6,bev=0) for x in(.45,.58,.70,.82,.90) for z in(-.175,-.535)]; bx('klen','avio',(.45,s*.171-.003,-.37),(.90,s*.171+.003,-.352),.001)
     for x in(.52,.66): lathe('klen','steel',[(0,.048),(.012,.052),(.045,.052),(.05,.046),(.05,.040),(.0,.040)],(x,.0,-.548),n=28,rot=(0,PI/2,0),shut=True)
     for i in range(12): bx('klen','avio',(.45+i*.036,-.09,-.142),(.458+i*.036,.09,-.128),.001)   # рёбра охлаждения
     for s in(1,-1): tube('klen','steel',[(.38,s*.185,-.50),(1.10,s*.185,-.50)],.011,n=10); [bx('klen','steel',(x,s*.168-.012,-.512),(x+.03,s*.168+.024,-.488),.003) for x in(.42,.86)]
     for y,z in((.09,-.30),(-.09,-.30),(.0,-.44)): cyl('klen','red',(.965,y,z),.020,.03,'x',n=18); tube('wiring','wire',[(.98,y,z),(1.06,y*1.1,z+.02),(1.16,y*1.4,z+.10),(1.30,y*2,.02)],.012,n=8,smooth_path=6)
 def unit(part,c,s,face=(-1,0,0),col='avio',led=0):
-    """блок аппаратуры: корпус, рёбра, ручка, разъёмы"""
-    x,y,z=c; a,b,h=s; box(part,col,c,s,bev=.006); n=max(3,int(a/.035))
-    for i in range(n): xx=x-a/2+a*(i+.5)/n; box(part,col,(xx,y,z+h/2+.003),(a/n*.4,b*.86,.008),bev=.001)
-    for q in(-1,1): box(part,'steel',(x-a/2-.006,y+q*b*.36,z-h*.30),(.014,.016,.016),bev=.002)
-    m=max(1,int(b/.07)); 
-    for i in range(m): yy=y-b/2+b*(i+.5)/m; cyl(part,'red' if (i+led)%3==0 else 'steel',(x-a/2-.010,yy,z-h*.02),.0125,.022,'x',n=14,bev=.002)
-    tube(part,'steel',[(x-a/2,y-b*.22,z+h*.26),(x-a/2-.022,y-b*.2,z+h*.26),(x-a/2-.022,y+b*.2,z+h*.26),(x-a/2,y+b*.22,z+h*.26)],.0045,n=8)
+    """блок аппаратуры: корпус, рёбра охлаждения, лицевая панель, разъёмы, ручки, табличка"""
+    x,y,z=c; a,b,h=s; box(part,col,c,s,bev=.006,seg=3); f=x-a/2; n=max(5,int(a/.016))
+    many(part,col,([(-.0022,-b*.44,0),(.0022,-b*.44,0),(.0022,b*.44,0),(-.0022,b*.44,0),(-.0022,-b*.44,.011),(.0022,-b*.44,.011),(.0022,b*.44,.011),(-.0022,b*.44,.011)],[(3,2,1,0),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]),[Matrix.Translation((x-a/2+a*(i+.5)/n,y,z+h/2-.001)) for i in range(n)],cap='avio')
+    for sd in(1,-1): [box(part,col,(x,y+sd*(b/2+.0025),z+h*k),(a*.84,.006,h*.10),bev=.0015) for k in(-.28,0,.28)]
+    box(part,'steel2' if led%2 else 'steel',(f-.003,y,z),(.007,b*.94,h*.92),bev=.002)
+    m=max(2,int(b/.075)); R_=.0165
+    for i in range(m):
+        yy=y-b/2+b*(i+.5)/m; zz=z-h*.16+(h*.10 if (i+led)%2 else 0); lathe(part,'alu',[(-.004,R_*1.15),(-.004,R_*.6),(-.022,R_*.6),(-.024,R_*.95),(-.030,R_*.95),(-.030,R_*.72),(-.052,R_*.60),(-.056,R_*.42),(-.056,0)],(f,yy,zz),n=18); lathe(part,'steel',[(-.024,R_*.95),(-.0245,R_*1.10),(-.0295,R_*1.10),(-.030,R_*.95)],(f,yy,zz),n=12,shut=True,smooth=10)
+        tube('wiring','wire' if (i+led)%3 else 'wireb',[(f-.055,yy,zz),(f-.075,yy,zz-.010),(f-.085,yy+(.02 if i%2 else -.02),zz-h*.30)],.0085,n=8,smooth_path=5)
+    for q in(-1,1): tube(part,'steel',[(f-.004,y+q*b*.40,z+h*.10),(f-.026,y+q*b*.40,z+h*.10),(f-.026,y+q*b*.40,z+h*.38),(f-.004,y+q*b*.40,z+h*.38)],.0042,n=8); [cyl(part,'steel',(f-.008,y+q*b*.43,z+u*h*.41),.0048,.005,'x',n=6,bev=0) for u in(-1,1)]
+    box(part,'steel2',(f-.0072,y,z+h*.30),(.0012,b*.36,h*.16),bev=0); [box(part,'dark',(f-.0080,y-b*.02,z+h*(.33-.03*k)),(.0006,b*(.26-.04*(k%2)),h*.011),bev=0) for k in range(3)]
+    if led==1: cyl(part,'yellow',(f-.012,y+b*.26,z+h*.26),.0065,.012,'x',n=12,bev=.001)
 def avionics():
     # носовой отсек над пушкой и ящиком
     for c,s,l in(((1.32,-.20,-.27),(.30,.24,.20),0),((1.32,.10,-.27),(.30,.26,.20),1),((1.32,-.12,-.045),(.28,.28,.17),2),((1.32,.17,-.045),(.28,.20,.17),1),((1.80,-.22,-.24),(.36,.26,.26),1),((1.80,.10,-.24),(.36,.30,.26),2),((1.80,-.18,.045),(.34,.28,.20),0),((1.80,.14,.045),(.34,.28,.20),1)): unit('avionics',c,s,led=l)
@@ -95,7 +131,7 @@ def gear():
     box('nosegear','dark',(3.73,y,-.70),(.50,.24,.008),(0,.02,0),bev=.002); [bx('nosegear','paint2',(3.0,y-.06+d,-.655),(3.06,y-.03+d,-.61),.004) for d in(0,.09)]
     # кожух колеса, закрывает блоки закабинного отсека
     A=np.linspace(PI*1.02,-.05,14); O=[(4.10+.375*math.cos(a),-.435+.375*math.sin(a)) for a in A]; N=[(4.10+.369*math.cos(a),-.435+.369*math.sin(a)) for a in A[::-1]]
-    c=extr('nosegear','primer',O+N,y-.13,y+.13,'xz',cap='frame'); extr('nosegear','primer',O+[(4.45,-.76),(3.73,-.76)],y+.130,y+.134,'xz',cap='frame')
+    c=extr('bays','primer',O+N,y-.13,y+.13,'xz',cap='frame'); extr('bays','primer',O+[(4.45,-.76),(3.73,-.76)],y+.130,y+.134,'xz',cap='frame')
     boole(c,prism([(3.40,-.80),(3.665,-.47),(3.79,-.05),(3.40,.1)]))
     # главные: колесо лежит плашмя под каналом, стойка вперёд по полёту
     J=len(OBJ); wheel('maingear',(6.47,.485,-.628),.42,.28,(0,PI/2,0),hub=.52); xx=Matrix.Translation((6.47,.485,-.640))@Matrix.Rotation(-math.radians(4.5),4,'X')@Matrix.Translation((-6.47,-.485,.640))
@@ -106,8 +142,15 @@ def gear():
     tube('maingear','gearp',[(7.25,.77,-.70),(7.12,.42,-.62),(7.55,.28,-.56)],.026,n=14); cyl('maingear','gearp',(7.62,.40,-.60),.040,.44,rot=(0,PI/2,-.1),n=18); tube('maingear','chrome',[(7.40,.42,-.60),(7.20,.60,-.66)],.018,n=12)
     tube('maingear','rubber',[(7.66,.93,-.66),(7.3,.86,-.63),(6.95,.76,-.64),(6.75,.60,-.47),(6.55,.50,-.46)],.008,n=8,smooth_path=6)
     for o in OBJ[J:]: mir(o)
-    # стенки ниш
-    q=[bx('maingear','primer',(5.985,s*.0,-.79),(5.995,s*.62,-.44),0,cap='frame') for s in(1,-1)]; bx('maingear','primer',(7.86,-.40,-.78),(7.87,.40,-.44),0,cap='frame'); bx('maingear','primer',(5.985,-.43,-.445),(7.87,.43,-.435),0,cap='frame')
+    # ниши: панели с рёбрами и отбортованными отверстиями, трубки и клапаны
+    bx('bays','primer',(5.985,-.62,-.79),(5.991,.62,-.44),0,cap='frame'); bx('bays','primer',(7.862,-.40,-.78),(7.868,.40,-.44),0,cap='frame'); bx('bays','primer',(5.985,-.43,-.441),(7.868,.43,-.436),0,cap='frame')
+    for y in(-.36,-.19,0,.19,.36): bx('bays','primer',(5.995,y-.010,-.462),(7.860,y+.010,-.441),.002,cap='frame')
+    for x in np.linspace(6.16,7.72,8): bx('bays','primer',(x-.009,-.42,-.456),(x+.009,.42,-.441),.002,cap='frame')
+    for y in(-.50,-.30,-.10,.10,.30,.50): bx('bays','primer',(5.991,y-.008,-.78),(6.012,y+.008,-.45),.002,cap='frame')
+    for y in(-.40,-.20,0,.20,.40): lathe('bays','primer',[(0,.052),(0,.040),(.010,.036),(.012,.038),(.004,.052)],(5.991,y,-.61),n=28,shut=True)
+    for s in(1,-1):
+        for k in range(3): tube('bays','hyd' if k else 'steel',[(6.02,s*(.05+k*.022),-.468),(6.6,s*(.05+k*.022),-.470),(7.3,s*(.06+k*.022),-.470),(7.84,s*(.08+k*.022),-.468)],.0055,n=8,smooth_path=5)
+        bx('bays','alu',(6.80,s*.24-.035,-.500),(6.93,s*.24+.035,-.458),.005); [cyl('bays','steel',(6.82+k*.032,s*.24,-.507),.008,.016,n=10) for k in range(4)]; tube('bays','wire',[(6.02,s*.30,-.466),(6.7,s*.31,-.468),(7.84,s*.30,-.466)],.009,n=8,smooth_path=5)
 def fuel():
     # баки: снаружи резина протектора, внутри пористая губка
     I=len(OBJ)
@@ -115,10 +158,22 @@ def fuel():
         o=[add(mesh(*tubes([FB.ring3(x,off+d,56) for x in np.linspace(X[0]+d,X[1]-d,9)]),merge=0),part,m,cap=c,smooth=40) for d,m,c in((0,'protector','protector'),(.018,'foam','foam'))]
         in_=[prism([(X[0]-.1,cut[0]+d),(X[1]+.1,cut[1]+d),(X[1]+.1,cut[2]-d),(X[0]-.1,cut[2]-d)]) for d in(0,.018)]
         for a,b in zip(o,in_): boole(a,b,'INTERSECT')
-        boole(o[0],o[1],'DIFFERENCE',keep=True); q=bpy.context.evaluated_depsgraph_get(); c=np.array([v.co for v in o[1].data.vertices]); m=(c.max(0)+c.min(0))/2; h=(c.max(0)-c.min(0))/2; o[1].data.transform(Matrix.Translation(m)@Matrix.Diagonal((*(1-.0015/h),1))@Matrix.Translation(-m)); return o
+        boole(o[0],o[1],'DIFFERENCE',keep=True); q=bpy.context.evaluated_depsgraph_get(); c=np.array([v.co for v in o[1].data.vertices]); m=(c.max(0)+c.min(0))/2; h=(c.max(0)-c.min(0))/2; o[1].data.transform(Matrix.Translation(m)@Matrix.Diagonal((*(1-.004/h),1))@Matrix.Translation(-m)); return o
     tank('tank1',(4.60,5.42),.075,(-.735,-.735,.60)); tank('tank1',(5.44,5.965),.075,(-.60,-.60,.60)); tank('tank1',(5.985,6.612),.075,(-.42,-.42,.60)); tank('tank2',(6.648,7.968),.075,(-.42,-.42,.60))
+    # на резине: стяжные ленты с замками, люк, фланцы, лючок датчика
+    for k,(X,off,cut,part) in enumerate((((4.60,5.42),.075,(-.735,-.735,.60),'tank1'),((5.44,5.965),.075,(-.60,-.60,.60),'tank1'),((5.985,6.612),.075,(-.42,-.42,.60),'tank1'),((6.648,7.968),.075,(-.42,-.42,.60),'tank2'))):
+        for x in np.linspace(X[0]+.12,X[1]-.12,max(2,int((X[1]-X[0])/.27))):
+            r=FB.ring3(x,off-.0005,72); r2=FB.ring3(x,off-.0045,72); up=[i for i in range(len(r)) if cut[0]+.02<r[i][2]<cut[2]-.02]
+            for sd in(1,-1):
+                q=sorted([i for i in up if r[i][1]*sd>.02],key=lambda i:r[i][2])
+                if len(q)<4: continue
+                a=np.array([r[i] for i in q]); b=np.array([r2[i] for i in q]); v=[]; f=[]
+                for m in range(len(a)): v+= [a[m]+[-.013,0,0],a[m]+[.013,0,0],b[m]+[.013,0,0],b[m]+[-.013,0,0]]
+                for m in range(len(a)-1): f+=[(m*4+u,m*4+(u+1)%4,m*4+4+(u+1)%4,m*4+4+u) for u in range(4)]
+                f+=[(0,3,2,1),tuple(len(v)-4+u for u in range(4))]; add(mesh(v,f,merge=0),part,'strap',smooth=30,cap='rubber'); c=(a[len(a)//2]+b[len(a)//2])/2; bx(part,'steel',c+[-.018,-.006,-.022],c+[.018,.006,.022],.002)
+        zt=cut[2]; xm=(X[0]+X[1])/2; lathe(part,'alu',[(-.004,0),(-.004,.112),(.004,.112),(.006,.098),(.009,.096),(.009,0)],(xm,0,zt),n=40,rot=(0,-PI/2,0)); [cyl(part,'steel',(xm+.104*math.cos(a),.104*math.sin(a),zt+.006),.0052,.006,n=6,bev=0) for a in np.linspace(0,2*PI,14,endpoint=False)]; cyl(part,'steel',(xm+.03,0,zt+.016),.016,.018,n=16,bev=.002); tube('wiring','wire',[(xm+.03,0,zt+.022),(xm+.06,.05,zt+.030),(xm+.10,.16,zt+.012)],.006,n=8,smooth_path=5)
     # бачок-аккумулятор и насосы
-    cyl('tank2','steel',(7.35,0,-.40),.11,.10,n=30); cyl('pumps','alu',(7.10,.18,-.40),.050,.14,n=24); cyl('pumps','alu',(7.10,-.18,-.40),.050,.14,n=24); cyl('pumps','alu',(5.7,.20,-.70),.045,.10,n=24)
+    cyl('tank2','steel',(7.35,0,-.40),.11,.10,n=30); [lathe('pumps','steel',[(-.010,.040),(-.010,.060),(.0,.060),(.0,.040)],(7.10,s*.18,-.33),n=24,rot=(0,PI/2,0),shut=True) for s in(1,-1)]; [cyl('pumps','red',(7.10,s*.18,-.475),.018,.02,n=14) for s in(1,-1)]; cyl('pumps','alu',(7.10,.18,-.40),.050,.14,n=24); cyl('pumps','alu',(7.10,-.18,-.40),.050,.14,n=24); cyl('pumps','alu',(5.7,.20,-.70),.045,.10,n=24)
     # крыло и центроплан: по отсеку между нервюрами
     Y=[.60,1.0,1.40]; Z=[1.47,1.86,2.17,2.6,3.04,3.48,3.93,4.38,4.88]
     for S in(Y,Z):
@@ -127,7 +182,7 @@ def fuel():
             for d,m,c in((.0,'protector','protector'),(.010,'foam','foam')):
                 R=[W0.loop(y,FSP(y)+(.020+d*1.6)/W0.at(y)[1],RSP(y)-(.020+d*1.6)/W0.at(y)[1],16,off=0) for y in(a+.012+d,b-.012-d)]; R=[np.array([W0.P(p,y,q) for p,q in inset(L,.022+d*1.6)]) for L,y in zip(R,(a+.012+d,b-.012-d))]
                 pr.append(R)
-            nm='wtank' if S is Z else 'ctank'; A,B=pr; B1=[q+(np.array([0,.001,0]) if i==0 else np.array([0,-.001,0])) for i,q in enumerate(B)]; mir(shell(nm,'protector',A,B,'protector','shut',smooth=40)); v,f=tubes([q.mean(0)+(q-q.mean(0))*[.996,1,.985] for q in B1]); mir(add(mesh(v,f,merge=0),nm,'foam',cap='foam',smooth=40))
+            nm='wtank' if S is Z else 'ctank'; A,B=pr; B1=[q+(np.array([0,.001,0]) if i==0 else np.array([0,-.001,0])) for i,q in enumerate(B)]; mir(shell(nm,'protector',A,B,'protector','shut',smooth=40)); v,f=tubes([q.mean(0)+(q-q.mean(0))*[1-.007/max(.05,np.ptp(q[:,0])),1,1-.007/max(.03,np.ptp(q[:,2]))] for q in B1]); mir(add(mesh(v,f,merge=0),nm,'foam',cap='foam',smooth=40))
     # трубопроводы
     P=lambda pts,r=.016,m='fuelp',mi=1:(lambda o:mir(o) if mi else o)(tube('fuel_pipes',m,pts,r,n=12,smooth_path=7))
     P([(7.10,.18,-.33),(7.25,.32,-.39),(7.7,.42,-.405),(8.1,.52,-.38),(8.42,.60,-.42),(8.62,.72,-.60),(8.80,.86,-.69)],.018); P([(5.9,.12,-.36),(6.4,.12,-.43),(6.95,.15,-.43),(7.10,.18,-.42)],.016); P([(7.3,.40,.34),(7.3,.80,.33),(7.32,1.45,.27),(7.42,2.6,.225),(7.6,4.2,.17)],.014)
@@ -202,7 +257,7 @@ def pylon_in():
         for o in OBJ[I:]: mir(o)
 def build():
     I=len(OBJ); gun(); klen(); avionics(); gear(); fuel(); controls_(); hydraulics(); wiring(); tail(); pylon_in(); return OBJ[I:]
-CLR.update(gunsteel=(.028,.029,.032),shell=(.20,.22,.24),avio=(.09,.10,.105),mirror=(.75,.6,.35),battery=(.12,.13,.13),oxy=(.10,.24,.42),orange=(.55,.12,.01),tyre=(.018,.018,.018),wheelm=(.16,.24,.13),gearp=(.52,.55,.56),chrome=(.75,.75,.76),paint2=(.45,.47,.45),protector=(.035,.032,.03),foam=(.62,.36,.07),fuelp=(.50,.33,.08),rod=(.55,.57,.42),hyd=(.36,.12,.08),hydt=(.42,.14,.09),wireb=(.30,.13,.05),canvas=(.42,.40,.33),webbing=(.30,.31,.24))
+CLR.update(strap=(.10,.085,.07),gunsteel=(.028,.029,.032),shell=(.20,.22,.24),avio=(.09,.10,.105),mirror=(.75,.6,.35),battery=(.12,.13,.13),oxy=(.10,.24,.42),orange=(.55,.12,.01),tyre=(.018,.018,.018),wheelm=(.16,.24,.13),gearp=(.52,.55,.56),chrome=(.75,.75,.76),paint2=(.45,.47,.45),protector=(.035,.032,.03),foam=(.62,.36,.07),fuelp=(.50,.33,.08),rod=(.55,.57,.42),hyd=(.36,.12,.08),hydt=(.42,.14,.09),wireb=(.30,.13,.05),canvas=(.42,.40,.33),webbing=(.30,.31,.24))
 MET.update(gunsteel=.7,shell=.6,mirror=1,chrome=1,wheelm=.2); RGH.update(gunsteel=.33,mirror=.03,chrome=.10,tyre=.85,foam=.95,protector=.7,canvas=.95,gearp=.4,avio=.55)
 if __name__=='__main__':
     import sys,time; T=time.time(); reset(); build(); 
