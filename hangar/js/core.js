@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 var D = document, W = window, X = W.X = {}, $ = X.$ = function (s, r) { return (r || D).querySelector(s); }, $$ = X.$$ = function (s, r) { return Array.prototype.slice.call((r || D).querySelectorAll(s)); };
-var main = $('#main'), V = '327';
+var main = $('#main'), V = '328';
 X.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 /* [Кнопка] → клавиша; сочетание и знак после клавиши не разрываются на две строки */
 X.k = function (s) { return String(s).replace(/(?:\[[^\]]+\]\s*\+\s*)*\[[^\]]+\][.,:;!?»)]*/g, function (m) { var h = m.replace(/\[([^\]]+)\]/g, function (z, q) { return '<kbd>' + (X.keyText ? X.keyText(q) : q) + '</kbd>'; }); return /\]$/.test(m) && m.indexOf('+') < 0 ? h : '<span class="nw">' + h + '</span>'; }); };
