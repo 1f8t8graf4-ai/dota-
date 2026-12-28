@@ -86,7 +86,7 @@ function pick(k, x) {
   if (k === 'pick' && cur.id && x) { const p = [...M[cur.id].parts, ...cur.full ? MORE[cur.id] : []].find(q => q.p.includes(x)); if (p) cur.full ? swap(`#/${cur.id}/3d/${p.id}`) : go(`#/${cur.id}/u/${p.id}`); }
   if (k === 'pick' && cur.arm && x) { const i = ARMS[cur.arm].q.findIndex(q => q[0] === x); if (i >= 0) sect(i); }
 }
-const go = h => { if (location.hash !== h) location.hash = h; }, swap = h => { history.replaceState(null, '', h); route(); };
+const go = h => { if (location.hash !== h) location.hash = h; }, swap = h => { history.replaceState(history.state, '', h); route(); };
 
 // ---------- осмотр на весь экран: #/su25/3d, #/su25/3d/pushka, #/o/355/3d
 const RK = [['Спереди', 0, .1], ['Сбоку', 1.5708, .05], ['Сзади', 3.1416, .16], ['Сверху', 1.5708, 1.44], ['Снизу', 1.5708, -1.2]], wide = matchMedia('(min-width:900px),(orientation:landscape) and (max-height:520px)'), touch = matchMedia('(pointer:coarse)').matches;
@@ -135,10 +135,19 @@ async function battles(id) { open('battles', 'Бои'); cur = {}; let q = null; 
 // ---------- переходы
 function open(key, title) { if (stage) { stage.stop(); stage = null; } if (document.body.classList.contains('insp')) insp(false); page = key; document.title = title + ' · Выкатка'; scrollTo(0, 0); }
 const SEC = { karty: 'k', poligon: 'p', klavishi: 'l', boi: 'b' };
-let prev = '';
+// ---------- новый осмотр: Су‑25 и Х‑25МЛ, модели с нуля
+const NEW = { su25: ['Су‑25, осмотр', '#/su25'], 355: ['Х‑25МЛ, осмотр', '#/o/355'] };
+async function osmotr(id, part) {
+  if (page === 'z:' + id) { if (stage && stage.osm) stage.sel(part); return; }
+  open('z:' + id, NEW[id][0]); cur = {}; const h = id === 'su25' ? '#/su25/3d' : '#/o/355/3d';
+  try { const q = await import('./osm.js'); if (page === 'z:' + id) stage = q.osm(app, id, part, { close: () => hi > 0 ? history.back() : go(NEW[id][1]), url: a => { if (page === 'z:' + id) { history.replaceState(history.state, '', h + (a ? '/' + a : '')); prev = location.hash; } } }); } catch (e) { if (page === 'z:' + id) app.innerHTML = '<div class="pg"><h1>Осмотр не открылся</h1><p>Проверь связь и обнови страницу.</p></div>'; throw e; }
+}
+let prev = '', hi = 0;
 function route(e) {
+  if (history.state && history.state.i !== undefined) hi = history.state.i; else { hi = e ? hi + 1 : 0; history.replaceState({ i: hi }, ''); }
   if (e && e.type === 'hashchange') { const h = location.hash; if (/\/3d$/.test(h) && !/\/3d/.test(prev)) came = !!prev; else if (!/\/3d/.test(h)) came = false; } prev = location.hash || '#/';
   const [a, b, c, d] = location.hash.replace(/^#\/?/, '').split('/'), s = SEC[a] || 't'; $$('[data-s]').forEach(x => x.dataset.s === s ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')); if ($('#dlg').open) $('#dlg').close();
+  if (b === '3d' && a === 'su25') return osmotr('su25', c); if (a === 'o' && b === '355' && c === '3d') return osmotr('355', d);
   if (M[a]) return b === '3d' ? machine(a, 'u', c, d, 1) : machine(a, PN[b || ''] ? b || '' : '', c, d); if (a === 'o') return weapon(b, c === '3d');
   if (a === 'karty') return b === 'aral' ? sub('aral', 'Аральское море', './map.js', 'aral', c) : maps();
   if (a === 'poligon') return b === 'stvol' ? sub('stvol', EX.stvol.n, './range.js', 'stvol', c) : b === 'laser' ? sub('laser', EX.laser.n, './range.js', 'laser', c) : range();
@@ -151,12 +160,12 @@ document.addEventListener('click', e => {
   if (d.mode !== undefined || d.lm !== undefined) { st.mode = +(d.mode ?? d.lm); save(); if (d.lm !== undefined) { const y = scrollY; list().then(() => scrollTo(0, y)); } else { $('#mode').innerHTML = modeBox(M[cur.id]); $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); if (!cur.tab) $('#pn').innerHTML = PN[''](M[cur.id]); } }
   else if (d.nat) { nat = d.nat; list.draw(); }
   else if (d.vm) { vm(d.vm); if (cur.arm) { const a = ARMS[cur.arm]; cur.sec = -1; ins(-1); stage.names(d.vm === 'cut' ? a.q.map((q, k) => ({ id: String(k), n: q[1], p: [q[0]] })) : [], ''); stage.do(v => v.mark(null)); } }
-  else if (d.set !== undefined) { st.set = +d.set; save(); const h = `#/su25/w/${d.set}`; if (location.hash === h) route(); else history.replaceState(null, '', h), route(); }
-  else if (d.node) { history.replaceState(null, '', `#/su25/w/${st.set}/${d.node}`); route(); $(`[data-node="${d.node}"]`)?.focus({ preventScroll: true }); }
+  else if (d.set !== undefined) { st.set = +d.set; save(); const h = `#/su25/w/${d.set}`; if (location.hash === h) route(); else history.replaceState(history.state, '', h), route(); }
+  else if (d.node) { history.replaceState(history.state, '', `#/su25/w/${st.set}/${d.node}`); route(); $(`[data-node="${d.node}"]`)?.focus({ preventScroll: true }); }
   else if (d.mod !== undefined) { st.mod = +d.mod; save(); route(); }
   else if (t.classList.contains('ox')) shut(); else if (t.classList.contains('icx')) { if (cur.arm) sect(cur.sec); else swap(`#/${cur.id}/3d`); }
   else if (d.rk) { const r = RK[d.rk]; seen(); stage.do(v => v.from(r[1], r[2])); }
-  else if (d.part || d.lb) { if (cur.arm) return sect(+d.lb); const id = d.part || d.lb, on = cur.a === id; if (cur.full) return swap(`#/${cur.id}/3d${on ? '' : '/' + id}`); history.replaceState(null, '', `#/${cur.id}/u${on ? '' : '/' + id}`); route(); const n = $(`[data-part="${id}"]`); if (n && d.part) { n.focus({ preventScroll: true }); if (big.matches) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else scrollTo({ top: Math.max(0, $('.st').offsetTop - 60), behavior: 'smooth' }); } }
+  else if (d.part || d.lb) { if (cur.arm) return sect(+d.lb); const id = d.part || d.lb, on = cur.a === id; if (cur.full) return swap(`#/${cur.id}/3d${on ? '' : '/' + id}`); history.replaceState(history.state, '', `#/${cur.id}/u${on ? '' : '/' + id}`); route(); const n = $(`[data-part="${id}"]`); if (n && d.part) { n.focus({ preventScroll: true }); if (big.matches) n.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else scrollTo({ top: Math.max(0, $('.st').offsetTop - 60), behavior: 'smooth' }); } }
   else if (d.ins) sect(+d.ins);
   else if (t.id === 'fnd') find(); else if (t.id === 'qx') $('#dlg').close();
 });

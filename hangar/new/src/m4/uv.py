@@ -1,0 +1,10 @@
+# Развёртка видимой снаружи обшивки. Вход out/ext.npz + out/vis.npy, выход out/ext_uv.npz
+import sys; from g import *; import time; T=time.time()
+name=sys.argv[1]; z=np.load(f'out/{name}.npz',allow_pickle=True); vis=np.load(f'out/{name}_vis.npy'); at=np.load(f'out/{name}_at.npy'); v=z['v'].reshape(-1,3,3); bpy.ops.wm.read_factory_settings(use_empty=True); U=np.zeros((len(v),3,2),np.float32)
+for a in sorted(set(at[vis])):
+    k=np.where(vis&(at==a))[0]; q,inv=np.unique(np.round(v[k].reshape(-1,3),5),axis=0,return_inverse=True); f=inv.reshape(-1,3); bad=(f[:,0]==f[:,1])|(f[:,1]==f[:,2])|(f[:,0]==f[:,2]); k=k[~bad]; f=f[~bad]
+    me=bpy.data.meshes.new('m'); me.vertices.add(len(q)); me.vertices.foreach_set('co',q.astype(np.float32).ravel()); me.loops.add(len(f)*3); me.loops.foreach_set('vertex_index',f.ravel().astype(np.int32)); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start',np.arange(0,len(f)*3,3,dtype=np.int32)); me.polygons.foreach_set('loop_total',np.full(len(f),3,np.int32)); me.update(calc_edges=True)
+    o=bpy.data.objects.new('m',me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active=o; o.select_set(True); me.uv_layers.new(name='uv'); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(float(sys.argv[2]) if len(sys.argv)>2 else 62),island_margin=.0008,area_weight=.2,correct_aspect=True,scale_to_bounds=False); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(rotate=True,margin=.0007,shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
+    u=np.empty(len(f)*6,np.float32); me.uv_layers[0].data.foreach_get('uv',u); U[k]=u.reshape(-1,3,2); e=u.reshape(-1,3,2); a3=np.linalg.norm(np.cross(v[k][:,1]-v[k][:,0],v[k][:,2]-v[k][:,0]),axis=1).sum()/2; ar=np.abs(np.cross(e[:,1]-e[:,0],e[:,2]-e[:,0])).sum()/2; print('атлас',a,'граней',len(f),'площадь м2',round(a3,1),'занято',round(float(ar),2),'точек на метр при 4096',round(4096*(ar/a3)**.5),round(time.time()-T,1),flush=True); bpy.data.objects.remove(o)
+np.save(f'out/{name}_uv.npy',U)
