@@ -3,6 +3,7 @@ import { M, ARMS, EX, MODES, WORDS, VER, MORE } from './data.js';
 import { CARD, partCard } from './osm-card.js';
 import { OSM } from './osm-data.js';
 import { ACT } from './osm-act.js';
+import { makeFilm } from './film.js';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], app = $('#app'), big = matchMedia('(min-width:900px)');
 const st = (() => { try { return JSON.parse(localStorage.getItem('vk2')) || {}; } catch (e) { return {}; } })(); st.mode = st.mode || 0; st.set = st.set || 0; st.mod = st.mod || 0;
 const save = () => { try { localStorage.setItem('vk2', JSON.stringify(st)); } catch (e) { /* без памяти тоже работает */ } };
@@ -95,7 +96,7 @@ const SU = {
   '': m => `${modeBox(m, 0)}<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
   w: m => suArms(m), b: m => fight4(m),
   c: m => `${modeBox(m, 0)}${spec(m)}${fold(m.gun.n, gun(m.gun, 1))}<p class="ver">Данные игры, версия ${VER}</p>`,
-  h: (m, id) => tale(OSM[id]) + srcs(OSM[id])
+  h: (m, id) => (OSM[id].film ? `<a class="btn w flmb" href="#/${id}/h/film">Смотреть историю</a>` : '') + tale(OSM[id]) + srcs(OSM[id])
 };
 const fight4 = m => m.fight.map(f => { const h = `<p>${f[1]}</p>${f[2] ? `<div class="btns"><a class="btn o" href="#/poligon/${f[2]}">${f[3]}</a></div>` : ''}`; return f[4] ? fold(f[0], h) : `<section class="sto"><h2>${f[0]}</h2>${h}</section>`; }).join('');
 const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(a.e) + ' кг', 'взрывчатки в игре'], a.d && [a.d, 'дальность пуска в игре']].filter(Boolean).slice(0, 2);
@@ -128,7 +129,7 @@ function scene(c, tab, a, b, bare) {
     const put = h => { history.replaceState(history.state, '', h); prev = location.hash; };
     stage = new Look($('.mx .st'), c.id, { part: act || p, arms: c.car ? suLoad() : [], close: () => { if (cur.open) pane(0, 1); }, arm: n => go(`#/su25/w/${st.set}/${n}`),
       tab: t => { if (cur.tab === t && cur.open && !part()) return pane(0); const h = `${c.base}/${t}`; if (location.hash === h) { cur.tab = t; fill(); pane(1); } else go(h); },
-      pane: () => { const s = $('.mx .sd'); return !s || !cur.open ? { r: 0, b: 0 } : big.matches ? { r: s.offsetWidth, b: 0 } : { r: 0, b: s.offsetHeight + $('.tb4').offsetHeight }; }, head: () => Math.max(...$$('.mx .hd,.mx .ob4').map(h => h.offsetLeft + h.offsetWidth)) + 30,
+      pane: () => { const s = $('.mx .sd'); if (cur.film) return film4.pad(); return !s || !cur.open ? { r: 0, b: 0 } : big.matches ? { r: s.offsetWidth, b: 0 } : { r: 0, b: s.offsetHeight + $('.tb4').offsetHeight }; }, head: () => Math.max(...$$('.mx .hd,.mx .ob4').map(h => h.offsetLeft + h.offsetWidth)) + 30,
       url: q => {
         if (page !== c.key) return; const x = $('.mx');
         if (q.startsWith('act-')) { if (!cur.act && !cur.step) cur.held = cur.open; cur.act = q; x.dataset.act = 1; pane(0); return put(`${c.base}/3d/${q}`); }
@@ -140,6 +141,7 @@ function scene(c, tab, a, b, bare) {
   } else if (bare || act) cur.open = 0; else if (back4) cur.open = back4.open; else cur.open = 1;
   if (over) { delete $('.mx').dataset.act; if (!back4 && !p && !bare) cur.open = was.held || 0; }
   fill(same && was.tab === tab && !wp && !p); if (back4) $('#pn').scrollTop = back4.y; pane(cur.open);
+  if (tab === 'h' && a === 'film' && OSM[c.id].film) return film4.open(c, OSM[c.id].film, same); film4.shut();
   stage.do(v => { if (!same) { if (tab === 'w' && c.car) v.arms(cur.node); return; } if (act) return v.sel(act); if (c.car && tab === 'w') { v.sel(null); v.hang(suLoad()); return v.arms(cur.node); } if (c.car && was.tab === 'w') v.arms(null); if (p) v.sel(p); else if (wp) v.back(); else if (over) v.sel(null); });
 }
 // содержимое панели и вкладки
@@ -148,6 +150,7 @@ function fill(keep) {
   $('.tb4').innerHTML = c.tabs.map(t => `<a href="${c.base}${t[0] ? '/' + t[0] : ''}" ${t[0] === on ? 'aria-current="page"' : ''}><b>${t[1]}</b><i>${t[2]}</i></a>`).join('');
   $('#bk').innerHTML = p ? `<button type="button" data-pane="0">${back}${name(cur.from ? cur.from.tab : 'u')}</button>` : `<b>${name(cur.tab)}</b>`; n.innerHTML = p ? part4(c, p) : c.body(cur.tab, cur.a); n.scrollTop = keep ? y : 0;
 }
+const film4 = makeFilm({ stage: () => stage, cur: () => cur, big, pane, leave: own => own ? history.back() : swap(`${cur.sc.base}/h`) });
 function pane(on, keep) { cur.open = on ? 1 : 0; const x = $('.mx'); if (!x) return; x.dataset.open = cur.open; x.toggleAttribute('data-part', !!part()); $('.sd', x).inert = !on; if (keep && big.matches) { st.pn = cur.open; save(); } stage.do(v => v.pane()); }
 // крестик и Esc: деталь возвращает туда, откуда пришёл, раздел просто убирается
 function step4() { if (part()) { const q = part(); stage.do(v => v.back()); if (part() === q) unpick(); } else pane(0, 1); }
@@ -172,7 +175,7 @@ function machine(id, tab, a, b, full) {
     app.innerHTML = `<div class="mc"><div class="lf"><header class="hd"><a class="crumb" href="#/">${back}Техника</a><h1>${m.n}<span>${m.nick}</span></h1><p>${m.who}</p></header><div class="st"><img class="po" src="img/${id}.webp" alt="${m.n}">${eye(id)}</div><div class="vb chips" role="group" aria-label="Вид">${VIEWS.map(v => `<button data-vm="${v[0]}" ${pr(v[0] === 'paint')}>${v[1]}</button>`).join('')}</div>${over()}</div><div class="rt"><div id="mode"></div><nav class="tabs" aria-label="Страница машины"></nav><div class="pn" id="pn"></div></div></div>`;
     stage = new Stage($('.st'), pick); stage.start(async v => { await v.load(id, m.v3); await hangBmp(v); });
   }
-  $('#mode').innerHTML = modeBox(m); $('.tabs').innerHTML = TABS.map(t => `<a href="#/${id}${t[0] ? '/' + t[0] : ''}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join(''); $('.tabs [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
+  $('#mode').innerHTML = tab === 'h' ? '' : modeBox(m); $('.tabs').innerHTML = TABS.map(t => `<a href="#/${id}${t[0] ? '/' + t[0] : ''}" ${t[0] === tab ? 'aria-current="page"' : ''}>${t[1]}</a>`).join(''); $('.tabs [aria-current]').scrollIntoView({ block: 'nearest', inline: 'center' });
   if (tab === 'w' && id === 'su25' && a !== undefined && m.sets[a]) { st.set = +a; save(); }
   $('#pn').innerHTML = PN[tab](m, id, a); if (!full && (tab === 'w' || tab === 'u')) { st.last = location.hash; save(); }
   insp(full, full && a && partOf(id, a)); look(m, same);
@@ -231,7 +234,8 @@ const SHOW = ['su25', 'bmp1'], GUNS = [['355', '356', '439', '363', '366', '186'
 const big2 = { su25: 2548 }, pic = id => big2[id] ? `img/${id}.webp 1300w, img/${id}-2.webp ${big2[id]}w` : `img/${id}.webp 1296w`;
 const brs = m => m.br.map((b, i) => b ? `<div><dt>${MODES[i]}</dt><dd>${b}</dd></div>` : '').join('');
 const wcard = k => { const a = ARMS[k]; return `<a class="wc" href="#/o/${k}"><img src="img/o${k}.webp" alt="" loading="lazy"><b>${a.n}</b><span>${a.t}</span><i>${a.pen ? 'Пробитие ' + a.pen + ' мм' : 'Взрывчатка ' + num(a.e) + ' кг'}</i></a>`; };
-function heroText(id) { const m = M[id]; return `<p class="hs-who">${m.who}</p><p class="hs-say">${m.lead}</p><div class="btns"><a class="btn" href="#/${id}">Открыть</a><a class="btn o" href="#/${id}/w">Вооружение</a></div>`; }
+const story = id => (M[id].tale || OSM[id].tale)[0];
+function heroText(id) { const m = M[id], f = OSM[id] && OSM[id].film; return `<p class="hs-who">${m.who}</p><h2 class="hs-h"><a href="#/${id}/h${f ? '/film' : ''}">${story(id)}</a></h2><p class="hs-say">${m.lead}</p><div class="btns"><a class="btn" href="#/${id}">Открыть</a><a class="btn o" href="#/${id}/h${f ? '/film' : ''}">${f ? 'Смотреть историю' : 'История'}</a></div>`; }
 const guns = () => `<h2>Вооружение ${M[SHOW[hero]].n}</h2><div class="wg" style="--n:${GUNS[hero].length}">${GUNS[hero].map(wcard).join('')}</div>`;
 // смена машины: старая уходит, новая выезжает с той стороны, куда листаешь
 function turn(n, dir) {
@@ -244,7 +248,7 @@ function turn(n, dir) {
 async function list() {
   open('list', 'Техника'); cur = {}; const id = SHOW[hero], m = M[id];
   app.innerHTML = `<h1 class="vh">Техника</h1><section class="hs" data-id="${id}" aria-label="Готовые машины"><div class="hs-name" aria-hidden="true">${m.n}<small>${m.nick}</small></div><a class="hs-pic" href="#/${id}" aria-label="Открыть ${m.n}"><img src="img/${id}.webp" srcset="${pic(id)}" sizes="(min-width:900px) 118vh, 100vw" alt="${m.n}" draggable="false"></a>
-<div class="hs-tabs" role="group" aria-label="Машина">${SHOW.map((k, i) => `<button type="button" data-hero="${i}" ${pr(i === hero)}>${M[k].n}</button>`).join('')}</div><div class="hs-b"><div class="hs-t">${heroText(id)}</div><dl class="hs-br">${brs(m)}</dl></div></section>
+<div class="hs-tabs" role="group" aria-label="Машина">${SHOW.map((k, i) => `<button type="button" data-hero="${i}" ${pr(i === hero)}><img src="img/${k}.webp" alt="" draggable="false"><span><b>${M[k].n}</b><i>${story(k)}</i></span></button>`).join('')}</div><div class="hs-b"><div class="hs-t">${heroText(id)}</div><dl class="hs-br">${brs(m)}</dl></div></section>
 <div class="pg wide"><div id="gn">${guns()}</div><div class="rh"><h2>Боевые рейтинги</h2><div class="chips" role="group" aria-label="Режим боя">${MODES.map((x, i) => `<button data-lm="${i}" ${pr(i === st.mode)}>${x}</button>`).join('')}</div></div><div class="chips" id="nat"></div><div id="all"></div></div>`;
   const box = $('.hs'); let x0 = null;
   if (matchMedia('(hover:hover)').matches && !still.matches) box.onpointermove = e => { const r = box.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); box.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); };
