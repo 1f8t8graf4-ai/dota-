@@ -65,9 +65,11 @@ const PN = {
 };
 const partName = (id, a) => OSM[id].parts.find(p => p[0] === a);
 const kinds = s => { const K = new Map(); for (const k of Object.keys(s.p)) K.set(s.p[k], [...K.get(s.p[k]) || [], +k]); return [...K].sort((a, b) => (a[0] === 348) - (b[0] === 348)); }, nodesOf = (s, id) => { const L = kinds(s).find(q => q[0] === id)[1]; return (L.length > 1 ? 'узлы ' : 'узел ') + L.join(', '); };
+// узлы под крылом: что где висит, в одном масштабе, носом вверх. n выбранный узел, без него картинки не нажимаются
+const wing = (s, n) => `<${n ? 'div' : 'span'} class="wng"${n ? ' role="group" aria-label="Узлы под крылом"' : ' aria-hidden="true"'}>${[1, 2, 3, 4, 5, 0, 7, 8, 9, 10, 11].map(k => { if (!k) return '<em></em>'; const w = s.p[k], im = w ? `<img srcset="img/i${w}.webp 3x" src="img/i${w}.webp" alt="" loading="lazy">` : ''; return n && w ? `<button data-node="${k}" ${pr(w === s.p[n])} aria-label="Узел ${k}, ${ARMS[w].n}">${im}</button>` : `<em>${im}</em>`; }).join('')}</${n ? 'div' : 'span'}>`;
 function suArms(m) {
   const s = m.sets[st.set], n = cur.a && s.p[cur.b] ? +cur.b : +Object.keys(s.p).find(k => s.p[k] !== 348), id = s.p[n], a = ARMS[id]; cur.node = n;
-  return `${m.sets.map((q, i) => `<button class="set" data-set="${i}" ${pr(i === st.set)}><b>${q.n}</b><i>${kgOf(q)}</i><span>${q.s}</span>${i === st.set ? `<p>${q.y}</p>` : ''}</button>`).join('')}
+  return `${m.sets.map((q, i) => { const on = i === st.set, t = `<b>${q.n}</b><i>${kgOf(q)}</i><span>${q.s}</span>`; return on ? `<div class="set on"><button data-set="${i}" ${pr(1)}>${t}</button>${wing(q, n)}<p>${q.y}</p></div>` : `<button class="set" data-set="${i}" ${pr(0)}>${t}${wing(q)}</button>`; }).join('')}
 <div class="nd2" role="group" aria-label="Что висит">${kinds(s).map(q => `<button data-node="${q[1][0]}" ${pr(q[0] === id)}><b>${ARMS[q[0]].n}</b><span>${q[1].length} ${ARMS[q[0]].pod ? 'блока' : 'штуки'}</span></button>`).join('')}</div>
 <div class="arm"><img src="img/o${id}.webp" alt="" loading="lazy"><h3>${a.n}<small>${nodesOf(s, id)}</small></h3><p class="sub">${a.t}</p><div class="btns"><a class="btn" href="#/o/${id}">Открыть ${a.n}</a></div>${fold('Подробнее', `<dl>${facts(a)}</dl>`)}</div>`;
 }
