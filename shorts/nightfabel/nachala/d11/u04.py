@@ -265,7 +265,7 @@ def k5(t):
     tq = tq_(t)
     m = odin(("у4в", tq), lambda: vadim4(tq))
     k = io_(t, T4 - 0.1, T5)
-    v = (np.array([0.150 - 0.010 * k, -0.920 + 0.020 * k, 5.262]), np.array([0.050, 0.050, 4.985]), 25.6 - 0.9 * k, -1.0 + 1.0 * k)
+    v = (np.array([0.150 - 0.010 * k, -0.920 + 0.020 * k, 5.262]), np.array([0.050, 0.050, 4.858]), 32.0 - 1.0 * k, -1.0 + 1.0 * k)  # пропуск и снимок выше полосы титров
     L, pl, c_ = mesto(tq, v, m)
     L.append(Myagko(L[1], 0, 1150, 7.0))
     MF_ = polozhit(9.0, 0.0, 1.0, PF, UF)
@@ -320,15 +320,15 @@ def k6(t):
         _W["вещи2"].L = np.array([-0.42, 0.62, 0.66])
     L.append(In((_W["вещи2"], Q, v, (tuple(m.K_[:3, 3]), 0.30)), ug, line=0.0022, key=164))
     m2 = odin(("у4в", tq), lambda: vadim4(tq))
-    L.append(plecho(spinaV(m2), pl, v, c_, 9.0, 165, "ty"))
+    L.append(plecho(spinaV(m2, t > 7.99), pl, v, c_, 9.0, 165, "ty"))
     return L
 
 
-def spinaV(m):
-    """Вадим у камеры: рисунок лица не нужен."""
+def spinaV(m, pidzhak=False):
+    """Вадим у камеры: рисунок лица не нужен. pidzhak — камера проходит вплотную, шея и воротник изнутри мелькали пятном."""
     D = m.detali()
     n = len(D)  # в конце по три куска на руку: рукав, манжета, кисть; кисть у нижнего края читалась пятном
-    return [(V, N, np.full_like(u, -1.0), T, G) for i, (V, N, u, T, G) in enumerate(D) if i not in (n - 1, n - 2, n - 4, n - 5)]
+    return [(V, N, np.full_like(u, -1.0), T, G) for i, (V, N, u, T, G) in enumerate(D) if i not in (n - 1, n - 2, n - 4, n - 5) and not (pidzhak and i < 6)]
 
 
 def k7(t):
