@@ -211,15 +211,18 @@ export class V4 {
   hall(o) { const u = this.Mo.uniforms; u.uHl.value.x = o ? 1 : 0; if (o) { u.uHl.value.z = o.y; u.uHl.value.w = o.s || 1; u.uHb.value.set(o.x, o.z || 0, o.w || 30, o.h || 18); u.uYw.value.set(Math.cos(o.yaw || 0), Math.sin(o.yaw || 0)); if (o.tx) { const x = new CanvasTexture(o.tx); x.anisotropy = 8; x.generateMipmaps = true; x.minFilter = LinearMipmapLinearFilter; x.premultiplyAlpha = false; u.uTx.value = x; u.uTr.value.set(o.tw, o.ty, o.tw * o.tx.height / o.tx.width / 2); } } this.dirty(); }
   // свет в зале: 1 горит, 0 погас
   glow(k, now) { this.lt = k; if (now) this.Mo.uniforms.uHl.value.y = k; this.dirty(); }
-  // подставка: x, z место, y1 низ машины, y0 пол, r стойка, R основание, F пятно пола
+  // fl: ниже этой высоты камера не опускается (машина стоит на полу)
+  // подставка (bare: без неё, только тень на полу): x, z место, y1 низ машины, y0 пол, r стойка, R основание, F пятно пола
   stand(o) {
     if (this.std) { this.std.s.traverse(m => m.geometry && m.geometry.dispose()); this.std = null; } if (!o) return this.dirty(); const { x, z = 0, y1, y0, r, R, F } = o, s = new Scene(), fade = { value: 1 }, h = y1 - y0, t = o.T || R * .062, P = L => new LatheGeometry(L.map(p => new Vector2(p[0], p[1])), 96);
     const put = (g, c, k, floor) => { const m = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: STV, fragmentShader: STF.replace('MAXLOD', this.cube), side: DoubleSide, premultipliedAlpha: true, transparent: true, depthWrite: !floor, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor }); m.uniforms = { ...this.U, uSm: { value: new Vector4(...c) }, uSk: { value: new Vector4(...k) }, uFade: fade, uE0: { value: this.L.e0 } }; const q = new Mesh(g, m); q.position.set(x, y0, z); q.frustumCulled = false; q.renderOrder = floor ? 2 : 1; s.add(q); };
+    if (!o.bare) {
     // белый круглый подиум: верх с делениями, блестящий ободок, под ним тёмная щель, чтобы плита будто парила
     put(P([[0, t * .985], [R * .965, t * .985], [R * .974, t * .975], [R * .978, t * .95]]), [.38, .38, .377, .36], [0, 1, 0, R]); put(P([[R * .978, t * .95], [R * .981, t * .99], [R * .990, t], [R * .997, t * .97], [R, t * .92], [R, t * .87]]), [.80, .80, .81, .14], [1, 0, 0, R]);
     put(P([[R, t * .87], [R * .996, t * .84], [R * .994, t * .30], [R * .985, t * .22], [R * .93, t * .20]]), [.36, .36, .357, .42], [0, 1, 0, R]); put(P([[R * .93, t * .20], [R * .925, 0]]), [.03, .03, .035, .8], [0, 0, 0, R]);
     put(P([[r * 3.1, t * .98], [r * 3.1, t * 1.25], [r * 2.9, t * 1.45], [r * 1.5, t * 1.62], [r * 1.16, t * 2.1], [r * 1.02, t * 3.2], [r, h * .5], [r, h - r * 2.6], [r * 1.5, h - r * 1.9], [r * 1.9, h - r * .9], [r * 1.9, h + r * .5], [0, h + r * .5]]), [.80, .80, .81, .09], [1, 0, 0, R]);
-    const f = new CircleGeometry(F, 64); f.rotateX(-Math.PI / 2); put(f, [.036, .041, .048, .42], [0, 2, F, R], 1); this.std = { s, fade, y0, on: 1, o }; this.dirty();
+    }
+    const f = new CircleGeometry(F, 64); f.rotateX(-Math.PI / 2); put(f, [.036, .041, .048, .42], [0, 2, F, o.bare ? .001 : R], 1); this.std = { s, fade, y0, on: 1, o }; this.dirty();
   }
   drop(g) { for (const k in g.m) this.root.remove(g.m[k]); this.G = this.G.filter(q => q !== g); this.dirty(); }
   // состояние детали: 0 нет, 1 есть, 2 стеклянный контур
@@ -264,7 +267,7 @@ export class V4 {
     if (!this.alive) return; requestAnimationFrame(this.loop); if (!this.vis || this.lost || document.hidden || !this.ra) return; const raw = Math.min(100, t - (this.t || t)), dt = Math.min(.05, raw / 1000); this.t = t;
     if (this.fly) { const f = this.fly; f.t = Math.min(1, f.t + dt / f.d); const e = f.t < .5 ? 4 * f.t ** 3 : 1 - (-2 * f.t + 2) ** 3 / 2; this.k.target.lerpVectors(f.t0, f.t1, e); this.place(f.a0 + f.da * e, f.e0 + (f.e1 - f.e0) * e, f.r0 * (f.r1 / f.r0) ** e); this.dirty(); if (f.t >= 1) { this.fly = null; f.ok && f.ok(); } }
     { const u = this.Mo.uniforms.uHl.value; if (u.y !== this.lt) { const d = this.lt - u.y, e = Math.sign(d) * dt * 1.7; u.y = Math.abs(d) <= Math.abs(e) ? this.lt : u.y + e; this.dirty(); } }
-    if (this.tick && this.tick(dt)) this.dirty(); this.k.update();
+    if (this.tick && this.tick(dt)) this.dirty(); { const f = this.fl, y = this.k.target.y; this.k.maxPolarAngle = f == null ? Math.PI - .05 : Math.acos(Math.max(-.98, Math.min(.98, (f - y) / Math.max(.1, this.c.position.distanceTo(this.k.target))))); } this.k.update();
     const now = performance.now(), gl = this.r.getContext();
     // не успеваем в движении: кадр помельче. Раз понизили, до смены окна не прыгаем туда‑сюда
     if (this.need > 0) { this.ema += (raw - this.ema) * .12; if (++this.fc > 14 && this.Q.slow && this.ema > 25 && this.q1 > .5) { this.q1 *= .82; this.small(); this.fc = 0; this.ema = 16; } } else { this.fc = 0; this.ema = 16; }
@@ -283,7 +286,7 @@ export class V4 {
   /* --- камера --- */
   dir(a, e) { a *= Math.PI / 180; e *= Math.PI / 180; return new Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); }   // 0 нос, 90 левый борт
   angles() { const v = this.c.position.clone().sub(this.k.target), r = v.length(); return { a: Math.atan2(v.z, -v.x) * 180 / Math.PI, e: Math.asin(v.y / r) * 180 / Math.PI, r }; }
-  place(a, e, r) { this.c.position.copy(this.k.target).add(this.dir(a, Math.max(-88, Math.min(88, e))).multiplyScalar(r)); this.c.lookAt(this.k.target); }
+  place(a, e, r) { if (this.fl != null) e = Math.max(e, Math.asin(Math.max(-1, Math.min(1, (this.fl - this.k.target.y) / r))) * 180 / Math.PI); this.c.position.copy(this.k.target).add(this.dir(a, Math.max(-88, Math.min(88, e))).multiplyScalar(r)); this.c.lookAt(this.k.target); }
   look(t, a, e, r, d = 0, ok) { const n = this.angles(), T = t.isVector3 ? t : new Vector3(...t); if (!d) { this.k.target.copy(T); this.place(a, e, r); this.k.update(); this.dirty(); return ok && ok(); } let da = ((a - n.a) % 360 + 540) % 360 - 180; this.fly = { t: 0, d, t0: this.k.target.clone(), t1: T, a0: n.a, da, e0: n.e, e1: e, r0: n.r, r1: r, ok }; }
   // расстояние, с которого машина помещается при любом повороте
   bounds(lo, hi) { this.lo = new Vector3(...lo); this.hi = new Vector3(...hi); this.mid = this.lo.clone().add(this.hi).multiplyScalar(.5); this.Rm = this.hi.distanceTo(this.lo) / 2 * 1.02; }
