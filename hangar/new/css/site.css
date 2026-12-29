@@ -312,3 +312,5 @@ body.flmo .oz.dr .od{--fw:100vw;inset:0;padding:0!important;display:grid;place-c
 .op.pz{inset:0;width:auto;transform:none;opacity:1;filter:none;overflow:hidden;transition:opacity .7s}.op.pz img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}.ok .op.pz{opacity:0}.mx .oz:not(.ok) .ow{top:auto;bottom:18px;left:auto;right:28px;color:#3d474d;font-size:15px}.mx[data-home] .oz.ok .ow{visibility:hidden}
 @media(min-width:900px){.mx[data-open="1"] .op.pz{right:var(--rw)}.mx:not([data-home]) .op.pz img{object-position:78% 50%}.mx[data-home] .oz:not(.ok) .ow{bottom:112px}}
 @media(max-width:899px){.mx[data-home] .oz:not(.ok) .ow{bottom:auto;top:14px;right:16px}}
+/* телефон: слова в кнопках осмотра в одну строку и не налезают */
+@media(max-width:899px){.mx .ob4 .btn{white-space:nowrap;padding:6px 11px;font-size:15px}.mx .om{display:flex}.mx .om button{flex:1 1 auto;padding:0 7px;font-size:clamp(13px,3.75vw,16px);white-space:nowrap;letter-spacing:-.01em}}
