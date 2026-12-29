@@ -104,6 +104,16 @@ if __name__=='__main__':
     elif k=='ext':
         import dec; z=L(k); e=L('eng')['v']; dv,dn,du,dp=[np.concatenate(q) for q in zip(dec.patches(z),dec.craft_patches(z))]; uv=np.concatenate([np.load('out/ext_uv.npy'),du]); vis=np.concatenate([np.load('out/ext_vis.npy'),np.ones(len(dv),bool)]); at=np.concatenate([np.load('out/ext_at.npy'),np.full(len(dv),2)]); P=[str(a) for a in z['P']]; fin=dv[:,:,0].mean(1)>9
         z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],dp]),m=np.concatenate([z['m'],np.full(len(dv),[str(a) for a in z['M']].index('paint'))]),c=np.concatenate([z['c'],np.full(len(dv),[str(a) for a in z['C']].index('skin'))]))
+        # изнанка обшивки в грунтовке, камуфляж только снаружи
+        MM=[str(a) for a in z['M']]+['primer']; FU={'nose','fus1','fus2','fus3','belly','chute'}; NA={'nac1','nac2','nac3'}; pn=np.array(P)[z['p']]; q=z['v'].mean(1); fn=z['n'].mean(1); cy=np.where(np.isin(pn,list(NA)),np.sign(q[:,1])*.915,0.); xb=np.clip((q[:,0]/.25).astype(int),0,79); zc=np.zeros(len(q))
+        for fam in(FU-{'belly'},NA):   # середина корпуса по высоте своя на каждом участке длины
+            kf=np.isin(pn,list(fam)); hi_=np.full(80,-9.); lo_=np.full(80,9.); np.maximum.at(hi_,xb[kf],q[kf,2]); np.minimum.at(lo_,xb[kf],q[kf,2]); zc=np.where(kf|((pn=='belly')&(fam is not NA)),((hi_+lo_)/2)[xb],zc)
+        rad=np.stack([q[:,1]-cy,q[:,2]-zc],1); rad/=np.linalg.norm(rad,axis=1,keepdims=True)+1e-9; back=(np.isin(pn,list(FU|NA))&((rad*fn[:,1:]).sum(1)<-.45)|np.isin(pn,list(NA))&(q[:,0]>8.3)&(np.abs(q[:,1])<.62)&(np.sign(q[:,1])*fn[:,1]<-.2)&(np.abs(q[:,2])<.45))&(np.arange(len(q))<len(vis)-len(dv)); print('поправлено изнанки',int((vis&back).sum())); vis=vis&~back; ins=~vis&np.isin(z['m'],[i for i,x in enumerate(MM) if x in('paint','belly')])&(z['c']==[str(a) for a in z['C']].index('skin'))&~(np.isin(pn,list(FU|NA))&(np.abs(fn[:,0])>.8))
+        # что всё же видно снаружи, оставляем в краске
+        S0=scene(np.concatenate([z['v'],*[L(x)['v'] for x in('eng','cab','sys','fr')],L('eng')['v']-np.array([0,1.83,0])]).astype(np.float32)); kk=np.where(ins)[0]; rr=np.random.default_rng(4); esc=np.zeros(len(kk)); gn=np.cross(z['v'][kk,1]-z['v'][kk,0],z['v'][kk,2]-z['v'][kk,0]); gn/=np.linalg.norm(gn,axis=1,keepdims=True)+1e-12; oo=(z['v'][kk].mean(1)+gn*.002).astype(np.float32)
+        for _ in range(48): dd=rr.normal(size=(len(kk),3)); dd/=np.linalg.norm(dd,axis=1,keepdims=True); dd*=np.sign((dd*gn).sum(1,keepdims=True)); esc+=S0.run(oo,dd.astype(np.float32))<0
+        ins[kk[esc/48>.07]]=False; ins&=~((pn=='nac1')&(q[:,0]<5.6)&(np.abs(q[:,1])<.8)); print('видно снаружи, оставлено в краске',int((esc/48>.07).sum()))
+        z=dict(z,M=np.array(MM),m=np.where(ins,len(MM)-1,z['m'])); print('изнанка в грунтовке',int(ins.sum()))
         pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],e,e-np.array([0,1.83,0])]),1.4))],0,uv=uv,vis=vis,at=at,Lm=.45)
     else:
         z=L(k); O=[L(x)['v'] for x in('fr','cab','eng','sys')]; O.append(O[2]-np.array([0,1.83,0])); O=np.concatenate(O); D=.10 if k=='cab' else .16; big={'duct','eng_nose'}; pack(k,z,lambda P:[([i for i,x in enumerate(P) if x not in big],(O,D)),([i for i,x in enumerate(P) if x in big],(O,2.6))],0,N=32)
