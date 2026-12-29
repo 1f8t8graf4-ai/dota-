@@ -31,13 +31,13 @@ function light(N) {
 
 /* ---------- шейдеры ---------- */
 const VERT = `precision highp float;precision highp int;precision highp sampler2D;
-in float aId;in vec2 aN;in vec4 aM;in vec2 aU;uniform vec3 uS,uL,uAt;uniform float uBase,uTurn;uniform sampler2D uPart;uniform vec4 uSpin;uniform vec3 uAx0,uAx1;
+in float aId;in vec2 aN;in vec4 aM;in vec2 aU;in vec2 aQ;out float vQ;uniform vec3 uS,uL,uAt;uniform float uBase,uTurn;uniform sampler2D uPart;uniform vec4 uSpin;uniform vec3 uAx0,uAx1;
 out vec3 vW,vN,vO;out vec2 vU;out float vA;flat out ivec4 vI;flat out vec4 vT,vG;
 vec3 oct(vec2 e){vec3 v=vec3(e,1.-abs(e.x)-abs(e.y));if(v.z<0.)v.xy=(1.-abs(v.yx))*vec2(v.x>=0.?1.:-1.,v.y>=0.?1.:-1.);return normalize(v);}
 vec3 rot(vec3 p,vec3 k,float a){float c=cos(a),s=sin(a);return p*c+cross(k,p)*s+k*dot(k,p)*(1.-c);}
 void main(){int id=int(aId+.5)+int(uBase);vec4 a=texelFetch(uPart,ivec2(id,0),0);vT=texelFetch(uPart,ivec2(id,1),0);vG=texelFetch(uPart,ivec2(id,2),0);
 vec3 p=position*uS+uL,n=oct(aN);vO=p;if(abs(vG.y)>0.){p=uAx0+rot(p-uAx0,uAx1,uTurn*vG.y);n=rot(n,uAx1,uTurn*vG.y);}
-vec4 rq=texelFetch(uPart,ivec2(id,3),0);if(abs(rq.w)>1e-5){vec3 rx=texelFetch(uPart,ivec2(id,4),0).xyz;p=rq.xyz+rot(p-rq.xyz,rx,rq.w);n=rot(n,rx,rq.w);}vec3 of=a.xyz;if(vG.z>.5&&vO.z<0.)of.z=-of.z;p+=uAt+of;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=mat3(modelMatrix)*n;vU=aU;vA=aM.x/255.;vI=ivec4(id,int(aM.y+.5),int(aM.z+.5),int(aM.w+.5));vG.w=a.w;
+vec4 rq=texelFetch(uPart,ivec2(id,3),0);if(abs(rq.w)>1e-5){vec3 rx=texelFetch(uPart,ivec2(id,4),0).xyz;p=rq.xyz+rot(p-rq.xyz,rx,rq.w);n=rot(n,rx,rq.w);}vec3 of=a.xyz;if(vG.z>.5&&vO.z<0.)of.z=-of.z;p+=uAt+of;vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;vN=mat3(modelMatrix)*n;vU=aU;vA=aM.x/255.;vQ=aQ.x*8.;vI=ivec4(id,int(aM.y+.5),int(aM.z+.5),int(aM.w+.5));vG.w=a.w;
 if(vI.w==3&&dot(vN,cameraPosition-w.xyz)>0.)w.xyz+=(cameraPosition-w.xyz)*.0006;gl_Position=projectionMatrix*viewMatrix*w;if(a.w<.5||abs(a.w-uPassState())>.6)gl_Position=vec4(0.,0.,2.,1.);}`;
 const vert = (st) => VERT.replace('uPassState()', st).replace('in float aId', 'in float aId');
 const CUT = `uniform vec4 uPl;uniform float uCut;bool cutaway(vec3 P,out bool cap,out vec3 Q){cap=false;Q=P;if(uCut>.5&&vG.x<.5){if(dot(P,uPl.xyz)>uPl.w)discard;if(!gl_FrontFacing){vec3 r=P-cameraPosition;float t=(uPl.w-dot(uPl.xyz,cameraPosition))/dot(uPl.xyz,r);if(t>0.&&t<1.){cap=true;Q=cameraPosition+r*t;}}}return cap;}`;
@@ -61,7 +61,9 @@ vec2 dfg(float r,float nv){vec4 c0=vec4(-1.,-.0275,-.572,.022),c1=vec4(1.,.0425,
 vec3 bump(vec3 P,vec3 N,float h){vec3 dx=dFdx(P),dy=dFdy(P),r1=cross(dy,N),r2=cross(N,dx);float det=dot(dx,r1);det*=gl_FrontFacing?1.:-1.;vec3 g=sign(det)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(det)*N-g);}
 float px0(){return length(fwidth(vO));}
 vec3 lit(vec3 P,vec3 N,vec3 G,vec3 V,vec3 alb,float ro,float me,float ao,float so){float nv=max(1e-3,dot(N,V)),nl=dot(N,uLd);float sh=nl>0.&&dot(G,uLd)>-.15?shadow(P,G):0.;vec3 E=(1.-uAcc)*irr(N)*ao+uLc*max(0.,nl)*sh*mix(1.,ao,uAcc>.5?.35:.5);vec3 F0=mix(vec3(.04),alb,me);vec2 ab=dfg(ro,nv);vec3 pre=refl(reflect(-V,N),ro);float oc=clamp(pow(nv+ao,exp2(-16.*ro-1.))-1.+ao,0.,1.);return alb*(1.-me)*E/PI+pre*(F0*ab.x+ab.y)*oc*so;}`;
-const MAINF = HEADF + CUT + PBR + `uniform sampler2D uT0,uT1,uT2,uD0,uD1;uniform float uTex,uOwn,uDec,uIn,uPx;uniform vec3 uGlow;out vec4 o;
+const MAINF = HEADF + CUT + PBR + `uniform sampler2D uT0,uT1,uT2,uD0,uD1;uniform float uTex,uOwn,uDec,uIn,uPx;uniform vec3 uGlow;in float vQ;out vec4 o;
+// ряд заклёпок: d до линии, s вдоль ряда. У стыка листов ряды идут парой по обе стороны
+float riv(float d,float ln,float s,float px,out float sh){float p=d<ln+.0015?.036:.048,r=d<ln+.0015?.0042:.0038,e=d<ln+.0015?abs(d-.0125):d,a=(fract(s/p)-.5)*p,q=length(vec2(e,a)),w=max(px*.7,.0002),dk=1.-smoothstep(r-w,r+w,q),rg=dk*smoothstep(r-.0013-w,r-.0003,q),cv=min(1.,r*r*7./(px*px));sh=dk*(1.-smoothstep(.0009,.0022,px));float far=(1.-smoothstep(0.,.0045+px*.6,e))*smoothstep(.0022,.006,px)*.16;return max(mix(rg*.62+dk*.06,dk*.40,smoothstep(.0006,.0018,px))*cv,far);}
 void main(){bool cap;vec3 P;cutaway(vW,cap,P);vec3 V=normalize(cameraPosition-P),N,G;vec3 c;float ro,me,ao=vA,so=1.;
 if(cap){N=G=uPl.xyz;c=uCap[vI.z];ro=.62;me=0.;ao=1.;float px=length(fwidth(P)),g=nf(P,px,90.);
 if(vI.z==10){float f=1.;vec2 g0=abs(uPl.z)>.5?P.xy:P.zy;if(px<.007){f=0.;for(int k=0;k<2;k++){vec2 gq=g0*(k==0?46.:97.)+float(k)*7.3,gi=floor(gq),gf=fract(gq);float dm=9.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){vec2 e=vec2(a,b),h=vec2(h12(gi+e),h12(gi+e+17.3));dm=min(dm,length(e+h*.85-gf));}f+=(k==0?.6:.4)*smoothstep(.16,.42,dm);}}c*=mix(.42+.66*f,.90,smoothstep(.0025,.007,px))*(.72+.34*nf(P,px,9.)+.10*n3(P*vec3(2.,3.,1.)));c=mix(c,vec3(dot(c,vec3(.33))),.20);vec2 b=abs(fract(P.xy*vec2(3.1,3.6)+vec2(.2,.35))-.5);float w=max(.006,px*2.2),sm=smoothstep(.5-w*2.,.5-w*.4,max(b.x,b.y));c*=1.-.42*sm;ro=.95;}
@@ -131,11 +133,12 @@ const hv = n => (globalThis.VKH && VKH[n]) ? '?v=' + VKH[n] : '';   // метк�
 const grab = (base, n) => { const k = base + n; if (!CACHE.has(k)) CACHE.set(k, Promise.all([fetch(`${base}${n}.json${hv(n)}`).then(r => r.json()), fetch(`${base}${n}.bin${hv(n)}`).then(r => r.arrayBuffer()), MeshoptDecoder.ready]).then(([j, b]) => {
   const u = new Uint8Array(b), V = new Uint8Array(j.n * 20); MeshoptDecoder.decodeVertexBuffer(V, j.n, 20, u.subarray(j.ev[0], j.ev[0] + j.ev[1]));
   const n = j.n, A = new Uint16Array(n * 4), N = new Int16Array(n * 2), M = new Uint8Array(n * 4), U = new Uint16Array(n * 2), v16 = new Uint16Array(V.buffer), i16 = new Int16Array(V.buffer); for (let i = 0; i < n; i++) { const a = i * 10; A[i * 4] = v16[a]; A[i * 4 + 1] = v16[a + 1]; A[i * 4 + 2] = v16[a + 2]; A[i * 4 + 3] = v16[a + 3]; N[i * 2] = i16[a + 4]; N[i * 2 + 1] = i16[a + 5]; const m = i * 20 + 12; M[i * 4] = V[m]; M[i * 4 + 1] = V[m + 1]; M[i * 4 + 2] = V[m + 2]; M[i * 4 + 3] = V[m + 3]; U[i * 2] = v16[a + 8]; U[i * 2 + 1] = v16[a + 9]; }
+  let aQ = null; if (j.eq) { const q = new Uint8Array(n * 4); MeshoptDecoder.decodeVertexBuffer(q, n, 4, u.subarray(j.eq[0], j.eq[0] + j.eq[1])); aQ = new BufferAttribute(new Uint16Array(q.buffer), 2, true); }
   const ib = new InterleavedBuffer(A, 4), aP = new InterleavedBufferAttribute(ib, 3, 0, true), aI = new InterleavedBufferAttribute(ib, 1, 3, false), aN = new BufferAttribute(N, 2, true), aM = new BufferAttribute(M, 4, false), aU = new BufferAttribute(U, 2, true), IX = [], subs = new Map();
   const idx = l => { if (!IX[l]) { const L = j.lod[l]; IX[l] = new Uint32Array(L.n); MeshoptDecoder.decodeIndexBuffer(new Uint8Array(IX[l].buffer), L.n, 4, u.subarray(L.ei[0], L.ei[0] + L.ei[1])); } return IX[l]; };
   // только видимые детали нужного уровня: l уровень, k вид (op обычное, dc надписи, gl стекло, gh контур), on какие детали, sig метка набора
   const KD = { op: [0], dc: [2], gl: [1], gh: [0, 1] };
-  const sub = (l, k, on, sig) => { const key = l + k + sig; let g = subs.get(key); if (g !== undefined) { if (subs.size > 40) { subs.delete(key); subs.set(key, g); } } else { const S = j.lod[l].seg.filter(s => KD[k].includes(s[0]) && on[s[1]]), T = S.reduce((a, s) => a + s[3], 0); if (!T) g = null; else { const I = idx(l), Q = new Uint32Array(T); let o = 0; for (const s of S) { Q.set(I.subarray(s[2], s[2] + s[3]), o); o += s[3]; } g = new BufferGeometry(); g.setAttribute('position', aP); g.setAttribute('aId', aI); g.setAttribute('aN', aN); g.setAttribute('aM', aM); g.setAttribute('aU', aU); g.setIndex(new BufferAttribute(Q, 1)); g.boundingSphere = new Sphere(new Vector3(), 1e6); } subs.set(key, g); if (subs.size > 90) { const [a, b] = subs.entries().next().value; subs.delete(a); if (b) { for (const n in b.attributes) b.deleteAttribute(n); b.dispose(); } } } return g; };
+  const sub = (l, k, on, sig) => { const key = l + k + sig; let g = subs.get(key); if (g !== undefined) { if (subs.size > 40) { subs.delete(key); subs.set(key, g); } } else { const S = j.lod[l].seg.filter(s => KD[k].includes(s[0]) && on[s[1]]), T = S.reduce((a, s) => a + s[3], 0); if (!T) g = null; else { const I = idx(l), Q = new Uint32Array(T); let o = 0; for (const s of S) { Q.set(I.subarray(s[2], s[2] + s[3]), o); o += s[3]; } g = new BufferGeometry(); g.setAttribute('position', aP); g.setAttribute('aId', aI); g.setAttribute('aN', aN); g.setAttribute('aM', aM); g.setAttribute('aU', aU); if (aQ) g.setAttribute('aQ', aQ); g.setIndex(new BufferAttribute(Q, 1)); g.boundingSphere = new Sphere(new Vector3(), 1e6); } subs.set(key, g); if (subs.size > 90) { const [a, b] = subs.entries().next().value; subs.delete(a); if (b) { for (const n in b.attributes) b.deleteAttribute(n); b.dispose(); } } } return g; };
   return { j, sub, kinds: ['op', 'dc', 'gl'].filter(k => j.lod[0].seg.some(s => KD[k].includes(s[0]))) };
 })); return CACHE.get(k); };
 const CAPC = [[.30, .30, .30], [.52, .035, .018], [.50, .30, .04], [.10, .42, .42], [.62, .60, .55], [.40, .20, .09], [.62, .58, .50], [.10, .26, .30], [.016, .016, .016], [.02, .02, .02], [.46, .235, .045], [.55, .55, .53], [.05, .04, .03], [.36, .31, .26], [.24, .25, .27], [.80, .56, .20], [.62, .40, .12], [.10, .10, .11], [.16, .18, .19], [.02, .22, .08], [.08, .20, .26], [.45, .48, .50]];
@@ -301,8 +304,10 @@ export class V4 {
 }
 V4.prototype.vec = a => new Vector3(...a);
 V4.TL = TextureLoader;
-const DETAIL = `float px=max(length(dFdx(P)),length(dFdy(P))),aa=max(px*.75,.0002),ln=d.r*.016,sd=d.g*.016;
-float li=(1.-smoothstep(.0013-aa*.6,.0013+aa,ln))*clamp(.0048/px,0.,1.),rv=(1.-smoothstep(.0021-aa*.6,.0021+aa,sd))*clamp(.0036/px-.12,0.,1.),br=d.b*(1.-smoothstep(.45,.55,d.b)*0.);
-float po=px0(),gr=n3(vO*7.),fi=nv(vO,po,vec3(60.,420.,420.));ro=.56+.16*(gr-.5)+.10*(fi-.5);me=0.;c*=1.-.82*li;c*=1.-.42*rv;br=smoothstep(.35,.65,d.b)*(1.-li);c=mix(c,vec3(.34,.35,.33),br*.8);ro=mix(ro,.42,br);me=br*.75;ro+=.18*li;
-if(px<.004)N=bump(P,N,(-.0011*li+.0004*rv)*(1.-smoothstep(.0022,.004,px)));`;
+const DETAIL = `float px=max(length(dFdx(P)),length(dFdy(P))),aa=max(px*.75,.0002),ln=d.r*.016,po=px0(),hv,hs;
+float li=(1.-smoothstep(.0014-aa*.6,.0014+aa,ln))*clamp(.0062/px,0.,1.),rx=riv(d.g*.032,ln,vO.x,px,hv),rs=riv(d.b*.032,ln,vQ,px,hs);if(d.g>.97)rx=hv=0.;if(d.b>.97)rs=hs=0.;float rv=max(rx,rs);
+float gr=n3(vO*7.),fi=nv(vO,po,vec3(60.,420.,420.)),pe=nf(vO,po,620.);ro=.54+.16*(gr-.5)+.10*(fi-.5)+.08*(pe-.5);me=0.;
+float le=smoothstep(.0085,.0015,ln),cz=n3(vO*vec3(46.,62.,62.))*.62+nf(vO,po,170.)*.38,ag=n3(vO*vec3(1.7,2.1,2.1)),br=smoothstep(.0,.03,cz-(.93-.235*le*smoothstep(.45,.75,ag)))*(1.-li);
+c*=.955+.09*nf(vO,po,95.);c*=1.-.80*li;c*=1.-rv;c=mix(c,vec3(.27,.28,.27),br*.55);ro=mix(ro,.42,br);me=br*.6;ro+=.18*li;
+if(px<.0045){float wv=n3(vO*vec3(5.2,6.5,6.5));N=bump(P,N,((-.0012*li+.00045*max(hv,hs))*(1.-smoothstep(.0024,.0045,px))+.0011*wv*(1.-smoothstep(.003,.0045,px))));}`;
 const MATD = `if(uMat2[vI.y].y>.5){float a=n3(vO*vec3(2.6,15.,15.)),b=nv(vO,px,vec3(24.,70.,70.)),q=smoothstep(.62,1.05,a*.75+b*.42);c*=mix(vec3(1.),vec3(.80,.77,.72),q*.55);ro+=.12*q;c*=.94+.08*n3(vO*vec3(1.3,5.,5.));}{float w=nf(vO,px,900.);c*=.95+.10*w;}`;
