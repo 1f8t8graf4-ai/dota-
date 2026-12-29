@@ -4,7 +4,7 @@ import { CARD, partCard } from './osm-card.js';
 import { OSM } from './osm-data.js';
 import { ACT } from './osm-act.js';
 import { makeFilm } from './film.js';
-import { home } from './tehnika.js';
+import { READY, now, pick as choice, deck, love } from './tehnika.js';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], app = $('#app'), big = matchMedia('(min-width:900px)');
 const st = (() => { try { return JSON.parse(localStorage.getItem('vk2')) || {}; } catch (e) { return {}; } })(); st.mode = st.mode || 0; st.set = st.set || 0; st.mod = st.mod || 0;
 const save = () => { try { localStorage.setItem('vk2', JSON.stringify(st)); } catch (e) { /* без памяти тоже работает */ } };
@@ -44,6 +44,8 @@ const VIEWS = [['paint', 'Снаружи'], ['cut', 'Разрез'], ['xray', '�
 const kgOf = s => kg(s.kg), armOf = n => M.su25.sets[st.set].p[n];
 function spec(m) { const k = st.mode === 2 ? 2 : 0; return `<table><tr><th>${k ? 'Аркада' : 'Реалистичные бои'}</th><th>Сток</th><th>Всё изучено</th></tr>${m.spec.map(r => { const ch = k && r[5] !== r[3]; return `<tr><td>${r[0]}</td><td class="was">${r[2 + k] || '–'}</td><td class="v">${r[3 + k]}${r[1] && r[3 + k] ? ' ' + r[1] : ''}${ch ? `<small>в РБ ${r[3]}</small>` : ''}</td></tr>`; }).join('')}</table>`; }
 const own = L => L.filter(x => x[2] === undefined || x[2] === st.mod), notes = (L, g) => own(L).map(x => `<p class="nt ${g || ''}"><b>${x[0]}</b> ${x[1]}</p>`).join('');
+// сводка: вывод, кому брать, плюсы и минусы того режима, который выбран сверху
+const sum4 = m => { const s = m.sv[st.mode] || m.sv[0], g = (n, L, c) => `<section class="pm ${c}"><h2>${n}</h2>${own(L).map(x => `<p><b>${x[0]}</b> ${x[1]}</p>`).join('')}</section>`; return `<p class="lead vrd">${s.v}</p><p class="yn"><b>Бери, если</b> ${s.yes}.</p><p class="yn"><b>Пропусти, если</b> ${s.no}.</p>${g('Плюсы', s.plus, 'p')}${g('Минусы', s.minus, 'm')}`; };
 const how = L => `<ol class="how">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const gun = (g, q) => `${q ? '' : `<h2>${g.n}</h2>`}<div class="scr"><table><tr>${g.h.map(x => `<th>${x}</th>`).join('')}</tr>${g.r.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const facts = a => [['Наведение', a.g], a.pen && ['Пробитие', a.pen + ' мм'], a.kg && ['Масса' + (a.pod ? ' одной' : ''), kg(a.kg)], a.e && ['Взрывчатка', num(a.e) + ' кг'], a.d && ['Дальность', a.d], a.cnt && ['В машине', a.cnt + ' штуки'], a.max && ['На самолёт', 'до ' + a.max]].filter(Boolean).map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
@@ -54,7 +56,7 @@ const tale = (o, x = '') => { const on = LONG.has(o.tale[0]), ps = L => L.map(q 
 const taleTap = b => { const o = [M[cur.id], OSM[cur.id]].find(q => q && q.tale), s = b.closest('.tale'); if (!o) return; const on = !LONG.delete(o.tale[0]); if (on) LONG.add(o.tale[0]); const x = s.querySelector('.flmb'); s.outerHTML = tale(o, x ? x.outerHTML : ''); const n = document.querySelector('.tale'); n.querySelector('.tb').classList.add('new'); n.querySelector('button').focus({ preventScroll: true }); if (!on || n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); };
 const srcs = o => fold('Источники', `<p class="src">${o.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`);
 const PN = {
-  '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
+  '': m => sum4(m),
   c: m => `${spec(m)}<p class="ver">Данные игры, версия ${VER}</p>`,
   w: m => bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
@@ -94,7 +96,7 @@ function part4(c, a) {
 }
 const acts4 = c => `<p class="lead">Можно остановить, перемотать и выключить звук.</p><div class="al4">${Object.keys(ACT[c.id] || {}).map(k => `<a href="${c.base}/3d/act-${k}">${ACT[c.id][k].n}</a>`).join('')}${c.id === 'su25' ? '<a href="#/o/355/3d/act-fly">Ракета летит на пятно</a>' : ''}</div>`;
 const SU = {
-  '': m => `${modeBox(m, 0)}<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
+  '': m => modeBox(m, 0) + sum4(m),
   w: m => suArms(m), b: m => fight4(m),
   c: m => `${modeBox(m, 0)}${spec(m)}${fold(m.gun.n, gun(m.gun, 1))}<p class="ver">Данные игры, версия ${VER}</p>`,
   h: (m, id) => tale(OSM[id], OSM[id].film ? `<a class="btn w flmb" href="#/${id}/h/film">Смотреть историю</a>` : '') + pass4(m) + srcs(OSM[id])
@@ -112,28 +114,28 @@ const AR = {
 };
 const carry4 = id => CARRY[id].map(c => c[2] === 'su_25' ? `<a class="row" href="#/su25/w"><b>${c[0]}</b><i>${c[1]}</i></a>` : `<div class="row off">${c[0]}<i>${c[1]}</i></div>`).join('') + `<p class="ver">БР в танковых РБ, версия ${VER}</p>`;
 
-function fresh(id, tab, a, b, bare) {
+function fresh(id, tab, a, b, bare, hm) {
   const m = M[id]; if (tab === 'w' && m.sets[a]) { st.set = +a; save(); }
-  scene({ key: 'm:' + id, id, car: 1, base: '#/' + id, n: m.n, nick: m.nick, who: m.who, up: ['#/', 'Техника'], tabs: TS, body: (t, q) => t === 'u' ? parts4(id) : t === 'd' ? acts4(cur.sc) : SU[t](m, id, q) }, tab, a, b, bare);
+  scene({ key: 'm:' + id, id, car: 1, base: '#/' + id, n: m.n, nick: m.nick, who: m.who, up: ['#/', 'Техника'], tabs: TS, body: (t, q) => t === 'u' ? parts4(id) : t === 'd' ? acts4(cur.sc) : SU[t](m, id, q) }, tab, a, b, bare, hm);
   if (tab === 'w' || tab === 'u') { st.last = location.hash; save(); }
 }
 function freshArm(id, bare, tab, a) {
   const q = ARMS[id], from = st.last && st.last.startsWith('#/su25/w') ? st.last : '#/su25/w', node = from.match(/w\/\d\/(\d+)/);
   scene({ key: 'o:' + id, id, base: '#/o/' + id, n: q.n, nick: '', who: q.t, up: [from, 'Су‑25' + (node ? ', узел ' + node[1] : '')], tabs: WS, body: t => t === 'u' ? parts4(id) : t === 'd' ? acts4(cur.sc) : (AR[t] || AR[''])(q, id) }, tab, a, null, bare);
 }
-function scene(c, tab, a, b, bare) {
+function scene(c, tab, a, b, bare, hm) {
   const same = page === c.key; if (same && cur.skip) { cur.skip = 0; if (location.hash === cur.hash) return; }
   const act = a && String(a).startsWith('act-') ? a : '';
   if (same && act) { if (!cur.act) { cur.held = cur.open; cur.step = 1; } return stage.do(v => v.sel(act)); }   // действие открыли ссылкой: страница под ним остаётся прежней
   const was = same ? cur : {}, over = was.act, wp = same ? part() : ''; if (act) { a = ''; tab = same ? was.tab : ''; }
-  cur = { sc: c, id: c.car ? c.id : undefined, arm: c.car ? undefined : c.id, tab, a, b, node: was.node, from: null, open: was.open || 0, act: '', hash: bare || act ? c.base : location.hash }; const p = part(), back4 = wp && !p && was.from && was.from.hash === cur.hash ? was.from : null; if (wp && p) cur.from = was.from;
+  cur = { sc: c, id: c.car ? c.id : undefined, arm: c.car ? undefined : c.id, tab, a, b, node: was.node, from: null, open: was.open || 0, act: '', home: hm ? 1 : 0, hash: bare || act ? c.base : location.hash }; const p = part(), back4 = wp && !p && was.from && was.from.hash === cur.hash ? was.from : null; if (wp && p) cur.from = was.from;
   if (!same) {
-    open(c.key, c.n); document.body.classList.add('mxp'); cur.open = bare || act ? 0 : tab || big.matches && st.pn !== 0 ? 1 : 0;
+    open(c.key, c.n); document.body.classList.add('mxp'); cur.open = bare || act || hm ? 0 : tab || big.matches ? 1 : 0;
     app.innerHTML = `<div class="mx" data-id="${c.id}"><div class="st"></div><header class="hd"><a class="crumb" href="${c.up[0]}">${back}${c.up[1]}</a><h1>${c.n}${c.nick ? `<span>${c.nick}</span>` : ''}</h1><p>${c.who}</p></header><nav class="tb4" aria-label="Разделы страницы"></nav><section class="sd" aria-label="Описание"><div class="sh"><i class="grab" aria-hidden="true"></i><span id="bk"></span><button type="button" class="oxx" data-pane="0" aria-label="Закрыть">×</button></div><div class="pb" id="pn"></div></section></div>`; drag4($('.sd'));
     const put = h => { history.replaceState(history.state, '', h); prev = location.hash; };
-    stage = new Look($('.mx .st'), c.id, { part: act || p, arms: c.car ? suLoad() : [], close: () => { if (cur.open) pane(0, 1); }, arm: n => go(`#/su25/w/${st.set}/${n}`),
+    stage = new Look($('.mx .st'), c.id, { part: act || p, arms: c.car ? suLoad() : [], close: () => { if (cur.open) pane(0, 1); }, arm: n => go(`#/su25/w/${st.set}/${n}`), names: () => cur.tab === 'u' && cur.open,
       tab: t => { if (cur.tab === t && cur.open && !part()) return pane(0); const h = `${c.base}/${t}`; if (location.hash === h) { cur.tab = t; fill(); pane(1); } else go(h); },
-      pane: () => { const s = $('.mx .sd'); if (cur.film) return film4.pad(); return !s || !cur.open ? { r: 0, b: 0 } : big.matches ? { r: s.offsetWidth, b: 0 } : { r: 0, b: s.offsetHeight + $('.tb4').offsetHeight }; }, head: () => Math.max(...$$('.mx .hd,.mx .ob4').map(h => h.offsetLeft + h.offsetWidth)) + 30,
+      home: () => !!cur.home, pane: () => { const s = $('.mx .sd'); if (cur.film) return film4.pad(); if (cur.home) return big.matches ? { r: -innerWidth * .27, b: 84 } : { r: 0, b: Math.min(innerHeight * .52, 400) }; return !s || !cur.open ? { r: 0, b: 0 } : big.matches ? { r: s.offsetWidth, b: 0 } : { r: 0, b: s.offsetHeight + $('.tb4').offsetHeight }; }, head: () => Math.max(...$$('.mx .hd,.mx .ob4').map(h => h.offsetLeft + h.offsetWidth)) + 30,
       url: q => {
         if (page !== c.key) return; const x = $('.mx');
         if (q.startsWith('act-')) { if (!cur.act && !cur.step) cur.held = cur.open; cur.act = q; x.dataset.act = 1; pane(0); return put(`${c.base}/3d/${q}`); }
@@ -142,12 +144,14 @@ function scene(c, tab, a, b, bare) {
         }
         if (q !== part()) q ? pick4(q) : unpick();
       } });
-  } else if (bare || act) cur.open = 0; else if (back4) cur.open = back4.open; else cur.open = 1;
+  } else if (bare || act || hm) cur.open = 0; else if (back4) cur.open = back4.open; else cur.open = 1;
   if (over) { delete $('.mx').dataset.act; if (!back4 && !p && !bare) cur.open = was.held || 0; }
-  fill(same && was.tab === tab && !wp && !p); if (back4) $('#pn').scrollTop = back4.y; pane(cur.open);
+  deck4(c.id, hm); fill(same && was.tab === tab && !wp && !p); if (back4) $('#pn').scrollTop = back4.y; pane(cur.open);
   if (tab === 'h' && a === 'film' && OSM[c.id].film) return film4.open(c, OSM[c.id].film, same); film4.shut();
-  stage.do(v => { if (!same) { if (tab === 'w' && c.car) v.arms(cur.node); return; } if (act) return v.sel(act); if (c.car && tab === 'w') { v.sel(null); v.hang(suLoad()); return v.arms(cur.node); } if (c.car && was.tab === 'w') v.arms(null); if (p) v.sel(p); else if (wp) v.back(); else if (over) v.sel(null); });
+  stage.do(v => { if (!same) { if (tab === 'w' && c.car) v.arms(cur.node); return; } if (hm) return v.home(true); if (act) return v.sel(act); if (c.car && tab === 'w') { v.sel(null); v.hang(suLoad()); return v.arms(cur.node); } if (c.car && was.tab === 'w') v.arms(null); if (p) v.sel(p); else if (wp) v.back(); else if (over) v.sel(null); });
 }
+// главная: та же сцена, поверх неё имя, рейтинг, три входа и лента машин
+function deck4(id, on) { const x = $('.mx'), d = $('.hm4', x); if (on) { x.dataset.home = 1; const h = deck(id, st); d ? d.outerHTML = h : x.insertAdjacentHTML('beforeend', h); document.title = 'Ангар · Выкатка'; } else if (d) { delete x.dataset.home; d.classList.add('go'); setTimeout(() => d.remove(), 420); document.title = cur.sc.n + ' · Выкатка'; } document.body.classList.toggle('hmp', !!on); }
 // содержимое панели и вкладки
 function fill(keep) {
   const c = cur.sc, p = part(), on = p && cur.from ? cur.from.tab : cur.tab, n = $('#pn'), y = n.scrollTop, name = t => (c.tabs.find(q => q[0] === t) || [0, NAMES[t]])[1];
@@ -155,7 +159,7 @@ function fill(keep) {
   $('#bk').innerHTML = p ? `<button type="button" data-pane="0">${back}${name(cur.from ? cur.from.tab : 'u')}</button>` : `<b>${name(cur.tab)}</b>`; n.innerHTML = p ? part4(c, p) : c.body(cur.tab, cur.a); n.scrollTop = keep ? y : 0;
 }
 const film4 = makeFilm({ stage: () => stage, cur: () => cur, big, pane, leave: own => own ? history.back() : swap(`${cur.sc.base}/h`) });
-function pane(on, keep) { cur.open = on ? 1 : 0; const x = $('.mx'); if (!x) return; x.dataset.open = cur.open; x.toggleAttribute('data-part', !!part()); $('.sd', x).inert = !on; if (keep && big.matches) { st.pn = cur.open; save(); } stage.do(v => v.pane()); }
+function pane(on, keep) { cur.open = on ? 1 : 0; const x = $('.mx'); if (!x) return; x.dataset.open = cur.open; x.toggleAttribute('data-part', !!part()); $('.sd', x).inert = !on; stage.do(v => v.pane()); }
 // крестик и Esc: деталь возвращает туда, откуда пришёл, раздел просто убирается
 function step4() { if (part()) { const q = part(); stage.do(v => v.back()); if (part() === q) unpick(); } else pane(0, 1); }
 function pick4(q) {
@@ -234,7 +238,11 @@ const wpart = () => { const q = ARMS[cur.arm].q[cur.sec]; return { n: q[1], d: q
 
 // ---------- техника: главная живёт в tehnika.js
 const still = matchMedia('(prefers-reduced-motion:reduce)');
-function list() { open('list', 'Техника'); cur = {}; stage = home({ app, st, save, alive: () => page === 'list' }); }
+function list() {
+  const id = now(st); if (FRESH[id]) return fresh(id, '', undefined, undefined, 0, 1);
+  open('hm:' + id, 'Ангар'); cur = { hm: id }; document.body.classList.add('hmp', 'mxp'); app.innerHTML = `<div class="mx day old" data-home="1" data-id="${id}"><div class="st"><img class="po" src="img/zal-${id}.webp" alt="${M[id].n}"></div>${deck(id, st)}</div>`;
+  stage = new Stage($('.st'), () => { }); stage.start(async v => { await v.load(id, M[id].v3); await hangBmp(v); v.pad && (big.matches ? v.pad(-innerWidth * .13, 20) : v.pad(0, innerHeight * .19)); v.view([.74, .24, big.matches ? 1.62 : 1.25], 1); });
+}
 
 // ---------- карты, полигон, бои
 const ecard = (h, img, n, s) => `<a class="card s" href="${h}"><img src="img/${img}.webp" alt=""><div style="display:block"><b>${n}</b><br><span>${s}</span></div></a>`;
@@ -244,7 +252,7 @@ async function sub(key, title, file, fn, arg) { open(key, title); cur = {}; app.
 async function battles(id) { open('battles', 'Бои'); cur = {}; let q = null; if (window.VK_BOI) { q = await import('./boi.js').catch(() => null); if (page !== 'battles') return; } if (q) { stage = q.boi(app, id) || null; return; } app.innerHTML = '<div class="pg"><h1>Бои</h1><p class="lead">Здесь откроется разбор боя по повтору: карта, твой путь, пуски и попадания, и кнопка «За 10 секунд до».</p><p class="sub" style="margin-top:14px">Разбор уже работает на одном бое. Откроем его всем, когда Gaijin ответит, можно ли читать файлы повторов на сайте.</p></div>'; }
 
 // ---------- переходы
-function open(key, title) { if (stage) { stage.stop(); stage = null; } document.body.classList.remove('mxp'); if (document.body.classList.contains('insp')) insp(false); page = key; document.title = title + ' · Выкатка'; scrollTo(0, 0); }
+function open(key, title) { if (stage) { stage.stop(); stage = null; } document.body.classList.remove('mxp', 'hmp'); if (document.body.classList.contains('insp')) insp(false); page = key; document.title = title + ' · Выкатка'; scrollTo(0, 0); }
 const SEC = { karty: 'k', poligon: 'p', klavishi: 'l', boi: 'b' };
 let prev = '', hi = 0;
 function route(e) {
@@ -263,11 +271,13 @@ function route(e) {
 // со страницы на страницу картинка плавно перетекает; внутри одной страницы всё меняется сразу
 const where = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/'); return a === 'o' || a === 'karty' || a === 'poligon' ? a + '/' + (b || '') : a || 'list'; };
 let spot = where();
-addEventListener('hashchange', e => { const w = where(), same = w === spot, z = /\/3d/.test(location.hash) || document.body.classList.contains('oz1'); spot = w; if (same || z || !document.startViewTransition || still.matches || document.hidden) return route(e); document.startViewTransition(() => route(e)); });
+addEventListener('hashchange', e => { const w = where(), same = w === spot || page === 'm:' + (w === 'list' ? now(st) : w), z = /\/3d/.test(location.hash) || document.body.classList.contains('oz1'); spot = w; if (same || z || !document.startViewTransition || still.matches || document.hidden) return route(e); document.startViewTransition(() => route(e)); });
 document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tale]'); if (tb) return taleTap(tb);
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.mode !== undefined) { st.mode = +d.mode; save(); if (cur.sc) fill(1); else { $('#mode').innerHTML = modeBox(M[cur.id]); if (cur.tab === 'c') $('#pn').innerHTML = PN.c(M[cur.id]); } $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); }
+  else if (d.car) { if (d.car === (cur.sc ? cur.sc.id : cur.hm)) return go('#/' + d.car); choice(d.car); const f = () => { list(); $(`[data-car="${d.car}"]`)?.focus({ preventScroll: true }); }; document.startViewTransition && !still.matches ? document.startViewTransition(f) : f(); }
+  else if (d.one) { love(d.one, st, save); deck4(d.one, 1); $('.hrt').focus({ preventScroll: true }); }
   else if (d.pane !== undefined) step4();
   else if (cur.sc && t.closest('.tb4') && t.hasAttribute('aria-current') && !part()) { e.preventDefault(); pane(!cur.open, 1); }
   else if (d.np) { pick4(d.np); stage.do(v => v.sel(d.np)); }

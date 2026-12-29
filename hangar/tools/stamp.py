@@ -10,6 +10,7 @@ js = sorted(f for f in os.listdir(N + '/js') if f.endswith('.js'))
 m4 = sorted({f.rsplit('.', 1)[0] for f in os.listdir(N + '/m4') if f.endswith('.bin')})
 imp = {f'./js/{f}': f'./js/{f}?v={h("js/" + f)}' for f in js}
 m = {n: hashlib.md5((h(f'm4/{n}.bin') + h(f'm4/{n}.json')).encode()).hexdigest()[:8] for n in m4}
+m.update({f: h('m4/' + f) for f in sorted(os.listdir(N + '/m4')) if f.endswith('.webp') and f[0] in 'cd' and not f.startswith('d-')})   # листы краски и надписей
 s = f"""<!--V-->
 <script>window.VKV={{v:{now},t:'{d:%d.%m, %H:%M}'}};window.VKH={json.dumps(m, separators=(',', ':'))}</script>
 <script type="importmap">{json.dumps({'imports': imp}, separators=(',', ':'))}</script>

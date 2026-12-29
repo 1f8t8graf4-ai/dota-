@@ -98,17 +98,30 @@ a*=vC.a;if(a<.002)discard;o=vec4(c*a*uExp*1.6,add?0.:a);}`;
 const QV = 'out vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const OUTF = `precision highp float;in vec2 v;out vec4 o;uniform sampler2D t,uTx;uniform float uDim;uniform mat4 uPi,uCw;uniform vec4 uHl,uHb;uniform vec3 uTr;uniform vec2 uYw;vec3 neutral(vec3 c){const float S=.8-.04,D=.15;float x=min(c.r,min(c.g,c.b)),f=x<.08?x-6.25*x*x:.04;c-=f;float p=max(c.r,max(c.g,c.b));if(p<S)return c;float d=1.-S,n=1.-d*d/(p+d-S);c*=n/p;float g=1.-1./(D*(p-n)+1.);return mix(c,vec3(n),g);}
 vec3 enc(vec3 c){return mix(1.055*pow(max(c,0.),vec3(1./2.4))-.055,c*12.92,lessThan(c,vec3(.0031308)));}float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-// белый зал: коробка вокруг машины, свет с потолка, гладкий пол. uHl [включён, свет 0..1, пол, масштаб], uHb [центр x, z, половина ширины, высота]
-float gH=15.;float bx(float x,float w,float s){return smoothstep(w+s,w-s,abs(x));}
-float lamps(vec2 p,float s){float z=abs(mod(p.y+4.5,9.)-4.5);return bx(z,.42,s)*bx(p.x,21.,.3+s);}
-vec3 wall(vec3 p,vec3 n,float s){float H=gH,h=p.y,u=abs(n.x)>.5?p.z*sign(n.x):-p.x*sign(n.z),W=uHb.z;float up=smoothstep(0.,H,h),k=.60+.20*up+.10*exp(-(H-h)*.45);k*=1.-.26*exp(-h*1.1)-.20*exp(-(W-abs(u))*.55);
-float c=mod(u+4.5,9.)-4.5,f=max(s,fwidth(u));float pi=bx(c,.85,f+.01);k*=mix(1.,1.075,pi)-.13*exp(-max(0.,abs(c)-.85)*2.6)*(1.-pi)*step(c,0.)-.05*exp(-max(0.,abs(c)-.85)*2.6)*(1.-pi);
-k*=1.-.55*bx(h-.10,.05,max(s,fwidth(h)));k+=.10*exp(-abs(h-H+.2)*1.2);vec3 q=vec3(.985,1.,1.)*k;
-if(s<.2&&uTr.z>0.){vec2 q2=vec2(.5-u/uTr.x,(h-uTr.y)/uTr.z);if(all(greaterThan(q2,vec2(0.)))&&all(lessThan(q2,vec2(1.))))q*=1.-.74*texture(uTx,q2).a;}return q;}
-vec3 ceil_(vec3 p,float s){float k=.52+.10*exp(-max(0.,abs(mod(p.z+4.5,9.)-4.5)-.4)*.8),g=abs(mod(p.x+3.,6.)-3.);k*=1.-.16*bx(g,.16,s+.02);return vec3(k)+lamps(p.xz,s+.02)*vec3(2.3,2.28,2.2);}
-vec3 room(vec3 o,vec3 d,float s,bool fl,out vec3 p,out vec3 n){vec3 b=vec3(uHb.z,0.,uHb.z);vec3 a=(sign(d)*b-o)/d;float ty=d.y>0.?(gH-o.y)/d.y:fl?-o.y/d.y:1e5;float tx=a.x>0.?a.x:1e5,tz=a.z>0.?a.z:1e5,m=min(min(tx,tz),ty>0.?ty:1e5);p=o+d*m;if(m==ty){n=vec3(0.,-sign(d.y),0.);return d.y>0.?ceil_(p,s):vec3(0.);}n=m==tx?vec3(-sign(d.x),0.,0.):vec3(0.,0.,-sign(d.z));return wall(p,n,s);}
-vec3 hall(){vec4 q=uPi*vec4(v*2.-1.,1.,1.);vec3 d=normalize(mat3(uCw)*(q.xyz/q.w)),o=uCw[3].xyz;o=(o-vec3(uHb.x,uHl.z,uHb.y))*uHl.w;d.xz=vec2(d.x*uYw.x-d.z*uYw.y,d.x*uYw.y+d.z*uYw.x);o.xz=vec2(o.x*uYw.x-o.z*uYw.y,o.x*uYw.y+o.z*uYw.x);gH=max(uHb.w,o.y*1.12+2.);vec3 p,n,p2,n2;bool fl=o.y>0.;vec3 c=room(o,d,0.,fl,p,n);if(n.y>.5){float W=uHb.z,e=min(W-abs(p.x),W-abs(p.z)),r=length(p.xz);vec2 g=abs(mod(p.xz+1.5,3.)-1.5),fw=fwidth(p.xz);float j=max(bx(g.x-1.5,.008,fw.x),bx(g.y-1.5,.008,fw.y));float k=.66+.09*exp(-r*r*.006);k*=1.-.30*exp(-e*.8);k*=1.-.16*j*smoothstep(.25,.02,max(fw.x,fw.y));k*=.985+.03*(h(floor((p.xz+1.5)/3.))-.5);
-vec3 rd=reflect(d,n),rc=room(p+vec3(0.,.001,0.),rd,.22+.035*r*0.,true,p2,n2);float f=.045+.62*pow(1.-max(0.,-d.y),5.);c=vec3(1.,.997,.985)*k*(1.-f)+min(rc,vec3(1.9))*f;}return c;}
+// музей без краёв: ряды колонн уходят во все стороны и тают в мягком свете. uHl [включён, свет 0..1, пол, масштаб], uHb [центр x, z, шаг колонн, высота]
+// край каждой колонны и стены сглажен по расстоянию, поэтому ступенек нет; из‑под пола пол не виден
+uniform float uPxA;const vec3 FOG=vec3(.800,.815,.820);
+float fogk(float t){float q=max(t,0.)/74.;return exp(-q*sqrt(q));}
+float bx(float x,float w,float s){return smoothstep(w+s,w-s,abs(x));}
+vec3 sky_(vec3 d){return FOG*(1.+.12*clamp(d.y*2.2,-.6,1.));}
+vec3 roof(vec2 p,float s){vec2 g=abs(mod(p,16.)-8.);float m=max(g.x,g.y),q=smoothstep(5.6+s,5.0-s,m),e=smoothstep(7.4,5.3,m);return mix(vec3(.50,.515,.52)+.16*e,vec3(1.30,1.31,1.28),q);}
+// отдельная стена с надписью: стоит между колонн, дальше зал продолжается
+vec4 pane(vec3 o,vec3 d,float s){float zs=sign(d.z);if(zs==0.)return vec4(0.);float T=(30.*zs-o.z)/d.z;if(T<=0.)return vec4(0.);vec3 p=o+d*T;float w=max(T*uPxA*1.2,.012)+s*T*.02,c=bx(p.x,23.,w)*smoothstep(-w,w,p.y+w)*smoothstep(w,-w,p.y-12.5);if(c<.002)return vec4(0.);
+float y=max(p.y,0.),k=.60+.13*clamp(y/12.5,0.,1.)-.20*exp(-y*.7);k*=1.-.08*smoothstep(10.,23.,abs(p.x));vec3 q=vec3(.985,1.,1.005)*k;if(s<.2&&uTr.z>0.){vec2 u=vec2(.5-p.x*zs/uTr.x,(p.y-uTr.y)/uTr.z);if(u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){u.y=u.y*.5+(zs<0.?.5:0.);float a=texture(uTx,u).a,a2=texture(uTx,u+vec2(-.0012,.004)).a;q*=1.-.34*a;q+=.13*clamp(a2-a,-1.,1.);}}
+float f=fogk(T);return vec4(mix(FOG,q,f),c);}
+// M: дальше этого расстояния луч уже упёрся в пол
+vec3 trace(vec3 o,vec3 d,float s,int N,float near,float M,vec3 bg){float H=uHb.w;if(d.y>1e-4&&o.y<H){float ty=(H-o.y)/d.y;vec3 p=o+d*ty;bg=mix(FOG*1.05,roof(p.xz,s*2.+ty*uPxA*4.),fogk(ty));}
+float A=1.;vec3 C=vec3(0.);vec2 D=d.xz;D+=vec2(equal(D,vec2(0.)))*1e-5;float dd=dot(D,D);vec4 W=pane(o,d,s);float tw=abs(30.*sign(d.z)-o.z)/max(abs(d.z),1e-5);if(tw>M+.02)W.a=0.;bool wd=W.a<=0.;
+vec2 st=sign(D),c=floor(o.xz/16.)*16.+8.,inv=1./abs(D);vec2 side=(st*8.+(c-o.xz))*st*inv,dl=16.*inv;
+for(int i=0;i<N;i++){float tc=dot(c-o.xz,D)/dd;vec2 e=abs(c);if(tc>near&&max(e.x,e.y)>20.&&!(abs(e.y-30.)<9.&&e.x<18.)){float ds=length(o.xz+D*tc-c),w=max(tc*uPxA*1.1,.004)+s*.55,cv=smoothstep(.70+w,.70-w,ds);if(cv>.002){float th=tc-sqrt(max(.49-ds*ds,0.)/dd);if(!wd&&th>tw){C+=A*W.a*W.rgb;A*=1.-W.a;wd=true;}float y=o.y+d.y*th;if(y<H&&th<M){vec2 n=(o.xz+D*th-c)/max(ds,.70);float k=.60+.15*dot(n,vec2(.55,.835))+.05*n.x-.20*exp(-max(y,0.)*.7)+.10*exp((y-H)*.35);k*=1.-.24*smoothstep(.50,.70,ds);vec3 q3=mix(FOG,vec3(.985,1.,1.005)*k,fogk(th));C+=A*cv*q3;A*=1.-cv;if(A<.01)break;}}}
+if(side.x<side.y){side.x+=dl.x;c.x+=st.x*16.;}else{side.y+=dl.y;c.y+=st.y*16.;}}
+if(!wd){C+=A*W.a*W.rgb;A*=1.-W.a;}return C+A*bg;}
+vec3 hall(){vec4 q=uPi*vec4(v*2.-1.,1.,1.);vec3 d=normalize(mat3(uCw)*(q.xyz/q.w)),o=uCw[3].xyz;o=(o-vec3(uHb.x,uHl.z,uHb.y))*uHl.w;d.xz=vec2(d.x*uYw.x-d.z*uYw.y,d.x*uYw.y+d.z*uYw.x);o.xz=vec2(o.x*uYw.x-o.z*uYw.y,o.x*uYw.y+o.z*uYw.x);float nr=length(o.xz)*.8;vec3 bg=sky_(d);float M=1e6;
+if(o.y>0.&&d.y<-1e-4){M=-o.y/d.y;vec3 p=o+d*M;float f=fogk(M),r=length(p.xz);vec2 fw=clamp(fwidth(p.xz),vec2(1e-4),vec2(9.)),g=abs(mod(p.xz+2.,4.)-2.);float far=smoothstep(.5,.04,max(fw.x,fw.y)),j=max(bx(g.x-2.,.007,fw.x),bx(g.y-2.,.007,fw.y));
+float k=.56+.11*exp(-r*r*.0045);k*=1.-.20*j*far;k*=1.+.030*(h(floor((p.xz+2.)/4.))-.5)*far;
+vec2 cc=floor(p.xz/16.)*16.+8.;if(max(abs(cc.x),abs(cc.y))>20.)k*=1.-.36*exp(-max(length(p.xz-cc)-.70,0.)*1.1);k*=1.-.26*exp(-abs(abs(p.z)-30.)*.8)*bx(p.x,23.,1.5);
+vec3 rd=vec3(d.x,-d.y,d.z),rc=trace(p,rd,.5+.012*M,5,.5,1e6,sky_(rd));float F=.05+.50*pow(1.-min(1.,-d.y),5.);bg=mix(FOG,vec3(.99,1.,1.)*k*(1.-F)+rc*F*.95,f);}
+vec3 c=trace(o,d,0.,9,nr,M,bg);return c.x>=0.&&c.x<9.?c:FOG;}
 void main(){vec4 c=texture(t,v);float a=clamp(c.a,0.,1.);if(uHl.x>.5){vec3 b=hall();float L=uHl.y;b=mix(vec3(dot(b,vec3(.33)))*vec3(.020,.027,.036),b,L*L);vec3 k=enc(neutral(c.rgb+b*(1.-a)))+(h(gl_FragCoord.xy)-.5)/255.;o=vec4(k,1.);return;}vec3 k=neutral(c.rgb);k=enc(k)+(h(gl_FragCoord.xy)-.5)/255.;o=vec4(k,max(a,max(k.r,max(k.g,k.b))*step(a,.999)));}`;
 const MIXF = 'precision highp float;in vec2 v;out vec4 o;uniform sampler2D a,b;uniform float k;void main(){o=mix(texture(a,v),texture(b,v),k);}';
 
@@ -155,7 +168,7 @@ export class V4 {
     const pre = { premultipliedAlpha: true, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };
     this.M = { depth: mk('1.', DEPTHF, { colorWrite: false }), id: mk('1.', IDF, { blending: NoBlending }), main: mk('1.', MAINF, { blending: NoBlending }), main0: mk('1.', MAIN0, { blending: NoBlending, side: FrontSide }), depth0: mk('1.', DEPTH0, { colorWrite: false, side: FrontSide }), glass: mk('1.', GLASSF, pre), ghost: mk('2.', GHOSTF, { transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor }) };
     const fg = this.fg = new InstancedBufferGeometry(), pl = new PlaneGeometry(1, 1); fg.setAttribute('position', pl.attributes.position); fg.setAttribute('uv', pl.attributes.uv); fg.setIndex(pl.index); this.fa = {}; for (const [k, n] of [['iP', 3], ['iA', 3], ['iC', 4], ['iK', 4]]) { this.fa[k] = new Float32Array(600 * n); fg.setAttribute(k, new InstancedBufferAttribute(this.fa[k], n)); } fg.instanceCount = 0; const fm = this.fm = new Mesh(fg, new ShaderMaterial({ glslVersion: GLSL3, vertexShader: FXV, fragmentShader: FXF, uniforms: { uExp: U.uExp }, side: DoubleSide, ...pre })); fm.frustumCulled = false; this.fs = new Scene(); this.fs.add(fm);
-    this.qs = new Scene(); this.qc = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new Mesh(new PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.qs.add(this.q); const qm = (f, u) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, blending: NoBlending }); this.Mo = qm(OUTF, { t: { value: null }, uTx: { value: null }, uDim: { value: 0 }, uPi: { value: new Matrix4() }, uCw: { value: new Matrix4() }, uHl: { value: new Vector4(0, 1, 0, 1) }, uHb: { value: new Vector4(0, 0, 30, 15) }, uTr: { value: new Vector3() }, uYw: { value: new Vector2(1, 0) } }); this.lt = 1; this.Mm = qm(MIXF, { a: { value: null }, b: { value: null }, k: { value: 1 } });
+    this.qs = new Scene(); this.qc = new OrthographicCamera(-1, 1, 1, -1, 0, 1); this.q = new Mesh(new PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.qs.add(this.q); const qm = (f, u) => new ShaderMaterial({ glslVersion: GLSL3, vertexShader: QV, fragmentShader: f, uniforms: u, depthTest: false, depthWrite: false, blending: NoBlending }); this.Mo = qm(OUTF, { t: { value: null }, uTx: { value: null }, uDim: { value: 0 }, uPi: { value: new Matrix4() }, uCw: { value: new Matrix4() }, uHl: { value: new Vector4(0, 1, 0, 1) }, uHb: { value: new Vector4(0, 0, 30, 15) }, uTr: { value: new Vector3() }, uYw: { value: new Vector2(1, 0) }, uPxA: { value: .001 } }); this.lt = 1; this.Mm = qm(MIXF, { a: { value: null }, b: { value: null }, k: { value: 1 } });
     this.idt = new WebGLRenderTarget(1, 1); this.parts = {}; this.G = []; this.n = 0; this.need = 3; this.stamp = 0; this.next = 0; this.quiet = 0; this.ema = 16; this.fc = 0; this.alive = true; this.vis = true;
     const k = this.k = new OrbitControls(this.c, r.domElement); k.enableDamping = true; k.dampingFactor = .085; k.rotateSpeed = .8; k.zoomSpeed = .9; k.enablePan = false; k.minPolarAngle = .05; k.maxPolarAngle = Math.PI - .05; k.addEventListener('change', () => this.dirty()); k.addEventListener('start', () => { this.fly = null; o.on && o.on('start'); });
     if (coarse) r.domElement.style.touchAction = 'pan-y';
@@ -195,7 +208,7 @@ export class V4 {
   // какие детали группы рисовать: сплошные и контуром
   sets(g) { const n = g.j.parts.length, a = new Uint8Array(n), b = new Uint8Array(n); let s = 0, h = 0; for (const p in g.parts) { const q = g.parts[p], i = q.i - g.base; if (q.st === 1) { if (this.gone(q)) continue; a[i] = s = 1; } else if (q.st === 2) b[i] = h = 1; } g.solid = s; g.ghost = h; g.v1 = a; g.v2 = b; g.s1 = a.join(''); g.s2 = b.join(''); }
   // белый зал: x, z где стоит машина, y пол, s масштаб (мелкое оружие стоит в таком же зале, только ближе), tx картинка надписи на стене
-  hall(o) { const u = this.Mo.uniforms; u.uHl.value.x = o ? 1 : 0; if (o) { u.uHl.value.z = o.y; u.uHl.value.w = o.s || 1; u.uHb.value.set(o.x, o.z || 0, o.w || 30, o.h || 15); u.uYw.value.set(Math.cos(o.yaw || 0), Math.sin(o.yaw || 0)); if (o.tx) { const x = new CanvasTexture(o.tx); x.anisotropy = 8; x.generateMipmaps = true; x.minFilter = LinearMipmapLinearFilter; x.premultiplyAlpha = false; u.uTx.value = x; u.uTr.value.set(o.tw, o.ty, o.tw * o.tx.height / o.tx.width); } } this.dirty(); }
+  hall(o) { const u = this.Mo.uniforms; u.uHl.value.x = o ? 1 : 0; if (o) { u.uHl.value.z = o.y; u.uHl.value.w = o.s || 1; u.uHb.value.set(o.x, o.z || 0, o.w || 30, o.h || 18); u.uYw.value.set(Math.cos(o.yaw || 0), Math.sin(o.yaw || 0)); if (o.tx) { const x = new CanvasTexture(o.tx); x.anisotropy = 8; x.generateMipmaps = true; x.minFilter = LinearMipmapLinearFilter; x.premultiplyAlpha = false; u.uTx.value = x; u.uTr.value.set(o.tw, o.ty, o.tw * o.tx.height / o.tx.width / 2); } } this.dirty(); }
   // свет в зале: 1 горит, 0 погас
   glow(k, now) { this.lt = k; if (now) this.Mo.uniforms.uHl.value.y = k; this.dirty(); }
   // подставка: x, z место, y1 низ машины, y0 пол, r стойка, R основание, F пятно пола
@@ -244,7 +257,7 @@ export class V4 {
       if (!acc) { if (i0 === B) mx(this.rb, this.rb, 1, this.rd); if (i0 < B) { mx(this.fast, this.rb, i0 / B, this.rc); t = this.rc.texture; } }   // резкость появляется сразу
       else if (n < 28 && !final) { const q = n / 28; mx(B ? this.rd : this.fast, this.rb, q * q * (3 - 2 * q), this.rc); t = this.rc.texture; }   // первые кадры света шумные: подмешиваем резкий
     }
-    if (full) this.view(); const mo = this.Mo.uniforms; mo.t.value = t; mo.uPi.value.copy(this.c.projectionMatrixInverse); mo.uCw.value.copy(this.c.matrixWorld); this.quad(this.Mo, null); this.n++;
+    if (full) this.view(); const mo = this.Mo.uniforms; mo.t.value = t; mo.uPi.value.copy(this.c.projectionMatrixInverse); mo.uCw.value.copy(this.c.matrixWorld); mo.uPxA.value = 2 / (this.c.projectionMatrix.elements[5] * Math.max(200, this.r.domElement.height)); this.quad(this.Mo, null); this.n++;
   }
   quad(m, t) { this.q.material = m; this.r.setRenderTarget(t); if (!t) this.r.clear(); this.r.render(this.qs, this.qc); }
   loop(t) {

@@ -7,10 +7,10 @@
 <title>Выкатка</title>
 <meta name="description" content="Справочник по War Thunder: машины и оружие в 3D, карты с маршрутами, упражнения.">
 <!--V-->
-<script>window.VKV={v:1798572683,t:'29.12, 20:31'};window.VKH={"cab":"e0970c82","eng":"c530ab0f","ext":"197a155a","fr":"3db2550c","sys":"fad3741b","w186":"d1e685ce","w348":"41a219aa","w356":"dccf9b68","w363":"20365240","w366":"c4554131","w439":"c8657775","x25":"4bc67d96"}</script>
-<script type="importmap">{"imports":{"./js/air.js":"./js/air.js?v=c437328a","./js/app.js":"./js/app.js?v=4cf34242","./js/data.js":"./js/data.js?v=926b66e6","./js/film.js":"./js/film.js?v=e4ff2173","./js/klav-data.js":"./js/klav-data.js?v=598c9be3","./js/klav.js":"./js/klav.js?v=e6a9f65b","./js/list.js":"./js/list.js?v=51816029","./js/map.js":"./js/map.js?v=3dba0e7b","./js/osm-act.js":"./js/osm-act.js?v=805657b9","./js/osm-arms.js":"./js/osm-arms.js?v=b48920ae","./js/osm-card.js":"./js/osm-card.js?v=bc982856","./js/osm-data.js":"./js/osm-data.js?v=23a7749d","./js/osm.js":"./js/osm.js?v=23467af9","./js/range.js":"./js/range.js?v=8a8983a9","./js/tehnika.js":"./js/tehnika.js?v=b3d60c25","./js/v3.js":"./js/v3.js?v=c84b15be","./js/v4.js":"./js/v4.js?v=69f439e2"}}</script>
-<link rel="stylesheet" href="css/site.css?v=b5969eb9">
-<link rel="modulepreload" href="js/data.js?v=926b66e6">
+<script>window.VKV={v:1798577957,t:'29.12, 21:59'};window.VKH={"cab":"e0970c82","eng":"c530ab0f","ext":"197a155a","fr":"3db2550c","sys":"fad3741b","w186":"d1e685ce","w348":"41a219aa","w356":"dccf9b68","w363":"20365240","w366":"c4554131","w439":"c8657775","x25":"4bc67d96","col0.webp":"e5a1b87a","col0s.webp":"25f97f0d","col1.webp":"582d6e83","col1s.webp":"91175473","dec.webp":"b7115552","det0.webp":"76eebb3c","det0s.webp":"6f0f10cf","det1.webp":"bf95316c","det1s.webp":"d51132d2"}</script>
+<script type="importmap">{"imports":{"./js/air.js":"./js/air.js?v=c437328a","./js/app.js":"./js/app.js?v=6cfbe4c8","./js/data.js":"./js/data.js?v=970f175d","./js/film.js":"./js/film.js?v=e4ff2173","./js/klav-data.js":"./js/klav-data.js?v=598c9be3","./js/klav.js":"./js/klav.js?v=e6a9f65b","./js/list.js":"./js/list.js?v=51816029","./js/map.js":"./js/map.js?v=3dba0e7b","./js/osm-act.js":"./js/osm-act.js?v=805657b9","./js/osm-arms.js":"./js/osm-arms.js?v=b48920ae","./js/osm-card.js":"./js/osm-card.js?v=bc982856","./js/osm-data.js":"./js/osm-data.js?v=4eec8862","./js/osm.js":"./js/osm.js?v=eaef0169","./js/range.js":"./js/range.js?v=8a8983a9","./js/tehnika.js":"./js/tehnika.js?v=315132f4","./js/v3.js":"./js/v3.js?v=c84b15be","./js/v4.js":"./js/v4.js?v=120147f0"}}</script>
+<link rel="stylesheet" href="css/site.css?v=87275bb9">
+<link rel="modulepreload" href="js/data.js?v=970f175d">
 <!--/V-->
 </head>
 <body>
@@ -35,9 +35,10 @@
   function fresh(to) { var c = {}; try { c = JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { } if (c.v === to && c.n > 1) return pill(to); fetch(location.pathname, { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (h) { var m = /VKV=\{v:(\d{10})/.exec(h); if (!m || +m[1] <= VKV.v) return setTimeout(function () { ask(1); }, 15000); /* сервер ещё отдаёт старую страницу */ try { sessionStorage.setItem(KEY, JSON.stringify({ v: to, n: c.v === to ? c.n + 1 : 1 })); } catch (e) { return pill(to); } location.reload(); }); }
   function pill(to) { if (document.querySelector('.upd')) return; var b = document.createElement('button'); b.type = 'button'; b.className = 'upd'; b.textContent = 'Есть новая версия. Обновить'; b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) { } fresh(to); }; document.body.appendChild(b); }
   function ask(now) { if (busy || document.hidden || location.protocol === 'file:') return; busy = 1; fetch('ver.txt?' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { busy = 0; t = t.trim(); if (!/^\d{10}$/.test(t) || +t <= VKV.v) return; if (now) fresh(t); else pill(t); }).catch(function () { busy = 0; }); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
   ask(1); document.addEventListener('visibilitychange', function () { if (document.hidden) gone = Date.now(); else ask(Date.now() - gone > 60000); }); addEventListener('pageshow', function (e) { if (e.persisted) ask(1); }); setInterval(function () { ask(0); }, 180000);
 })();
 </script>
-<script type="module" src="js/app.js?v=4cf34242"></script>
+<script type="module" src="js/app.js?v=6cfbe4c8"></script>
 </body>
 </html>
