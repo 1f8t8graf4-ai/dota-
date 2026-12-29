@@ -115,18 +115,29 @@ const grab = (base, n) => { const k = base + n; if (!CACHE.has(k)) CACHE.set(k, 
 })); return CACHE.get(k); };
 const CAPC = [[.30, .30, .30], [.52, .035, .018], [.50, .30, .04], [.10, .42, .42], [.62, .60, .55], [.40, .20, .09], [.62, .58, .50], [.10, .26, .30], [.016, .016, .016], [.02, .02, .02], [.46, .235, .045], [.55, .55, .53], [.05, .04, .03], [.36, .31, .26], [.24, .25, .27], [.80, .56, .20], [.62, .40, .12], [.10, .10, .11], [.16, .18, .19], [.02, .22, .08], [.08, .20, .26], [.45, .48, .50]];
 
+// качество: rest и move, сколько точек рисуем в покое и на ходу; tex полные листы краски; N кадров света; B резких кадров сразу после остановки
+export const QUAL = {
+  low: { rest: 2.1e6, move: 1.1e6, tex: 0, N: 28, sh: 1024, an: 4, err: 1.5, B: 0, slow: 1, pr: 2 },
+  mid: { rest: 4.2e6, move: 2.1e6, tex: 0, N: 48, sh: 2048, an: 8, err: 1, B: 3, slow: 1, pr: 2 },
+  high: { rest: 8.4e6, move: 4.2e6, tex: 1, N: 64, sh: 2048, an: 8, err: 1, B: 4, slow: 1, pr: 3 },
+  ultra: { rest: 34e6, move: 8.4e6, tex: 1, N: 96, sh: 4096, an: 16, err: .6, B: 4, slow: 0, pr: 3 },
+  auto: { rest: 8.4e6, move: 2.6e6, tex: 1, N: 64, sh: 2048, an: 8, err: 1, B: 4, slow: 1, pr: 2, auto: 1 },
+  phone: { rest: 2.6e6, move: 1.5e6, tex: 0, N: 40, sh: 1536, an: 4, err: 1, B: 0, slow: 1, pr: 2 }
+};
+// новый размер быстрого кадра: старую картинку переносим, чтобы не мигало
+const mxCopy = (v, f) => { if (!f) return; v.Mm.uniforms.a.value = v.Mm.uniforms.b.value = f.texture; v.Mm.uniforms.k.value = 1; v.quad(v.Mm, v.fast); f.dispose(); };
 export class V4 {
   constructor(el, o = {}) {
     this.el = el; this.o = o; const coarse = matchMedia('(pointer:coarse)').matches; this.lite = o.lite ?? (coarse || innerWidth < 900);
-    const r = this.r = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true }); this.pr = o.dpr || Math.min(devicePixelRatio || 1, 2); this.q1 = 1; r.setPixelRatio(this.pr); r.toneMapping = NoToneMapping; r.outputColorSpace = LinearSRGBColorSpace; r.autoClear = false; r.setClearColor(0, 0); r.domElement.className = 'v4c'; el.appendChild(r.domElement);
-    this.s = new Scene(); this.root = new Group(); this.s.add(this.root); this.c = new PerspectiveCamera(o.fov || 26, 1, .05, 120); this.N = o.samples || (this.lite ? 40 : 64); this.L = light(this.N);
+    const r = this.r = new WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance', premultipliedAlpha: true }); this.Q = this.pickQ(o.quality); this.pr = o.dpr || Math.min(devicePixelRatio || 1, this.Q.pr); this.q1 = 1; r.setPixelRatio(this.pr); r.toneMapping = NoToneMapping; r.outputColorSpace = LinearSRGBColorSpace; r.autoClear = false; r.setClearColor(0, 0); r.domElement.className = 'v4c'; el.appendChild(r.domElement);
+    this.s = new Scene(); this.root = new Group(); this.s.add(this.root); this.c = new PerspectiveCamera(o.fov || 26, 1, .05, 120); this.N = o.samples || this.Q.N; this.L = light(this.N);
     // отражения
     const es = new Scene(), pm = new PMREMGenerator(r); es.add(new Mesh(new SphereGeometry(50, 64, 32), new ShaderMaterial({ side: BackSide, vertexShader: 'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `varying vec3 p;${ENV_GLSL}void main(){gl_FragColor=vec4(envL(normalize(p)),1.);}` }))); this.envRT = pm.fromScene(es, 0, .1, 100); this.env = this.envRT.texture; pm.dispose();
     const mip = Math.log2(this.env.image[0]?.width || this.env.image.width || this.envRT.width) - 3; this.cube = `#define MAXL ${mip.toFixed(1)}\n`;
     // детали: строка 0 сдвиг и состояние, 1 подсветка, 2 [не режется, вращение, -, -]
     this.pd = new Float32Array(1024 * 5 * 4); this.pt = new DataTexture(this.pd, 1024, 5, RGBAFormat, FloatType); this.pt.minFilter = this.pt.magFilter = NearestFilter; this.names = []; this.np = 0;
-    const SZ = this.lite ? 1536 : 2048; this.sh = new WebGLRenderTarget(SZ, SZ, { depthBuffer: true }); this.sh.depthTexture = new DepthTexture(SZ, SZ, UnsignedIntType); this.sh.depthTexture.format = DepthFormat; this.sh.depthTexture.compareFunction = LessEqualCompare; this.sh.depthTexture.minFilter = this.sh.depthTexture.magFilter = LinearFilter; this.sc = new OrthographicCamera(-1, 1, 1, -1, .1, 100);
-    const U = this.U = { uPart: { value: this.pt }, uPl: { value: new Vector4(0, 0, 1, 99) }, uCut: { value: 0 }, envMap: { value: this.env }, uSH: { value: this.L.sh }, uLd: { value: new Vector3(0, 1, 0) }, uLc: { value: new Vector3() }, uAcc: { value: 0 }, uExp: { value: o.exp || .62 }, uSh: { value: this.sh.depthTexture }, uShM: { value: new Matrix4() }, uShT: { value: 1 / SZ }, uShN: { value: .01 }, uSoft: { value: 9 }, uTap: { value: 12 }, uCap: { value: CAPC.concat([[.3, .3, .3], [.3, .3, .3]]).slice(0, 24).map(a => new Vector3(...a)) }, uSeed: { value: 0 }, uT0: { value: null }, uT1: { value: null }, uT2: { value: null }, uD0: { value: null }, uD1: { value: null }, uTex: { value: 0 }, uDec: { value: 0 }, uTurn: { value: 0 }, uGh: { value: new Vector3(.34, .62, .82) }, uGk: { value: 1 }, uPx: { value: 1 } };
+    this.shade(this.Q.sh); this.sc = new OrthographicCamera(-1, 1, 1, -1, .1, 100);
+    const U = this.U = { uPart: { value: this.pt }, uPl: { value: new Vector4(0, 0, 1, 99) }, uCut: { value: 0 }, envMap: { value: this.env }, uSH: { value: this.L.sh }, uLd: { value: new Vector3(0, 1, 0) }, uLc: { value: new Vector3() }, uAcc: { value: 0 }, uExp: { value: o.exp || .62 }, uSh: { value: this.sh.depthTexture }, uShM: { value: new Matrix4() }, uShT: { value: 1 / this.Q.sh }, uShN: { value: .01 }, uSoft: { value: 9 }, uTap: { value: 12 }, uCap: { value: CAPC.concat([[.3, .3, .3], [.3, .3, .3]]).slice(0, 24).map(a => new Vector3(...a)) }, uSeed: { value: 0 }, uT0: { value: null }, uT1: { value: null }, uT2: { value: null }, uD0: { value: null }, uD1: { value: null }, uTex: { value: 0 }, uDec: { value: 0 }, uTurn: { value: 0 }, uGh: { value: new Vector3(.34, .62, .82) }, uGk: { value: 1 }, uPx: { value: 1 } };
     const V0 = new Vector3(), one = () => ({ uS: { value: V0 }, uL: { value: V0 }, uAt: { value: V0 }, uBase: { value: 0 }, uAx0: { value: V0 }, uAx1: { value: V0 }, uMat: { value: [] }, uMat2: { value: [] }, uIn: { value: 0 }, uOwn: { value: 1 } });
     const mk = (st, f, e = {}) => { const m = new ShaderMaterial({ glslVersion: GLSL3, vertexShader: vert(st).replace(/^precision[^\n]*\n/, m0 => m0), fragmentShader: f.replace('MAXLOD', this.cube).replace('DETAIL', DETAIL).replace('MATDETAIL', MATD), side: DoubleSide, ...e }); const loc = one(); m.uniforms = { ...U, ...loc }; m.uniformsGroups = []; m.loc = loc; return m; };
     const pre = { premultipliedAlpha: true, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor };
@@ -142,13 +153,19 @@ export class V4 {
     this.hush = () => { this.quiet = performance.now(); }; this.hv = ['pointermove', 'pointerdown', 'wheel', 'keydown', 'scroll', 'touchstart']; for (const n of this.hv) addEventListener(n, this.hush, { passive: true, capture: true });
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(el); this.io = new IntersectionObserver(q => { this.vis = q[0].isIntersecting; this.dirty(); }); this.io.observe(el); this.size(); this.loop = this.loop.bind(this); if (!o.manual) requestAnimationFrame(this.loop);
   }
+  pickQ(n) { return QUAL[n === 'auto' && this.lite ? 'phone' : n] || QUAL[this.lite ? 'phone' : 'auto']; }
+  shade(SZ) { if (this.sh) { this.sh.depthTexture.dispose(); this.sh.dispose(); } const s = this.sh = new WebGLRenderTarget(SZ, SZ, { depthBuffer: true }), d = s.depthTexture = new DepthTexture(SZ, SZ, UnsignedIntType); d.format = DepthFormat; d.compareFunction = LessEqualCompare; d.minFilter = d.magFilter = LinearFilter; }
+  // сменить качество на ходу
+  quality(n) { const Q = this.Q = this.pickQ(n); this.pr = this.o.dpr || Math.min(devicePixelRatio || 1, Q.pr); this.q1 = 1; this.kr = 1; this.mv = 0; this.cost = 0; this.top = 0; this.fc = 0; this.ema = 16; this.sy = null; if (this.N !== Q.N) { this.N = Q.N; this.L = light(Q.N); this.U.uSH.value = this.L.sh; } if (this.sh.width !== Q.sh) { this.U.uSh.value = null; this.shade(Q.sh); } for (const k of ['uT0', 'uT1', 'uT2', 'uD0', 'uD1']) { const x = this.U[k].value; if (x && x.anisotropy !== Q.an) { x.anisotropy = Q.an; x.needsUpdate = true; } } this.size(); }
+  // сколько кадров до готовой картинки
+  get last() { return Math.min(this.N, this.top || this.N) + this.B; }
   dirty() { this.need = 2; this.n = 0; this.stamp++; }
   size(q) {
-    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const r = this.r, cap = Math.sqrt((this.lite ? 2.6e6 : 4.8e6) / (w * h)); r.setPixelRatio(Math.min(this.pr, cap)); r.setSize(w, h, false); this.c.aspect = w / h; this.view(); const W = r.domElement.width, H = r.domElement.height;
-    for (const a of ['rs', 'rb', 'rc']) { this[a] && this[a].dispose(); this[a] = new WebGLRenderTarget(W, H, { type: HalfFloatType, depthBuffer: a === 'rs', minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false }); } this.small(); this.dirty(); this.o.on && this.o.on('size');
+    const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h) return; const r = this.r, cap = Math.sqrt(this.Q.rest * (this.kr || 1) / (w * h)); r.setPixelRatio(Math.min(this.pr, cap)); r.setSize(w, h, false); this.c.aspect = w / h; this.view(); const W = r.domElement.width, H = r.domElement.height;
+    this.B = this.Q.B; for (const a of ['rs', 'rb', 'rc', 'rd']) { this[a] && this[a].dispose(); this[a] = null; if (a !== 'rd' || this.B) this[a] = new WebGLRenderTarget(W, H, { type: HalfFloatType, depthBuffer: a === 'rs', minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false }); } this.small(); this.dirty(); this.o.on && this.o.on('size');
   }
-  // кадр для движения: не больше двух миллионов точек, на слабой видеокарте ещё меньше
-  small() { const W = this.r.domElement.width, H = this.r.domElement.height, k = Math.min(1, Math.sqrt((this.lite ? 1.5e6 : 2.1e6) / (W * H))) * this.q1, x = Math.max(2, Math.round(W * k)), y = Math.max(2, Math.round(H * k)); this.ra && this.ra.dispose(); this.fast && this.fast.dispose(); const o = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false }; this.ra = new WebGLRenderTarget(x, y, { ...o, samples: 4, depthBuffer: true }); this.fast = new WebGLRenderTarget(x, y, { ...o, depthBuffer: false }); }
+  // кадр для движения: сколько точек, решает качество; «Авто» подбирает по видеокарте
+  small() { const W = this.r.domElement.width, H = this.r.domElement.height, k = Math.min(1, Math.sqrt((this.mv || this.Q.move) / (W * H))) * this.q1, x = Math.max(2, Math.round(W * k)), y = Math.max(2, Math.round(H * k)); this.ra && this.ra.dispose(); this.fast && this.fast.dispose(); const o = { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, generateMipmaps: false }; this.ra = new WebGLRenderTarget(x, y, { ...o, samples: 4, depthBuffer: true }); this.fast = new WebGLRenderTarget(x, y, { ...o, depthBuffer: false }); }
   // сдвиг картинки, чтобы модель не пряталась под карточками; jx, jy дрожат на долю точки, пока картинка дорисовывается
   view(jx = 0, jy = 0) { const w = this.el.clientWidth, h = this.el.clientHeight, x = this.px || 0, y = this.py || 0; if (x || y || jx || jy) this.c.setViewOffset(w, h, x + jx, y + jy, w, h); else this.c.clearViewOffset(); if (this.mid) { const d = this.c.position.distanceTo(this.mid), r = this.c.position.distanceTo(this.k.target); this.c.near = Math.max(.02, r * .05, d - this.Rm * 1.9); this.c.far = d + this.Rm * 3; } this.c.updateProjectionMatrix(); }
   pad(x = 0, y = 0) { this.px = x; this.py = y; this.view(); this.dirty(); }
@@ -186,26 +203,30 @@ export class V4 {
   straight() { this.pd.fill(0, 3072 * 4); this.pt.needsUpdate = true; this.dirty(); }
   cut(z) { this.U.uCut.value = z == null ? 0 : 1; if (z != null) this.U.uPl.value.set(0, 0, 1, z); for (const g of this.G) this.sets(g); this.dirty(); }
   center(q) { const b = q.box; if (!b) return new Vector3(); return new Vector3((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2, (b[0][2] + b[1][2]) / 2).add(q.off).add(q.g.at); }
-  tex(t) { const U = this.U; for (const k in t) { const x = t[k]; x.anisotropy = this.lite ? 4 : 8; x.flipY = false; x.wrapS = x.wrapT = ClampToEdgeWrapping; x.minFilter = LinearMipmapLinearFilter; U[k].value = x; } if (t.uT0) U.uTex.value = 1; if (t.uT2) U.uDec.value = 1; this.dirty(); }
+  tex(t) { const U = this.U; for (const k in t) { const x = t[k]; x.anisotropy = this.Q.an; x.flipY = false; x.wrapS = x.wrapT = ClampToEdgeWrapping; x.minFilter = LinearMipmapLinearFilter; U[k].value = x; } if (t.uT0) U.uTex.value = 1; if (t.uT2) U.uDec.value = 1; this.dirty(); }
   /* --- кадр --- */
   // e: на сколько метров форма может отличаться в этом месте
   lod(g, e) { let l = 0; const L = g.j.lod; while (l + 1 < L.length && L[l + 1].e <= e) l++; return l; }
   pass(mat, kinds, err) { for (const g of this.G) { let l = -1; for (const k in g.m) { const m = g.m[k], on = k === 'gh' ? g.ghost : g.solid; m.visible = false; if (!on || !kinds.includes(k)) continue; if (l < 0) l = this.lod(g, err(g)); const q = g.d.sub(l, k, k === 'gh' ? g.v2 : g.v1, k === 'gh' ? g.s2 : g.s1); if (!q) continue; m.geometry = q; m.material = mat; m.visible = true; } } }
   // точка экрана в метрах у ближнего края группы
-  near(H, k) { const f = 2 * Math.tan(this.c.fov * Math.PI / 360) / H * k, c = this.c.position, p = new Vector3(); return g => Math.max(.05, p.copy(g.mid).add(g.at).distanceTo(c) - g.rad) * f; }
+  near(H, k) { const f = 2 * Math.tan(this.c.fov * Math.PI / 360) / H * k, c = this.c.position, p = new Vector3(); return g => Math.max(.05, p.copy(g.mid).add(g.at).distanceTo(c) - g.rad) * f * this.Q.err; }
   shadow(d) { const c = this.sc, D = this.c.position.distanceTo(this.k.target), Rx = this.Rm || 9, R0 = Math.min(Rx, Math.max(1.1, D * .42)), R = Math.min(Rx, Math.pow(1.35, Math.ceil(Math.log(R0) / Math.log(1.35)))), tg = R < Rx * .9 ? this.k.target : this.mid || this.k.target, sn = R / 6, t = R < Rx * .9 ? new Vector3(Math.round(tg.x / sn) * sn, Math.round(tg.y / sn) * sn, Math.round(tg.z / sn) * sn) : tg; c.left = c.bottom = -R; c.right = c.top = R; c.near = .1; c.far = 60; c.position.copy(t).addScaledVector(d, 30); c.up.set(Math.abs(d.y) > .95 ? 1 : 0, Math.abs(d.y) > .95 ? 0 : 1, 0); c.lookAt(t); c.updateProjectionMatrix(); c.updateMatrixWorld(); const r = this.r; r.setRenderTarget(this.sh); r.clear(); const cut = this.U.uCut.value > .5; this.U.uShN.value = R / this.sh.width * (this.lite ? 5 : 2.8) + .0012; const e = this.U.uShN.value * .42, lim = cut ? .0051 : 1; this.pass(cut ? this.M.depth : this.M.depth0, ['op'], () => Math.min(lim, e)); r.render(this.s, c); this.U.uShM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse); this.U.uShT.value = 1 / this.sh.width; }
   draw(final) {
-    const r = this.r, U = this.U, n = this.n, acc = n > 0, k = this.L; U.uSh.value = null; const l = acc ? k.dirs[(n - 1) % k.dirs.length] : k.key; U.uAcc.value = acc ? 1 : 0; U.uLd.value.copy(l.d); U.uLc.value.copy(l.c); U.uSoft.value = acc ? 0 : 8; U.uTap.value = this.lite ? 8 : 10; U.uSeed.value = n; this.shadow(l.d); U.uSh.value = this.sh.depthTexture;
-    if (acc) { const a = (n * .7548776662) % 1, b = (n * .5698402909) % 1; this.view((a - .5) / r.getPixelRatio() , (b - .5) / r.getPixelRatio()); } else this.view(); U.uPx.value = r.getPixelRatio();
-    const to = acc ? this.rs : this.ra, M = this.M, cut = U.uCut.value > .5, er0 = this.near(to.height, acc ? .7 : .9), err = cut ? g => Math.min(.0016, er0(g)) : er0; r.setRenderTarget(to); r.clear(); if (cut) { this.pass(M.main, ['op', 'dc'], err); r.render(this.s, this.c); } else { this.pass(M.main0, ['op'], err); r.render(this.s, this.c); this.pass(M.main, ['dc'], err); r.render(this.s, this.c); }
+    const r = this.r, U = this.U, B = this.B, i0 = this.n, n = Math.max(0, i0 - B), full = i0 > 0, acc = n > 0, k = this.L; U.uSh.value = null; const l = acc ? k.dirs[(n - 1) % k.dirs.length] : k.key; U.uAcc.value = acc ? 1 : 0; U.uLd.value.copy(l.d); U.uLc.value.copy(l.c); U.uSoft.value = acc ? 0 : 8; U.uTap.value = this.lite ? 8 : 10; U.uSeed.value = i0; this.shadow(l.d); U.uSh.value = this.sh.depthTexture;
+    if (full) { const a = (i0 * .7548776662) % 1, b = (i0 * .5698402909) % 1; this.view((a - .5) / r.getPixelRatio() , (b - .5) / r.getPixelRatio()); } else this.view(); U.uPx.value = r.getPixelRatio();
+    const to = full ? this.rs : this.ra, M = this.M, cut = U.uCut.value > .5, er0 = this.near(to.height, full ? .7 : .9), err = cut ? g => Math.min(.0016, er0(g)) : er0; r.setRenderTarget(to); r.clear(); if (cut) { this.pass(M.main, ['op', 'dc'], err); r.render(this.s, this.c); } else { this.pass(M.main0, ['op'], err); r.render(this.s, this.c); this.pass(M.main, ['dc'], err); r.render(this.s, this.c); }
     if (this.std && this.std.on) { const d = this.c.position, e = (d.y - this.std.y0) / Math.max(.1, Math.hypot(d.x - this.std.o.x, d.z)); this.std.fade.value = ss(.0, .07, e); if (e > 0) r.render(this.std.s, this.c); }
     this.pass(M.glass, ['gl'], err); r.render(this.s, this.c); if (this.G.some(g => g.ghost)) { this.pass(M.ghost, ['gh'], this.near(to.height, 1.4)); r.render(this.s, this.c); }
     if (this.fg.instanceCount) r.render(this.fs, this.c);
-    let src = to; if (acc) { this.Mm.uniforms.a.value = this.rb.texture; this.Mm.uniforms.b.value = to.texture; this.Mm.uniforms.k.value = 1 / n; this.quad(this.Mm, this.rc); [this.rb, this.rc] = [this.rc, this.rb]; src = this.rb; }
-    // первые кадры света шумные: подмешиваем быстрый кадр
-    if (!acc) { this.Mm.uniforms.a.value = this.Mm.uniforms.b.value = this.ra.texture; this.quad(this.Mm, this.fast); }
-    let t = src.texture; if (acc && n < 28 && !final) { this.Mm.uniforms.a.value = this.fast.texture; this.Mm.uniforms.b.value = src.texture; const q = n / 28; this.Mm.uniforms.k.value = q * q * (3 - 2 * q); this.quad(this.Mm, this.rc); t = this.rc.texture; }
-    this.Mo.uniforms.t.value = t; this.quad(this.Mo, null); if (acc) this.view(); this.n++;
+    const mx = (a, b, q, o) => { this.Mm.uniforms.a.value = a.texture; this.Mm.uniforms.b.value = b.texture; this.Mm.uniforms.k.value = q; this.quad(this.Mm, o); };
+    let t;
+    if (!full) { mx(this.ra, this.ra, 1, this.fast); t = this.ra.texture; }
+    else {
+      mx(this.rb, to, 1 / (acc ? n : i0), this.rc); [this.rb, this.rc] = [this.rc, this.rb]; t = this.rb.texture;
+      if (!acc) { if (i0 === B) mx(this.rb, this.rb, 1, this.rd); if (i0 < B) { mx(this.fast, this.rb, i0 / B, this.rc); t = this.rc.texture; } }   // резкость появляется сразу
+      else if (n < 28 && !final) { const q = n / 28; mx(B ? this.rd : this.fast, this.rb, q * q * (3 - 2 * q), this.rc); t = this.rc.texture; }   // первые кадры света шумные: подмешиваем резкий
+    }
+    this.Mo.uniforms.t.value = t; this.quad(this.Mo, null); if (full) this.view(); this.n++;
   }
   quad(m, t) { this.q.material = m; this.r.setRenderTarget(t); if (!t) this.r.clear(); this.r.render(this.qs, this.qc); }
   loop(t) {
@@ -214,14 +235,19 @@ export class V4 {
     if (this.tick && this.tick(dt)) this.dirty(); this.k.update();
     const now = performance.now(), gl = this.r.getContext();
     // не успеваем в движении: кадр помельче. Раз понизили, до смены окна не прыгаем туда‑сюда
-    if (this.need > 0) { this.ema += (raw - this.ema) * .12; if (++this.fc > 14 && this.ema > 25 && this.q1 > .5) { this.q1 *= .82; this.small(); this.fc = 0; this.ema = 16; } } else { this.fc = 0; this.ema = 16; }
+    if (this.need > 0) { this.ema += (raw - this.ema) * .12; if (++this.fc > 14 && this.Q.slow && this.ema > 25 && this.q1 > .5) { this.q1 *= .82; this.small(); this.fc = 0; this.ema = 16; } } else { this.fc = 0; this.ema = 16; }
     if (this.need > 0) { this.need--; this.n = 0; this.draw(); this.o.on && this.o.on('frame'); this.rest = t; this.asked = 0; } else if (!this.asked && t - this.rest > 160) { this.asked = 1; this.o.on && this.o.on('rest'); }
     else if (this.sy) {   // ждём, пока видеокарта закончит прошлый кадр, и даём ей передохнуть
-      if (gl.getSyncParameter(this.sy, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(this.sy); this.sy = null; const d = now - this.sa; this.cost = this.cost ? this.cost * .7 + d * .3 : d; this.next = now + (d > 10 ? Math.min(120, d * .8) : 0); if (this.n > 3) this.top = this.cost > 60 ? 18 : this.cost > 34 ? 30 : this.N; }
-    } else if (this.n <= Math.min(this.N, this.top || this.N) && t - this.rest > 90 && now >= this.next && now - this.quiet > 220) { this.sa = now; this.draw(); this.sy = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (this.n === Math.min(this.N, this.top || this.N)) this.o.on && this.o.on('still'); }
+      if (gl.getSyncParameter(this.sy, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(this.sy); this.sy = null; const d = now - this.sa; this.cost = this.cost ? this.cost * .7 + d * .3 : d; this.next = now + (d > 10 ? Math.min(120, d * .8) : 0); if (this.n > 3) this.top = this.Q.slow ? this.cost > 60 ? 18 : this.cost > 34 ? 30 : this.N : this.N; if (this.Q.auto) this.fit(); }
+    } else if (this.n <= this.last && t - this.rest > (this.n <= this.B ? 60 : 90) && now >= this.next && now - this.quiet > (this.n <= this.B || this.cost && this.cost < 12 ? 0 : 220)) { this.sa = now; this.draw(); this.sy = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); if (this.n === this.last) this.o.on && this.o.on('still'); }
+  }
+  // «Авто»: по цене кадра покоя решаем, сколько точек потянет движение и не много ли их в покое
+  fit() {
+    if (this.n < this.B + 6 || this.mv && Math.abs(Math.log(this.cost / this.mc)) < .5) return; const W = this.r.domElement.width, H = this.r.domElement.height, c = this.mc = this.cost, m = Math.max(1.6e6, Math.min(8.4e6, W * H * 8 / c)), was = this.mv || this.Q.move; this.mv = m;
+    if (c > 70 && (this.kr || 1) > .4) { this.kr = Math.max(.4, (this.kr || 1) * Math.max(.5, 55 / c)); this.mv = 0; this.cost = 0; this.size(); } else if (Math.abs(Math.log(m / was)) > .2 && this.q1 === 1) { const f = this.fast; this.fast = null; this.small(); mxCopy(this, f); }
   }
   // для проверки: сразу готовая картинка
-  still(N = this.N) { this.n = 0; for (let i = 0; i <= N; i++) this.draw(i === N); }
+  still(N = this.N) { this.n = 0; N += this.B; for (let i = 0; i <= N; i++) this.draw(i === N); }
   /* --- камера --- */
   dir(a, e) { a *= Math.PI / 180; e *= Math.PI / 180; return new Vector3(-Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)); }   // 0 нос, 90 левый борт
   angles() { const v = this.c.position.clone().sub(this.k.target), r = v.length(); return { a: Math.atan2(v.z, -v.x) * 180 / Math.PI, e: Math.asin(v.y / r) * 180 / Math.PI, r }; }
@@ -236,7 +262,7 @@ export class V4 {
   async ids() { const r = this.r, w = this.el.clientWidth, h = this.el.clientHeight, k = Math.min(1, 640 / Math.max(w, h)), W = Math.max(2, Math.round(w * k)), H = Math.max(2, Math.round(h * k)); if (!this.idf) this.idf = new WebGLRenderTarget(W, H, { minFilter: NearestFilter, magFilter: NearestFilter }); else if (this.idf.width !== W || this.idf.height !== H) this.idf.setSize(W, H); this.view(); r.setRenderTarget(this.idf); r.clear(); this.pass(this.M.id, ['op', 'gl'], this.near(H, 1)); r.render(this.s, this.c); r.setRenderTarget(null); const b = new Uint8Array(W * H * 4); await r.readRenderTargetPixelsAsync(this.idf, 0, 0, W, H, b); this.raw = { b, W, H }; return (x, y) => { const X = Math.min(W - 1, Math.max(0, Math.floor(x * k))), Y = Math.min(H - 1, Math.max(0, H - 1 - Math.floor(y * k))); let best = null; for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = (Math.min(H - 1, Math.max(0, Y + j)) * W + Math.min(W - 1, Math.max(0, X + i))) * 4, q = b[a] + b[a + 1] * 256 - 1; if (q >= 0 && !best) best = []; if (q >= 0) best.push(this.names[q]); } return best; }; }
   pick(x, y) { const q = this.probe(x, y); this.dirty(); return q; }
   project(v) { const p = v.clone().project(this.c), w = this.el.clientWidth, h = this.el.clientHeight; return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h, p.z]; }
-  stop() { this.alive = false; this.ro.disconnect(); this.io.disconnect(); this.k.dispose(); for (const n of this.hv) removeEventListener(n, this.hush, { capture: true }); for (const a of ['ra', 'rs', 'rb', 'rc', 'fast', 'sh', 'idt', 'idf']) this[a] && this[a].dispose(); this.std && this.stand(null); this.r.dispose(); this.r.domElement.remove(); }
+  stop() { this.alive = false; this.ro.disconnect(); this.io.disconnect(); this.k.dispose(); for (const n of this.hv) removeEventListener(n, this.hush, { capture: true }); for (const a of ['ra', 'rs', 'rb', 'rc', 'rd', 'fast', 'sh', 'idt', 'idf']) this[a] && this[a].dispose(); this.std && this.stand(null); this.r.dispose(); this.r.domElement.remove(); }
 }
 V4.prototype.vec = a => new Vector3(...a);
 V4.TL = TextureLoader;
