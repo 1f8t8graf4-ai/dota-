@@ -45,16 +45,12 @@ export function osm(app, id, part, api) {
   const onleg = () => plane && D.gear && S.mode === 'out' && !act && (flm ? flm.gnd === 'wheels' : S.whl) ? 1 : 0;
   function ground(f) {
     if (!v || !D.stand || !ready) return; let g = flm && flm.gnd === 'belly' && S.mode === 'out' ? 2 : onleg(); if (g === 1 && gz < 2) { if (!gz) { gz = 1; v.add(BASE, 'gz', { axis: D.axis }).then(() => { gz = 2; if (alive) { paint(); see(); } }); } g = 0; } if (g === base && !f) return; const old = base; base = g; const s = D.stand, y = floor();
-    if (plane) { v.stand(g ? { x: s[0], y1: y + .1, y0: y, r: .085, R: 4.3, F: 15, bare: 1 } : { x: s[0], y1: s[1], y0: y, r: .085, R: 4.3, T: .46, F: 15 }); v.fl = g ? y + .10 : null; v.Mo.uniforms.uHl.value.z = y; for (const q of v.G) if (q.o.show) q.at.y = q.n === 'vit' ? y : y + D.row.y; }
+    if (plane) { v.stand(g ? { x: s[0], y1: y + .1, y0: y, r: .085, R: 4.3, F: 15, bare: 1 } : { x: s[0], y1: s[1], y0: y, r: .085, R: 4.3, T: .46, F: 15 }); v.fl = g ? y + .10 : null; v.Mo.uniforms.uHl.value.z = y; for (const q of v.G) if (q.o.show) q.at.y = y; }
     if (old >= 0 && old !== g) { measure(); if (g && !flm) { const n = v.angles(); if (n.e < 3) v.look(v.k.target.clone(), n.a, 3, n.r, slow.matches ? 0 : .5); } }
   }
-  // витрина: оружие на тележках рядом с машиной. Грузим после самой машины, по одному
-  let vit = 0, hov = 0; const row = () => D.row && S.vit && S.mode === 'out' && !act && !flm && !hm() ? 1 : 0;
-  async function shelf() {
-    if (!D.row || vit || !v || ready < 2 || !row()) return; vit = 1; await v.add(BASE, 'vit', { axis: D.axis, own: false, show: 1, at: [0, floor(), 0] }); if (!alive) return; paint();
-    for (const [w, x, z] of D.row.L) { const g = await v.add(BASE, grp(w), { axis: D.axis, own: false, show: w, at: [x, floor() + D.row.y, z] }); if (!g || !alive) return; paint(); }
-    vit = 2; see();
-  }
+  // витрина: оружие на тележках рядом с машиной. Один лёгкий файл, только наружная часть; грузим после самой машины. Часть w<номер> оружие, c<номер> тележка
+  let vit = 0, hov = 0; const row = () => D.row && S.vit && S.mode === 'out' && !act && !flm && !hm() ? 1 : 0, wOf = p => p.slice(-3) === 'x25' ? 355 : +p.slice(1), vat = Object.fromEntries((D.row ? D.row.L : []).map(c => [c[0], [c[1] - c[3], 0, c[2] - c[4]]]));
+  async function shelf() { if (!D.row || vit || !v || ready < 2 || !row()) return; vit = 1; if (!await v.add(BASE, 'vit', { axis: D.axis, own: false, show: 1, at: [0, floor(), 0] }) || !alive) return; measure(); paint(); see(); }
   let tip = null, hq = 0; const over = e => { if (e.pointerType === 'touch' || hq) return; const x = e.clientX, y = e.clientY, b = e.buttons; hq = requestAnimationFrame(() => { hq = 0; if (!alive || !v) return; const w = b || e.target !== v.r.domElement ? 0 : under({ clientX: x, clientY: y }); if (w) { if (!tip) { tip = document.createElement('div'); tip.className = 'otip'; oz.append(tip); } const q = oz.getBoundingClientRect(); tip.textContent = ARMS[w].n; tip.style.transform = `translate(${x - q.left}px,${y - q.top}px)`; tip.hidden = false; } else if (tip) tip.hidden = true; if (w !== hov) { hov = w; v.r.domElement.style.cursor = w ? 'pointer' : ''; paint(); } }); };
   oz.addEventListener('pointermove', over); oz.addEventListener('pointerleave', () => { if (tip) tip.hidden = true; if (hov) { hov = 0; paint(); } });
   // под указателем: какое оружие витрины
@@ -64,21 +60,21 @@ export function osm(app, id, part, api) {
   function paint() { ground(); lamp(); if (row()) shelf(); if (v && v.std) v.std.on = S.mode === 'out' && !act && (!flm || flm.hall || flm.gnd) ? 1 : 0;
     if (!v) return; if (act) { v.state(q => q.g.o.eng2 || q.g.o.arm || q.g.o.show || q.g.n === 'gz' ? 0 : act.state(key(q))); v.tint(() => null); v.flag(() => [1, 0, 0, 0]); v.cut(null); v.U.uGk.value = plane ? .32 : .7; v.move(() => [0, 0, 0]); return marks(); } const m = S.mode, sk = sel ? sel.k : [], hw = step >= 0 ? D.how[step][2] : null;
     v.state(q => {
-      const k = key(q), g = q.g; if (g.o.show) return row() && q.p !== 'apu' && (g.n === 'vit' ? v.G.some(a => a.o.show && a.n === q.p) : skin(q)) ? 1 : 0; if (g.n === 'gz') return base === 1 ? 1 : 0; if (spare(k)) return 0; if (g.o.eng2 && /^(duct|shield|extinguisher)$/.test(q.p)) return 0; if (g.o.arm && (!g.on || !S.arms)) return 0; if (!plane && k === 'x25/apu' && m === 'cut' && 0) return 0;
+      const k = key(q), g = q.g; if (g.o.show) return row(); if (g.n === 'gz') return base === 1 ? 1 : 0; if (spare(k)) return 0; if (g.o.eng2 && /^(duct|shield|extinguisher)$/.test(q.p)) return 0; if (g.o.arm && (!g.on || !S.arms)) return 0; if (!plane && k === 'x25/apu' && m === 'cut' && 0) return 0;
       if (m === 'out') return !plane ? 1 : g.o.arm ? skin(q) ? 1 : 0 : !inside(k) || g.n === 'cab' || g.n === 'eng' && /^(eng_nose|duct|rotor1|rotor2|stator|nozzle|cone)$/.test(q.p) ? 1 : 0;
       if (m === 'cut') return 1;
       if (m === 'apart') return S.T > .001 && has(D.apartHide, k) ? 0 : 1;
       if (m === 'xray') { if (sel && has(sk, k)) return 1; if (g.o.arm) return S.sys === 'gun' || S.sys === 'all' ? 1 : 2; if (S.sys === 'all') { const s = D.sys.some(s => has(s[3], k)); return s ? 1 : inside(k) || g.n === 'fr' ? 0 : ghostGlass(k) ? 0 : 2; } if (has(sysOf[S.sys][3], k)) return 1; return inside(k) || g.n === 'fr' || ghostGlass(k) ? 0 : 2; }
       return 1;
     });
-    v.tint(q => { const k = key(q); if (q.g.o.show) { const me = q.g.n === 'vit' ? 0 : q.g.o.show, c = mark !== null && (hung.find(a => a.n === mark) || {}).w; return me && (me === hov || me === +c) ? [1, .62, .18, .24] : null; } if (mark !== null && !sel && m === 'out') return q.g.o.arm && q.g.n === (v.G.find(g => g.on && g.node === mark) || {}).n ? [1, .62, .18, .30] : null; if (hw) return hw.includes(k) ? [1, .58, .14, .42] : [.012, .015, .018, .74]; if (sel && has(sk, k)) { const L = sub >= 0 && sel.c.p ? sel.c.p[sub][1] : null; if (L) return has(L, k) ? [1, .60, .14, .62] : [.012, .015, .018, .46]; return m === 'xray' ? [1, .74, .30, .52] : [1, .62, .18, .30]; } if (flm && flm.raw) return null; if (sel && m === 'cut') return [.012, .015, .018, .48]; if (m === 'xray') { const ar = q.g.o.arm, s = S.sys === 'all' ? D.sys.find(s => has(s[3], k) || ar && s[0] === 'gun') : sysOf[S.sys]; if (s && (has(s[3], k) || ar && s[0] === 'gun')) return [...(s[5] && has(s[5][0], k) ? s[5][1] : s[2]), S.sys === 'all' ? .84 : .74]; } return null; });
+    v.tint(q => { const k = key(q); if (q.g.o.show) { const me = q.p[0] === 'c' ? 0 : wOf(q.p), c = mark !== null && (hung.find(a => a.n === mark) || {}).w; return me && (me === hov || me === +c) ? [1, .62, .18, .24] : null; } if (mark !== null && !sel && m === 'out') return q.g.o.arm && q.g.n === (v.G.find(g => g.on && g.node === mark) || {}).n ? [1, .62, .18, .30] : null; if (hw) return hw.includes(k) ? [1, .58, .14, .42] : [.012, .015, .018, .74]; if (sel && has(sk, k)) { const L = sub >= 0 && sel.c.p ? sel.c.p[sub][1] : null; if (L) return has(L, k) ? [1, .60, .14, .62] : [.012, .015, .018, .46]; return m === 'xray' ? [1, .74, .30, .52] : [1, .62, .18, .30]; } if (flm && flm.raw) return null; if (sel && m === 'cut') return [.012, .015, .018, .48]; if (m === 'xray') { const ar = q.g.o.arm, s = S.sys === 'all' ? D.sys.find(s => has(s[3], k) || ar && s[0] === 'gun') : sysOf[S.sys]; if (s && (has(s[3], k) || ar && s[0] === 'gun')) return [...(s[5] && has(s[5][0], k) ? s[5][1] : s[2]), S.sys === 'all' ? .84 : .74]; } return null; });
     v.flag(q => { const k = key(q), sym = m === 'apart' && q.sym ? 1 : 0; return [m === 'cut' && D.cut.keep.includes(k) || m !== 'cut' ? 1 : 0, 0, sym, 0]; });
     v.cut(m === 'cut' ? S.z : null); v.U.uGk.value = plane ? .50 : .7; split(); marks();
   }
   // разлёт
   const AP = D.apart.map(a => ({ k: a[0], o: a[1], t: a[2] }));
   function plan() { for (const q of v.names) if (q) { const k = key(q), a = AP.find(a => a.k.includes(k)) || AP.find(a => a.k.includes(k.split('/')[0] + '/*')); q.ap = a || null; const f = a && a.o[3] || 0, s = q.g.at.z < -.5 ? -1 : 1; q.sym = f === 1 && q.g.n !== 'eng' || f === 1 && q.g.n === 'eng' && /^(duct|shield|extinguisher)$/.test(q.p); q.zs = f ? s : 1; } }
-  function split() { if (!v) return; const T = S.mode === 'apart' ? S.T : 0; v.move(q => { if (q.g.n === 'vit') { const c = D.row.L.find(c => grp(c[0]) === q.p); return [c[1] - c[3], 0, c[2] - c[4]]; } const a = q.g.o.show ? null : q.ap; if (!a || !T) return [0, 0, 0]; const e = sm(clamp(0, 1, (T - a.t) / .55)); return [a.o[0] * e, a.o[1] * e, a.o[2] * e * (q.sym ? 1 : q.zs)]; }); }
+  function split() { if (!v) return; const T = S.mode === 'apart' ? S.T : 0; v.move(q => { if (q.g.o.show) return vat[wOf(q.p)]; const a = q.ap; if (!a || !T) return [0, 0, 0]; const e = sm(clamp(0, 1, (T - a.t) / .55)); return [a.o[0] * e, a.o[1] * e, a.o[2] * e * (q.sym ? 1 : q.zs)]; }); }
 
   /* ---------- камера ---------- */
   const mid = () => { const f = D.fit, a = [0, 1, 2].map(i => (Math.min(...f.map(p => p[i])) + Math.max(...f.map(p => p[i]))) / 2); return a; };
@@ -233,7 +229,7 @@ export function osm(app, id, part, api) {
     plan(); paint();
   }
   const top1 = () => { const L = hung.filter(a => String(a.w) !== '348').concat(hung); return L[0] ? grp(L[0].w) : 'pilony'; };
-  function hit(q) { if (ready < 2 || act || flm) return; if (hm()) return location.hash = D.back; oz.classList.add('mv'); if (!q) { if (sel) choose(null); return; } const k = key(q); if (q.g.o.show) return location.hash = '#/o/' + (q.g.n === 'vit' ? q.p === 'x25' ? 355 : q.p.slice(1) : q.g.o.show); if (q.g.o.arm) return api.arm(q.g.node); const p = P.find(p => p.k.includes(k)); if (p) choose(p); }
+  function hit(q) { if (ready < 2 || act || flm) return; if (hm()) return location.hash = D.back; oz.classList.add('mv'); if (!q) { if (sel) choose(null); return; } const k = key(q); if (q.g.o.show) return location.hash = '#/o/' + wOf(q.p); if (q.g.o.arm) return api.arm(q.g.node); const p = P.find(p => p.k.includes(k)); if (p) choose(p); }
   control(); if (S.mode === 'draw') sheet(true);
   if (/^127\.|^localhost/.test(location.hostname)) window.OZ = { hung: () => hung, act: () => act, at: x => { ap = 0; aT = x; mk = act.mark ? act.mark(x) : 0; run(0); }, v: () => v, ready: () => ready, see, S, sel: () => sel && sel.id, now: () => { if (v && v.fly) { const f = v.fly; v.k.target.copy(f.t1); v.place(f.a0 + f.da, f.e1, f.r1); v.fly = null; v.k.update(); } if (G) { v.pad(...G); G = null; } } };
   // исходный вид: машина целиком, снаружи, носом к тебе

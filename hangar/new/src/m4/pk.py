@@ -84,8 +84,21 @@ if __name__=='__main__':
         z=L(k); OUT={'head','ctls','fuzs','whs','mots','screws','fins','wings','lugs','cont','pod','hatch','fuse','apu'}; E=lambda x:x.split('.')[0]; o=np.array([E(str(z['P'][a])) in OUT for a in z['p']]); ap=[i for i,x in enumerate(z['P']) if str(x)=='apu']; pods=k in('w366','w186')
         import dec; m0=len(z['v']); dv,dn,du,dp=dec.patches(z,dec.name(k),.9); nn=len(dv); uv=np.concatenate([np.zeros((m0,3,2),np.float32),du]); vis=np.concatenate([np.zeros(m0,bool),np.ones(nn,bool)]); at=np.full(m0+nn,2); mm=[str(a) for a in z['M']]; cc=[str(a) for a in z['C']]; pm=np.array([z['m'][z['p']==q][0] for q in dp]); o=np.concatenate([o,np.zeros(nn,bool)]); pods0=pods; pods=np.concatenate([np.full(m0,pods),np.zeros(nn,bool)]); z=dict(z,v=np.concatenate([z['v'],dv]),n=np.concatenate([z['n'],dn]),p=np.concatenate([z['p'],dp]),m=np.concatenate([z['m'],pm]),c=np.concatenate([z['c'],np.full(nn,cc.index('skin'))]))
         pack(k,z,lambda P:[([i for i,x in enumerate(P) if E(x) in OUT],(z['v'][(o|pods)&~np.isin(z['p'],ap)],.30)),([i for i,x in enumerate(P) if E(x) not in OUT],(z['v'] if pods0 else z['v'][~o],.30 if pods0 else .07))],0,N=240,uv=uv,vis=vis,at=at,Lm=.17,Lp=[x for x in map(str,z['P']) if x in('head','ctls','fuzs','whs','mots','cont','pod')])
-    elif k=='vit':
-        z=L(k); g0=np.array([[[-9,0,-.001],[12,0,-.001],[-9,12,-.001]],[[12,12,-.001],[-9,12,-.001],[12,0,-.001]]],np.float32); pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],g0]),.40))],0,N=140,Lm=.16)
+    elif k=='vit':   # витрина: тележки и наружная часть всего оружия одним файлом; части c<номер> тележка, w<номер> само оружие
+        import dec; z=L(k); ROW=json.load(open('out/vit_row.json')); AX=.64; P=[('c'+str(a)[1:]) if str(a)!='x25' else 'cx25' for a in z['P']]; M=[str(a) for a in z['M']]; C=[str(a) for a in z['C']]; V,N,U,p,m,c,vis,at=[z['v']],[z['n']],[np.zeros((len(z['v']),3,2),np.float32)],[z['p']],[z['m']],[z['c']],[np.zeros(len(z['v']),bool)],[np.zeros(len(z['v']),int)]
+        OUT={'head','ctls','fuzs','whs','mots','screws','fins','wings','lugs','cont','pod','hatch','fuse','dome','ctl','fwd','motor','aft','tailcap','band','canards','nozzle','conduit','tubes','rk'}
+        for w,(nx,y0) in ROW.items():
+            q=L(w); E=np.array([str(a).split('.')[0] for a in q['P']]); ok=OUT-({'ctl'} if w!='x25' else set())-(set() if w in('w366','w186') else {'tubes','rk'})|({'noz'} if w in('w363','w439','w356') else set())|({'tubes','rk'} if w in('w366','w186') else set()); keep=np.isin(E,list(ok))[q['p']]
+            if w in('w366','w186'): pass
+            q={a:(q[a][keep] if a in 'vnpmc' else q[a]) for a in('v','n','p','m','c','P','M','C')}; dv,dn,du,dp=dec.patches(q,dec.missile() if w=='x25' else dec.name(w),.9); sh=np.array([nx,y0,AX],np.float32); P.append(w); pi=len(P)-1
+            def ix(L0,names): 
+                for a in names:
+                    if str(a) not in L0: L0.append(str(a))
+                return np.array([L0.index(str(a)) for a in names])
+            mm=ix(M,q['M']); cc=ix(C,q['C']); nn=len(dv); t=len(q['v']); wi=[str(a) for a in q['M']].index('white') if 'white' in [str(a) for a in q['M']] else 0
+            V+=[q['v']+sh,dv+sh]; N+=[q['n'],dn]; U+=[np.zeros((t,3,2),np.float32),du]; p+=[np.full(t,pi),np.full(nn,pi)]; m+=[mm[q['m']],np.full(nn,mm[wi])]; c+=[cc[q['c']],np.zeros(nn,int)]; vis+=[np.zeros(t,bool),np.ones(nn,bool)]; at+=[np.zeros(t,int),np.full(nn,2)]
+        z=dict(v=np.concatenate(V).astype(np.float32),n=np.concatenate(N).astype(np.float32),p=np.concatenate(p),m=np.concatenate(m),c=np.concatenate(c),P=np.array(P),M=np.array(M),C=np.array(C)); g0=np.array([[[-9,0,-.001],[12,0,-.001],[-9,12,-.001]],[[12,12,-.001],[-9,12,-.001],[12,0,-.001]]],np.float32); print('витрина',len(z['v']),flush=True)
+        pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],g0]),.40))],0,N=110,uv=np.concatenate(U),vis=np.concatenate(vis),at=np.concatenate(at),Lm=.17,Lp=[a for a in P if a[0]!='c'])
     elif k=='gz':
         z=L(k); e=L('ext')['v']; e=e[(e[:,:,2].max(1)<.0)&(np.abs(e[:,:,1]).max(1)<3)]; pack(k,z,lambda P:[(list(range(len(P))),(np.concatenate([z['v'],e]),.55))],0,N=48,Lm=.16)
     elif k=='ext':
