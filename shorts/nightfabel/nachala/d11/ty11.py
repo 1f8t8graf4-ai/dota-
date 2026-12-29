@@ -11,7 +11,7 @@ SKIN[W] = dict(SKIN["vadim"])
 TK = dict(hi="3c4468", base="262c4a", mid="1b2038", shade="101426", deep="080a16", edge="8c9cd8", sh=("d8def0", "a0a8c4", "5c6484"))
 ruki10.TKAN[W] = K10.TKAN[W] = TK
 K10.MK[W] = dict(K10.MK["vadim"])
-TY = dict(tw=71, cw=74, jw=69, ch=33, jy=62, top=-105, by=100, sq=0.60, jr=0.55)
+TY = dict(tw=70, cw=71, jw=58.5, ch=16, jy=65, top=-105, by=98, sq=0.60, jr=0.15)  # 29 лет: узкая челюсть, гладкие щёки
 
 
 def golova(p, st, sv):
@@ -20,14 +20,13 @@ def golova(p, st, sv):
     kozha(p, T, C, pal, k, J, 1.0, 12)
     lob(p, T, C, pal, -80, -24)
     p.clip(C)  # щетина: чуть темнее низ лица
-    p.P(D(0, 36, 0, 104, "00504048", "46504048"), *T((-90, 26), (-60, 40, -34, 47), (0, 42), (34, 47, 60, 40, 92, 26)), (120, 140), (-120, 140))
+    p.P(D(0, 36, 0, 104, "00604c50", "26604c50"), *T((-90, 26), (-60, 40, -34, 47), (0, 42), (34, 47, 60, 40, 92, 26)), (120, 140), (-120, 140))
     p.c.restore()
     q = dict(ex=30, ez=0.95, iris=("1c1410", "4a3222", "7c5a3c"), brow="1c1418", browL="4a3640", bw=1.20, bin=0.6, bou=0.2)
     for s in (-1, 1):
         glaz(p, T, s, st, q, pal)
     nos(p, T, pal, 1.10, -9, 35)
-    nosogub(p, T, pal, 16, 28, 33, 48, 0.5, 1.4)
-    rot(p, T, 57 + J * 0.2, st, pal, 1.06, 1.0)
+    rot(p, T, 56 + J * 0.2, st, pal, 0.90, 1.05)
     podborodok_(p, T, pal, 80 + J)
     shcheki(p, T, pal)
     H = lambda *z: T(*z, h=3)  # короткая стрижка, спереди чуть поднята

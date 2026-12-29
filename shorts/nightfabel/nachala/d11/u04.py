@@ -2,7 +2,7 @@
 стакан и синий рукав едут к тебе, «Я потерял» → снимок, кончик маркера вычёркивает друга → «УВОЛЕН» → снимок с Юлей рвётся пополам →
 «Я всё потерял»: твоя рука с часами поднимает пропуск → «Я что, это вслух сказал?» твои губы и пропуск «ТЫ» → «Это я сказал» губы Вадима."""
 from u03 import *
-import u03, u02, u01, lyudi12, p05
+import u03, u02, u01, lyudi12, p05, zhizn12 as ZH
 from u01 import _U, _D, _F
 from u03 import _W
 
@@ -138,6 +138,13 @@ def mesto(t, v, m, zad=None, vesh=(), stak=True, soft=9.0, ray=1.0, na=1.0, zerk
         lampy4(A, m.who)
         L.append(StolR((pl, zerkalo(Z), v, ((0, 0.2, 4.8), 1.15)), ob, 0.34, (pl, A, v, c_), line=0, key=152))
         L.append(lambda c: c.drawRect(skia.Rect.MakeXYWH(0, 1180, 1080, 740), pt(sh=lin(0, 1180, 0, 1700, [C("35141a", 0.0), C("35141a", 0.92)]))))  # к низу кадра отражение тает
+    if zad is None:  # соседи за спиной Вадима не в фокусе, вещи на столе и стакан Макса
+        S_l = ZH.sosedi(Kucha(), t)
+        L.insert(1, Bliz((ZH.init()["пл"], S_l, v, ((0, 2.8, 5.1), 2.0)), 5.0, line=0.004, key=155))
+        W_ = ZH.veshi_stola(Kucha(), t)
+        lampy4(W_, m.who)
+        L.append(Near((ZH.init()["пл"], W_, v, c_), line=0.004, key=156))
+        L.append(Stakan(v, T_(*ZH.STAKAN2, ZT + 0.0030), t, (pl, Kucha().add(ZH.init()["огонь"], T_(0, 0, -50)), v, c_), np.zeros(2), line=0, key=157))
     if stak:
         M = kacha4(t)
         L.append(Stakan(v, M, t, (pl, pered(m, M[:3, 3], w.E), v, c_), naklon4(t), line=0, key=153))
@@ -283,10 +290,10 @@ def k1(t):
     """«А он наклоняется к тебе: Я потерял»: стакан и рукава едут на нас, сверху в кадр входят подбородок и губы."""
     init4()
     tq = tq_(t)
-    na = io_(tq, 0.34, 1.34)
+    na = -0.34 + 1.34 * io_(tq, 0.30, 1.22)  # сначала откинулся на диван, потом подаётся к тебе через стол
     m = odin(("у4в", tq), lambda: vadim4(tq, na))
     k, q = io_(t, 0.20, 1.50), io_(t, 1.3, T1 + 0.3)
-    v = (np.array([0.110 - 0.010 * k, -1.300 + 0.050 * q, 5.200 + 0.010 * k]), np.array([0.052 + 0.006 * k, 0.200, 4.945 + 0.004 * k]), 18.2 - 0.6 * q, 0.8 - 0.8 * k)
+    v = (np.array([0.070, -1.420 + 0.110 * io_(t, 0.30, 1.40) + 0.030 * q, 5.300]), np.array([0.030, 0.200, 5.105]), 24.6 - 0.5 * q, 0.6 - 0.6 * k)  # камера почти стоит: наклон видно по нему
     return mesto(tq, v, m)[0]
 
 
@@ -335,7 +342,7 @@ def protknul(a, K_):
     return int(pl.sum()), float(1000 * max([0, *(P[pl, 2] + 0.0026)])), int(bz.sum()), float(1000 * max([0, *(-P[bz, 2])]))
 
 
-def karta_v_ruke(m, C_, nz, vv, sd, dv, pole, ug=0.0):
+def karta_v_ruke(m, C_, nz, vv, sd, dv, pole, ug=0.0, poza="карточка"):
     """Ставит кисть sd так, чтобы пропуск был зажат между большим и пальцами. C_ — середина пропуска, nz — куда он лицом, vv — его верх. dv — где держит, в осях пропуска."""
     nz = un(np.asarray(nz, "f8"))
     vv = un(np.asarray(vv, "f8") - nz * (np.asarray(vv) @ nz))
@@ -347,12 +354,12 @@ def karta_v_ruke(m, C_, nz, vv, sd, dv, pole, ug=0.0):
     b = un(-nz - f * (-nz @ f))
     W = np.array(C_, "f8")
     for _ in range(3):
-        a = m._ruka(sd, W, [("карточка", 1.0)], f, b, None, pole, 0.95, (0.0595, 0.0530, 0.0430))
+        a = m._ruka(sd, W, [(poza, 1.0)], f, b, None, pole, 0.95, (0.0595, 0.0530, 0.0430))
         J = a["J"][:, :3]
         kon = lambda i: J[3 * i + 2] + un(J[3 * i + 2] - J[3 * i + 1]) * 0.010
         se = kon(0) - nz * ZAZ  # подушечка большого лежит на пропуске
         W = W + (K_ @ np.r_[dv, 0, 1])[:3] - se
-    a = m.ruka(sd, W, [("карточка", 1.0)], f, b, None, pole)
+    a = m.ruka(sd, W, [(poza, 1.0)], f, b, None, pole)
     m.prot = protknul(a, K_)
     return K_
 
@@ -406,46 +413,39 @@ def maks4(t):
     return Obem("ty", nk, dict(look=0.0, lookY=0.1, open=0.45, mouth="spok", talk=1.15 * o, tag=0), fwd=un(np.array([-0.10, 1.0, 0])), lean=4, roll=-0.6, yaw=-3, nod=9 - 9 * na + 1.5 * o, tilt=-2.0 + 1.0 * na)
 
 
+KX, KY, KZ, KUG = 0.136, -0.725, 5.338, 88.0  # середина пропуска и наклон пальцев к его нижнему краю
+kist10.POZY["снизу"] = dict(index=(3, 8, 10, 6), middle=(0, 8, 10, 6), ring=(-3, 10, 12, 7), little=(-6, 14, 14, 8), thumb=(-4, 40, 6, 10, 8))
+
+
 def k6(t):
-    """«Я что, это вслух сказал?»: из-за синего плеча твои губы, галстук и пропуск «ТЫ» у груди."""
+    """«Я что, это вслух сказал?»: локоть на столе, пропуск стоит в пальцах у подбородка: большой спереди, четыре сзади."""
     init4()
     tq = tq_(t)
     k = io_(t, T5 - 0.2, T6 + 0.2)
     n0, n1 = 1 - io_(t, T5 - 0.02, T5 + 0.34), cl((t - T6 + 0.20) / 0.20) ** 2  # отъезд от пропуска; в конце кадр закрывает синее плечо
-    v = (np.array([-0.265 + 0.015 * k + 0.30 * n1, 0.780, 5.370 - 0.185 * n1]), np.array([0.250 + 0.090 * n0 + 0.75 * n1, -0.800, 5.078 + 0.040 * n0 - 0.10 * n1]), 14.2 - 0.7 * k - 7.0 * n0, 0.8 - 0.8 * k - 2.0 * n0)
+    v = (np.array([-0.330 + 0.015 * k + 0.34 * n1, 0.720, 5.300 - 0.150 * n1]), np.array([0.232 - 0.045 * n0 + 0.75 * n1, -0.800, 5.096 + 0.130 * n0 - 0.10 * n1]), 14.6 - 0.6 * k - 4.4 * n0, 0.8 - 0.8 * k - 2.0 * n0)
     m = odin(("у4т", tq), lambda: maks4(tq))
     if not m.arms:
         p = io_(tq, T5 - 0.15, T5 + 0.45)
-        # ладонь прижимает пропуск к груди: предплечье поперёк, запястье прямое, часы на тыльной стороне
-        D = Obem.detali(m)
-        del m._d, m._l12
-        xc, zc = m.at(PX, 0, 0)[0], m.at(0, PY + 1.2 * (1 - p), 0)[2]
-        Gr = np.concatenate([D[k_][0] for k_ in range(6, len(D))])
-        Gr = Gr[(np.abs(Gr[:, 0] - xc) < CW / 2) & (np.abs(Gr[:, 2] - zc) < CH / 2)]
-        nz = un(m.f * [1, 1, 0] + np.array([-0.10, 0, 0.05]))
-        C_ = np.array([xc, m.at(0, PY, 0)[1], zc])
-        C_ = C_ + nz * (((Gr - C_) @ nz).max() + 0.003 + 0.030 * (1 - p))
-        vv = un(m.up - nz * (m.up @ nz) + 0.09 * m.r)
-        K_ = np.eye(4)
-        K_[:3, 0], K_[:3, 1], K_[:3, 2], K_[:3, 3] = np.cross(vv, nz), vv, nz, C_
-        m.K_ = K_
-        fi = un(-K_[:3, 0] * 1.0 + vv * 0.16)
-        m.ruka(1, C_ + K_[:3, 0] * (CW / 2 + WX) - vv * (CH / 2 + WY) + nz * WZ, [("прижал", 1.0)], fi, nz, None, (-0.7, -0.6, -0.9))
+        C_ = np.array([KX, KY, KZ - 0.030 * (1 - p)])
+        nz, vv = un(np.array([-0.16, 1.0, -0.16])), np.array([0.05 + 0.05 * (1 - p), 0.0, 1.0])
+        m.K_ = karta_v_ruke(m, C_, nz, vv, 1, (0.0, -CH / 2 + 0.013), (-0.30, 0.30, -1.0), ug=KUG, poza="снизу")
         m.ruka(-1, (0.420, -0.500, ZT + 0.040), [("lezh", 1.0)], un(np.array([-0.60, 0.78, -0.06])), un(np.array([0.0, 0.05, 1.0])), ZT, (0.80, -0.45, -0.55))
     r = R_("z", 180)[:3, :3]
     za = (r @ (v[0] + [0, 0, 0]), r @ np.array([v[1][0] - 0.75, v[1][1], v[1][2]]), v[2] * 1.5, v[3])
     L, pl, c_ = mesto(tq, v, m, zad=za, vesh=[(p05.chasy_(), chasy_na(m, 0, 30))], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
     Q = lampy4(Kucha(), "ty").add(_U["карта", 1], m.K_ @ T_(0, 0, -0.0012))
-    # та же кисть вместе с пропуском, но видна только внутри его краёв: большой палец ложится сверху без шва
-    for V_, N_, u_, T__, G_ in m.detali()[-3 * len(m.arms) :][:3]:  # рукав, манжета, кисть
+    for V_, N_, u_, T__, G_ in m.detali()[-3 * len(m.arms) :][:3]:  # рукав, манжета, кисть: тем же светом, что пропуск
         Q.add(dict(V=V_, N=N_, U=u_, T=T__, G=G_))
     Q.add(p05.chasy_(), chasy_na(m, 0, 30))
-    ug = ekran(cam(v), [(m.K_ @ np.r_[x * CW / 2, y * CH / 2, 0, 1])[:3] for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-    ug = tuple((round(float(x), 1), round(float(y), 1)) for x, y in ug + 1.6 * np.sign(ug - ug.mean(0)))
     if "вещи2" not in _W:
         _W["вещи2"] = copy.copy(_W["вещи"])
         _W["вещи2"].L = np.array([-0.42, 0.62, 0.66])
-    L.append(In((_W["вещи2"], Q, v, (tuple(m.K_[:3, 3]), 0.30)), ug, line=0.0022, key=164))
+    MF_, A_, X_, Z_ = polozhit(9.0, 0.0, 1.0, PF, UF), para_M(9.0)[0], Kucha(), Kucha()
+    X_.add(_U["фото"], MF_), Z_.add(polovina(-1, 0.010), A_)
+    lampy(Z_)
+    L += [ten(v, MF_, FW, FH), veshi(v, X_, 167), cherta(v, shtrihi(MF_), 9.0), ten(v, A_ @ T_(-0.0375, 0, 0), FW / 2, FH, 0.55), Near((_W["пара"], Z_, v, ((PP[0], PP[1], ZT + 0.05), 0.40)), line=0.0022, key=168)]
+    L.append(Near((_W["вещи2"], Q, v, (tuple(m.K_[:3, 3]), 0.45)), line=0.003, key=164))
     m2 = odin(("у4в", tq), lambda: vadim4(tq))
     L.append(plecho(spinaV(m2, t > 7.99), pl, v, c_, 9.0, 165, "ty"))
     return L
@@ -466,7 +466,7 @@ def k7(t):
     m = odin(("у4ф", tq), lambda: vadim4(tq, nod=2.6 * kv))
     k = io_(t, T6 - 0.1, DUR)
     n0 = (1 - cl((t - T6) / 0.24)) ** 2  # тёмное плечо уходит из кадра
-    v = (np.array([0.075 - 0.008 * k + 0.26 * n0, -1.330 + 0.040 * k, 5.420 - 0.04 * n0]), np.array([0.092 + 0.55 * n0, 0.300, 5.005]), 14.4 - 0.7 * k, -0.6 + 0.6 * k)
+    v = (np.array([0.075 - 0.008 * k + 0.26 * n0, -1.330 + 0.040 * k, 5.420 - 0.04 * n0]), np.array([0.128 + 0.52 * n0, 0.300, 5.048]), 14.4 - 0.7 * k, -0.6 + 0.6 * k)
     L, pl, c_ = mesto(tq, v, m)
     m2 = odin(("у3м", 5.5), lambda: maks3(5.5))
     sp = odin(("у3сп", 5.5), lambda: spina(m2))

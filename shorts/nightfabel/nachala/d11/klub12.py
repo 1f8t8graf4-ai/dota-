@@ -14,7 +14,7 @@ DER = mat2("5c3830", "38201e", "180d10", "0a0508", "e0a880", "4c2c28", hard=0, h
 LAT = mat2("f4c878", "b88440", "583418", "241208", "fff2cc", "a87838", hard=0, hiw=0.9, line=0.2)
 POLV = mat2("3c2024", "221216", "0c060a", "050305", "ffb090", "3c2024", hard=0, hiw=0.8, line=0.15, ref=0.25)
 YANT, YANT2, KRAS, SIN_ = lum("6a2c16", 0.55), lum("d87830", 0.75), lum("ff4a3c", 0.95), lum("5c9cff", 0.95)
-LAMP = lum("ffc070", 1.0)
+LAMP = lum("ffa86c", 0.92)
 BUT = [mat2(a, b, c, "180a08", "ffffff", b, hard=0, hiw=1.0, line=0.2) for a, b, c in (("ffd890", "c87a2c", "5c2c10"), ("a8e0b0", "3c8458", "123424"), ("f4f0ff", "a8b0d0", "4c5478"), ("ff9a78", "a83828", "401010"))]
 _R = {}
 
