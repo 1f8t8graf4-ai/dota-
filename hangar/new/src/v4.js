@@ -67,7 +67,7 @@ float riv(float d,float ln,float s,float px,out float sh){float p=d<ln+.0015?.03
 void main(){bool cap;vec3 P;cutaway(vW,cap,P);vec3 V=normalize(cameraPosition-P),N,G;vec3 c;float ro,me,ao=vA,so=1.;
 if(cap){N=G=uPl.xyz;c=uCap[vI.z];ro=.62;me=0.;ao=1.;float px=length(fwidth(P)),g=nf(P,px,90.);
 if(vI.z==10){float f=1.;vec2 g0=abs(uPl.z)>.5?P.xy:P.zy;if(px<.007){f=0.;for(int k=0;k<2;k++){vec2 gq=g0*(k==0?46.:97.)+float(k)*7.3,gi=floor(gq),gf=fract(gq);float dm=9.;for(int a=-1;a<2;a++)for(int b=-1;b<2;b++){vec2 e=vec2(a,b),h=vec2(h12(gi+e),h12(gi+e+17.3));dm=min(dm,length(e+h*.85-gf));}f+=(k==0?.6:.4)*smoothstep(.16,.42,dm);}}c*=mix(.42+.66*f,.90,smoothstep(.0025,.007,px))*(.72+.34*nf(P,px,9.)+.10*n3(P*vec3(2.,3.,1.)));c=mix(c,vec3(dot(c,vec3(.33))),.20);vec2 b=abs(fract(P.xy*vec2(3.1,3.6)+vec2(.2,.35))-.5);float w=max(.006,px*2.2),sm=smoothstep(.5-w*2.,.5-w*.4,max(b.x,b.y));c*=1.-.42*sm;ro=.95;}
-else if(vI.z==15||vI.z==13)c*=.86+.22*nf(P,px,220.);else if(vI.z==1){c*=.94+.10*g;}
+else if(vI.z==15||vI.z==13){c*=.96+.07*g;ro=.46;}else if(vI.z==1){c*=.94+.10*g;}
 else{c*=.90+.16*g;}}
 else{G=normalize(vN);if(!gl_FrontFacing)G=-G;N=G;vec4 m=uMat[vI.y];c=m.rgb;ro=m.a;me=uMat2[vI.y].x;
 if(vI.w==3){vec4 t=texture(uT2,vU);if(uDec<.5||t.a<.5||!gl_FrontFacing)discard;c=mix(vec3(dot(t.rgb,vec3(.3,.59,.11))),t.rgb,.88)*(.78+.14*nv(vO,px0(),vec3(9.,26.,26.)));ro=.55;}
@@ -141,7 +141,7 @@ const grab = (base, n) => { const k = base + n; if (!CACHE.has(k)) CACHE.set(k, 
   const sub = (l, k, on, sig) => { const key = l + k + sig; let g = subs.get(key); if (g !== undefined) { if (subs.size > 40) { subs.delete(key); subs.set(key, g); } } else { const S = j.lod[l].seg.filter(s => KD[k].includes(s[0]) && on[s[1]]), T = S.reduce((a, s) => a + s[3], 0); if (!T) g = null; else { const I = idx(l), Q = new Uint32Array(T); let o = 0; for (const s of S) { Q.set(I.subarray(s[2], s[2] + s[3]), o); o += s[3]; } g = new BufferGeometry(); g.setAttribute('position', aP); g.setAttribute('aId', aI); g.setAttribute('aN', aN); g.setAttribute('aM', aM); g.setAttribute('aU', aU); if (aQ) g.setAttribute('aQ', aQ); g.setIndex(new BufferAttribute(Q, 1)); g.boundingSphere = new Sphere(new Vector3(), 1e6); } subs.set(key, g); if (subs.size > 90) { const [a, b] = subs.entries().next().value; subs.delete(a); if (b) { for (const n in b.attributes) b.deleteAttribute(n); b.dispose(); } } } return g; };
   return { j, sub, kinds: ['op', 'dc', 'gl'].filter(k => j.lod[0].seg.some(s => KD[k].includes(s[0]))) };
 })); return CACHE.get(k); };
-const CAPC = [[.30, .30, .30], [.52, .035, .018], [.50, .30, .04], [.10, .42, .42], [.62, .60, .55], [.40, .20, .09], [.62, .58, .50], [.10, .26, .30], [.016, .016, .016], [.02, .02, .02], [.46, .235, .045], [.55, .55, .53], [.05, .04, .03], [.36, .31, .26], [.24, .25, .27], [.80, .56, .20], [.62, .40, .12], [.10, .10, .11], [.16, .18, .19], [.02, .22, .08], [.08, .20, .26], [.45, .48, .50]];
+const CAPC = [[.30, .30, .30], [.52, .035, .018], [.50, .30, .04], [.10, .42, .42], [.62, .60, .55], [.40, .20, .09], [.62, .58, .50], [.10, .26, .30], [.016, .016, .016], [.02, .02, .02], [.46, .235, .045], [.55, .55, .53], [.05, .04, .03], [.125, .092, .066], [.24, .25, .27], [.80, .56, .20], [.62, .40, .12], [.10, .10, .11], [.16, .18, .19], [.035, .085, .045], [.08, .20, .26], [.45, .48, .50]];
 
 // качество: rest и move, сколько точек рисуем в покое и на ходу; tex полные листы краски; N кадров света; B резких кадров сразу после остановки
 export const QUAL = {

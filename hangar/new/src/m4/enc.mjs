@@ -23,6 +23,8 @@ for (const n of process.argv.slice(2)) {
     }
     const T = new Uint32Array(tot); let o = 0; for (const a of O) { T.set(a, o); o += a.length; } L.push([e, T]);
   }
+  // витрина стоит далеко: её основой становится уже облегчённая копия. Проход первый пишет её вместо исходной, второй сжимает
+  if (n === 'vit' && !process.env.PASS2) { const T = L[1][1]; fs.writeFileSync('out/vit.v', W); fs.writeFileSync('out/vit.i', new Uint8Array(T.buffer, T.byteOffset, T.byteLength)); fs.writeFileSync('out/vit.json', JSON.stringify({ ...j, n: k })); console.log('витрина облегчена до', Math.round(T.length / 3000), 'тыс. треугольников'); continue; }
   const QF = `out/${n}.q`, QS = fs.existsSync(QF) ? new Uint32Array(fs.readFileSync(QF).buffer.slice(0)) : null; let QN = null; if (QS) { if (QS.length !== j.n) throw new Error('ряды: ' + QS.length + ' против ' + j.n); QN = new Uint32Array(k); for (let a = 0; a < j.n; a++) if (seen[a] >= 0) QN[seen[a]] = QS[a]; }
   const parts = [E.encodeVertexBuffer(W, k, st)], lod = []; let off = parts[0].length; const add = b => { const pad = (4 - off % 4) % 4; if (pad) { parts.push(new Uint8Array(pad)); off += pad; } const r = [off, b.length]; parts.push(b); off += b.length; return r; };
   for (const [e, T] of L) { const [Q, seg] = pack(T); lod.push({ e, n: Q.length, seg, ei: add(E.encodeIndexBuffer(new Uint8Array(Q.buffer), Q.length, 4)) }); }

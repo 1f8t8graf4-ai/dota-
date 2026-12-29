@@ -23,6 +23,7 @@ def cart(k):
     return
 def build():
     for k in ROW: cart(k)
+    import json; json.dump({k:[a[0],a[1]] for k,a in ROW.items()},open('out/vit_row.json','w'))
 if __name__=='__main__':
     import json,g
     P=json.load(open('out/pal.json'))

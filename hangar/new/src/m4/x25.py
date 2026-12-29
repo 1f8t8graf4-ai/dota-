@@ -63,43 +63,24 @@ def outside():
     for x in(.80,1.05,1.3): turn(box('hatch','dark',(x,0,R0),(.018,.004,.001),bev=0),PI*.35) if 0 else None
 def disc(part,mat,x,r,t,holes=0,**k): return cyl(part,mat,(x,0,0),r,t,'x',n=48,**k)
 def inside():
-    # головка 24Н1: карданов подвес, зеркало, приёмник из четырёх площадок, гироскоп
-    lathe('seeker','alu',[(.105,.068),(.13,.072),(.165,.072),(.165,.030),(.155,.030),(.150,.064),(.13,.066),(.108,.063)],n=48,shut=True,cap='frame')
-    lathe('seeker','mirror',[(.082,.052),(.088,.053),(.100,.030),(.104,.012),(.096,.012),(.092,.030)],n=48,shut=True,cap='brass'); lathe('seeker','steel',[(.080,.0525),(.080,.057),(.092,.057),(.092,.0525)],n=48,shut=True)
-    lathe('seeker','brass',[(.043,.006),(.043,.016),(.050,.018),(.056,.016),(.056,.006)],n=32,shut=True,cap='brass'); [tube('seeker','steel',[(.050,.016*math.cos(a),.016*math.sin(a)),(.082,.054*math.cos(a),.054*math.sin(a))],.0014,n=6) for a in(0,2*PI/3,4*PI/3)]
-    for y in(-.0045,.0045):
-        for z in(-.0045,.0045): bx('seeker','sensor',(.106,y-.004,z-.004),(.110,y+.004,z+.004),.0005)
-    lathe('seeker','brass',[(.112,.010),(.150,.010),(.150,.030),(.142,.040),(.122,.040),(.112,.030)],n=40,shut=True,cap='brass'); [cyl('seeker','steel',(.120,s*.060,0) if i==0 else (.120,0,s*.060),.007,.018,'y' if i==0 else 'z',n=12) for i in(0,1) for s in(1,-1)]
-    # электроника: пакет круглых плат на стойках
-    X=[.215,.243,.271,.299,.327,.36,.395,.43,.465,.50,.535,.57]
-    rng=np.random.default_rng(3)
-    for i,x in enumerate(X):
-        r=ro(x)-.012; disc('elec','pcb',x,r,.0018,bev=0,cap='pcb')
-        for k in range(34):
-            a=rng.uniform(0,2*PI); q=rng.uniform(.18,.90)*r; y,z=q*math.cos(a),q*math.sin(a); s=rng.integers(0,4)
-            if s==0: cyl('elec','steel',(x+.007,y,z),.0045,.012,'x',n=10,bev=.001)
-            elif s==1: box('elec','black',(x+.004,y,z),(.006,.012,.007),(rng.uniform(0,3),0,0),bev=.0008)
-            elif s==2: cyl('elec','capb',(x+.006,y,z),.0036,.011,'x',n=10,bev=0)
-            else: box('elec','brass',(x+.0045,y,z),(.007,.009,.009),(rng.uniform(0,3),0,0),bev=.001)
-    for a in np.linspace(PI/4,2*PI+PI/4,4,endpoint=False): r=.072; tube('elec','steel',[(.17,r*math.cos(a),r*math.sin(a)),(.60,(r+.022)*math.cos(a),(r+.022)*math.sin(a))],.0032,n=8)
+    import insides as I   # общая начинка второго поколения
+    I.seeker(.088,.0735,'seeker'); I.boards('elec',(.192,.216,.240,.264,.288,.312,.338,.366,.394,.424,.454,.486,.518,.552,.584),ro,3)
     for k,a in enumerate((0,.16,.32,PI,PI+.16)): tube('cable','wire' if k%2 else 'wireb',[(x,(ro(x)-.0085)*math.cos(a+.1*math.sin(x*9)),(ro(x)-.0085)*math.sin(a+.1*math.sin(x*9))) for x in np.linspace(.20,.74,12)],.0030,n=6)
-    lathe('elec','alu',[(.600,.020),(.600,.112),(.612,.112),(.612,.020)],n=48,shut=True,cap='frame')
+    I.wall('elec',.604,.1130,.030,holes=6); I.joint('elec',.733,.1330,.018,.007,16)
     # турбогенератор / батарея и баллон со сжатым воздухом: примерно
     for a in np.linspace(0,2*PI,6,endpoint=False): cyl('battery','battery',(.660,.066*math.cos(a),.066*math.sin(a)),.030,.074,'x',n=22,cap='battery'); cyl('battery','brass',(.700,.066*math.cos(a),.066*math.sin(a)),.007,.012,'x',n=10)
-    # рулевые машинки: четыре цилиндра, качалки, валы
-    lathe('servo','alu',[(.775,.030),(.775,.128),(.787,.128),(.787,.030)],n=48,shut=True,cap='frame'); lathe('servo','alu',[(1.105,.030),(1.105,.128),(1.117,.128),(1.117,.030)],n=48,shut=True,cap='frame')
-    for i,a in enumerate(XA):
-        turn(cyl('servo','steel',(.955,0,.108),.011,.060,n=18),a); turn(extr('servo','steel',[(.945,-.034),(.965,-.034),(.968,.010),(.942,.010)],.084,.092,'xy',bev=.002),a); turn(cyl('servo','gearp',(.862,-.030,.088),.0165,.110,'x',n=22),a); turn(tube('servo','chrome',[(.91,-.030,.088),(.952,-.030,.088)],.006,n=12),a); turn(cyl('servo','brass',(.806,-.030,.088),.007,.018,'x',n=10),a); turn(tube('servo','steel',[(.80,-.030,.088),(.79,-.02,.07),(.80,0,.052)],.0025,n=6,smooth_path=4),a)
+    I.wall('servo',.775,.1330,.030,holes=6); I.steer('servo',.955,.1300,l=.075); [I.joint('servo',x,.1335,.018,.007,16) for x in(1.131,1.461)]
     lathe('airball','gearp',[(1.000,0),(1.003,.018),(1.015,.034),(1.035,.042),(1.055,.042),(1.075,.034),(1.088,.018),(1.091,0)],n=36,cap='gearp'); cyl('airball','brass',(.985,0,0),.009,.035,'x',n=14); [tube('airball','steel',[(.97,0,0),(.92,.02*math.cos(a),.02*math.sin(a)),(.83,.05*math.cos(a),.05*math.sin(a)),(.80,.052*math.cos(a),.052*math.sin(a))],.0025,n=6,smooth_path=4) for a in XA]
     # боевая часть спереди и сзади: толстая сталь, взрывчатка, взрыватель
     def war(part,a,b,rr,t):
         k=t; lathe(part,'warsteel',[(a,.0),(a,rr*.55),(a+.03,rr*.86),(a+.07,rr),(b-.012,rr),(b,rr-.010),(b,0),(b-k,0),(b-k,rr-k),(a+.072,rr-k+.0005),(a+.032+k*.6,rr*.86-k*.8+.0005),(a+k*1.2-.0005,rr*.50),(a+k*1.2-.0005,0)],n=56,cap='warsteel',shut=True); lathe(part,'he',[(a+k*1.2+.0012,.0),(a+k*1.2+.0012,rr*.50-.0012),(a+.0325+k*.6,rr*.86-k*.8-.0012),(a+.072,rr-k-.0014),(b-k-.005,rr-k-.0014),(b-k-.005,0)],n=56,cap='he')
     war('war1',1.135,1.455,.131,.013); war('war2',2.86,3.235,.131,.012)
     for x0,x1,p in((1.395,1.50,'fuze'),(2.80,2.92,'fuze')): cyl(p,'brass',((x0+x1)/2,0,0),.026,x1-x0,'x',n=28,cap='brass'); cyl(p,'steel',((x0+x1)/2-.03*(1 if x0<2 else -1),0,0),.034,.02,'x',n=28)
-    # автопилот между боевой частью и двигателем
-    lathe('gyro','alu',[(1.475,.020),(1.475,.128),(1.483,.128),(1.483,.020)],n=48,shut=True,cap='frame')
-    for i,(y,z) in enumerate(((.062,.045),(-.062,.045),(0,-.070))): cyl('gyro','alu',(1.545,y,z),.034,.075,'x',n=26,cap='frame'); lathe('gyro','brass',[(-.022,0),(-.022,.026),(.022,.026),(.022,0)],(1.545,y,z),n=24,cap='brass'); cyl('gyro','red' if i==2 else 'steel',(1.588,y,z),.010,.014,'x',n=12)
-    for y,z in((.062,-.045),(-.062,-.045),(0,.085)): bx('gyro','avio',(1.505,y-.030,z-.018),(1.585,y+.030,z+.018),.003)
+    # автопилот между боевой частью и двигателем: три гироскопа в стаканах, платы, стыки
+    I.wall('gyro',1.472,.1330,.030,holes=6); I.joint('gyro',1.621,.1335,.016,.007,16)
+    for a in(PI/2,PI/2+2*PI/3,PI/2+4*PI/3):
+        y,z=.068*math.cos(a),.068*math.sin(a); lathe('gyro','gearp',[(1.488,0),(1.488,.032),(1.494,.037),(1.546,.037),(1.552,.032),(1.552,0),(1.549,0),(1.549,.030),(1.544,.034),(1.496,.034),(1.491,.030),(1.491,0)],(0,y,z),n=40,shut=True,cap='gearp'); lathe('gyro','brass',[(1.508,.005),(1.508,.024),(1.514,.028),(1.528,.028),(1.534,.024),(1.534,.005)],(0,y,z),n=36,shut=True,cap='brass'); cyl('gyro','steel',(1.521,y,z),.0045,.056,'x',n=14,cap='steelcut'); lathe('gyro','copper',[(1.495,.010),(1.495,.022),(1.503,.022),(1.503,.010)],(0,y,z),n=32,shut=True,cap='brass')
+    I.boards('gyro',(1.572,1.590,1.606),lambda q:.131,12)
     # двигатель: стальная камера, заряд с каналом, воспламенитель, газоводы к двум боковым соплам
     lathe('case','steel2',[(1.632,.0),(1.632,.10),(1.650,.127),(1.68,.1315),(2.66,.1315),(2.70,.124),(2.735,.09),(2.75,.052),(2.75,.044),(2.728,.082),(2.695,.117),(2.655,.1265),(1.683,.1265),(1.655,.120),(1.642,.095),(1.642,.0)],n=64,cap='steelcut') 
     n=64; st=lambda r1,r2:[((r1 if (i//4)%2==0 else r2)) for i in range(n)]
@@ -107,7 +88,7 @@ def inside():
     for x,ra,rb in((1.70,.052,.030),(2.12,.052,.030),(2.16,.024,.024),(2.60,.024,.024)): q=[(ra if math.cos(5*a)>.15 else rb) for a in np.linspace(0,2*PI,n,endpoint=False)]; Rr.append(np.array([(x,q[i]*math.cos(2*PI*i/n),q[i]*math.sin(2*PI*i/n)) for i in range(n)]))
     Ro=[np.array([(x,.1225*math.cos(2*PI*i/n),.1225*math.sin(2*PI*i/n)) for i in range(n)]) for x in(1.70,2.12,2.16,2.60)]; shell('grain','grain',Ro,Rr,'grain',smooth=30)
     lathe('case','liner',[(1.69,.1262),(2.64,.1262),(2.64,.1228),(1.69,.1228)],n=56,shut=True,cap='rubber')
-    cyl('igniter','alu',(1.668,0,0),.030,.045,'x',n=26,cap='frame'); cyl('igniter','red',(1.70,0,0),.018,.03,'x',n=20); tube('igniter','wire',[(1.64,.0,0),(1.62,.03,.05),(1.60,.07,.10)],.003,n=6,smooth_path=4)
+    cyl('igniter','gold',(1.652,0,0),.024,.016,'x',n=8,bev=.001,cap='brass'); lathe('igniter','steel',[(1.660,.0262),(1.660,.0278),(1.698,.0278),(1.698,.0),(1.6965,.0),(1.6965,.0262)],n=40,shut=True,cap='steelcut'); rg=np.random.default_rng(4); many('igniter','rosin',rev([(-.0026,.0030),(.0026,.0030)],8),[T4(rg.uniform(1.664,1.693),q*math.cos(w),q*math.sin(w),rg.uniform(0,3),rg.uniform(0,3)) for q,w in zip(np.sqrt(rg.uniform(0,1,60))*.022,rg.uniform(0,2*PI,60))]); tube('igniter','wire',[(1.64,.0,0),(1.62,.03,.05),(1.60,.07,.10)],.003,n=6,smooth_path=4)
     # газоводы: от камеры вбок мимо задней боевой части
     war_=None
     for s in(1,-1): o=tube('gasduct','hot',[(2.74,0,0),(2.79,s*.03,0),(2.84,s*.08,0),(2.90,s*.105,0),(3.10,s*.112,0),(3.22,s*.108,0)],[.043,.036,.027,.021,.021,.040],n=20,smooth_path=5,cap='case',smooth=50)
