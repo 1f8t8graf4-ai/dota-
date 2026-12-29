@@ -35,7 +35,7 @@ def init():
         c.drawRect(skia.Rect.MakeWH(w, h), pt("f4dcae"))
         c.drawRect(skia.Rect.MakeXYWH(0, 0.45, w, 0.25), pt("a82030")), c.drawRect(skia.Rect.MakeXYWH(0, h - 0.7, w, 0.25), pt("a82030"))
         for x in (0.03, 0.5, 0.97):
-            lab(c, "ВИСКИ", w * x, 3.9, 1.12, BLACK(), pt("3c1c14")), lab(c, "12 ЛЕТ", w * x, 5.9, 0.80, BLACK(), pt("a82030"))
+            lab(c, "ВИСКИ", w * x, 3.9, 0.80, BLACK(), pt("3c1c14")), lab(c, "12 ЛЕТ", w * x, 5.9, 0.66, BLACK(), pt("a82030"))
 
     tx.add("этикетка", 14, 8, etik, 70)
     g = Geo()  # бутылка: плечистая, снизу видно виски, сверху тёмное стекло
@@ -113,7 +113,7 @@ def veshi_stola(X, t, svet=True):
     """Всё, что стоит на столе, кроме стаканов. Там, куда лягут снимки, пусто."""
     J = init()
     ft = T_(SVE[0], SVE[1], ZT + 0.050) @ R_("x", 5 * sin(5.1 * t)) @ R_("y", 7 * sin(3.7 * t + 1)) @ np.diag([1, 1, 1 + 0.14 * sin(9.3 * t) + 0.08 * sin(17 * t), 1])
-    X.add(J["бутылка"], T_(*BUT_, ZT) @ R_("z", 14)).add(J["свеча"], T_(*SVE, ZT)).add(J["огонь"], ft).add(J["ведро"], T_(*VED, ZT) @ R_("z", 25)).add(J["подставка"], T_(*STAKAN2, ZT))
+    X.add(J["бутылка"], T_(*BUT_, ZT) @ R_("z", -9)).add(J["свеча"], T_(*SVE, ZT)).add(J["огонь"], ft).add(J["ведро"], T_(*VED, ZT) @ R_("z", 25)).add(J["подставка"], T_(*STAKAN2, ZT))
     if svet:
         X.light((SVE[0], SVE[1] - 0.01, ZT + 0.085), "ffa050", 0.42, 0.62 + 0.05 * sin(9.3 * t))
     return X

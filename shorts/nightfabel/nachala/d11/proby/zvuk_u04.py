@@ -59,7 +59,8 @@ put(o, T5 + 0.02, vmeste((rec("0493", 7.40, 7.72, 0.9, fo=0.14), 0, 0), (niz(110
 # плечо проходит перед самым кадром
 put(o, T6 - 0.20, rec("0493", 0.42, 0.95, 0.75, 60, 1400, 0.16, 0.24), -17, 0.0)
 x = (kl + o)[:n]
-x[-int(.08 * R):] *= np.linspace(1, 0, int(.08 * R))[:, None]
+if not os.environ.get("STYK"):  # STYK=1 — дальше сразу следующая сцена, хвост не гасить
+    x[-int(.08 * R):] *= np.linspace(1, 0, int(.08 * R))[:, None]
 pk = float(abs(x).max())
 if pk > 0.86: x = np.tanh(x / pk * 1.15) / np.tanh(1.15) * 0.86
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-", sys.argv[1]], stdin=subprocess.PIPE); p.communicate(x.astype("f4").tobytes())

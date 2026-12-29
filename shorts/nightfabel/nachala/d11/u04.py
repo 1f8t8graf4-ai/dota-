@@ -2,7 +2,7 @@
 стакан и синий рукав едут к тебе, «Я потерял» → снимок, кончик маркера вычёркивает друга → «УВОЛЕН» → снимок с Юлей рвётся пополам →
 «Я всё потерял»: твоя рука с часами поднимает пропуск → «Я что, это вслух сказал?» твои губы и пропуск «ТЫ» → «Это я сказал» губы Вадима."""
 from u03 import *
-import u03, u02, u01, lyudi12, p05, zhizn12 as ZH
+import u03, u02, u01, lyudi12, p05, zhizn12 as ZH, chasy12 as CH12
 from u01 import _U, _D, _F
 from u03 import _W
 
@@ -176,7 +176,7 @@ def init4():
     if "готово4" in _U:
         return
     init3()
-    p05.chasy_()
+    CH12.chasy()
     tx = Tex(2048, 2048)
     tx.add("пара", 20, 24, foto_para, 80)
     p = copy.copy(_W["вещи"])
@@ -395,8 +395,9 @@ def k5(t):
     Z_.add(polovina(-1, 0.010), A_)
     lampy(Z_), Z_.light((PP[0] - 0.15, PP[1] - 0.18, ZT + 0.35), "fff0e0", 0.55, 0.55)
     Q = Kucha()  # рука и пропуск в одной глубине: большой палец спереди, остальные за ним
+    ch_ = CH12.nadet(m2, 0)  # до v_scenu: отодвигает рукав и манжету
     m2.v_scenu(Q)
-    Q.add(p05.chasy_(), chasy_na(m2, 0, 150)).add(_U["карта", 1], K_ @ T_(0, 0, -0.0012))
+    Q.add(*ch_).add(_U["карта", 1], K_ @ T_(0, 0, -0.0012))
     L += [ten(v, MF_, FW, FH), veshi(v, X_, 161), cherta(v, shtrihi(MF_), 9.0)]
     L += [ten(v, A_ @ T_(-0.0375, 0, 0), FW / 2, FH, 0.55), Near((_W["пара"], Z_, v, ((PP[0], PP[1], ZT + 0.05), 0.40)), line=0.0022, key=174), ten(v, K_, CW, CH, 0.50)]
     lampy4(Q, "vadim"), Q.light((C_[0] - 0.15, C_[1] - 0.30, C_[2] + 0.25), "fff0e0", 0.75, 0.55)
@@ -433,11 +434,11 @@ def k6(t):
         m.ruka(-1, (0.420, -0.500, ZT + 0.040), [("lezh", 1.0)], un(np.array([-0.60, 0.78, -0.06])), un(np.array([0.0, 0.05, 1.0])), ZT, (0.80, -0.45, -0.55))
     r = R_("z", 180)[:3, :3]
     za = (r @ (v[0] + [0, 0, 0]), r @ np.array([v[1][0] - 0.75, v[1][1], v[1][2]]), v[2] * 1.5, v[3])
-    L, pl, c_ = mesto(tq, v, m, zad=za, vesh=[(p05.chasy_(), chasy_na(m, 0, 30))], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
+    L, pl, c_ = mesto(tq, v, m, zad=za, vesh=[CH12.nadet(m, 0)], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
     Q = lampy4(Kucha(), "ty").add(_U["карта", 1], m.K_ @ T_(0, 0, -0.0012))
     for V_, N_, u_, T__, G_ in m.detali()[-3 * len(m.arms) :][:3]:  # рукав, манжета, кисть: тем же светом, что пропуск
         Q.add(dict(V=V_, N=N_, U=u_, T=T__, G=G_))
-    Q.add(p05.chasy_(), chasy_na(m, 0, 30))
+    Q.add(*CH12.nadet(m, 0))
     if "вещи2" not in _W:
         _W["вещи2"] = copy.copy(_W["вещи"])
         _W["вещи2"].L = np.array([-0.42, 0.62, 0.66])
