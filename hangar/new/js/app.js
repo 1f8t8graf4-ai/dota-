@@ -46,13 +46,15 @@ const how = L => `<ol class="how">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const gun = (g, q) => `${q ? '' : `<h2>${g.n}</h2>`}<div class="scr"><table><tr>${g.h.map(x => `<th>${x}</th>`).join('')}</tr>${g.r.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const facts = a => [['Наведение', a.g], a.pen && ['Пробитие', a.pen + ' мм'], a.kg && ['Масса' + (a.pod ? ' одной' : ''), kg(a.kg)], a.e && ['Взрывчатка', num(a.e) + ' кг'], a.d && ['Дальность', a.d], a.cnt && ['В машине', a.cnt + ' штуки'], a.max && ['На самолёт', 'до ' + a.max]].filter(Boolean).map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
 const about = p => `<p>${st.mod && p.d1 || p.d}</p>${p.r && p.r.length ? `<dl>${own(p.r).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` : ''}${p.et ? `<div class="btns"><a class="btn" href="#/${p.ex ? 'poligon/' + p.ex : st.mod && p.to1 || p.to}">${st.mod && p.et1 || p.et}</a></div>` : ''}`;
+const tale = o => `<section class="tale"><h2>${o.tale[0]}</h2>${o.tale.slice(1).map(q => `<p>${q}</p>`).join('')}</section>`;
+const srcs = o => fold('Источники', `<p class="src">${o.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`);
 const PN = {
   '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
   c: m => `${spec(m)}<p class="ver">Данные игры, версия ${VER}</p>`,
   w: m => bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
   u: (m, id, a) => m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd">${about(p)}</div>` : ''}`; }).join(''),
-  h: m => m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')
+  h: m => tale(m) + fold('По годам', m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')) + srcs(m)
 };
 const partName = (id, a) => OSM[id].parts.find(p => p[0] === a);
 const kinds = s => { const K = new Map(); for (const k of Object.keys(s.p)) K.set(s.p[k], [...K.get(s.p[k]) || [], +k]); return [...K].sort((a, b) => (a[0] === 348) - (b[0] === 348)); }, nodesOf = (s, id) => { const L = kinds(s).find(q => q[0] === id)[1]; return (L.length > 1 ? 'узлы ' : 'узел ') + L.join(', '); };
@@ -90,7 +92,7 @@ const SU = {
   '': m => `${modeBox(m, 0)}<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
   w: m => suArms(m), b: m => fight4(m),
   c: m => `${modeBox(m, 0)}${spec(m)}${fold(m.gun.n, gun(m.gun, 1))}<p class="ver">Данные игры, версия ${VER}</p>`,
-  h: (m, id) => `<section class="tale"><h2>${OSM[id].tale[0]}</h2>${OSM[id].tale.slice(1).map(a => `<p>${a}</p>`).join('')}</section>` + fold('Источники', `<p class="src">${OSM[id].src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`)
+  h: (m, id) => tale(OSM[id]) + srcs(OSM[id])
 };
 const fight4 = m => m.fight.map(f => { const h = `<p>${f[1]}</p>${f[2] ? `<div class="btns"><a class="btn o" href="#/poligon/${f[2]}">${f[3]}</a></div>` : ''}`; return f[4] ? fold(f[0], h) : `<section class="sto"><h2>${f[0]}</h2>${h}</section>`; }).join('');
 const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(a.e) + ' кг', 'взрывчатки в игре'], a.d && [a.d, 'дальность пуска в игре']].filter(Boolean).slice(0, 2);
