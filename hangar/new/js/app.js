@@ -90,10 +90,10 @@ const SU = {
   '': m => `${modeBox(m, 0)}<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
   w: m => suArms(m), b: m => fight4(m),
   c: m => `${modeBox(m, 0)}${spec(m)}${fold(m.gun.n, gun(m.gun, 1))}<p class="ver">Данные игры, версия ${VER}</p>`,
-  h: (m, id) => OSM[id].story.map(s => `<section class="sto"><h2>${s[0]}</h2>${s.slice(1).map(a => `<p>${a}</p>`).join('')}</section>`).join('') + fold('Источники', `<p class="src">${OSM[id].src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`)
+  h: (m, id) => `<section class="tale"><h2>${OSM[id].tale[0]}</h2>${OSM[id].tale.slice(1).map(a => `<p>${a}</p>`).join('')}</section>` + fold('Источники', `<p class="src">${OSM[id].src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`)
 };
 const fight4 = m => m.fight.map(f => { const h = `<p>${f[1]}</p>${f[2] ? `<div class="btns"><a class="btn o" href="#/poligon/${f[2]}">${f[3]}</a></div>` : ''}`; return f[4] ? fold(f[0], h) : `<section class="sto"><h2>${f[0]}</h2>${h}</section>`; }).join('');
-const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(a.e) + ' кг', 'взрывчатки'], a.d && [a.d, 'дальность']].filter(Boolean).slice(0, 2);
+const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(a.e) + ' кг', 'взрывчатки в игре'], a.d && [a.d, 'дальность пуска в игре']].filter(Boolean).slice(0, 2);
 const AR = {
   '': (a, id) => `<p class="lead">${a.lead}</p><dl class="onu">${nums4(a).map(n => `<div><dt>${n[1]}</dt><dd>${n[0]}</dd></div>`).join('')}</dl>${a.ex ? `<div class="btns"><a class="btn" href="#/poligon/${a.ex}">${id === '355' ? 'Попробовать на полигоне' : 'Упражнение с Х‑25МЛ'}</a></div>` : ''}`,
   p: a => `${how(a.use)}<p class="nt"><b>${a.no[0]}</b> ${a.no[1]}</p>`,
