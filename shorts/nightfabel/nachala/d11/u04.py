@@ -1,5 +1,5 @@
 """Финал, сцены 4–5 на вещах: лиц целиком нет, говорят губы, руки и пропуск.
-стакан и синий рукав едут к тебе, «Я потерял» → снимок, кончик маркера вычёркивает друга → «УВОЛЕН» → она уходит →
+стакан и синий рукав едут к тебе, «Я потерял» → снимок, кончик маркера вычёркивает друга → «УВОЛЕН» → снимок с Юлей рвётся пополам →
 «Я всё потерял»: твоя рука с часами поднимает пропуск → «Я что, это вслух сказал?» твои губы и пропуск «ТЫ» → «Это я сказал» губы Вадима."""
 from u03 import *
 import u03, u02, u01, lyudi12, p05
@@ -170,7 +170,113 @@ def init4():
         return
     init3()
     p05.chasy_()
+    tx = Tex(2048, 2048)
+    tx.add("пара", 20, 24, foto_para, 80)
+    p = copy.copy(_W["вещи"])
+    p.TX = tx.done()
+    go.r5.mips(p.TX)
+    _W["пара"], _U["пара"] = p, tx
     _U["готово4"] = 1
+
+
+# ------------------------------------------------------------ «Девушку»: снимок рвётся между вами
+PP, UP = np.array([0.236, -0.288]), 8.0  # куда лёг второй снимок
+LEG, RV0, RV1 = T3 + 0.07, 4.42, 4.66  # лёг; надрыв пошёл; половины разошлись
+
+
+def foto_para(c):
+    """Снимок 20 × 24: ты под наклейкой и Юля, головами друг к другу."""
+    r = D11.polya(c, 20, 24)
+    im = skia.Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foto_para.jpg"))
+    c.save(), c.clipRect(r)
+    c.drawImageRect(im, r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear), skia.Paint(AntiAlias=True))
+    c.restore()
+    c.save(), c.translate(5.30, 5.15), c.rotate(-5)
+    c.drawRect(skia.Rect.MakeXYWH(-2.75, -2.6, 5.7, 5.6), pt("000820", 0.35, blur=0.30))
+    c.drawRect(skia.Rect.MakeXYWH(-2.85, -2.75, 5.7, 5.5), pt(sh=lin(0, -2.75, 0, 2.75, ["ffe45c", "ffd02c"])))
+    c.drawRect(skia.Rect.MakeXYWH(-2.85, -2.75, 5.7, 0.8), pt("e8b824", 0.55))
+    lab(c, "ТЫ", 0, 0.45, 2.75, BLACK(), pt("1c2040"))
+    c.restore()
+    c.save(), c.clipRect(r), c.drawRect(r, pt(sh=lin(0, 0, 20, 20, [C("ffffff", 0.18), C("ffffff", 0.0), C("ffffff", 0.0)], [0, 0.30, 1]))), c.restore()
+    s_ = 2.6 * min(1, 11.5 / lwid("люблю тебя", 2.6, D11.HAND()))
+    lab(c, "люблю тебя", 8.6, 21.95, s_, D11.HAND(), pt("2c3c78"))
+    b = skia.PathBuilder()
+    b.moveTo(16.4, 23.0), b.cubicTo(14.2, 21.4, 14.9, 20.1, 15.7, 20.2), b.cubicTo(16.2, 20.25, 16.4, 20.7, 16.4, 20.95)
+    b.cubicTo(16.4, 20.7, 16.6, 20.25, 17.1, 20.2), b.cubicTo(17.9, 20.1, 18.6, 21.4, 16.4, 23.0)
+    c.drawPath(b.detach(), pt("e0243c"))
+
+
+def nadryv(u):
+    """Где рвётся: x в сантиметрах снимка по высоте u (0 — верх, 1 — низ)."""
+    return 8.95 + 0.9 * u + 0.34 * np.sin(5.1 * u + 0.6) + 0.20 * np.sin(17 * u + 1.1) + 0.10 * np.sin(41 * u) + 0.05 * np.sin(97 * u + 2.0)
+
+
+def polovina(sd, zagib=0.0):
+    """Половина снимка: sd=-1 — ты, +1 — Юля; по краю белая волокнистая кромка. zagib — насколько отогнут край у разрыва."""
+    n, m_ = 110, 9
+    u = np.linspace(0, 1, n)
+    g = Geo()
+
+    def list_(x0, x1, z, mat, uv):
+        f = np.linspace(0, 1, m_)
+        x = x0[:, None] * (1 - f) + x1[:, None] * f
+        y = np.repeat(24 * u[:, None], m_, 1)
+        d = np.clip(1 - np.abs(x - nadryv(u)[:, None]) / 7.0, 0, 1)  # 1 у разрыва
+        up = zagib * d**2
+        V = np.stack([(x / 20 - 0.5) * FW, (0.5 - y / 24) * FH, z + up], -1).reshape(-1, 3)
+        nx = -(2 * zagib * d / (7.0 / 20 * FW)) * (np.sign(nadryv(u)[:, None] - x))
+        N_ = np.stack([nx, 0 * nx, 0 * nx + 1], -1).reshape(-1, 3)
+        N_ /= np.linalg.norm(N_, axis=1, keepdims=True)
+        i, j = np.meshgrid(np.arange(n - 1), np.arange(m_ - 1), indexing="ij")
+        a = (i * m_ + j).ravel()
+        T = np.concatenate([np.stack([a, a + m_, a + m_ + 1], 1), np.stack([a, a + m_ + 1, a + 1], 1)])
+        U = np.asarray(_U["пара"].uv("пара", *zip(x.ravel().tolist(), y.ravel().tolist()))) if uv else None
+        g.add(V, T, mat, N_, U)
+
+    e = nadryv(u)
+    kr = 0.30 + 0.14 * np.sin(23 * u + sd) + 0.09 * np.sin(61 * u + 2 * sd)  # белая кромка, сантиметры
+    kray = np.full(n, 0.0 if sd < 0 else 20.0)
+    list_(*((kray, e + kr) if sd < 0 else (e - kr, kray)), 0.0006, BUMK, False)
+    list_(*((kray, e) if sd < 0 else (e, kray)), 0.0016, BUM, True)
+    return g.done()
+
+
+def para_M(t):
+    """Матрицы двух половин: снимок лёг, надорвался сверху вниз, Юля уехала, ты остался."""
+    M = polozhit(t, T3 - 0.09, LEG, PP, UP, h0=0.16, kr=50)
+    r = cl((t - RV0) / (RV1 - RV0))
+    r = 0.55 * io_(r, 0, 0.45) + 0.45 * io_(r, 0.45, 1)  # рвётся в два рывка
+    q = cl((t - RV1) / 0.40) ** 2.1
+    b = np.array([(nadryv(np.array([1.0]))[0] / 20 - 0.5) * FW, -FH / 2, 0])  # низ разрыва — вокруг него раскрываются
+    o = lambda ug: T_(*b) @ R_("z", ug) @ T_(*-b)
+    s_ = io_(t, RV1 - 0.02, RV1 + 0.16)
+    A = M @ T_(-0.010 * s_, 0, 0) @ o(7.0 * r - 1.5 * s_)
+    B = M @ T_(0.012 * s_ + 0.30 * q, 0.035 * q, 0.010 * r * (1 - q) + 0.035 * sin(pi * q)) @ o(-9.0 * r - 34 * q)
+    return A, B, r
+
+
+def s4r(t):
+    """«Девушку»: второй снимок шлёпается рядом с пропуском, рвётся между вами, её половина уезжает."""
+    init4()
+    k = cl((t - T3) / (T4 - T3))
+    sh = shake(t, [(LEG, 0.0035, 8.0), (RV0 + 0.02, 0.0030, 9.0), (RV0 + 0.11, 0.0040, 8.0)])
+    E = np.array([PP[0] - 0.030 + 0.020 * k, -0.735 + 0.030 * k, ZT + 0.470 - 0.045 * k]) + 0.5 * sh
+    v = (E, np.array([PP[0] - 0.004, PP[1] - 0.034, ZT]) + sh, 22.6 - 1.0 * k, 2.5 - 2.0 * k)
+    X = Kucha()
+    X.add(_U["фото"], polozhit(9.0, 0.0, 1.0, PF, UF))
+    Mc = polozhit(9.0, 0.0, 1.0, PC, UC) @ T_(0, 0, 0.0030)
+    Y = Kucha()
+    Y.add(_U["карта", 1], Mc)
+    A, B, r = para_M(t)
+    Q = Kucha()
+    Q.add(polovina(-1, 0.010 * r), A).add(polovina(1, 0.014 * r), B)
+    lampy(Q), Q.light((PP[0] - 0.15, PP[1] - 0.18, ZT + 0.35), "fff0e0", 0.55, 0.55)
+    MF_ = polozhit(9.0, 0.0, 1.0, PF, UF)
+    L = zastolie(t, v, spinu=False)
+    c1, c2 = T_(-0.0375, 0, 0), T_(0.0375, 0, 0)
+    L += [Myagko(L[1], -100, 900, 9.0), ten(v, MF_, FW, FH), veshi(v, X, 171), cherta(v, shtrihi(MF_), 9.0), ten(v, Mc, CW, CH, 0.62), veshi(v, Y, 172)]
+    L += [ten(v, A @ c1, FW / 2, FH, 0.55), ten(v, B @ c2, FW / 2, FH, 0.55), Near((_W["пара"], Q, v, ((PP[0], PP[1], ZT + 0.05), 0.40)), line=0.0022, key=173)]
+    return L
 
 
 def k1(t):
@@ -214,6 +320,8 @@ u03.vadim, u03.kacha, u03.naklon = (lambda t: vadim4(t)), kacha4, naklon4  # з�
 
 # ------------------------------------------------------------ твоя рука и пропуск
 NAK, ZAZ = 0.30, 0.0105
+PX, PY, WX, WY, WZ = -2.5, 17.0, 0.012, 0.006, 0.030  # где пропуск на груди и запястье у его угла
+kist10.POZY["прижал"] = dict(index=(3, 5, 9, 5), middle=(0, 6, 10, 6), ring=(-2, 8, 12, 7), little=(-6, 11, 15, 8), thumb=(-6, 6, 2, 6, 6))
 
 
 def protknul(a, K_):
@@ -275,10 +383,15 @@ def k5(t):
     K_ = karta_v_ruke(m2, C_, nz, vv, 1, (-CW / 2 + 0.012, -0.020), (-0.80, -0.25, -0.60), ug=24)
     X_ = Kucha()
     X_.add(_U["фото"], MF_)
+    A_ = para_M(9.0)[0]  # твоя половина второго снимка лежит, где порвали
+    Z_ = Kucha()
+    Z_.add(polovina(-1, 0.010), A_)
+    lampy(Z_), Z_.light((PP[0] - 0.15, PP[1] - 0.18, ZT + 0.35), "fff0e0", 0.55, 0.55)
     Q = Kucha()  # рука и пропуск в одной глубине: большой палец спереди, остальные за ним
     m2.v_scenu(Q)
     Q.add(p05.chasy_(), chasy_na(m2, 0, 150)).add(_U["карта", 1], K_ @ T_(0, 0, -0.0012))
-    L += [ten(v, MF_, FW, FH), veshi(v, X_, 161), cherta(v, shtrihi(MF_), 9.0), ten(v, K_, CW, CH, 0.50)]
+    L += [ten(v, MF_, FW, FH), veshi(v, X_, 161), cherta(v, shtrihi(MF_), 9.0)]
+    L += [ten(v, A_ @ T_(-0.0375, 0, 0), FW / 2, FH, 0.55), Near((_W["пара"], Z_, v, ((PP[0], PP[1], ZT + 0.05), 0.40)), line=0.0022, key=174), ten(v, K_, CW, CH, 0.50)]
     lampy4(Q, "vadim"), Q.light((C_[0] - 0.15, C_[1] - 0.30, C_[2] + 0.25), "fff0e0", 0.75, 0.55)
     L.append(Near((_W["вещи"], Q, v, (tuple(C_), 0.55)), line=0.003, key=162))
     return L
@@ -303,16 +416,30 @@ def k6(t):
     m = odin(("у4т", tq), lambda: maks4(tq))
     if not m.arms:
         p = io_(tq, T5 - 0.15, T5 + 0.45)
-        C_ = m.at(-1.5, 21.5 + 2.0 * (1 - p), 17.0)
-        K_ = karta_v_ruke(m, C_, m.f + np.array([-0.12, 0, 0.16]), m.up + 0.10 * m.r, 1, (0.012, -CH / 2 + 0.020), (-0.80, 0.10, -0.85), ug=100)
+        # ладонь прижимает пропуск к груди: предплечье поперёк, запястье прямое, часы на тыльной стороне
+        D = Obem.detali(m)
+        del m._d, m._l12
+        xc, zc = m.at(PX, 0, 0)[0], m.at(0, PY + 1.2 * (1 - p), 0)[2]
+        Gr = np.concatenate([D[k_][0] for k_ in range(6, len(D))])
+        Gr = Gr[(np.abs(Gr[:, 0] - xc) < CW / 2) & (np.abs(Gr[:, 2] - zc) < CH / 2)]
+        nz = un(m.f * [1, 1, 0] + np.array([-0.10, 0, 0.05]))
+        C_ = np.array([xc, m.at(0, PY, 0)[1], zc])
+        C_ = C_ + nz * (((Gr - C_) @ nz).max() + 0.003 + 0.030 * (1 - p))
+        vv = un(m.up - nz * (m.up @ nz) + 0.09 * m.r)
+        K_ = np.eye(4)
+        K_[:3, 0], K_[:3, 1], K_[:3, 2], K_[:3, 3] = np.cross(vv, nz), vv, nz, C_
         m.K_ = K_
+        fi = un(-K_[:3, 0] * 1.0 + vv * 0.16)
+        m.ruka(1, C_ + K_[:3, 0] * (CW / 2 + WX) - vv * (CH / 2 + WY) + nz * WZ, [("прижал", 1.0)], fi, nz, None, (-0.7, -0.6, -0.9))
         m.ruka(-1, (0.420, -0.500, ZT + 0.040), [("lezh", 1.0)], un(np.array([-0.60, 0.78, -0.06])), un(np.array([0.0, 0.05, 1.0])), ZT, (0.80, -0.45, -0.55))
     r = R_("z", 180)[:3, :3]
     za = (r @ (v[0] + [0, 0, 0]), r @ np.array([v[1][0] - 0.75, v[1][1], v[1][2]]), v[2] * 1.5, v[3])
-    L, pl, c_ = mesto(tq, v, m, zad=za, vesh=[(p05.chasy_(), chasy_na(m, 0, 150))], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
+    L, pl, c_ = mesto(tq, v, m, zad=za, vesh=[(p05.chasy_(), chasy_na(m, 0, 30))], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
     Q = lampy4(Kucha(), "ty").add(_U["карта", 1], m.K_ @ T_(0, 0, -0.0012))
-    a = m.arms[0]  # та же кисть вместе с пропуском, но видна только внутри его краёв: большой палец ложится сверху без шва
-    Q.add(dict(V=a["V"], N=a["N"], U=np.full((len(a["V"]), 2), -1.0), T=a["T"], G=np.where(a["NA"] > 0, Ob.MAT["ty"]["nogot"], Ob.MAT["ty"]["kist"])))
+    # та же кисть вместе с пропуском, но видна только внутри его краёв: большой палец ложится сверху без шва
+    for V_, N_, u_, T__, G_ in m.detali()[-3 * len(m.arms) :][:3]:  # рукав, манжета, кисть
+        Q.add(dict(V=V_, N=N_, U=u_, T=T__, G=G_))
+    Q.add(p05.chasy_(), chasy_na(m, 0, 30))
     ug = ekran(cam(v), [(m.K_ @ np.r_[x * CW / 2, y * CH / 2, 0, 1])[:3] for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     ug = tuple((round(float(x), 1), round(float(y), 1)) for x, y in ug + 1.6 * np.sign(ug - ug.mean(0)))
     if "вещи2" not in _W:
@@ -349,6 +476,6 @@ def k7(t):
 
 for f_ in (k1, k5, k6, k7):
     f_.build = init4
-SHOTS = [(k1, 0.0, None), (s2, T1, None), (s3, T2, None), (s4, T3, None), (k5, T4, None), (k6, T5, None), (k7, T6, None)]
+SHOTS = [(k1, 0.0, None), (s2, T1, None), (s3, T2, None), (s4r, T3, None), (k5, T4, None), (k6, T5, None), (k7, T6, None)]
 TITLES = []
 top = lambda c, t: None
