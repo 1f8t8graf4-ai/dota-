@@ -4,6 +4,7 @@ import { CARD, partCard } from './osm-card.js';
 import { OSM } from './osm-data.js';
 import { ACT } from './osm-act.js';
 import { makeFilm } from './film.js';
+import { home } from './tehnika.js';
 const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)], app = $('#app'), big = matchMedia('(min-width:900px)');
 const st = (() => { try { return JSON.parse(localStorage.getItem('vk2')) || {}; } catch (e) { return {}; } })(); st.mode = st.mode || 0; st.set = st.set || 0; st.mod = st.mod || 0;
 const save = () => { try { localStorage.setItem('vk2', JSON.stringify(st)); } catch (e) { /* без памяти тоже работает */ } };
@@ -49,8 +50,8 @@ const facts = a => [['Наведение', a.g], a.pen && ['Пробитие', a
 const about = p => `<p>${st.mod && p.d1 || p.d}</p>${p.r && p.r.length ? `<dl>${own(p.r).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` : ''}${p.et ? `<div class="btns"><a class="btn" href="#/${p.ex ? 'poligon/' + p.ex : st.mod && p.to1 || p.to}">${st.mod && p.et1 || p.et}</a></div>` : ''}`;
 // история: сверху короткая, полная по кнопке. LONG помнит, что раскрыто, пока открыт сайт
 const LONG = new Set(), mins = L => { const n = Math.max(1, Math.round(L.join(' ').split(' ').length / 150)); return n + (n === 1 ? ' минута' : n < 5 ? ' минуты' : ' минут'); };
-const tale = o => { const on = LONG.has(o.tale[0]), ps = L => L.map(q => `<p>${q}</p>`).join(''); return `<section class="tale"><h2>${o.tale[0]}</h2><div class="tb">${ps(on ? o.tale.slice(1) : o.brief)}</div><button class="btn o" data-tale aria-expanded="${on}">${on ? 'Коротко' : 'Вся история, ' + mins(o.tale.slice(1))}</button></section>`; };
-const taleTap = b => { const o = [M[cur.id], OSM[cur.id]].find(q => q && q.tale), s = b.closest('.tale'); if (!o) return; const on = !LONG.delete(o.tale[0]); if (on) LONG.add(o.tale[0]); s.outerHTML = tale(o); const n = document.querySelector('.tale'); n.querySelector('.tb').classList.add('new'); n.querySelector('button').focus({ preventScroll: true }); if (!on || n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); };
+const tale = (o, x = '') => { const on = LONG.has(o.tale[0]), ps = L => L.map(q => `<p>${q}</p>`).join(''); return `<section class="tale"><h2>${o.tale[0]}</h2><div class="tb">${ps(on ? o.tale.slice(1) : o.brief)}</div><button class="btn o" data-tale aria-expanded="${on}">${on ? 'Коротко' : 'Вся история, ' + mins(o.tale.slice(1))}</button>${x}</section>`; };
+const taleTap = b => { const o = [M[cur.id], OSM[cur.id]].find(q => q && q.tale), s = b.closest('.tale'); if (!o) return; const on = !LONG.delete(o.tale[0]); if (on) LONG.add(o.tale[0]); const x = s.querySelector('.flmb'); s.outerHTML = tale(o, x ? x.outerHTML : ''); const n = document.querySelector('.tale'); n.querySelector('.tb').classList.add('new'); n.querySelector('button').focus({ preventScroll: true }); if (!on || n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); };
 const srcs = o => fold('Источники', `<p class="src">${o.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`);
 const PN = {
   '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
@@ -58,7 +59,7 @@ const PN = {
   w: m => bmpArms(m),
   b: m => `${m.fight.map((f, i) => `<section class="stp"><h3>${i + 1}. ${f[0]}</h3><p>${f[1]}</p>${f[2] ? `<a href="#/poligon/${f[2]}">${f[3]}</a>` : ''}</section>`).join('')}${cur.id === 'bmp1' ? '<a class="btn o" href="#/karty/aral">Маршрут на карте «Аральское море»</a>' : ''}`,
   u: (m, id, a) => m.parts.map(p => { const on = p.id === a; return `<button class="prt" data-part="${p.id}" aria-expanded="${on}">${p.n}</button>${on ? `<div class="prd">${about(p)}</div>` : ''}`; }).join(''),
-  h: m => tale(m) + fold('По годам', m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')) + srcs(m)
+  h: m => tale(m) + pass4(m) + fold('По годам', m.hist.map(h => `<section class="yr"><b>${h[0]}</b><div><p>${h[1]}</p><a href="${h[2]}" target="_blank" rel="noopener">${h[3]}</a></div></section>`).join('')) + srcs(m)
 };
 const partName = (id, a) => OSM[id].parts.find(p => p[0] === a);
 const kinds = s => { const K = new Map(); for (const k of Object.keys(s.p)) K.set(s.p[k], [...K.get(s.p[k]) || [], +k]); return [...K].sort((a, b) => (a[0] === 348) - (b[0] === 348)); }, nodesOf = (s, id) => { const L = kinds(s).find(q => q[0] === id)[1]; return (L.length > 1 ? 'узлы ' : 'узел ') + L.join(', '); };
@@ -96,8 +97,11 @@ const SU = {
   '': m => `${modeBox(m, 0)}<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
   w: m => suArms(m), b: m => fight4(m),
   c: m => `${modeBox(m, 0)}${spec(m)}${fold(m.gun.n, gun(m.gun, 1))}<p class="ver">Данные игры, версия ${VER}</p>`,
-  h: (m, id) => (OSM[id].film ? `<a class="btn w flmb" href="#/${id}/h/film">Смотреть историю</a>` : '') + tale(OSM[id]) + srcs(OSM[id])
+  h: (m, id) => tale(OSM[id], OSM[id].film ? `<a class="btn w flmb" href="#/${id}/h/film">Смотреть историю</a>` : '') + pass4(m) + srcs(OSM[id])
 };
+// паспорт: строки «что» и «ответ». Третьим идёт ссылка или ключ к пояснению
+const WHY = { nato: '«Лягушачья лапа». Как называются советские самолёты, на Западе не знали и давали им свои слова. По первой букве ясно, кто это: F истребитель или штурмовик, B бомбардировщик, C транспортный. Два слога значат, что самолёт реактивный.', nato0: 'Такие слова давали самолётам, вертолётам и ракетам. Танки и бронемашины их не получали.' };
+const pass4 = m => `<dl class="pas">${m.pas.map(r => `<div><dt>${r[0]}</dt><dd>${WHY[r[2]] ? `<details><summary>${r[1]}<i aria-label="Что это значит">?</i></summary></details>` : r[2] ? `<a href="${r[2]}">${r[1]}</a>` : r[1]}</dd>${WHY[r[2]] ? `<p>${WHY[r[2]]}</p>` : ''}</div>`).join('')}</dl>${m.firm ? `<p class="ver">${m.firm}</p>` : ''}`;
 const fight4 = m => m.fight.map(f => { const h = `<p>${f[1]}</p>${f[2] ? `<div class="btns"><a class="btn o" href="#/poligon/${f[2]}">${f[3]}</a></div>` : ''}`; return f[4] ? fold(f[0], h) : `<section class="sto"><h2>${f[0]}</h2>${h}</section>`; }).join('');
 const nums4 = a => [a.pen && [a.pen + ' мм', 'пробитие'], a.e && [num(a.e) + ' кг', 'взрывчатки в игре'], a.d && [a.d, 'дальность пуска в игре']].filter(Boolean).slice(0, 2);
 const AR = {
@@ -228,34 +232,9 @@ const ins = i => { $('#ins').innerHTML = ARMS[cur.arm].q.map((q, k) => `<button 
 function sect(i) { const a = ARMS[cur.arm], on = cur.sec === i; cur.sec = on ? -1 : i; ins(cur.sec); if (!on) vm('cut'); stage.names(cur.vm === 'cut' ? a.q.map((q, k) => ({ id: String(k), n: q[1], p: [q[0]] })) : [], String(cur.sec)); stage.do(v => v.mark(on ? null : a.q[i][0])); if (cur.full) insp(true, !on && wpart()); }
 const wpart = () => { const q = ARMS[cur.arm].q[cur.sec]; return { n: q[1], d: q[2] }; };
 
-// ---------- техника
-let nat = 'ussr', hero = 0;
-const SHOW = ['su25', 'bmp1'], GUNS = [['355', '356', '439', '363', '366', '186', '348'], ['m113', 'm14', 'pg9', 'og9']], still = matchMedia('(prefers-reduced-motion:reduce)');
-const big2 = { su25: 2548 }, pic = id => big2[id] ? `img/${id}.webp 1300w, img/${id}-2.webp ${big2[id]}w` : `img/${id}.webp 1296w`;
-const brs = m => m.br.map((b, i) => b ? `<div><dt>${MODES[i]}</dt><dd>${b}</dd></div>` : '').join('');
-const wcard = k => { const a = ARMS[k]; return `<a class="wc" href="#/o/${k}"><img src="img/o${k}.webp" alt="" loading="lazy"><b>${a.n}</b><span>${a.t}</span><i>${a.pen ? 'Пробитие ' + a.pen + ' мм' : 'Взрывчатка ' + num(a.e) + ' кг'}</i></a>`; };
-const story = id => (M[id].tale || OSM[id].tale)[0];
-function heroText(id) { const m = M[id], f = OSM[id] && OSM[id].film; return `<p class="hs-who">${m.who}</p><h2 class="hs-h"><a href="#/${id}/h${f ? '/film' : ''}">${story(id)}</a></h2><p class="hs-say">${m.lead}</p><div class="btns"><a class="btn" href="#/${id}">Открыть</a><a class="btn o" href="#/${id}/h${f ? '/film' : ''}">${f ? 'Смотреть историю' : 'История'}</a></div>`; }
-const guns = () => `<h2>Вооружение ${M[SHOW[hero]].n}</h2><div class="wg" style="--n:${GUNS[hero].length}">${GUNS[hero].map(wcard).join('')}</div>`;
-// смена машины: старая уходит, новая выезжает с той стороны, куда листаешь
-function turn(n, dir) {
-  const L = SHOW.length; n = (n + L) % L; if (n === hero) return; dir = dir || (n > hero ? 1 : -1); hero = n; const id = SHOW[n], m = M[id], box = $('.hs'), mv = !still.matches && box.animate, E = 'cubic-bezier(.2,.8,.2,1)';
-  $$('.hs-tabs button').forEach((b, i) => b.setAttribute('aria-pressed', i === n)); const old = $('.hs-pic', box), nm = $('.hs-name', box), tx = $('.hs-t', box), a = old.cloneNode(true); a.href = '#/' + id; a.setAttribute('aria-label', 'Открыть ' + m.n); a.firstElementChild.srcset = pic(id); a.firstElementChild.src = `img/${id}.webp`; a.firstElementChild.alt = m.n; old.after(a);
-  $('.hs-br').innerHTML = brs(m); nm.innerHTML = `${m.n}<small>${m.nick}</small>`; tx.innerHTML = heroText(id); box.dataset.id = id; $('#gn').innerHTML = guns();
-  if (!mv) return old.remove(); $$('.hs-pic', box).forEach(q => q !== a && (q.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-22 * dir}%) scale(.94)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' }).onfinish = () => q.remove()));
-  a.animate([{ transform: `translateX(${30 * dir}%) scale(.94)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 760, delay: 90, easing: E, fill: 'backwards' }); nm.animate([{ transform: `translateX(${9 * dir}%)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 820, easing: E }); for (const [q, d] of [[tx, 140], [$('.hs-br'), 200]]) q.animate([{ transform: 'translateY(16px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 560, delay: d, easing: E, fill: 'backwards' });
-}
-async function list() {
-  open('list', 'Техника'); cur = {}; const id = SHOW[hero], m = M[id];
-  app.innerHTML = `<h1 class="vh">Техника</h1><section class="hs" data-id="${id}" aria-label="Готовые машины"><div class="hs-name" aria-hidden="true">${m.n}<small>${m.nick}</small></div><a class="hs-pic" href="#/${id}" aria-label="Открыть ${m.n}"><img src="img/${id}.webp" srcset="${pic(id)}" sizes="(min-width:900px) 118vh, 100vw" alt="${m.n}" draggable="false"></a>
-<div class="hs-tabs" role="group" aria-label="Машина">${SHOW.map((k, i) => `<button type="button" data-hero="${i}" ${pr(i === hero)}><img src="img/${k}.webp" alt="" draggable="false"><span><b>${M[k].n}</b><i>${story(k)}</i></span></button>`).join('')}</div><div class="hs-b"><div class="hs-t">${heroText(id)}</div><dl class="hs-br">${brs(m)}</dl></div></section>
-<div class="pg wide"><div id="gn">${guns()}</div><div class="rh"><h2>Боевые рейтинги</h2><div class="chips" role="group" aria-label="Режим боя">${MODES.map((x, i) => `<button data-lm="${i}" ${pr(i === st.mode)}>${x}</button>`).join('')}</div></div><div class="chips" id="nat"></div><div id="all"></div></div>`;
-  const box = $('.hs'); let x0 = null;
-  if (matchMedia('(hover:hover)').matches && !still.matches) box.onpointermove = e => { const r = box.getBoundingClientRect(); box.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); box.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); };
-  box.addEventListener('touchstart', e => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true }); box.addEventListener('touchend', e => { if (!x0) return; const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; x0 = null; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) turn(hero + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
-  const L = await import('./list.js'); if (page !== 'list') return;
-  const N = s => parseFloat(s.replace(',', '.')), draw = () => { $('#nat').innerHTML = Object.keys(L.NAT).map(k => `<button data-nat="${k}" ${pr(k === nat)}>${L.NAT[k]}</button>`).join(''); const G = {}; L.LIST.filter(r => r[2] === nat).forEach(r => (G[r[3]] = G[r[3]] || []).push(r)); $('#all').innerHTML = `<div class="rc">${['Штурмовики', 'Истребители', 'Бомбардировщики', 'Вертолёты'].filter(g => G[g]).concat(Object.keys(G).filter(g => !/^(Штурмовики|Истребители|Бомбардировщики|Вертолёты)$/.test(g))).map(g => `<section><h3>${g}</h3><div class="rcc">${G[g].sort((p, q) => N(p[4 + st.mode]) - N(q[4 + st.mode])).map(r => r[0] === 'su_25' ? `<a class="row" href="#/su25"><i>${r[4 + st.mode]}</i><b>${r[1]}</b></a>` : `<div class="row off"><i>${r[4 + st.mode]}</i><span>${r[1]}</span></div>`).join('')}</div></section>`).join('')}</div><p class="ver">Самолёты и вертолёты, версия ${VER}. Страницы готовы у Су‑25 и БМП‑1. Остальные машины пока в <a href="../?old#planes">старой версии сайта</a>.</p>`; }; draw(); page === 'list' && (list.draw = draw);
-}
+// ---------- техника: главная живёт в tehnika.js
+const still = matchMedia('(prefers-reduced-motion:reduce)');
+function list() { open('list', 'Техника'); cur = {}; stage = home({ app, st, save, alive: () => page === 'list' }); }
 
 // ---------- карты, полигон, бои
 const ecard = (h, img, n, s) => `<a class="card s" href="${h}"><img src="img/${img}.webp" alt=""><div style="display:block"><b>${n}</b><br><span>${s}</span></div></a>`;
@@ -288,12 +267,10 @@ addEventListener('hashchange', e => { const w = where(), same = w === spot, z = 
 document.addEventListener('click', e => {
   const tb = e.target.closest('[data-tale]'); if (tb) return taleTap(tb);
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
-  if (d.mode !== undefined || d.lm !== undefined) { st.mode = +(d.mode ?? d.lm); save(); if (d.lm !== undefined) { $$('[data-lm]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lm === st.mode)); list.draw(); } else { if (cur.sc) fill(1); else { $('#mode').innerHTML = modeBox(M[cur.id]); if (cur.tab === 'c') $('#pn').innerHTML = PN.c(M[cur.id]); } $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); } }
+  if (d.mode !== undefined) { st.mode = +d.mode; save(); if (cur.sc) fill(1); else { $('#mode').innerHTML = modeBox(M[cur.id]); if (cur.tab === 'c') $('#pn').innerHTML = PN.c(M[cur.id]); } $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); }
   else if (d.pane !== undefined) step4();
   else if (cur.sc && t.closest('.tb4') && t.hasAttribute('aria-current') && !part()) { e.preventDefault(); pane(!cur.open, 1); }
   else if (d.np) { pick4(d.np); stage.do(v => v.sel(d.np)); }
-  else if (d.nat) { nat = d.nat; list.draw(); $(`[data-nat="${nat}"]`)?.focus({ preventScroll: true }); }
-  else if (d.hero) turn(+d.hero);
   else if (d.vm) { vm(d.vm); if (cur.arm) { const a = ARMS[cur.arm]; cur.sec = -1; ins(-1); stage.names(d.vm === 'cut' ? a.q.map((q, k) => ({ id: String(k), n: q[1], p: [q[0]] })) : [], ''); stage.do(v => v.mark(null)); } }
   else if (d.k !== undefined && t.closest('.npc')) { const on = t.getAttribute('aria-pressed') === 'true'; $$('.npc [data-k]').forEach(q => q.setAttribute('aria-pressed', 'false')); t.setAttribute('aria-pressed', !on); stage.do(v => v.sub(on ? -1 : +d.k)); }
   else if (d.set !== undefined) { st.set = +d.set; save(); const h = `#/su25/w/${d.set}`; if (location.hash !== h) history.replaceState(history.state, '', h); route(); }
