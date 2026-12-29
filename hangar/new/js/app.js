@@ -46,7 +46,10 @@ const how = L => `<ol class="how">${L.map(x => `<li>${x}</li>`).join('')}</ol>`;
 const gun = (g, q) => `${q ? '' : `<h2>${g.n}</h2>`}<div class="scr"><table><tr>${g.h.map(x => `<th>${x}</th>`).join('')}</tr>${g.r.map(r => `<tr>${r.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
 const facts = a => [['Наведение', a.g], a.pen && ['Пробитие', a.pen + ' мм'], a.kg && ['Масса' + (a.pod ? ' одной' : ''), kg(a.kg)], a.e && ['Взрывчатка', num(a.e) + ' кг'], a.d && ['Дальность', a.d], a.cnt && ['В машине', a.cnt + ' штуки'], a.max && ['На самолёт', 'до ' + a.max]].filter(Boolean).map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
 const about = p => `<p>${st.mod && p.d1 || p.d}</p>${p.r && p.r.length ? `<dl>${own(p.r).map(r => `<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>` : ''}${p.et ? `<div class="btns"><a class="btn" href="#/${p.ex ? 'poligon/' + p.ex : st.mod && p.to1 || p.to}">${st.mod && p.et1 || p.et}</a></div>` : ''}`;
-const tale = o => `<section class="tale"><h2>${o.tale[0]}</h2>${o.tale.slice(1).map(q => `<p>${q}</p>`).join('')}</section>`;
+// история: сверху короткая, полная по кнопке. LONG помнит, что раскрыто, пока открыт сайт
+const LONG = new Set(), mins = L => { const n = Math.max(1, Math.round(L.join(' ').split(' ').length / 150)); return n + (n === 1 ? ' минута' : n < 5 ? ' минуты' : ' минут'); };
+const tale = o => { const on = LONG.has(o.tale[0]), ps = L => L.map(q => `<p>${q}</p>`).join(''); return `<section class="tale"><h2>${o.tale[0]}</h2><div class="tb">${ps(on ? o.tale.slice(1) : o.brief)}</div><button class="btn o" data-tale aria-expanded="${on}">${on ? 'Коротко' : 'Вся история, ' + mins(o.tale.slice(1))}</button></section>`; };
+const taleTap = b => { const o = [M[cur.id], OSM[cur.id]].find(q => q && q.tale), s = b.closest('.tale'); if (!o) return; const on = !LONG.delete(o.tale[0]); if (on) LONG.add(o.tale[0]); s.outerHTML = tale(o); const n = document.querySelector('.tale'); n.querySelector('.tb').classList.add('new'); n.querySelector('button').focus({ preventScroll: true }); if (!on || n.getBoundingClientRect().top < 0) n.scrollIntoView({ block: 'start' }); };
 const srcs = o => fold('Источники', `<p class="src">${o.src.map(s => `<a href="${s[1]}" target="_blank" rel="noopener">${s[0]}</a>`).join('')}</p>`);
 const PN = {
   '': m => `<p class="lead">${m.lead}</p><h2>Преимущества</h2>${notes(m.good, 'g')}<h2>Ограничения</h2>${notes(m.bad)}`,
@@ -279,6 +282,7 @@ const where = () => { const [a, b] = location.hash.replace(/^#\/?/, '').split('/
 let spot = where();
 addEventListener('hashchange', e => { const w = where(), same = w === spot, z = /\/3d/.test(location.hash) || document.body.classList.contains('oz1'); spot = w; if (same || z || !document.startViewTransition || still.matches || document.hidden) return route(e); document.startViewTransition(() => route(e)); });
 document.addEventListener('click', e => {
+  const tb = e.target.closest('[data-tale]'); if (tb) return taleTap(tb);
   const t = e.target.closest('button,a'); if (!t) return; const d = t.dataset;
   if (d.mode !== undefined || d.lm !== undefined) { st.mode = +(d.mode ?? d.lm); save(); if (d.lm !== undefined) { $$('[data-lm]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.lm === st.mode)); list.draw(); } else { if (cur.sc) fill(1); else { $('#mode').innerHTML = modeBox(M[cur.id]); if (cur.tab === 'c') $('#pn').innerHTML = PN.c(M[cur.id]); } $(`[data-mode="${st.mode}"]`).focus({ preventScroll: true }); } }
   else if (d.pane !== undefined) step4();
