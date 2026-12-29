@@ -1,9 +1,9 @@
 """«Неправда, ты глядел. На его кресло. Кресла не будет, остаётся клуб»: дверь шефа открывается, в луче стоит кресло;
-дверь захлопывается, на ручке повисает ключ с биркой «КЛУБ»."""
+дверь захлопывается, на ручке качается ключ с биркой «КЛУБ»."""
 from forma import *
 import kino, shef11 as Q, kab11 as K
 from go import Near
-from p05 import gorod
+from naber11 import kab as gorod
 from shef11 import YD, DVW, HX, HZ
 
 T0 = at("Неправда") - 0.05
@@ -14,7 +14,7 @@ SL = at("не будет, остаётся") + 0.03  # хлопок
 KL = at("клуб. Но")
 OST = at("остаётся клуб")
 DUR = at("Но там") - 0.05
-KY = OST + 0.30  # ключ повис на ручке
+KY = OST + 0.30  # камера доехала до ключа
 CH = np.array([0.0, -0.55, 0.0])
 
 
@@ -102,37 +102,33 @@ def luch(t):
 
 
 def s1(t):
-    D, X, _ = mir_(t)
+    D, X, M = mir_(t)
+    kluch(X, D, t, M)
     a, b = io_(t, GL + 0.02, KR + 0.30), io_(t, KR + 0.1, NB + 0.05)
     E = vlerp((0.10, -6.55, 1.45), (0.03, -3.35, 1.36), a)
-    A = vlerp((0.02, YD, 1.18), (0.0, CH[1], 0.67), a)
+    A = vlerp((0.02, YD, 1.18), (0.0, CH[1], 0.55), a)
     E = vlerp(E, (0.08, -2.78, 1.24), b)
     E = np.asarray(E, "f8") + [0, 0.95 * (1 - a) * (t - T0), 0]  # к двери идём с первого кадра
     v = (E, np.asarray(A), mix(33, 38, a), 0.8 * (1 - a))
     kino.look(vin=0.40, con=0.18, sat=1.08, bloom=0.20)
     f = luch(t)
-    return [gorod(v), Near((D["pl15"], X, v, ((0, -1.6, 1.0), 2.6), None, f), line=0.006, key=151)]
+    return [gorod(v, t), Near((D["pl15"], X, v, ((0, -1.6, 1.0), 2.6), None, f), line=0.006, key=151)]
 
 
-def kluch(X, D, t):
-    """Ключ падает сверху и повисает кольцом на рычаге ручки."""
-    n = t - KY
-    x, y = DVW / 2 + HX - 0.070 - DVW / 2, YD + 0.03 - 0.080
-    z = HZ + 0.0135
+def kluch(X, D, t, M):
+    """Ключ с биркой висит кольцом на рычаге ручки, ровно вниз; дверь закрывают — отстаёт, хлопок — раскачивается и затихает. M — место створки."""
+    n = t - SL
     if n < 0:
-        k = in_(t, KY - 0.24, KY, 1.8)
-        M = T_(x, y, z + 0.62 * (1 - k)) @ R_("y", 24 * (1 - k))
-        kc, tw = -34 * (1 - k) + 22 * k, 60 * (1 - k)
+        kc = -11 * io_(t, NB, SL)
     else:
-        M = T_(x, y, z + 0.010 * abs(sin(n * 17)) * exp(-n * 8))
-        kc, tw = 22 * exp(-n * 3.1) * cos(n * 11.5), 34 * exp(-n * 3.6) * cos(n * 9.0)
-    if t > KY - 0.24:
-        Q.svyazka(X, D, M @ S_(1.45), kc, tw)
+        kc = exp(-n * 2.7) * (30 * sin(n * 11.5) - 11 * cos(n * 11.5))
+    pr = 0.012 * abs(sin(n * 16)) * exp(-n * 7) if n > 0 else 0.0
+    Q.svyazka(X, D, M @ T_(DVW / 2 + HX - 0.070, -0.080, HZ + 0.0135 + pr) @ S_(1.45), kc, 0.7 * kc, nak=0.0)
 
 
 def s2(t):
     D, X, M = mir_(t, krs=ugol(t) > 0.5)
-    kluch(X, D, t)
+    kluch(X, D, t, M)
     a = io_(t, SL + 0.10, KY + 0.20)
     E = vlerp((0.16, -6.20, 1.45), (0.27, -3.70, 1.03), a)
     A = vlerp((0.03, YD, 1.20), (HX - 0.082, YD - 0.05, HZ - 0.075), a)
@@ -157,7 +153,7 @@ def s2(t):
                 c.drawCircle(a_, b_, q.uniform(0.7, 2.4), pt("ffe0b0", 0.7 * (1 - n / 0.7)))
             c.restore()
 
-    return [gorod(v), Near((D["pl15"], X, v, ((0, -2.6, 1.0), 2.4), None, f), line=0.006, key=152)]
+    return [gorod(v, t), Near((D["pl15"], X, v, ((0, -2.6, 1.0), 2.4), None, f), line=0.006, key=152)]
 
 
 def init():

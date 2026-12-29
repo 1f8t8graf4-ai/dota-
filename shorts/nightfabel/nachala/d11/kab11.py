@@ -299,6 +299,9 @@ def init():
     for k in [k for k in V5._K if k == "gate" or isinstance(k, tuple) and k[0] == "villa"]:
         V5._K.pop(k)
     V5._K.update(keep)
+    import korobka11
+
+    korobka11.risunki(tx)
     D["папка"], D["zl"] = papka24(tx)
     D["стол"], D["комната"], D["табличка"] = stol(tx), komnata(tx), tablichka(tx)
     D["бювар"] = S11.byuvar(tx, 24.0, 15.0)

@@ -33,7 +33,20 @@ G = go.go4
 TEMPO, SDVIG = float(os.environ.get("TEMPO", 1.0)), float(os.environ.get("SDVIG", 0.0))
 KARTA = json.load(open(os.environ["KARTA"])) if os.environ.get("KARTA") else None
 G.OPEN *= 1.0 if KARTA else TEMPO
-OPEN0 = G.OPEN
+OPEN0 = G.OPEN * 0.72  # короче выдержка: на быстрых поворотах предмет читается, а не размазан
+_cl0 = G.clip
+
+
+def _myagche(k):
+    """Рывок камеры между планами вдвое короче по размаху: направление читается, полос нет."""
+    c = _cl0(k)
+    if not getattr(c, "myagk", 0):
+        c.S = [(f, t, (h[0], h[1] * 0.5, h[2] * 0.5, h[3]) if h and h[0] == "рывок" and max(abs(h[1]), abs(h[2])) > 5 else h) for f, t, h in c.S]
+        c.myagk = 1
+    return c
+
+
+G.clip = _myagche
 if "STARO" not in os.environ:
     import kino
 
@@ -47,9 +60,9 @@ _T = []
 
 
 def frazy():
-    """Титры из titry.txt («/» — перенос строки), время слов — из записи."""
+    """Титры из titry.txt (другой текст — TITRY=имя) («/» — перенос строки), время слов — из записи."""
     L, T, i = json.load(open(os.environ["GOLOS"])), [], 0
-    for s in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "titry.txt"), encoding="utf8").read().split("\n"):
+    for s in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), os.environ.get("TITRY", "titry.txt")), encoding="utf8").read().split("\n"):
         q, br = [], False
         for w in s.split():
             if w == "/":
@@ -84,6 +97,26 @@ def titry(im, u):
     return a[..., :3].copy()
 
 
+RUKA = []
+
+
+def ruka_kadra(im, k, t):
+    """Тревожные места снимает рука, остальное стоит ровно: кадр чуть плывёт и дышит. Титры поверх, их не качает."""
+    if not RUKA:
+        a = osnova.at
+        # (с какой секунды, до какой, размах в точках при ширине 1080, наклон в градусах)
+        RUKA.extend([(a("Не вернёт") - 0.05, a("Шефу от") - 0.05, 4.0, 0.18), (a("под ними") - 0.05, a("Шеф всё") - 0.05, 5.0, 0.28), (a("А он уже") - 0.05, a("Его деньги") - 0.05, 5.0, 0.30), (a("«Получишь") - 0.05, a("«Получишь") + 6.5, 4.0, 0.22)])
+    for t0, t1, r, g in RUKA:
+        if t0 <= t < t1:
+            h, w = im.shape[:2]
+            q = r * w / 1080
+            n = lambda f, p: 0.6 * math.sin(2 * math.pi * f * t + p) + 0.4 * math.sin(2 * math.pi * f * 1.83 * t + 2.1 * p)
+            M = cv2.getRotationMatrix2D((w / 2, h / 2), g * n(0.55, 1.3), 1 + 2.4 * r / 1080 + 0.0175 * g * h / w)
+            M[:, 2] += q * n(0.83, 0.4), q * n(0.71, 2.2)
+            return cv2.warpAffine(im, M, (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+    return im
+
+
 def job_k(a):
     """Кадр по карте времени: n — номер кадра в ролике."""
     k, n, z = a
@@ -92,7 +125,7 @@ def job_k(a):
     q = c.at(t)
     if len(q) == 1:  # выдержка последнего кадра перед склейкой целиком до неё: иначе рывок на миг застывает
         t = max(min(t, q[0][2] - G.OPEN / FPS_), max(s[1] for s in c.S if s[1] <= t + 1e-6))
-    im = job((k, t, z, False))
+    im = ruka_kadra(job((k, t, z, False)), k, t)
     return im if "NOCAP" in os.environ else titry(im, n / FPS_)
 
 

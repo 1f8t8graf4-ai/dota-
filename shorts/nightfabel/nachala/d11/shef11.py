@@ -135,7 +135,7 @@ class List(Tex):
         super().__init__(w, h + 5200)
 
     def done(s):
-        s.add("полиг", PW, PH, polig, 90), s.add("заявл", PW, PH, zayav, 86), s.add("облож", 23.5, 32.5, oblo, 46)
+        s.add("полиг", PW, PH, polig, 90), s.add("заявл", PW, PH, lambda c: (zayav(c), __import__("korobka11").ugol(c)), 86), s.add("облож", 23.5, 32.5, oblo, 46)
         s.add("шильд", 27, 3.2, shild, 48), s.add("дверь", 34, 12, dverT, 44), s.add("бирка", 5.2, 8.0, birkaT("КЛУБ"), 190)
         _K["tx"] = s
         return super().done()
@@ -283,12 +283,12 @@ def kolco(r=0.0165, m=STAL):
     return g.done()
 
 
-def svyazka(X, D, M, kach=0.0, tw=0.0, biр="бирка_"):
+def svyazka(X, D, M, kach=0.0, tw=0.0, biр="бирка_", nak=1.0):
     """Кольцо с ключом и биркой. M — точка подвеса; kach — качание (градусы), tw — поворот бирки вокруг себя."""
     A = M @ R_("y", kach)
     X.add(D["кольцо"], A)
-    X.add(D["ключ"], A @ T_(0.013, 0.004, -0.026) @ R_("y", -kach * 0.5 - 15) @ R_("z", 22))
-    X.add(D[biр], A @ T_(-0.007, -0.006, -0.0315) @ R_("y", -kach * 0.35 + 5) @ R_("z", tw))
+    X.add(D["ключ"], A @ T_(0.013, 0.004, -0.026) @ R_("y", -kach * 0.5 - 15 * nak) @ R_("z", 22))
+    X.add(D[biр], A @ T_(-0.007, -0.006, -0.0315) @ R_("y", -kach * 0.35 + 5 * nak) @ R_("z", tw))
 
 
 # ------------------------------------------------------------ дверь

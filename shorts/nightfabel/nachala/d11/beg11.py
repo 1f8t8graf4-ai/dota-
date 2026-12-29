@@ -13,7 +13,7 @@ from ruki10 import Ruka10
 
 
 class Beg(Begun):
-    def __init__(s, v, ph, b=0.0, P=None, rim="8fb4ff", warm="ffd9a8", naklon=0.0, vdoh=0.0, zadyh=0.0):
+    def __init__(s, v, ph, b=0.0, P=None, rim="8fb4ff", warm="ffd9a8", naklon=0.0, vdoh=0.0, zadyh=0.0, mah=0.0, vz=0.0):
         super().__init__(v, ph, b=b, mah=0.0, op=1.0, P=P, rim=rim, warm=warm, naklon=naklon, vdoh=vdoh)
         sw = math.sin(2 * math.pi * (ph - 0.62)) * (1 - b)
         m, sc = MK["vadim"], s.sc
@@ -30,9 +30,15 @@ class Beg(Begun):
             u2, f2 = napr(sd, 3 + 4 * zadyh, 9), napr(sd, 13 + 10 * zadyh, 1)
             u, f = un(u1 * (1 - b) + u2 * b), smes(f1, f2, b)
             fi, ba = smes(f1, [-0.05 * sd, -0.22, -1], b), smes([0.80 * sd, -0.1, 0.55], [0.80 * sd, -0.60, 0], b)
+            g = mah if sd > 0 else 0.0  # машет одной рукой над головой, vz — фаза взмаха
+            if g > 0:
+                c_ = math.sin(2 * math.pi * vz)
+                fw = [sd * (0.10 + 0.42 * c_), -0.16, 0.96]
+                u, f = smes(u, [sd * 0.62, -0.10, 0.62], g, (sd, -0.35, 0.0)), smes(f, fw, g, (sd * 0.9, -0.5, 0.4))
+                fi, ba = smes(fi, [sd * (0.05 + 0.62 * c_), -0.10, 0.95], g, (sd * 0.9, -0.5, 0.4)), smes(ba, [0.0, 1.0, 0.12], g, (sd * 0.8, 0.4, 0.4))
             E3 = S3 + u * LU
             W3 = E3 + f * LF
-            s.ruki.append(Ruka10(v, "vadim", S3, E3, W3, [("kulak", 1 - b), ("relax", b)], fi, ba, left=sd > 0, k=1.0, kist_=0.93 * U / 0.0092, r=r, dark=0.40 if sd > 0 else 0.0, sc=sc, rim=rim, warm=warm))
+            s.ruki.append(Ruka10(v, "vadim", S3, E3, W3, ([("kulak", (1 - b) * (1 - g)), ("relax", b * (1 - g))] + ([("open2", g)] if g > 0 else [])), fi, ba, left=sd > 0, k=1.0, kist_=0.93 * U / 0.0092, r=r, dark=0.40 if sd > 0 else 0.0, sc=sc, rim=rim, warm=warm))
             s.shov.append(proyma(s.M, sc, x, y, ru, sd, "vadim")[:2] if u[2] < -0.35 else podnyata(s.M, sc, x, y, ru, sd, u))
 
 

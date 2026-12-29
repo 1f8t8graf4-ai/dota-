@@ -1,0 +1,15 @@
+[confident, lively storyteller] Für diese Unterschrift wirst du gefeuert. Schau genau hin, es geht um drei Grundstücke: ein Feld, ein Bauernhof und eine alte Kaserne. [intrigued] Auf welchem würdest du niemals bauen? Drei, zwei, eins.
+
+[confident] Ich habe dir drei Sekunden gegeben. In der Bank hattest du Wochen und eine ganze Kreditabteilung. [wry, amused] Aber Grundstücke sind dir natürlich egal. [energetic] Du bist neunundzwanzig, du verdienst eine halbe Million Euro im Jahr, [smirking] und das reicht dir nicht. [energetic] Und dein Chef geht gerade in Rente und will einen letzten Kredit, für eine Siedlung für Millionäre: [smug] "Genehmige ihn, und mein Sessel gehört dir."
+
+[lively] Für diesen Sessel hältst du eine Präsentation, aber jemand hat die Disc vertauscht: statt der Siedlung sind zwei Nilpferde auf der Leinwand. [deadpan] Sie machen ein drittes. [amused] Sehr gründlich. [lively] Der Saal brüllt vor Lachen, aber du überzeugst den Boss aus Paris, und der Kredit geht durch, mit deiner Unterschrift.
+
+[upbeat] Abends feierst du das im Club. Und das ist dein alter Freund Mischa Voodoo. [sarcastic, mock pity] Der Ärmste kann Nachtclubs nicht mehr sehen. [sarcastic, smirking] Und was macht er? Genau... er eröffnet einen neuen. Hier, in Moskau. [matter-of-fact] Dein Anteil: sechshunderttausend Dollar. Die Hälfte hast du, die andere leiht sich dein bester Freund Vadim bei seiner Firma. [warning] Zahlt er nicht zurück, fliegt er auch.
+
+[mysterious] Auf deinem Tisch findet der Chef... Schnee. [sarcastic] Dabei gehen die Fenster im Turm gar nicht auf. [chuckles] Na, du verstehst schon. [serious] Aber er feuert dich für genau diese Unterschrift. [intrigued] Weißt du noch, welches Grundstück du gestrichen hast? [cold] Streich alle drei: [grave] darunter liegt ein Testgelände für Chemiewaffen. [serious] Der Chef wusste alles und wollte nie in Rente: [mocking] "Du hast unterschrieben, ohne hinzusehen?" [firm] Stimmt nicht, du hast hingesehen. [wry] Auf seinen Sessel. [serious] Der Sessel ist weg, dir bleibt der Club. [sarcastic] Aber da sind nur nackte Wände und noch siebenundvierzig Besitzer wie du.
+
+[tense, urgent] Die ganze Nacht suchst du Mischa, holst das Geld und fährst sofort zu Vadim, um ihm seine Hälfte zu geben. Aber er glaubt längst, dass du mit Mischa unter einer Decke steckst: [shouting, desperate] "Du hast mich da reingezogen!" [serious] Sein Geld liegt direkt hinter dir, du musst nur die Hand ausstrecken. Aber du bist gekränkt und gibst Gas: [coldly] "Kriegst du morgen. Schwitz ruhig noch."
+
+[grave] Da ist er, im Spiegel. [short pause] Lebend siehst du ihn nie wieder.
+
+[pause] [calm, confident] Du heißt Max Andreev. Das ist "Soulless".

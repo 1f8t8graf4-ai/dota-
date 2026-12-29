@@ -1,6 +1,7 @@
 """Макет Москвы в бюро: кольца, река, стены Кремля, высотки, Сити, три тысячи домов; на пустую площадку сверху встаёт новый клуб.
 Единица — метр. Плита 1,64 × 1,64, её верх z = ZM; север — от камеры (+y)."""
 from forma import *
+import yaz
 import stol11 as S11, gorod7
 
 ZT = 0.78  # верх стола
@@ -114,6 +115,7 @@ def krysha(j):
 
 def krivo(c, s, r, a0, h, col, shag=1.0):
     """Надпись по дуге радиуса r (см), середина под углом a0; читается с юга."""
+    s = yaz.T(s)
     fn = skia.Font(BLACK(), 100)
     k = h / abs(fn.getMetrics().fCapHeight)
     W_ = [w * k * shag for w in fn.getWidths(fn.textToGlyphs(s))]
@@ -543,7 +545,7 @@ def klub():
 def bukvy():
     """«МОСКВА» большими буквами на краю стола: каждая буква отдельно, погашенная и горящая."""
     fn = skia.Font(BLACK(), 100)
-    s = "МОСКВА"
+    s = yaz.T("МОСКВА")
     k = 0.150 / abs(fn.getMetrics().fCapHeight)
     W_ = [w * k for w in fn.getWidths(fn.textToGlyphs(s))]
     tr = 0.018

@@ -21,14 +21,45 @@ def kam1(t):
     return vlerp(E0, E1, w) + sh, vlerp(A0, A1, w) + sh * 0.5, mix(44, 45, w), mix(5 * (1 - u), 0, w)
 
 
+VST, DLV = 320.0, 1.05  # вставка: кран несёт новый клуб, своё место на шкале сцен
+VIS = 0.150  # на какой высоте клуб висел, когда трос отпустил
+
+
+def kryuk(X, M, t):
+    """Крюк крана: жёлтый блок, трос вверх, четыре стропы к углам крыши. M — место клуба."""
+    g = Geo()
+    P = lambda *q: tuple((M @ np.array([*q, 1.0]))[:3])
+    B = P(0, 0, 0.175)
+    for x in (-0.050, 0.050):
+        for y in (-0.034, 0.034):
+            g.tube([P(x, y, 0.066), B], 0.0011, STROP, 6)
+    g.tube([B, (B[0], B[1], B[2] + 2.0)], 0.0016, STROP, 8)
+    rbox(g, (B[0], B[1], B[2] + 0.018), (0.020, 0.013, 0.030), 0.004, KRAN, n=3)
+    X.add(g.done())
+
+
+STROP = mat2("3c4058", "20243c", "0c0e20", "04050c", "a8b4e0", "2c3458", hard=0, hiw=0.8, line=0.2)
+KRAN = mat2("ffc83c", "d88c1c", "6c3c1c", "2c180c", "fff0b0", "b07028", hard=0, hiw=0.7, line=0.4)
+
+
 def s1(t):
     """Низко над макетом Москвы; на пустую площадку сверху падает новый клуб, вспыхивает неон, по кольцам бегут огни."""
     X = Heap()
+    m = DLV  # секунда вставки
+    if t >= VST:
+        m, t = t - VST, T0
     v = kam1(t)
+    b_ = 1 - m / DLV
+    v = (v[0] + np.array([0.050, -0.085, 0.030]) * b_, v[1] + np.array([0.0, 0.0, 0.055]) * b_ ** 1.5, *v[2:])  # подъезжаем издали
     n = t - PAD
-    f = in_(t, PAD - 0.30, PAD, 1.9)
-    z = 0.62 * (1 - f) if n < 0 else 0.016 * abs(sin(n * 17)) * exp(-n * 10)
-    K = T_(*MK.SITE, MK.ZM + z) @ R_("z", 34 * (1 - f)) @ R_("y", 9 * (1 - f)) if t > PAD - 0.34 else None
+    f = in_(t, PAD - 0.20, PAD, 1.9)
+    vys = VIS + 0.30 * (1 - io_(m, 0.0, DLV * 1.05)) - 0.012 * io_(t, T0, PAD - 0.2)
+    z = vys * (1 - f) if n < 0 else 0.016 * abs(sin(n * 17)) * exp(-n * 10)
+    ts = m - DLV + (t - T0)
+    kach = (1 - f) * (n < 0)
+    K = T_(*MK.SITE, MK.ZM + z) @ R_("z", (10 + 9 * sin(ts * 1.9)) * kach) @ R_("y", 3.2 * sin(ts * 3.3) * kach)
+    if t < PAD - 0.20:
+        kryuk(X, K, t)
     neon = n > 0.10 and not (0.16 < n < 0.21 or 0.26 < n < 0.29)
     MK.gorod(X, t, VOL, K, neon, BUK, PAD)
     if 0 < n < 0.5:  # пыль из-под куба

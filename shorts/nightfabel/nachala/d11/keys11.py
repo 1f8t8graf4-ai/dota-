@@ -36,7 +36,7 @@ def tablo(n):
         h = 7.6 * min(1, 33.5 / lwid("600 000 $", 7.6, BLACK()))
         if n:
             lab(c, s, 22, 19.2, h, BLACK(), skia.Paint(AntiAlias=True, Color=C("ff9c2c", 0.55), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 0.8)))
-        lab(c, s, 22, 19.2, h, BLACK(), pt("ffd860" if n else "4a3c40"))
+            lab(c, s, 22, 19.2, h, BLACK(), pt("ffd860"))
         for y in np.arange(7.4, 26.3, 0.42):  # строки светодиодов
             c.drawLine(3.4, y, 40.6, y, pt("0a0820", 0.28, 0.10))
 
@@ -75,7 +75,7 @@ def risunki(tx):
     tx.add("дно", 21.4, 32.8, dnoart, 18)
     for i in range(7):
         tx.add(f"есть{i}", 19.6, 5.4, plash("У ТЕБЯ ЕСТЬ", f"{50 * i} 000 $" if i else "0 $", "5cffa0", i > 0), 32)
-    tx.add("нет0", 19.6, 5.4, plash("НЕ ХВАТАЕТ", "300 000 $", "ff5868", False), 32), tx.add("нет1", 19.6, 5.4, plash("НЕ ХВАТАЕТ", "300 000 $", "ff5868", True), 32)
+        tx.add(f"нет{i}", 19.6, 5.4, plash("НЕ ХВАТАЕТ", f"{600 - 50 * i} 000 $", "ff5868", True), 32)
     keep = dict(DG._B)
     DG._B.clear()
     P = [DG.bundle(tx, v) for v in range(6)]
@@ -84,7 +84,7 @@ def risunki(tx):
     D["пачки"] = P
     D["кейс"] = korpus(tx)
     D["крышка"] = [kryshka(tx, n) for n in range(6)]
-    for nm in [f"есть{i}" for i in range(7)] + ["нет0", "нет1"]:
+    for nm in [f"{a}{i}" for a in ("есть", "нет") for i in range(7)]:
         g = Geo()
         M = R_("x", -20)
         rbox(g, (0, 0.004, 0.027), (0.200, 0.007, 0.058), 0.002, UG, M, n=2)

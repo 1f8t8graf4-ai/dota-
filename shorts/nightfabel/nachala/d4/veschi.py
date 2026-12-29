@@ -1,6 +1,6 @@
 """Новые вещи на столе: табло-таймер с мигалкой и толстые папки с делами. 1 = 3 см, как в stol.py."""
 from lib import *
-import stol
+import stol, yaz
 from stol import U3, SHEET, BRASS, STICK
 
 BOD = mat2("56618f", "353f6c", "141a38", "070a1a", "bccaf6", "4e5e96", hiw=0.9)
@@ -62,7 +62,7 @@ def extra(tx):
         tx.add("cov_" + k, 24.6, 31, cover(k, a, b), 50)
     tx.add("stick5", 12, 12, sticker5, 60)
     for n in ("СЕКУНДЫ", "НЕДЕЛИ"):
-        tx.add("cap_" + n, 8.0, 1.2, lambda c, n=n: lab(c, n, 4.0, 0.6, 0.92, BLACK(), pt("ffffff"), gap=0.10), 90)
+        tx.add("cap_" + n, 8.0, 1.2, lambda c, n=n: lab(c, n, 4.0, 0.6, 0.92 * (0.80 if len(yaz.T(n)) > 7 else 1), BLACK(), pt("ffffff"), gap=0.10), 90)
 
 
 def folder5(tx, k, T=0.62, sticker=False, seed=1):

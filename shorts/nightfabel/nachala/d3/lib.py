@@ -11,6 +11,7 @@ from base import MATS, FLG
 for _q in FLG:  # в прежней пробе здесь была копоть, у нас — блеск
     _q[5] = 0
 import kit
+import yaz
 
 View = r4.View
 BLACK = lambda: kit.face("new/Montserrat[wght].ttf", 900)
@@ -41,6 +42,7 @@ def lab(c, s, x, y, h, f=None, p=None, al=0.5, gap=0.0):
     """Надпись: h — высота прописной буквы, y — её середина."""
     f = f or BOLD()
     k = abs(kit.font(f, 100).getMetrics().fCapHeight) / 100
+    h, s = h * yaz.W(s, f), yaz.T(s)
     c.save()
     c.translate(x, y + h / 2)
     c.scale(0.01, 0.01)
@@ -59,6 +61,7 @@ def _scaled(p):
 def lwid(s, h, f=None):
     """Ширина надписи с высотой прописной h."""
     q = kit.font(f or BOLD(), 100)
+    h, s = h * yaz.W(s, f or BOLD()), yaz.T(s)
     return q.measureText(s) * h / abs(q.getMetrics().fCapHeight)
 
 
@@ -178,6 +181,12 @@ def traps(C_):
 def text3(s, face, size, depth, m, side=None, track=0.0, M=None, g=None, mid=True):
     """Буквы стоят в плоскости xz, лицом в −y, глубина уходит в +y. size — высота прописной буквы."""
     g = g or Geo()
+    dz = 0.0
+    if yaz.T(s) != s:  # с разрядкой: у перевода букв бывает больше
+        a, t = yaz.T(s), skia.Font(face, 100)
+        w = lambda q: t.measureText(q) + track * 100 * max(0, len(q) - 1)
+        h = size * min(1.0, w(s) * (1.0 if len(s) > 3 else 1.25) * yaz.TESNO.get(s, 1.0) / w(a))
+        dz, size, s = (size - h) / 2, h, a  # ужатая надпись остаётся посередине строки
     fn = skia.Font(face, 100)
     cap = abs(fn.getMetrics().fCapHeight)
     k = size / cap
@@ -196,7 +205,7 @@ def text3(s, face, size, depth, m, side=None, track=0.0, M=None, g=None, mid=Tru
     x0 = -tot / 2 if mid else 0
     side = m if side is None else side
     for x, C_ in L:
-        C_ = [np.stack([(c[:, 0] + x + x0) * k, -c[:, 1] * k], 1) for c in C_]
+        C_ = [np.stack([(c[:, 0] + x + x0) * k, -c[:, 1] * k + dz], 1) for c in C_]
         Q = traps(C_)
         n = len(Q)
         for y, sg in ((0.0, -1.0), (depth, 1.0)):

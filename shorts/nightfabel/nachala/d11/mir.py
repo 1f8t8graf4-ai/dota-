@@ -15,7 +15,7 @@ AH = np.array([-5.7, -5.7, 1.55])
 HIT = F0 + 0.36  # домик коснулся пашни
 GO = F0 + 0.28  # газ
 LK = [(G0 + 0.36, G0 + 0.74), (G0 + 0.82, G0 + 1.20)]  # два движения языком
-LICK = ((-1.53, -0.62, 0.30), (-1.53, -0.62, 1.62))
+LICK = ((-1.53, -0.50, 0.30), (-1.53, -0.50, 1.62))
 LW = 0.40  # полуширина чистой полосы
 SOILT = mat2("8a6a72", "644c5c", "332a44", "1c1630", "c8a4a0", "5c5484", hard=0, hiw=0, line=0, tex=1)
 _D = {}
@@ -130,6 +130,34 @@ def zemlya():
 SX0, SY1, SKK = -13.0, 13.0, 44.0
 
 
+def pashnya_():
+    """Пашня из t02, но доходит до самой камеры: ближняя кромка больше не видна."""
+    h = 0.10
+    x, y = np.arange(-13, 13.01, h), np.arange(-17.5, 13.01, h)
+    Y, X = np.meshgrid(y, x, indexing="ij")
+    a = rad_(-20)
+    v = -X * sin(a) + Y * cos(a)
+    u = X * cos(a) + Y * sin(a)
+    q = np.random.default_rng(3)
+    n = lambda s: cv2.resize(q.random((int(len(y) * h / s) + 3, int(len(x) * h / s) + 3)).astype("f4"), (X.shape[1], X.shape[0]), interpolation=cv2.INTER_CUBIC)
+    r = 0.5 + 0.5 * np.cos((v + 0.10 * (n(1.3) - 0.5)) * 2 * pi / 0.92)
+    z = 0.03 + 0.17 * r ** 1.4 * (0.75 + 0.5 * n(0.9)) + 0.085 * n(0.24) + 0.05 * n(0.12)
+    vt = -(-1.95) * sin(a) + 1.2 * cos(a)
+    for s in (-1, 1):  # колеи от колёс
+        d = np.abs(v - vt - s * 1.38)
+        k = np.clip(1 - (d - 0.40) / 0.16, 0, 1) * (u > -1.6)
+        z = z * (1 - k) + k * (0.03 + 0.07 * (np.sin(u * 13 + np.abs(v - vt - s * 1.38) * 9) > 0.1))
+    z *= np.clip((13 - np.abs(X)) / 2, 0, 1) * np.clip((Y + 17.5) / 1.0, 0.0, 1) * np.clip((13 - Y) / 3, 0, 1)
+    V = np.stack([X.ravel(), Y.ravel(), z.ravel()], 1)
+    gy, gx = np.gradient(z, h)
+    N = np.stack([-gx.ravel(), -gy.ravel(), np.ones(z.size)], 1)
+    N /= np.linalg.norm(N, axis=1, keepdims=True)
+    m = X.shape[1]
+    i = (np.arange(X.shape[0] - 1)[:, None] * m + np.arange(m - 1)).ravel()
+    T = np.concatenate([np.stack([i, i + 1, i + m + 1], 1), np.stack([i, i + m + 1, i + m], 1)]).astype("i4")
+    return dict(V=V, N=N, U=np.full((len(V), 2), -1.0), T=T, G=np.full(len(T), t02.SOIL), O=np.ones(len(T)))
+
+
 def pashnya(c):
     """Рисунок пашни 26 × 22,6: борозды, комочки, солома, следы шин."""
     q = rnd(12)
@@ -229,17 +257,17 @@ def init():
         p.__dict__.update(q.__dict__)
         p.TX, p.GT, p.gt = a, gt, np.array([X0, Y1, GK, q.gt[3]])
         D["pls"].append(p)
-    so = dict(f["soil"])
+    so = pashnya_()
     x, y, k, _, _ = tx.r["pashnya"]
-    so["U"] = np.stack([x + (so["V"][:, 0] - SX0) * k, y + (SY1 - so["V"][:, 1]) * k], 1)
+    so["U"] = np.stack([x + (so["V"][:, 0] - SX0) * k, y + (SY1 - np.where(so["V"][:, 1] < -9.4, -18.8 - so["V"][:, 1], so["V"][:, 1])) * k], 1)  # ближе рисунок отражён: без шва
     so["G"] = np.full(len(so["T"]), SOILT)
     D["f"] = dict(soil=so, far=f["far"], body=traktor.body(tx), wheel=f["wheel"], more=Me.pole(tx))
     q = rnd(9)
     G_ = Geo()
-    for i in range(15000):  # луг: у камеры мельче и гуще
+    for i in range(23000):  # луг: у камеры мельче и гуще
         near = i % 3 > 0
-        x, y = (q.uniform(-5.2, 5.6), q.uniform(-8.6, 1.5)) if near else (q.uniform(-10.4, 10.6), q.uniform(-8.4, 11))
-        h = q.uniform(0.10, 0.30) * (0.62 + 0.38 * cl((y + 8.6) / 5.0))
+        x, y = (q.uniform(-6.4, 6.2), q.uniform(-13.0, 1.5)) if near else (q.uniform(-10.4, 10.6), q.uniform(-8.4, 11))
+        h = q.uniform(0.10, 0.30) * (0.62 + 0.38 * cl((y + 13.0) / 8.0))
         m = (t02.GRS, t02.GRSD, Me.GRSL)[int(q.integers(0, 9)) // 4]
         b, w = q.uniform(-0.05, 0.05), 0.014 if near else 0.024
         for a_ in (-0.07, 0.0, 0.06):
@@ -293,6 +321,10 @@ def put_field(X, t, H):
     S = Sh(X, OF)
     S.add(d["soil"]).add(d["far"]).add(d["more"])
     t02.clods(S, 260)
+    q = rnd(21)
+    for i in range(150):  # комья у камеры и вдоль колеи
+        x, y, k = q.uniform(-4.5, 5.5), q.uniform(-11.5, -1.5), q.uniform(0.03, 0.15) * (1.0 if i % 7 else 1.5)
+        S.ball(t02.SOIL if i % 2 else t02.SOILD, (x, y, 0.12 + 0.4 * k), k)
     Me.vorony(S, t, GO)
     go_ = io_(t, GO, GO + 0.16) * (1 - 0.7 * io_(t, H1[0] + 0.1, H1[1]))
     spin = 60 * (t - F0) + 980 * max(0.0, t - GO - 0.05) * go_
@@ -356,7 +388,7 @@ def put_farm(X, t, H):
     if a > 0.03:
         b0 = (Hd @ np.array([0.24, 0, -0.205, 1]))[:3]
         b1 = (Hd @ np.array([0.47, 0, -0.232, 1]))[:3]
-        c0 = at_(0.02 + 0.80 * k) + n * 0.05
+        c0 = at_(0.02 + 0.80 * k) + n * 0.10
         c1 = c0 + up * 0.62
         m = (b1 + c0) / 2 - up * 0.10
         K_ = np.array([b0, b1, mix(tuple(b1), tuple(m), a), mix(tuple(b1), tuple(c0), a), mix(tuple(b1), tuple((c0 + c1) / 2 + n * 0.015), a), mix(tuple(b1), tuple(c1 + n * 0.03), a)])
@@ -402,10 +434,11 @@ def domik(t):
 
 def okeys():
     a, b = OF, OG
-    K = [(F0 - 0.3, a + [0.9, -11.6, 2.0], a + [-0.1, 0, 3.2], 52, -1.5), (F0 + 0.25, a + [0.75, -10.9, 1.6], a + [0.10, 0, 2.95], 50, -1.0), (H1[0], a + [0.50, -9.7, 1.2], a + [0.25, 0, 2.75], 50, 0.6)]
+    # дом и тот, кто его портит, видны целиком: камера стоит чуть дальше, чем раньше
+    K = [(F0 - 0.3, a + [1.0, -13.0, 2.1], a + [0.15, 0, 3.4], 52, -1.5), (F0 + 0.25, a + [0.95, -12.5, 1.7], a + [0.35, 0, 3.15], 51, -1.0), (H1[0], a + [0.80, -11.4, 1.3], a + [0.55, 0, 2.95], 51, 0.6)]
     m = (H1[0] + H1[1]) / 2
-    K += [(m, (a + b) / 2 + [0.4, -13.2, 3.4], (a + b) / 2 + [1.6, 0, 3.9], 52, -2.0)]
-    K += [(H1[1] + 0.06, b + [0.0, -10.8, 1.95], b + [-0.20, 0, 3.05], 46, 0.6), (H2[0], b + [-0.35, -9.6, 1.60], b + [-0.20, 0, 2.9], 45, -0.6)]
+    K += [(m, (a + b) / 2 + [0.4, -14.2, 3.4], (a + b) / 2 + [1.4, 0, 4.0], 52, -2.0)]
+    K += [(H1[1] + 0.06, b + [-0.35, -13.3, 2.05], b + [-0.70, 0, 3.35], 50, 0.6), (H2[0], b + [-0.60, -12.1, 1.70], b + [-0.60, 0, 3.15], 49, -0.6)]
     return K
 
 
@@ -460,6 +493,37 @@ def melkaya_pyl(P):
             zz = z * (0.42 if niz else 1.0) + (0.30 * r * g if niz else r * 0.7 * (g - 0.5))
             B.append((x + k * cos(al), y + k * sin(al), max(0.02, zz), r * (0.15 + 0.17 * w), *c)), K.append(PYL_)
     P.B, P.K = B, K
+
+
+def vystrel(c, f, view, mz, W_):
+    """Выстрел: звезда у дула, кольцо дыма, тёплый отсвет. Кадр целиком не заливает: танк и двор видны всё время."""
+    R = tankr.R
+    n = f - R.BANG
+    if f > 197:  # под танком темно
+        c.drawRect(skia.Rect.MakeWH(4000, 4000), pt("070d26", io_(f, 197, 206) * 0.97))
+    if not 0 <= n < 8:
+        return
+    q = W_ / W
+    x, y, w = view.to2d(mz)
+    if w <= 0:
+        return
+    late = f >= R.CUTF
+    z = (1 - io_(n, 3.0, 6.4)) if late else (0.45 + 0.55 * out(n, 0, 1.6, 2))
+    r1, r2 = (430, 290) if late else (640, 430)
+    if z < 0.02:
+        return
+    e = rnd(5)
+    for i in range(18):  # дым кольцом
+        a = 2 * pi * i / 18 + e.uniform(-0.1, 0.1)
+        d, r = r1 * q * z * e.uniform(0.62, 0.86), r1 * q * z * e.uniform(0.13, 0.24)
+        X_, Y_ = x + d * cos(a), y + d * sin(a) * 0.9
+        c.drawCircle(X_, Y_, r * 1.07, pt("262e54", 0.9)), c.drawCircle(X_, Y_, r, pt("66729f")), c.drawCircle(X_ - r * 0.2, Y_ - r * 0.25, r * 0.66, pt("8c98c8"))
+    c.drawPath(R.star(x, y, r1 * z * q, 15, 5, 0.42, 0.2), pt("ff8a2c"))
+    c.drawPath(R.star(x, y, r2 * z * q, 13, 6, 0.45), pt("ffd45c")), c.drawPath(R.star(x, y, r2 * 0.66 * z * q, 11, 7, 0.5), pt("fff6d2"))
+    c.drawCircle(x, y, 1500 * q, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((float(x), float(y)), 1500 * q, [C("ffb45c", 0.42 * z), C("ff8a3c", 0.16 * z), C("ff8a3c", 0.0)], [0, 0.45, 1]), BlendMode=skia.BlendMode.kScreen))
+
+
+tankr.R.over = vystrel
 
 
 def mir(t):

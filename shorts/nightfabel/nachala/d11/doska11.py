@@ -54,17 +54,12 @@ def polya(c, w, h, n=1.0, niz=4.2):
 
 
 def foto_misha(c):
-    """Снимок 20 × 24: Миша в клубе."""
+    """Снимок 20 × 24: Миша у своей стойки, руки на виду (кадр той же сцены, snimok11.py)."""
     r = polya(c, 20, 24)
+    im = skia.Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "foto_misha-lat.jpg" if os.environ.get("YAZ") else "foto_misha.jpg"))
     c.save(), c.clipRect(r)
-    c.drawRect(r, pt(sh=lin(0, 0, 14, 20, ["54208c", "a82c8c", "341468"], [0, 0.55, 1])))
-    q = rnd(4)
-    for _ in range(26):
-        c.drawCircle(q.uniform(1, 19), q.uniform(1, 13), q.uniform(0.3, 1.2), pt(("ff7cd0", "7cd8ff", "ffd47c", "c89cff")[int(q.integers(0, 4))], q.uniform(0.18, 0.5), blur=0.12))
-    c.drawPath(poly([(-2, 0), (6, 0), (13, 20), (4, 20)]), pt("ff9ce0", 0.16, blur=0.5)), c.drawPath(poly([(20, 0), (16, 0), (9, 20), (15, 20)]), pt("8ce0ff", 0.14, blur=0.5))
-    c.save(), c.translate(10.0, 13.2), c.scale(0.268, 0.268)
-    pero.play(c, pero.ask("misha", 16, dict(tag=0, ty=62, mouth="smile", teeth=1, shades=0, _sv=dict(warm="ffc0e4", rim="8fe4ff", k=0.8))))
-    c.restore()
+    c.drawImageRect(im, r, skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear))
+    c.drawRect(r, pt("ffe0c0", 0.10))
     c.drawRect(r, pt(sh=lin(0, 0, 20, 20, [C("ffffff", 0.20), C("ffffff", 0.0), C("ffffff", 0.0)], [0, 0.34, 1])))
     c.restore()
     lab(c, "Миша Вуду", 10, 21.75, 2.0, HAND(), pt("c02038"))
@@ -181,7 +176,7 @@ def zaodno(c):
     q = rnd(3)
     p.moveTo(0, 9), [p.lineTo(22 * i / 30, 8.7 - 0.45 * q.random()) for i in range(31)], p.lineTo(22, 9.2), p.lineTo(0, 9.2)
     c.drawPath(p, pt("c8bcc0"))
-    lab(c, "ЗАОДНО", 11, 3.9, 3.15, BLACK(), pt("d4203c"))
+    lab(c, "ЗАОДНО?", 11, 3.9, 2.45, BLACK(), pt("d4203c"))
     c.drawPath(kit.curve([(1.8, 7.4), (8, 7.0), (15, 7.5), (20.4, 6.9)]), pt("d4203c", 0.95, 0.42))
 
 
@@ -307,7 +302,7 @@ def init():
         D[nm] = g.done()
     g = Geo()  # нити, которые он уже натянул
     y = 0.022
-    for (a, b, s) in (((-0.187, 1.742), (0.146, 2.082), 0.010), ((-0.187, 1.742), (-0.336, 1.995), 0.006), ((-0.187, 1.742), (-0.405, 1.532), 0.006), ((-0.405, 1.532), (-0.27, 1.418), 0.004), ((0.146, 2.082), (0.377, 1.488), 0.006)):
+    for (a, b, s) in (((-0.187, 1.742), (0.146, 2.082), 0.026), ((-0.187, 1.742), (-0.336, 1.995), 0.018), ((-0.187, 1.742), (-0.405, 1.532), 0.016), ((-0.405, 1.532), (-0.27, 1.418), 0.004), ((0.146, 2.082), (0.377, 1.488), 0.006)):
         k = np.linspace(0, 1, 30)
         nit(g, np.stack([mix(a[0], b[0], k), -y - 0.002 * np.sin(k * pi), mix(a[1], b[1], k) - s * 4 * k * (1 - k)], 1))
     for p in ((0.146, 2.082), (-0.336, 1.995), (-0.27, 1.418), (-0.405, 1.532), (0.377, 1.488)):

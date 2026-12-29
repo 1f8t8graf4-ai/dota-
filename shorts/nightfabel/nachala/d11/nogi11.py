@@ -60,11 +60,15 @@ def _blin(c, d, u, r, n=20):
     return V, T
 
 
-def tufla(g, M, m=TUFM, pod=PODM, l=0.285, shnur=None):
+def tufla(g, M, m=TUFM, pod=PODM, l=0.285, shnur=None, krug=False):
     """Ботинок: ноль — под щиколоткой на полу, носок в −y."""
     # вдоль: s = 0 пятка, 1 носок
     S_y = lambda s: 0.075 - l * s
     W_ = lambda s: np.interp(s, [0, 0.06, 0.25, 0.45, 0.68, 0.86, 0.96, 1], [0.004, 0.027, 0.032, 0.034, 0.044, 0.038, 0.022, 0.004])
+    if krug:  # крупный план: носок и пятка круглые, без углов
+        from scipy.interpolate import PchipInterpolator as Pc
+        w0 = Pc([0, 0.25, 0.45, 0.70, 0.86, 1], [0.031, 0.0325, 0.034, 0.0440, 0.0425, 0.036])
+        W_ = lambda s: w0(s) * np.sqrt(np.clip(1 - (np.maximum(np.asarray(s) - 0.80, 0) / 0.2005) ** 2, 0, 1)) * np.sqrt(np.clip(1 - (np.maximum(0.12 - np.asarray(s), 0) / 0.1205) ** 2, 0, 1))
     H_ = lambda s: np.interp(s, [0, 0.05, 0.22, 0.40, 0.55, 0.72, 0.90, 1], [0.060, 0.092, 0.096, 0.080, 0.060, 0.046, 0.036, 0.020])
     sm = lambda F, s: (F(np.clip(s - 0.03, 0, 1)) + 2 * F(s) + F(np.clip(s + 0.03, 0, 1))) / 4
 
@@ -77,8 +81,8 @@ def tufla(g, M, m=TUFM, pod=PODM, l=0.285, shnur=None):
         return x, S_y(u), z
 
     grid(g, verh, 46, 22, m, None, M, flip=True)
-    n = 30
-    s = np.linspace(0, 1, n)
+    n = 64 if krug else 30
+    s = 0.5 - 0.5 * np.cos(np.linspace(0, pi, n)) if krug else np.linspace(0, 1, n)
     R = np.stack([(sm(W_, s) + 0.005), S_y(s) * 1.012], 1)
     P = np.vstack([R, (R * [-1, 1])[::-1]]) * [1, -1]
     g.prism([tuple(p) for p in P], 0.006, 0.024, pod, (np.eye(4) if M is None else M) @ R_("x", 90))  # подошва лежит: контур в x–y, толщина по z

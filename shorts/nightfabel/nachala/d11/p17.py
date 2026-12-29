@@ -23,7 +23,7 @@ def kd(t, m=2):
     """Начало кадра готового ролика: цифры не двоятся, меняются раз в m кадров."""
     if os.environ.get("KARTA"):  # времена кадров берём из карты ролика
         if "т" not in _K:
-            _K["т"] = np.asarray(json.load(open(os.environ["KARTA"], encoding="utf8"))["t"], "f8")
+            _K["т"] = np.sort(np.asarray(json.load(open(os.environ["KARTA"], encoding="utf8"))["t"], "f8"))  # вставки стоят в карте не по порядку
         return float(_K["т"][max(0, int(np.searchsorted(_K["т"], t + 1e-6, "right")) - 1) // m * m])
     d = 1.18 / 30
     return (math.floor((t - 26.045) / d + 1e-4) // m * m) * d + 26.045
@@ -189,6 +189,19 @@ def szadi(t, y, v, seed=9):
     return X
 
 
+def povorot(A, B, f):
+    """Поворот от места A к месту B короткой дорогой, без масштаба."""
+    a, b = (Q[:3, :3] / np.linalg.norm(Q[:3, 0]) for Q in (A, B))
+    r = a.T @ b
+    w = math.acos(max(-1.0, min(1.0, (np.trace(r) - 1) / 2)))
+    k = np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]])
+    k = k / max(1e-9, np.linalg.norm(k))
+    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    M = np.eye(4)
+    M[:3, :3] = a @ (np.eye(3) + math.sin(w * f) * K + (1 - math.cos(w * f)) * K @ K)
+    return M
+
+
 def s2(t):
     """Сумка падает на диван: он проминается, пачки подскакивают."""
     n = t - LAND
@@ -203,16 +216,17 @@ def s2(t):
     y = 0.0
     sh = shake(t, [(LAND, 0.010, 5.5)])
     E = np.array([CX + 0.06 - 0.02 * k, y - 0.32 - 0.09 * k, 1.115 - 0.02 * k]) + sh
-    A = np.array([CX + Sa.SX + 0.035, y - 1.27, 0.612]) + 0.6 * sh
+    A = np.array([CX + Sa.SX + 0.035, y - 1.27, 0.580]) + 0.6 * sh
     v = (E, A, 54, mix(-3.5, -1.5, k))
     M0 = Sa.mesto(z, 183 + 16 * f)
 
     def vesh(X, M):
         skok = 0.030 * sin(pi * cl(n / 0.20)) if n > 0 else 0.012 * f
-        g = cl(n / 0.34)
-        P = vlerp((0.10, -0.05, 0.215), (0.150, -0.222, 0.026), g)
-        P = P + np.array([0, 0, 0.17 * 4 * g * (1 - g)])
-        pc = M @ M0 @ T_(*P) @ R_("x", 200 * io_(g, 0, 1) * 0 + 24 * sin(pi * g)) @ R_("z", 14 + 40 * g) @ S_(Sa.KP) if n > 0 else M @ M0 @ T_(0.10, -0.05, 0.215 + skok) @ R_("z", 14) @ S_(Sa.KP)
+        g = cl((n - 0.01) / 0.46)  # верхнюю подбросило выше всех: перевернулась в воздухе и легла обратно на кучу
+        V_ = Sa._K["верх"]
+        hop = 0.19 * 4 * g * (1 - g) + (0.008 * abs(sin((n - 0.47) * 18)) * exp(-(n - 0.47) * 11) if g >= 1 else 0.0)
+        c_ = T_(*V_[:3, 3])
+        pc = M @ M0 @ R_("y", 9 * f) @ T_(0, 0, hop + (skok if g <= 0 else 0.0)) @ c_ @ R_("z", 34 * sin(pi * g)) @ R_("x", -360 * io_(g, 0.05, 0.97)) @ np.linalg.inv(c_) @ V_
         Sa.sumka(X, M @ M0 @ R_("y", 9 * f), birka=False, skok=skok, pach=pc, sq=sq)
 
     kino.look(vin=0.36, con=0.15, sat=1.08, bloom=0.14)
@@ -244,12 +258,17 @@ def s4(t):
     y = 40.0 + 10 * (t - T3)
     press = 1.0 + (0.10 * tug + 0.12 * exp(-n * 9) * sin(n * 30) if n > 0 else 0)
     E = np.array([CX + 0.03, y - 0.31 - 0.12 * io_(k, 0, 1), 1.075]) + (shake(t, [(KLIK, 0.004, 7.0)]) if n > 0 else 0)
-    A = np.array([CX + Sa.SX, y - 1.24, 0.590])
+    A = np.array([CX + Sa.SX, y - 1.24, 0.560])
     v = (E, A, 50, mix(1.5, 0.0, k))
     M0 = Sa.mesto(-0.034 * press + 0.006)
 
+    q = t - T3 - 0.06  # бирку вешают при тебе: опустилась сверху на ручку и качнулась
+    u = cl(q / 0.24)
+    kch = 26 * exp(-(q - 0.24) * 7) * cos((q - 0.24) * 19) if u >= 1 else 26.0
+    Mb = T_(0, 0.30 * (1 - u) ** 1.6, 0.05 * (1 - u)) @ T_(0, 0.060, 0) @ R_("x", kch) @ R_("z", 14 * (1 - u)) @ T_(0, -0.060, 0)
+
     def vesh(X, M):
-        Sa.sumka(X, M @ M0)
+        Sa.sumka(X, M @ M0, birka=Mb)
         X.add(Sa.remen(0.06 + 0.94 * p, tug), M @ M0)
 
     kino.look(vin=0.36, con=0.15, sat=1.08, bloom=0.14)

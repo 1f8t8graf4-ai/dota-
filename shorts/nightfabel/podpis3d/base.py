@@ -262,8 +262,9 @@ def roof(c):
 def sign(c):
     c.drawRect(skia.Rect.MakeLTRB(-150, -80, 150, 80), pt("fff6e6"))
     c.drawPath(rr(-134, -64, 268, 128, 6), pt("d8323c", 1, 7))
-    text(c, "СТОЙ!", 0, -14, 62, RUSSO(), pt("d8323c"))
-    text(c, "ЗАПРЕТНАЯ ЗОНА", 0, 34, 28, RUBIK(800), pt("1a2448"))
+    a, b = dict(en=("STOP!", "RESTRICTED AREA"), de=("HALT!", "SPERRGEBIET")).get(os.environ.get("YAZ"), ("СТОЙ!", "ЗАПРЕТНАЯ ЗОНА"))
+    text(c, a, 0, -14, 62, RUSSO(), pt("d8323c"))
+    text(c, b, 0, 34, 28 * min(1, 14.5 / (len(b) + 0.5)), RUBIK(800), pt("1a2448"))
 
 
 def side(c):

@@ -45,7 +45,8 @@ def s1(t):
         a, b, z = io_(t, T0 - 0.1, LIFT[1]), io_(t, SNOW - 0.36, SNOW + 0.08), cl((t - SNOW) / 0.6)
         E = vlerp(vlerp((0.10, -0.80, 0.74), (-0.07, -0.64, 0.62), a), (-0.225, -0.345 - 0.008 * z, 0.300 + 0.008 * z), b)
         A = vlerp(vlerp((-0.05, 0.03, 0.06), (-0.15, -0.02, 0.03), a), (-0.246, -0.128, 0.0), b)
-        s = shake(t, [(SNOW, 0.0045, 5.0)])
+        d = (1 - b) * max(0, t - T0) * np.array([-0.012, 0.050, -0.044])  # камера не замирает между двумя движениями
+        s = shake(t, [(SNOW, 0.0045, 5.0)]) + d
         o = np.array([0, 0, TV.Z0])
         return E + o + s, A + o + s * 0.5, mix(52, 36, b), mix(-3.5, 2.0, a) * (1 - b) + 1.5 * b
 
@@ -60,6 +61,8 @@ def s1(t):
     return [gorod7.okno(v, gorod7.moskva(2.0, False), 7.0, turn=6, zoom=0.80, soft=2.0), Near((pl, X, v, ((-0.2, 0.0, TV.Z0 + 0.1), 0.75)), line=0.004, key=141), *m]
 
 
+VST = 330.0  # «Ну, ты понял»: своё место на шкале сцен
+MIG = 0.50, 0.80  # когда окно мигает
 # ------------------------------------------------------------ «Хотя окна в башне не открываются»: сквозь стекло наружу, башня гаснет
 def gor(t):
     """Какие окна ещё горят."""
@@ -102,8 +105,27 @@ def steklo(c, v, k, a):
     c.restore()
 
 
+def okno_moe(c, v, gorit, a):
+    """Твоё окно: горит тёплым с ореолом или погасло — тогда оно как все вокруг."""
+    w = cam(v)
+    F_ = lambda x, zz: (lambda d: (float(w.W / 2 + w.F * d[0] / d[2]), float(w.H / 2 - w.F * d[1] / d[2])))(w.R @ (np.array([x, TV.YG + 0.03, TV.ZF + zz]) - w.E))
+    P = poly([F_(-1.2, 0.12), F_(1.2, 0.12), F_(1.2, 3.07), F_(-1.2, 3.07)])
+    if gorit < 1:
+        c.drawPath(P, pt(sh=lin(*F_(0, 3.07), *F_(0, 0.12), ["2c3488", "2e2a62"]))), c.drawPath(P, pt("0a0c2c", 0.30))
+        return
+    x, y = F_(0, 1.6)
+    R = 2.6 * abs(F_(1.2, 1.6)[0] - F_(-1.2, 1.6)[0])
+    c.drawPath(P, skia.Paint(AntiAlias=True, Color=C("ffc060", 0.30 * a), BlendMode=skia.BlendMode.kOverlay)) if hasattr(skia.BlendMode, "kOverlay") else None
+    c.drawCircle(x, y, R, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeRadial((x, y), R, [C("ffcf80", 0.34 * a), C("ffb050", 0.10 * a), C("ffb050", 0.0)], [0, 0.40, 1]), BlendMode=skia.BlendMode.kScreen))
+
+
 def s2(t):
     """Пакетик на столе за глухим стеклом; камера улетает от окна, вся башня гаснет, горит только твоё."""
+    m = t - VST  # секунда вставки: башня уже тёмная, камера всё так же отъезжает
+    gorit = 1.0
+    if m >= 0:
+        t = DUR - 0.03 + 0.55 * m
+        gorit = 0.0 if MIG[0] < m < MIG[0] + 0.13 or MIG[1] < m < MIG[1] + 0.13 else 1.0
     D = TV.init()
     X = Heap()
     S, F = T_(0, 0, TV.Z0), T_(0, 0, TV.ZF)
@@ -120,18 +142,22 @@ def s2(t):
     X.add(D["каркас"], F).add(TV.fasad(D["tx"], gor(t)), F)
     u = cl((t - T2) / (DUR - T2))
     k = io_(t, T2 + 0.50, GAS[1] + 0.10)
-    X.light((-0.22, 0.62, TV.Z0 + 0.30), "fff0d0", 0.85, 1.5), X.light((0.0, -0.9, TV.ZF + 1.45), "fff0d4", 5.4, 1.0), X.light((0.2, -2.2, TV.ZF + 1.6), "ffe8c0", 4.2, 1.0)
-    X.light((-0.1, TV.YG + 1.4, TV.ZF + 1.2), "ffc880", 5.0, 0.55 * k + 0.12)
+    if gorit < 1:
+        X.LT = []  # свет в кабинете погас
+    X.light((-0.22, 0.62, TV.Z0 + 0.30), "fff0d0", 0.85, 1.5 * gorit), X.light((0.0, -0.9, TV.ZF + 1.45), "fff0d4", 5.4, 1.0 * gorit), X.light((0.2, -2.2, TV.ZF + 1.6), "ffe8c0", 4.2, 1.0 * gorit)
+    X.light((-0.1, TV.YG + 1.4, TV.ZF + 1.2), "ffc880", 5.0, (0.55 * k + 0.12) * gorit)
     d = 0.50 * (17.0 / 0.50) ** k  # отлёт ровный на глаз
     E = np.array([-0.10 + 0.05 * u + 6.0 * k ** 2.4, TV.YG + d, TV.ZF + 1.34 - 6.5 * k ** 2.2])
     A = np.array([mix(0.0, 1.5, k ** 1.3), mix(0.33, TV.YG, k), TV.ZF + mix(1.04, 2.7, k ** 1.4)])
-    v = (E, A, mix(54, 60, k) - 7.0 * max(0.0, t - GAS[1]) ** 1.5, mix(1.5, -3.0, k))  # после темноты кадр не замирает
+    naez = io_(m, 0.0, 0.46)  # взгляд сам находит единственное горящее окно
+    A = vlerp(A, (0.0, TV.YG, TV.ZF + 1.25), naez)
+    v = (E, A, mix(mix(54, 60, k) - 7.0 * max(0.0, t - GAS[1]) ** 1.5, 25 - 1.5 * max(m, 0), naez), mix(1.5, -3.0, k) * (1 - 0.6 * naez))  # после темноты кадр не замирает
     kino.look(vin=0.32, con=0.20, sat=1.10, bloom=0.14)
-    return [gorod7.okno(v, gorod7.moskva(2.0, False), 4.0, turn=180, zoom=1.0, soft=1.4), Near((D["pl_"], X, v, ((0, 0.4, TV.ZF + 1.2), mix(2.2, 20.0, k))), line=0.004 if k < 0.3 else 0.012, key=142), lambda c: steklo(c, v, 1, 1 - 0.7 * k)]
+    return [gorod7.okno(v, gorod7.moskva(2.0, False), 4.0, turn=180, zoom=1.0, soft=1.4), Near((D["pl_"], X, v, ((0, 0.4, TV.ZF + 1.2), mix(2.2, 20.0, k))), line=0.004 if k < 0.3 else 0.012, key=142), lambda c: steklo(c, v, 1, 1 - 0.7 * k), lambda c: okno_moe(c, v, gorit, io_(k, 0.55, 1.0))]
 
 
 s1.build = s2.build = TV.init
-SHOTS = [(s1, T0, ("рывок", 0, -36, 0.11)), (s2, T2, ("рывок", 30, 0, 0.11))]
+SHOTS = [(s1, T0, ("рывок", 0, -36, 0.11)), (s2, T2, ("рывок", 30, 0, 0.11)), (s2, VST, None)]
 import baza
 
 TITLES = [(q, min(e, DUR)) for q, e in baza.TITLES if T0 - 0.1 < q[0][1] < DUR - 0.1]

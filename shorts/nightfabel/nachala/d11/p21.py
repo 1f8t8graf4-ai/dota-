@@ -115,15 +115,34 @@ def kapli(c, t, n=300, seed=31, a=1.0, bez=None, y1=1920, r0=2.2, r1=17.0, blik=
     """Капли на стекле перед глазами; bez(x, y) → где уже вытерто."""
     q_ = rnd(seed).random((n, 6))
     for i, (u, v, r, e, w_, o) in enumerate(q_):
-        beg = r > 0.86
-        x, y = 1080 * u, (y1 * v + (190 * e * t if beg else 0)) % y1
+        beg = o < 0.05 + 0.10 * r  # ползут немногие, и все разного размера
+        x, y = 1080 * u, (y1 * v + ((60 + 260 * e) * t if beg else 0)) % y1
         if bez is not None and bez(x, y):
             continue
-        R = r0 + r1 * r**3.4
-        if beg:
-            c.drawPath(rr(x - R * 0.28, y - 170 * w_, R * 0.56, 170 * w_, R * 0.28), pt("c8dcff", 0.13 * a))
-        c.drawPath(ell(x, y, R * 0.88, R), pt(sh=lin(x, y - R, x, y + R, [C("0a1230", 0.58 * a), C("4464a8", 0.24 * a), C(blik[i % len(blik)], 0.72 * a)], [0, 0.55, 1])))
-        c.drawPath(ell(x - R * 0.28, y - R * 0.34, R * 0.17, R * 0.23), pt("ffffff", 0.9 * a))
+        R = r0 * (0.6 + 0.8 * w_) + r1 * (0.55 + 0.9 * e) * r**4.2 + (3.0 + 5.0 * w_ if beg else 0)
+        f1, f2, f3 = 6.3 * e, 6.3 * w_, 6.3 * o * 7
+        if beg:  # за ней тонкий извилистый след, местами рвётся на бусины
+            L_ = 60 + 330 * w_ * e + 40 * r
+            hod = lambda z: x + (7 * sin(z * 0.021 + f1) + 4 * sin(z * 0.047 + f2)) * cl((y - z) / 90)
+            Z = np.linspace(y - L_, y, 14)
+            s_ = R * (0.10 + 0.32 * np.linspace(0, 1, 14) ** 1.5)
+            c.drawPath(kit.curve([(hod(z) - q, z) for z, q in zip(Z, s_)] + [(hod(z) + q, z) for z, q in zip(Z[::-1], s_[::-1])]), pt(sh=lin(0, y - L_, 0, y, [C("c8dcff", 0.0), C("c8dcff", 0.16 * a)])))
+            for j in range(int(2 + 4 * w_)):
+                z = y - L_ * (0.30 + 0.75 * ((j * 0.37 + e) % 1.0))
+                b_ = R * (0.12 + 0.20 * ((j * 0.61 + o * 9) % 1.0))
+                c.drawPath(ell(hod(z), z, b_, b_ * 1.25), pt("dce8ff", 0.42 * a))
+        m = 9 if R > 7 else 0
+        if m:  # крупная капля неровная, снизу тяжелее
+            Q = []
+            for j in range(m):
+                g = 2 * pi * j / m
+                q = R * (1 + 0.13 * sin(2 * g + f1) + 0.08 * sin(3 * g + f2)) * (1 + 0.10 * sin(g))
+                Q.append((x + q * (0.80 + 0.22 * w_) * cos(g), y + q * (1.0 + 0.25 * beg * (sin(g) < 0)) * sin(g)))
+            f = kit.curve(Q + Q[:1])
+        else:
+            f = ell(x, y, R * (0.80 + 0.25 * e), R)
+        c.drawPath(f, pt(sh=lin(x, y - R, x, y + R, [C("0a1230", 0.58 * a), C("4464a8", 0.24 * a), C(blik[i % len(blik)], (0.45 + 0.35 * e) * a)], [0, 0.55, 1])))
+        c.drawPath(ell(x - R * (0.20 + 0.16 * w_), y - R * (0.26 + 0.16 * e), R * 0.17, R * 0.20), pt("ffffff", (0.55 + 0.4 * w_) * a))
 
 
 # ------------------------------------------------------------ пропуск
@@ -265,10 +284,10 @@ def s2(t):
         c.save(), c.translate(540, 700), c.scale(z, z)
         nazvanie(c, sv=svet)
         c.restore()
-        j = io_(t, DV[1] + 0.06, DV[1] + 0.24)
+        j = io_(t, DV[1] - 0.02, DV[1] + 0.12)
         if j > 0.01:
             lab(c, "фильм 2012 года", 540, 872 + 14 * (1 - j), 50, BOLD(), pt("0a1030", 0.7 * j, blur=7)), lab(c, "фильм 2012 года", 540, 870 + 14 * (1 - j), 50, BOLD(), pt("e8f0ff", j))
-        j = back(t, DV[1] + 0.26, DV[1] + 0.46, 1.4)
+        j = back(t, DV[1] + 0.03, DV[1] + 0.21, 1.4)  # плашка держится до конца почти секунду
         if j > 0.02 and os.environ.get("PLASHKA", "1") != "0":  # PLASHKA=0 — концовка без обещания второй части
             c.save(), c.translate(540, 990), c.scale(j, j)
             s_ = "ПРОДОЛЖЕНИЕ В ЧАСТИ 2"

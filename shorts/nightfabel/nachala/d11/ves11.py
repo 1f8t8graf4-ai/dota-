@@ -16,7 +16,7 @@ from ploskiy import Chel, KM, KP, MK, P9, SKIN, TOLSH, U, LF, LU, Ruka10, cam, p
 from go import go4
 
 
-_KT = json.load(open(os.environ["KARTA"]))["t"] if os.environ.get("KARTA") else None
+_KT = sorted(json.load(open(os.environ["KARTA"]))["t"]) if os.environ.get("KARTA") else None
 
 
 def kadr(t):

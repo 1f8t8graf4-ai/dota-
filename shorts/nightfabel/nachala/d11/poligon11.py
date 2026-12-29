@@ -21,7 +21,9 @@ RZHA = mat2("b4744c", "7c4838", "38202c", "180c14", "f0b890", "7c5048", hard=0, 
 KLEI = lum("ffffff", 0.0, tex=1, cut=1)
 VYV = mat2("ffffff", "d0c8c0", "605870", "10101c", "ffffff", "a8a0a8", tex=1, hard=0, hiw=0.4, line=0.5)
 LAMPA = lum("f4ffd0", 1.0)
-KAPL = mat2("c4ff5c", "7ce438", "2c7c34", "0c2c18", "f8ffd8", "a0f048", hard=0, emit=0.45, hiw=1.0, line=0.3)
+KAPS = lum("9cf048", 0.30)
+KAPB = lum("f4ffd0", 0.55)
+KAPL = mat2("a8f04c", "58b830", "1c5c2c", "0a2416", "f8ffd8", "a0f048", hard=0, emit=0.26, hiw=1.0, line=0.3)
 DERN = mat2("b0a468", "7c7050", "3c3440", "1c1824", "f0e4a8", "88805c", hard=0, hiw=0, line=0)
 DERD = mat2("7c7850", "545040", "282838", "14141f", "c8c088", "605c48", hard=0, hiw=0, line=0)
 KORN = mat2("6c5c5c", "443c48", "201a28", "100c18", "a89898", "584c58", hard=0, hiw=0.2, line=0.3)
@@ -458,7 +460,7 @@ def init():
     D["лужи"] = g.done()
     p = Place.__new__(Place)
     p.__dict__.update(M["pls"][1].__dict__)
-    p.SK = mir.nebo(1.0)
+    p.SK = mir.nebo(2.0)  # над полигоном ночь
     p.L = unit(np.array([-0.50, -0.42, 0.76]))
     p.fog = np.asarray(M["pls"][1].fog).copy()
     p.fog[3] = 46.0  # до склада и участков дымка не доходит, она только вдали
@@ -485,7 +487,7 @@ def zhily():
                 vetka(P[-1], d + q.choice([-1, 1]) * q.uniform(0.7, 1.2), s0 + S[-1], w * 0.62, P[-1][1] + q.uniform(0.8, 2.6), gl + 1)
         out.append((np.array(P), np.array(S), s0, w))
 
-    for x in (-13.2, -10.9, -8.0, -5.2, -1.9, 1.1, 5.4, 8.2, 10.9, 14.0):
+    for x in (-12.2, -6.4, -0.6, 5.0, 11.4):  # пять трещин на весь склад, не частокол
         vetka((x + q.uniform(-0.5, 0.5), HC + 2.15), q.normal(0, 0.2), 0.0, q.uniform(0.10, 0.17), HS - 0.15, 0)
     _K["жилы"] = out
     return out
@@ -581,6 +583,10 @@ def luzha(X, n):
     r = (0.35 + 0.95 * k) * (1 + 0.10 * np.sin(2 * a + 1) + 0.07 * np.sin(3 * a + 2) + 0.05 * np.sin(5 * a))
     P = [(-0.15 + 1.35 * q * cos(b), max(-0.40, 0.10 + 0.72 * q * sin(b)), HF + 0.02) for b, q in zip(a, r)]
     g.face(P, KAPL)
+    e = r * (0.80 + 0.05 * np.sin(4 * a))  # гладь светлее края, на ней отблеск лампы: лужа жидкая, а не вырезанная
+    g.face([(-0.17 + 1.35 * v * cos(b), max(-0.31, 0.13 + 0.72 * v * sin(b)), HF + 0.024) for b, v in zip(a, e)], KAPS)
+    for x, y, u, w in ((-0.62, 0.42, 0.34, 0.045), (0.30, 0.50, 0.20, 0.030), (0.62, 0.06, 0.12, 0.022), (-0.95, 0.08, 0.09, 0.020)):
+        g.face([(x * k + u * k * cos(b), y * k + w * k * sin(b) + 0.03 * sin(2 * b), HF + 0.030) for b in np.linspace(0, 2 * pi, 25)[:-1]], KAPB)
     q = rnd(6)
     for i in range(9):  # струйки по торцу
         x = -1.15 + 0.27 * i + q.uniform(-0.06, 0.06)

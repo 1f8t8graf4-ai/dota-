@@ -1,6 +1,7 @@
 """Салон купе, слой d11: панель с руками часовщика — кожа, строчка, хром; задний диван в стёжку ромбом; сумка с деньгами, которая его проминает.
 Метры, машина в нуле: x вправо, вперёд +y, водитель слева, глаз водителя около (−0.36, −0.30, 1.17)."""
 from forma import *
+import yaz
 import json, os
 import cv2
 import stol11 as S11
@@ -22,6 +23,8 @@ KOVER = mat2("ffffff", "b0b0d0", "404068", "08080f", "a8a8d0", "34365c", hard=0,
 REMEN = mat2("ffffff", "b8b8d8", "4c4c74", "06070f", "b4bce8", "383e6c", hard=0, tex=1, hiw=0.25, line=0.35)
 KNOPR = mat2("ff7058", "d83c34", "641420", "24080e", "ffd8c8", "b84040", hard=0, hiw=0.7, line=0.4)
 KAPOT = mat2("4c64c8", "26388c", "0c1440", "04081c", "e0e8ff", "3c54b8", hard=0, hiw=1.0, line=0.35, ref=0.30)
+YARL = mat2("ffffff", "c8b4cc", "5c4870", "1c1028", "ffe8c8", "8c78a8", hard=0, tex=1, hiw=0.55, line=0.35)  # ярлык на сумке
+YARK = mat2("5c2c64", "381844", "1c0a28", "0c0414", "e8b4d8", "6c5088", hard=0, hiw=0.7, line=0.5)
 BIRK = mat2("ffffff", "e8dcd4", "80708c", "2c2440", "ffffff", "b4a4b4", hard=0, tex=1, hiw=0.1, line=0.35)
 LINIA = lum("ffb868", 0.75)
 EKRS = lum("ffffff", 0.50, tex=1)
@@ -97,13 +100,22 @@ def lentar(c):
         c.drawLine(0, y, 0.5, y, pt("8c94c0", 0.9, 0.0022))
 
 
-def birka(c):
+def birka(c, komu="ВАДИМУ"):
     """Бирка 30 × 15."""
     w, h = 30, 15
     c.drawRect(skia.Rect.MakeWH(w, h), pt("fff8ea"))
     c.drawPath(rr(0.9, 0.9, w - 1.8, h - 1.8, 0.8), pt("d8303c", 1, 0.55)), c.drawPath(rr(1.7, 1.7, w - 3.4, h - 3.4, 0.5), pt("d8303c", 0.7, 0.16))
-    lab(c, "ВАДИМУ", w / 2, 5.4, 5.0 * min(1, 22 / lwid("ВАДИМУ", 5.0, BLACK())), BLACK(), pt("1b1838"))
+    lab(c, komu, w / 2, 5.4, 5.0 * min(1, 22 / lwid(komu, 5.0, BLACK())), BLACK(), pt("1b1838"))
     lab(c, "300 000 $", w / 2, 10.7, 3.7 * min(1, 21 / lwid("300 000 $", 3.7, BLACK())), BLACK(), pt("1e8048"))
+
+
+def vudu(c):
+    """Нашивка хозяина 300 × 88: чёрная кожа, крупно жёлтым «ВУДУ»."""
+    w, h = 300, 88
+    c.drawRect(skia.Rect.MakeWH(w, h), pt(sh=lin(0, 0, w, h, ["241030", "180a22", "0e0616"], [0, 0.5, 1])))
+    c.drawPath(rr(5, 5, w - 10, h - 10, 7), skia.Paint(AntiAlias=True, Style=skia.Paint.kStroke_Style, StrokeWidth=2.0, Color=skia.ColorSetRGB(255, 200, 80), PathEffect=skia.DashPathEffect.Make([7, 4], 0)))
+    s = 88.0 * min(1, 262 / lwid("ВУДУ", 88.0, BLACK()))
+    lab(c, "ВУДУ", w / 2, h / 2 + 0.6, s, BLACK(), pt("ffd22e"))
 
 
 def dinam(c):
@@ -134,20 +146,34 @@ def klimat(c):
 
 
 def zerkalo(c):
-    """Что видно в салонном зеркале 26 × 7: заднее стекло, фары сзади."""
+    """Что видно в салонном зеркале 26 × 7: мокрая ночная улица за задним стеклом, вся не в резкости, и тёмный верх дивана."""
     w, h = 26, 7
-    c.drawRect(skia.Rect.MakeWH(w, h), pt("120e20"))
-    c.drawPath(poly([(3, 0.6), (23, 0.6), (25, 5.2), (1, 5.2)]), pt(sh=lin(0, 0, 0, 5, ["1c2c6c", "3c4c94", "24305c"])))
     q = rnd(3)
-    for _ in range(26):
-        x, y = q.uniform(2, 24), q.uniform(1.4, 4.4)
-        c.drawPath(ell(x, y, 0.22, 0.22), pt(("ffd890", "ffb060", "a8c8ff", "ff6c5c")[int(q.integers(4))], 0.55, blur=0.12))
-    for x in (11.2, 14.6):
-        c.drawPath(ell(x, 3.9, 0.75, 0.6), pt("fff4d0", 0.95, blur=0.25))
-    c.drawRect(skia.Rect.MakeXYWH(0, 5.0, w, 2.0), pt(sh=lin(0, 5, 0, 7, ["4c4048", "2c2430"])))  # верх заднего дивана
+    c.drawRect(skia.Rect.MakeWH(w, h), pt("0a0e22"))
+    c.save(), c.clipPath(poly([(2.6, 0.5), (23.4, 0.5), (25.2, 5.3), (0.8, 5.3)]), doAntiAlias=True)
+    c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(0.24, 0.24)))
+    c.drawRect(skia.Rect.MakeWH(w, h), pt(sh=lin(0, 0, 0, 3.4, ["0e1846", "223476", "46508e"])))
+    for x0, x1, y0, y1, d in ((0, 7.2, -0.6, 2.0, "16204e"), (26, 18.8, -0.4, 2.1, "1a2050"), (6.6, 10.4, 1.0, 2.3, "202c62"), (19.4, 15.6, 0.8, 2.3, "222a60")):  # улица сходится к середине
+        c.drawPath(poly([(x0, y0), (x1, y1), (x1, 3.5), (x0, 5.4)]), pt(d))
+        for _ in range(26):
+            u, v = q.random(), q.random()
+            x, a, b = mix(x0, x1, u), mix(y0, y1, u), mix(5.0, 3.4, u)
+            k = mix(1.0, 0.45, u)
+            c.drawPath(ell(x, mix(a + 0.35, b - 0.3, v), 0.17 * k, 0.12 * k), pt(("ffd890", "ffc070", "a8c8ff")[int(q.integers(3))], 0.30 + 0.45 * q.random()))
+    c.drawPath(poly([(0, 5.6), (11.6, 3.3), (14.4, 3.3), (26, 5.6)]), pt(sh=lin(0, 3.3, 0, 5.4, ["4a5590", "1c2450"])))  # мокрый асфальт
+    for x, y, r, col in ((3.2, 4.3, 0.42, "ffb468"), (6.4, 3.7, 0.30, "ffc888"), (9.2, 3.35, 0.20, "ffd8a0"), (22.6, 4.2, 0.40, "8cb8ff"), (19.6, 3.65, 0.28, "ffc888"), (16.9, 3.3, 0.18, "ff8c78")):  # фонари и вывески пятнами, под ними отсвет в лужах
+        c.drawPath(ell(x, y - 1.0, r, r), pt(col, 0.62)), c.drawPath(ell(x, y + 0.75, r * 0.55, r * 1.9), pt(col, 0.26))
+    for x, y, r in ((11.7, 3.75, 0.27), (12.9, 3.75, 0.27)):  # далёкая машина
+        c.drawCircle(x, y, r * 2.6, pt("ffe0a8", 0.30, blur=0.5)), c.drawPath(ell(x, y, r, r * 0.8), pt("fff4d4")), c.drawPath(ell(x, y + 0.85, r * 0.6, r * 2.2), pt("ffe0a8", 0.34))
+    c.restore()
+    for i in range(40):  # капли на заднем стекле
+        x, y, r = q.uniform(2.5, 23.5), q.uniform(0.7, 5.0), q.uniform(0.03, 0.09)
+        c.drawPath(ell(x, y, r, r * 1.2), pt("dce8ff", 0.34))
+    c.restore()
+    c.drawRect(skia.Rect.MakeXYWH(0, 5.1, w, 1.9), pt(sh=lin(0, 5.1, 0, 7, ["2a2438", "120f1c"])))  # верх заднего дивана
     for x in (5.4, 20.6):
-        c.drawPath(rr(x - 2.3, 3.5, 4.6, 3.0, 1.2), pt(sh=lin(0, 3.5, 0, 6.6, ["5c4e54", "2e2630"])))
-    c.drawPath(poly([(0, 0), (9, 0), (3, 7), (0, 7)]), pt("ffffff", 0.10))
+        c.drawPath(rr(x - 2.3, 3.8, 4.6, 3.0, 1.2), pt(sh=lin(0, 3.8, 0, 6.6, ["3a3048", "1a1626"])))
+    c.drawPath(poly([(0, 0), (3.4, 0), (0.6, 7), (0, 7)]), pt("ffffff", 0.05))
 
 
 VAL = 0.0775  # ширина валика, м
@@ -192,7 +218,7 @@ def draw(tx):
         tx.add("пятно" + q, 1, 1, (lambda q: lambda c: c.drawRect(skia.Rect.MakeWH(1, 1), pt(KC[q])))(q), 40)
     tx.add("пот", 1, 1, tkan(1, 1, 700, 7, 0.22, KC["п"]), 700), tx.add("ков", 1, 1, tkan(1, 1, 500, 8, 0.75, KC["о"]), 500)
     tx.add("рем", 0.5, 0.05, lentar, 2600), tx.add("дин", 1, 1, dinam, 700)
-    tx.add("бирка", 30, 15, birka, 30), tx.add("клим", 24, 13, klimat, 26), tx.add("зерк", 26, 7, zerkalo, 36)
+    tx.add("бирка", 30, 15, birka, 30), tx.add("вуду", 300, 88, vudu, 4.6), tx.add("клим", 24, 13, klimat, 26), tx.add("зерк", 26, 7, zerkalo, 36), tx.add("бирка2", 30, 15, lambda c: birka(c, "ТВОИ"), 30)
 
 
 # ------------------------------------------------------------ общее
@@ -296,7 +322,7 @@ def pered():
     a = np.linspace(0, pi, 41)
     g.tube([(cx + 0.194 * se_(cos(q), 0.55), 0.320, 0.842 + 0.169 * se_(sin(q), 0.62)) for q in a], 0.0105, TEMN, 12)
     strochka(g, [(cx + 0.2005 * se_(cos(q), 0.55), 0.334, 0.842 + 0.1775 * se_(sin(q), 0.62)) for q in a])
-    quad(g, (cx - 0.19, 0.405, 0.836), (1, 0, 0), unit(np.array([0, 0.20, 0.98])), 0.38, 0.165, PLAS)
+    g.face([(cx + x, 0.405 + 0.204 * (z - 0.836), z) for x, z in ((-0.180, 0.836), (0.180, 0.836), (0.180, 0.905), (0.152, 0.962), (0.100, 0.990), (-0.100, 0.990), (-0.152, 0.962), (-0.180, 0.905))], PLAS)  # углы не торчат из колпака
     # стойки, потолок, козырьки, рамка стекла
     for s in (-1, 1):
         P = np.array([(s * 0.785, 1.00, 0.93), (s * 0.735, 0.66, 1.115), (s * 0.655, 0.28, 1.292), (s * 0.60, 0.0, 1.335)])
@@ -521,36 +547,142 @@ def podushka(press=0.0):
 
 
 # ------------------------------------------------------------ сумка, бирка, ремень
+KP = 1.12  # во сколько раз пачка крупнее настоящей: сумка тоже больше
+VP = DG.BH * KP * 1.10  # толщина пачки вместе с пухлыми краями
+VR = 0.197  # верх кучи по краям: чуть выше края сумки
+NIZ = 3  # столько ровных слоёв спрятано под кучей
+
+
+class Kucha_:
+    """Куча: карта высот внутри сумки. Каждая пачка ложится на то, что под ней: наклон по опоре, ни во что не входит."""
+
+    def __init__(s, z0):
+        s.x, s.y = np.arange(-0.250, 0.2501, 0.004), np.arange(-0.124, 0.1241, 0.004)
+        s.h = np.full((len(s.x), len(s.y)), z0)
+
+    def _pod(s, x, y, rz, a, b):
+        X_, Y_ = np.meshgrid(s.x, s.y, indexing="ij")
+        c_, s_ = cos(rad_(rz)), sin(rad_(rz))
+        u, w = (X_ - x) * c_ + (Y_ - y) * s_, -(X_ - x) * s_ + (Y_ - y) * c_
+        return (np.abs(u) <= a) & (np.abs(w) <= b), X_, Y_
+
+    def proba(s, x, y, rz, a, b, mak=0.40):
+        """→ (высота середины, наклоны, маска) или None, если пачка вылезает за борт."""
+        c_, s_ = cos(rad_(rz)), sin(rad_(rz))
+        for i in (-1, 1):
+            for j in (-1, 1):
+                px, py = x + i * a * c_ - j * b * s_, y + i * a * s_ + j * b * c_
+                if (abs(px) / 0.238) ** 3.2 + (abs(py) / 0.112) ** 3.2 > 1:
+                    return None
+        m, X_, Y_ = s._pod(x, y, rz, a, b)
+        A = np.c_[X_[m] - x, Y_[m] - y, np.ones(m.sum())]
+        k, *_ = np.linalg.lstsq(A, s.h[m], rcond=None)
+        n = math.hypot(k[0], k[1])
+        if n > mak:
+            k[:2] *= mak / n
+        z = float(np.percentile(s.h[m] - A[:, :2] @ k[:2], 93))  # пачка мягкая: уголком чуть вминается
+        return z, k[:2], m, A
+
+    def polozhi(s, x, y, rz, a, b, t, zazor=0.0004, uklon=None):
+        """uklon — задать наклон самой: опирается на кучу дальним краем и смотрит на зрителя."""
+        r = s.proba(x, y, rz, a, b)
+        z, k, m, A = r
+        if uklon is not None:
+            k = np.asarray(uklon, float)
+            z = float(np.percentile(s.h[m] - A[:, :2] @ k, 96))
+        up = un(np.array([-k[0], -k[1], 1.0]))
+        e = np.array([cos(rad_(rz)), sin(rad_(rz)), 0.0])
+        ax = un(e - up * float(e @ up))
+        M = np.eye(4)
+        M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = ax, np.cross(up, ax), up, (x, y, z + zazor)
+        s.h[m] = np.maximum(s.h[m], z + A[:, :2] @ k + t / up[2] + zazor)
+        return M
+
+
+def ryady():
+    """Деньги свалены в сумку: снизу слои держат форму, сверху пачки кучей, каждая под своим углом и на опоре. → [(место, вид)]"""
+    q = rnd(23)
+    L = []
+    z0 = VR - 0.020 - VP * 2.1
+    for sl in range(NIZ):
+        for i in range(5):
+            x = (i - 2) * (2 * DG.BB * KP + 0.0014) + q.uniform(-0.0006, 0.0006)
+            L.append((T_(x, q.uniform(-0.0022, 0.0022), z0 - VP * (sl + 1)) @ R_("z", 90 + q.uniform(-0.8, 0.8)) @ S_(KP), i + sl))
+    K = Kucha_(z0)
+    a, b = DG.BA * KP, DG.BB * KP
+    for i in range(17):
+        l = None
+        for _ in range(90):  # из многих мест берём самое низкое: ямы заполняются первыми, к середине куча выше
+            x, y, rz = q.uniform(-0.17, 0.17), q.uniform(-0.075, 0.075), q.uniform(0, 180)
+            r = K.proba(x, y, rz, a, b)
+            if r is None:
+                continue
+            n = r[0] + 0.012 * (x / 0.17) ** 2 + 0.012 * (y / 0.075) ** 2 + q.uniform(0, 0.012)
+            if l is None or n < l[0]:
+                l = (n, x, y, rz)
+        if l:
+            L.append((K.polozhi(*l[1:], a, b, VP) @ R_("z", 180 * int(q.integers(2))) @ S_(KP), i))
+    _K["верх"] = K.polozhi(-0.016, -0.034, 9, a, b, VP, uklon=(0.05, 0.62)) @ S_(KP)  # последняя легла сверху лицом к тебе: она и подскакивает
+    _K["бирка_м"] = T_(0.004, -0.1610, 0.2335) @ R_("y", -2) @ R_("x", 77) @ S_(0.86)  # висит на передней ручке, лицом к тебе
+    return L
+
+
 def sumka_(tx):
     """Сумка раскрыта, деньги горой — склеены, чтобы не зависеть от чужих кэшей."""
     k1, k2 = dict(DG._B), dict(SU._G)
     DG._B.clear(), SU._G.clear()
+    ru = SU.RUCHKI  # передняя ручка стоит дугой и не закрывает нашивку
+    SU.RUCHKI = ((-1, [(-0.182, -0.137, 0.070), (-0.184, -0.139, 0.120), (-0.168, -0.143, 0.190), (-0.110, -0.147, 0.262), (0.0, -0.150, 0.288), (0.110, -0.147, 0.262), (0.168, -0.143, 0.190), (0.184, -0.139, 0.120), (0.182, -0.137, 0.070)]), ru[1])
     _K["сумка"] = SU.bag(tx, 0.44)
-    L, J = Sbor(), json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kucha11.json")))
-    for i, m in enumerate(J["m"]):  # места пачек: kucha11.py
-        L.add(DG.bundle(tx, i % 3), np.array(m) @ S_(J["k"]))
+    SU.RUCHKI = ru
+    L = Sbor()
+    for m, i in ryady():
+        L.add(DG.bundle(tx, i % 3), m)
     _K["деньги"] = skleit(L)
     _K["пачка"] = [DG.bundle(tx, v) for v in range(3)]
     DG._B.clear(), DG._B.update(k1), SU._G.clear(), SU._G.update(k2)
-    g = Geo()
     w, h = 0.205, 0.1025
-    g.box((0, 0, 0), (w, h, 0.0014), BIRK), g.face([(-w / 2, -h / 2, 0.0009), (w / 2, -h / 2, 0.0009), (w / 2, h / 2, 0.0009), (-w / 2, h / 2, 0.0009)], BIRK, tx.full("бирка"))
-    _K["бирка"] = gotovo(g, tx)
+    for nm in ("бирка", "бирка2"):
+        g = Geo()
+        g.box((0, 0, 0), (w, h, 0.0014), BIRK), g.face([(-w / 2, -h / 2, 0.0009), (w / 2, -h / 2, 0.0009), (w / 2, h / 2, 0.0009), (-w / 2, h / 2, 0.0009)], BIRK, tx.full(nm))
+        for e in (-1, 1):  # петли на ручку
+            g.tube([(e * 0.030, h / 2 - 0.006, 0.0022), (e * 0.030, h / 2 + 0.010, 0.0030), (e * 0.030, h / 2 + 0.016, -0.010), (e * 0.030, h / 2 + 0.006, -0.0215), (e * 0.030, h / 2 - 0.006, -0.0022)], 0.0013, REMEN, 6)
+        _K[nm] = gotovo(g, tx)
+    g = Geo()  # нашивка хозяина во весь перёд сумки: лежит по коже, со всеми её складками
+    from scipy.interpolate import griddata
+
+    U_, V_ = np.meshgrid(np.linspace(pi + 0.05, 2 * pi - 0.05, 260), np.linspace(0.0, 1.0, 90), indexing="ij")
+    P = SU.wall(U_, V_, 0.44).reshape(-1, 3)
+    q = VU
+    xs, zs = np.meshgrid(np.linspace(q[0], q[1], 61), np.linspace(q[2], q[3], 21), indexing="ij")
+    ys = griddata(P[:, [0, 2]], P[:, 1], (xs, zs), method="linear")
+    ys = cv2.GaussianBlur(ys, (0, 0), 1.6)
+
+    def f(u, v, d=0.0042):
+        i, j = np.clip(u, 0, 1) * 60, np.clip(v, 0, 1) * 20
+        return q[0] + (q[1] - q[0]) * u, cv2.remap(ys.astype("f4"), np.asarray(j, "f4").reshape(-1, 1), np.asarray(i, "f4").reshape(-1, 1), cv2.INTER_LINEAR).reshape(np.shape(u)) - d, q[2] + (q[3] - q[2]) * v
+
+    grid(g, lambda u, v: f(u, 1 - v), 60, 20, YARL, rect(tx, "вуду"), flip=True)
+    kr = [(u, 0.0) for u in np.linspace(0, 1, 40)] + [(1.0, v) for v in np.linspace(0, 1, 14)] + [(u, 1.0) for u in np.linspace(1, 0, 40)] + [(0.0, v) for v in np.linspace(1, 0, 14)]
+    g.tube([tuple(float(np.ravel(a)[0]) for a in f(np.array([u]), np.array([v]), 0.0030)) for u, v in kr], 0.0021, YARK, 8)
+    _K["ярлык"] = gotovo(g, tx)
+
+
+VU = (-0.150, 0.150, 0.034, 0.122)  # нашивка: по длине сумки и по высоте
 
 
 def sumka(X, M, birka=True, skok=0.0, pach=None, sq=1.0):
-    """Сумка с деньгами: M — место дна; skok — насколько подпрыгнули пачки; pach — место отдельной пачки."""
+    """Сумка с деньгами: M — место дна; skok — насколько подпрыгнули пачки; pach — где верхняя пачка, пока летит (иначе лежит на куче)."""
     D = init()
     M = M @ S_(2 - sq, 2 - sq, sq) if sq != 1 else M
-    X.add(D["сумка"], M), X.add(D["деньги"], M @ T_(0, 0, -0.012 + skok))
-    if birka:
-        X.add(D["бирка"], M @ T_(-0.020, -0.052, 0.236 + skok) @ R_("z", -5) @ R_("x", 34) @ R_("y", 1) @ S_(0.86))
-    if pach is not None:
-        X.add(D["пачка"][1], pach)
+    X.add(D["сумка"], M), X.add(D["деньги"], M @ T_(0, 0, skok))
+    if birka is not False:
+        X.add(D["бирка"], M @ T_(0, 0, skok) @ D["бирка_м"] @ (birka if isinstance(birka, np.ndarray) else np.eye(4)))  # висит на ручке; матрица — пока её вешают
+    X.add(D["ярлык"], M)
+    X.add(D["пачка"][1], M @ T_(0, 0, skok) @ D["верх"] if pach is None else pach)
 
 
 KS = 1.22  # сумка больше прежней: дорожная, 62 см, занимает половину дивана
-KP = 1.18  # пачки ещё крупнее, чем сумка
 SB = SY + 0.032  # середина сумки: спинка дивана её не режет
 
 
@@ -565,7 +697,7 @@ def remen(k, tug=1.0):
     n = 90
     u = np.linspace(pi - 0.30, 2 * pi + 0.30, n)
     P = []
-    for z, o in ((0.090, 0.020), (0.130, 0.022)):  # гладкий обвод чуть шире сумки
+    for z, o in ((0.126, 0.022), (0.162, 0.020)):  # гладкий обвод чуть шире сумки
         P.append(np.stack([(SU.A0 + 0.010) * SU.se(np.cos(u), 0.42), (SU.B0 + o) * SU.se(np.sin(u), 0.42), np.full(n, z)], -1))
     P = np.stack(P, 1)
     no = np.stack([np.cos(u) * 0.6, np.sin(u), 0 * u], -1)
@@ -656,7 +788,7 @@ def zvonok(kto, n):
         c.drawPath(ell(195, 270, 104, 104), pt("ffffff", 0.10)), c.drawPath(ell(195, 270, 84, 84), pt(sh=lin(120, 180, 270, 360, ["ff5cb4", "7c4cff"])))
         lab(c, kto[0], 195, 272, 92, BLACK(), pt("ffffff"))
         lab(c, kto, 195, 440, 76 * min(1, 330 / lwid(kto, 76, BLACK())), BLACK(), pt("ffffff"))
-        s = f"{n}-й звонок"
+        s = {"": f"{n}-й звонок", "en": f"{n}{'rd' if n == 3 else 'th'} call", "de": f"{n}. Anruf"}[yaz.YAZ]
         lab(c, s, 195, 520, 40 * min(1, 330 / lwid(s, 40, BLACK())), BLACK(), pt("ffb0c8"))
         c.drawPath(ell(195, 696, 62, 62), pt("f0384c")), c.save(), c.translate(195, 700), c.rotate(135)
         c.drawPath(rr(-34, -10, 68, 20, 9), pt("ffffff")), c.drawPath(rr(-34, -10, 20, 34, 7), pt("ffffff")), c.drawPath(rr(14, -10, 20, 34, 7), pt("ffffff")), c.restore()

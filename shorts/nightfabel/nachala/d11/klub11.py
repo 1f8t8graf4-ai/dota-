@@ -18,6 +18,9 @@ ZER = [mat2(a, b, c, "181438", "ffffff", b, hiw=1.0, line=0.25, hard=0, ref=0.2)
 _K = {}
 TW, TH = 1.3, 2.5  # лист одного человека, метры
 RK = ("ff6cc4", "6ce4ff", "b48cff", "ffc870")
+KRAY = 1.0  # сила света по краю силуэта
+POZA = lambda i: i % 6  # кто как держит руки
+TEL = ["7450ac", "4a2f80", "24174e", "140d30"]  # краска силуэтов сверху вниз
 
 
 # ------------------------------------------------------------ люди со спины: тёмный силуэт, по краю свет сцены
@@ -51,7 +54,7 @@ def chelovek(c, i):
 
     sil(s_)
     # руки: вверх, одна вверх, телефон, вниз
-    poza = i % 6
+    poza = POZA(i)
     A = []
     U = lambda s, vy, k: [(x0 + s * (b - 3), pl_ + 7), (x0 + s * (b + 9 + 5 * k), pl_ - 14 - 6 * k), (x0 + s * (b + 1 - 8 * k), pl_ - 42 - vy)]
     D = lambda s: [(x0 + s * (b - 3), pl_ + 8), (x0 + s * (b + 5), pl_ + 36), (x0 + s * (b + 1), pl_ + 62)]
@@ -66,6 +69,8 @@ def chelovek(c, i):
         A = [U(-1, 8, 1.0), D(1)]
     elif poza == 4:
         A = [U(-1, 4, 0.2), U(1, 18, 0.9)]
+    elif poza == 6:  # руки опущены
+        A = [D(-1), D(1)]
     else:
         A = [D(-1), U(1, 2, 0.4)]
     ruki = skia.Path()
@@ -94,7 +99,7 @@ def chelovek(c, i):
     s_ = skia.Op(s_, skia.Path().addRect(skia.Rect.MakeXYWH(x0 - 6, H_ + 20, 12, 12)), skia.PathOp.kUnion_PathOp)
     c.save()
     c.clipPath(s_, skia.ClipOp.kIntersect, True)
-    c.drawRect(skia.Rect.MakeWH(130, 250), pt(sh=lin(0, H_ - 40, 0, y0 - 70, ["7450ac", "4a2f80", "24174e", "140d30"])))
+    c.drawRect(skia.Rect.MakeWH(130, 250), pt(sh=lin(0, H_ - 40, 0, y0 - 70, TEL)))
     # складки одежды
     for j in range(7):
         x = x0 + q.uniform(-14, 14)
@@ -106,7 +111,7 @@ def chelovek(c, i):
         k = skia.Op(s_, o, skia.PathOp.kDifference_PathOp)
         c.save()
         c.clipRect(skia.Rect.MakeXYWH(x0 - 200 if dx < 0 else x0, 0, 200, 250))
-        c.drawPath(k, pt(col, 0.80, blur=0.7)), c.drawPath(k, pt("ffffff", 0.22, blur=0.2))
+        c.drawPath(k, pt(col, 0.80 * KRAY, blur=0.7)), c.drawPath(k, pt("ffffff", 0.22 * KRAY, blur=0.2))
         c.restore()
     c.restore()
 

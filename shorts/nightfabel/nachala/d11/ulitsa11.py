@@ -4,6 +4,7 @@
     D = init(); town(X, t); potok(X, t, …)
 """
 from forma import *
+import yaz
 import kit, city, wheels, towers, night
 import mixkit as MX
 from night import RW, SW, LY, LX, LZ
@@ -250,6 +251,7 @@ NEONY = (("КЛУБ", 1.5, 5.4, "ff4fb4", "4fe0ff"), ("БАР", 1.5, 4.2, "ffb43
 def neon(i):
     """Вывеска столбиком: рамка трубкой, буквы трубкой, свечение."""
     s, w, h, a, b = NEONY[i]
+    s = yaz.T(s)
 
     def f(c):
         c.drawPath(rr(0.12, 0.12, w - 0.24, h - 0.24, 0.22), pt("140c2c")), c.drawPath(rr(0.12, 0.12, w - 0.24, h - 0.24, 0.22), pt(b, 0.25))

@@ -79,7 +79,7 @@ def shapka(c, w, y=1.2):
     lab(c, "«ТРИ ЛИСТА»", w / 2 + 0.8, y + 0.62, 0.78, BLACK(), pt("1f5c48"))
 
 
-def zayom(c):
+def zayom(c, vyd=True):
     """Договор займа, 21 × 29,7."""
     BM.blank(c)
     shapka(c, 21, 2.0)
@@ -96,6 +96,8 @@ def zayom(c):
     BM.sign(c, 3.0, 26.2, 1.0, seed=2)
     c.drawLine(2.4, 26.8, 8.6, 26.8, pt("4c4868", 1, 0.05)), lab(c, "Вадим", 5.4, 27.5, 0.5, BOLD(), pt("6c6888"))
     BM.seal(c, 15.6, 25.4, 2.0, "2c7c60", "ТАБАЧНАЯ КОМПАНИЯ «ТРИ ЛИСТА» · КАССА · ")
+    if not vyd:  # печати ещё нет
+        return
     c.save()
     c.translate(5.6, 22.6), c.rotate(-8)
     c.drawPath(rr(-3.4, -0.95, 6.8, 1.9, 0.25), pt("1c8c5c", 1, 0.16)), lab(c, "ВЫДАНО", 0, 0, 1.15, BLACK(), pt("1c8c5c"))
@@ -407,7 +409,7 @@ def init():
     tx.add("дерево", 40, 24, lambda c: panel_(c, 40, 24, 0), 30)
     for j in range(3):
         tx.add(f"банка{j}", 10, 7, banki(j), 24)
-    tx.add("заём", 21, 29.7, zayom, 52)
+    tx.add("заём", 21, 29.7, zayom, 52), tx.add("заём0", 21, 29.7, lambda c: zayom(c, False), 52)
     tx.add("пропуск0", 15, 10.5, propusk(False), 84), tx.add("пропуск1", 15, 10.5, propusk(True), 84)
     # деревянная ручка печати
     import p01, stol as S0
@@ -415,7 +417,7 @@ def init():
     tx.add("дерево_", 40, 24, lambda c: panel_(c, 40, 24, 0), 8) if False else None
     D["печать"] = p01.shtamp(tx)
     D["комната"], D["буквы"], D["стол"], D["мелочи"] = komnata(tx), bukvy(), stol(tx), melochi(tx)
-    D["заём"] = list_(tx, "заём", 0.21, 0.297, BUMT)
+    D["заём"], D["заём0"] = list_(tx, "заём", 0.21, 0.297, BUMT), list_(tx, "заём0", 0.21, 0.297, BUMT)
     D["пропуск"] = [list_(tx, f"пропуск{i}", 0.150, 0.105, PLAST, 0.0028, 1) for i in (0, 1)]
     g = Geo()  # бювар: зелёная кожа с золотой строчкой
     rbox(g, (0, 0, 0.0025), (0.62, 0.42, 0.005), 0.002, KOJA, n=2)

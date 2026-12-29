@@ -26,7 +26,7 @@ if __name__ == "__main__":
     z = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0
     k, a, b = q.split(":")
     os.makedirs(d, exist_ok=True)
-    A = [(k, i, z, os.path.join(d, "%05d" % i)) for i in range(int(a), int(b))]
+    A = [(k, i, z, os.path.join(d, "%05d" % i)) for i in range(int(a), int(b), int(os.environ.get("SHAG", 1)))]  # SHAG=3 — черновик через три кадра
     A = [x for x in A if not os.path.exists(x[3] + ".jpg")]
     if A:
         s0 = time.time()

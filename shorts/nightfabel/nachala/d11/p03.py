@@ -44,7 +44,7 @@ def karta(c):
     for i in range(3):
         c.drawLine(0.8, 1.95 + i * 0.25, 2.05, 1.95 + i * 0.25, pt("8a5a20", 0.9, 0.04))
     lab(c, "МЕГАПОЛИС", 0.8, 0.85, 0.42, BOLD(), pt("e8c070"), 0), lab(c, "ПРЕМИУМ", 7.9, 0.85, 0.30, BOLD(), pt("e8c070", 0.85), 1)
-    lab(c, "5104  7718  2900  0050", 0.8, 3.55, 0.42, BOLD(), pt("f4e4c0"), 0), lab(c, "MAKS ANDREEV", 0.8, 4.55, 0.32, BOLD(), pt("f4e4c0", 0.9), 0)
+    lab(c, "5104  7718  2900  0050", 0.8, 3.55, 0.42, BOLD(), pt("f4e4c0"), 0), lab(c, "PLATINUM CLIENT", 0.8, 4.55, 0.32, BOLD(), pt("f4e4c0", 0.9), 0)
 
 
 def brelok(c):
@@ -289,7 +289,7 @@ def s1(t):
     X = Heap()
     X.add(D["рама"])
     u, dusk, a_ = sun(t)
-    s = next(v for a, v in reversed(TIC) if t >= a)
+    s = "00"  # отсчёт кончился на танке: время вышло, табло только мигает
     wk = next((v for a, v in reversed(WEEK) if t >= a), "00")
     K_ = TIC[1:] + WEEK
     hot = any(0 <= t - a < 0.10 for a, _ in K_)

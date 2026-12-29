@@ -1,6 +1,6 @@
 """К1: договор, тонкая подпись, печать «УВОЛЕН»; лист поднимается, под ним три участка."""
 from baza import *
-import desk, stol
+import desk, stol, yaz
 
 PW, PH = 21.0, 29.7
 Z1 = 0.150  # верх листа
@@ -79,7 +79,7 @@ def page(c):
     b = "3a55b4"
     for r, w in ((1.92, 0.075), (1.76, 0.03), (1.12, 0.035)):
         c.drawCircle(0, 0, r, pt(b, 0.72, w))
-    s = "БАНК «МЕГАПОЛИС» · КРЕДИТНЫЙ ОТДЕЛ · "
+    s = yaz.T("БАНК «МЕГАПОЛИС» · КРЕДИТНЫЙ ОТДЕЛ · ")
     fn = kit.font(fs, 100)
     k = 0.30 / abs(fn.getMetrics().fCapHeight)
     tw = fn.measureText(s) * k

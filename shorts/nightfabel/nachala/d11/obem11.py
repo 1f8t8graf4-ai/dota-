@@ -20,7 +20,7 @@ from ploskiy import LU, LF, U
 import r5 as _r5
 
 HT, TT = 3.6, 21.0  # точек листа в единице головы и в единице костюма
-HB, TB = (-112, -140, 112, 124), (-30.0, -3.0, 30.0, 71.0)  # какие части рисунка лежат на листе
+HB, TB = (-112, -152, 112, 124), (-30.0, -3.0, 30.0, 71.0)  # какие части рисунка лежат на листе
 
 _s = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, "f8") - a) / (b - a), 0, 1))
 _g = lambda x, y, cx, cy, sx, sy: np.exp(-(((x - cx) / sx) ** 2) - ((y - cy) / sy) ** 2)
@@ -34,7 +34,7 @@ def _kozha(who):
 MAT = dict(
     shef=dict(
         kozha=_kozha("shef"),
-        kist=mat2("e2ae88", "cf9b77", "a0644f", "7e4049", "ffe6c4", "d27a62", hard=0, hiw=0.16, line=0.30),
+        kist=None,
         volos=mat2("dfe2ec", "b2b5c4", "5c5f76", "34364a", "ffffff", "8a90b0", hard=0, hiw=0.30, line=0.12, tex=1),
         nogot=mat2("ffe6d0", "f4c6ac", "b8786c", "8e4a45", "fff8ea", "f3b394", hard=0, hiw=0.4, line=0.35),
         tkan=mat2("38415f", "2b3350", "141a2c", "090c18", "8b9ac6", "3a4670", hard=0, hiw=0.06, line=0.16, tex=1),
@@ -43,6 +43,38 @@ MAT = dict(
         pug=mat2("5a6488", "262d48", "0e1220", "080a14", "c0ccf0", "3a4468", hard=0, hiw=0.8, line=0.4),
     ),
 )
+
+
+def _kist(who):
+    """Кисть в гамме прежнего рисунка: золотистый ровный тон, тёплая тень, тонкий тёмно-кожаный контур."""
+    q = SKIN[who]
+    z = 0.45 if who == "shef" else 1.0  # лампа кабинета и так желтит
+    g = lambda c, k=0.22: mixc(c, "c8883c", k * z)  # чуть золотистее лица, как было
+    return mat2(g(mixc(q["base"], q["hi"], 0.55)), g(q["base"]), g(mixc(q["mid"], q["shade"], 0.45), 0.12), mixc(q["line"], "3a1a14", 0.35), "ffe0b4", g(q["mid"]), hard=0, hiw=0.0, line=1.0)
+
+
+def _odezh(who, tk, rub, gal, pug, volos):
+    q = SKIN[who]
+    return dict(
+        kozha=_kozha(who),
+        kist=_kist(who),
+        volos=mat2(*volos, hard=0, hiw=0.30, line=0.12, tex=1),
+        nogot=mat2(mixc(q["hi"], "ffffff", 0.10), mixc(q["base"], q["hi"], 0.35), mixc(q["shade"], q["base"], 0.45), q["line"], "fff0dc", "e8a890", hard=0, hiw=0.12, line=0.30),
+        tkan=mat2(*tk, hard=0, hiw=0.06, line=0.16, tex=1),
+        rub=mat2(*rub, hard=0, hiw=0.06, line=0.14, tex=1),
+        gal=mat2(*gal, hard=0, hiw=0.22, line=0.14, tex=1),
+        pug=mat2(*pug, hard=0, hiw=0.8, line=0.4),
+    )
+
+
+MAT["shef"]["kist"] = _kist("shef")
+MAT["parizh"] = _odezh("parizh", ("a8465c", "84304a", "451628", "240a16", "f0a0a8", "7a3046"), ("ffffff", "e8e0d8", "9a90a0", "443a50", "ffffff", "c0b0c0"),
+                       ("5f82c0", "3c5c9a", "1a2c58", "0c1630", "b8d0f4", "4a6cb0"), ("c89a54", "8a5a28", "3c2010", "1c0e08", "ffe8b0", "a87838"), ("eceef6", "c2c6d6", "6a6e86", "3a3d54", "ffffff", "9aa0c0"))
+MAT["misha"] = _odezh("misha", ("e6e2ea", "c9cade", "7e86aa", "3c4264", "f6f2ff", "9aa2c8"), ("5b4486", "3a2a5e", "1a1230", "0c081a", "a08cd8", "5a4486"),
+                      ("ffe08a", "d49a38", "7a4a14", "3a200a", "fff8d0", "d0983c"), ("f0ecf4", "b8b8cc", "5a5e80", "2c3050", "ffffff", "a0a4c8"), ("5a4038", "3d2a28", "20141c", "120a12", "8a6a58", "4a3430"))
+MAT["vadim"] = _odezh("vadim", ("5c86b2", "3a608a", "182c48", "0a1628", "b4d4ec", "3c6490"), ("ffffff", "e2e6ea", "8494ac", "38445c", "ffffff", "b0bccc"),
+                      ("d6514c", "a82834", "4a101a", "26080e", "ffb0a0", "9a3038"), ("6b93bd", "2c4c70", "101e34", "080f1c", "c8e0f4", "4a709a"), ("e8b468", "b98049", "643e26", "3a2214", "ffe2a0", "a8683c"))
+MAT["maks"] = {**MAT["vadim"], "tkan": mat2("7282b0", "4a5a8a", "1e284e", "0d1330", "ccd8ff", "5c70a8", hard=0, hiw=0.08, line=0.18)}  # твой рукав
 OPR = mat2("2c2a34", "15131a", "08070c", "040308", "ffe8d0", "2a2636", hard=0, hiw=0.7, line=0.08)
 ZOLO = mat2("ffd890", "d09a44", "6a3f1c", "2a160c", "fff4d0", "a87838", hard=0, hiw=0.9, line=0.2)
 
@@ -77,9 +109,24 @@ HW, HH = int((HB[2] - HB[0]) * HT), int((HB[3] - HB[1]) * HT)
 TW, TH = int((TB[2] - TB[0]) * TT), int((TB[3] - TB[1]) * TT)
 
 
+# чем одна сторона лица отличается от другой: (бровь выше, внутренний край, внешний край, глаз шире) слева и справа для зрителя
+ZHIV = dict(
+    shef=((-1.6, 0.5, 0.9, 1.05), (1.0, -0.4, -0.7, 0.92)), parizh=((1.1, -0.4, -0.8, 0.93), (-2.2, 0.8, 1.2, 1.06)),
+    misha=((-2.4, 1.0, 0.7, 1.07), (1.0, -0.4, 0.6, 0.90)), vadim=((-1.3, -1.0, 1.1, 1.05), (0.9, 0.5, -0.4, 0.94)),
+)
+
+
+def _zhivoy_glaz(who, G0):
+    def glaz(p, T, s, st, q, pal):
+        a, b, c, o = ZHIV[who][s > 0]
+        G0(p, T, s, {**st, "by": st.get("by", 0) + a, "bi": st.get("bi", 0) + b, "bo": st.get("bo", 0) + c, "o": st.get("o", 1.0) * o}, q, pal)
+
+    return glaz
+
+
 def _ris_golovy(who, P):
     """Лицо прямо, без наклона: поворот и кивок делает сама форма. Возвращает рисунок и силуэты (лицо, волосы…)."""
-    F, so = [], G10.soyuz
+    F, so, g0, C = [], G10.soyuz, G10.glaz, []
 
     def lov(*q):
         F.append(q)
@@ -89,15 +136,17 @@ def _ris_golovy(who, P):
         c.scale(HT, HT), c.translate(-HB[0], -HB[1])
         st = K10.mimika({**P, "dx": 0})
         b = SKIN[who]["base"]
-        G10.GOL[who](Pero(c, HT), st, dict(warm=b, rim=b, k=0.0))
+        if who == "misha":  # очки у него отдельная вещь, на коже их нет
+            st = {**st, "shades": None}
+        C.append(G10.GOL[who](Pero(c, HT), st, dict(warm=b, rim=b, k=0.0)))
 
-    G10.soyuz = lov
+    G10.soyuz, G10.glaz = lov, _zhivoy_glaz(who, g0)
     try:
         with _Rovno(who):
             a = _list(HW, HH, f)
     finally:
-        G10.soyuz = so
-    return a, F[0]
+        G10.soyuz, G10.glaz = so, g0
+    return a, F[0] if F else (C[0],)
 
 
 def _ris_kostyuma(who, P):
@@ -107,7 +156,7 @@ def _ris_kostyuma(who, P):
         c.scale(TT, TT), c.translate(-TB[0], -TB[1] - K10.PLE)
         b = TKAN[who]["base"]
         K10.odezhda(Pero(c, TT), who, q, dict(warm=b, rim=b, k=0.0))
-        if who == "shef":  # узел — отдельная вещь: на нём не должно быть рисунка воротничка
+        if who in ("shef", "zz"):  # узел — отдельная вещь: на нём не должно быть рисунка воротничка
             K10.galstuk(Pero(c, TT), K10.MK[who]["v"], ("36122a", "7c3456", "a85a7e"), pol="b98aa4")
 
     with _Rovno(who):
@@ -165,10 +214,29 @@ PROF = dict(  # профиль: высота → сколько лица впе�
 )
 
 
-def _relef(x, y, J=0.0):
+PROF["vadim"] = dict(
+    y=[-114, -112, -108, -100, -88, -70, -48, -24, 0, 28, 52, 74, 86, 94, 100],
+    f=[0, 20, 38, 55, 70, 81, 86, 88, 85, 86, 87, 86, 82, 70, 48],
+    b=[0, 30, 52, 70, 87, 100, 106, 105, 99, 86, 72, 58, 50, 45, 40],
+)
+PROF["parizh"] = dict(
+    y=[-140, -138, -133, -124, -108, -84, -54, -26, 0, 30, 57, 80, 92, 101, 106],
+    f=[0, 20, 39, 57, 73, 83, 87, 89, 86, 87, 88, 87, 83, 70, 48],
+    b=[0, 30, 54, 74, 92, 104, 109, 107, 101, 88, 73, 59, 51, 46, 40],
+)
+PROF["misha"] = dict(
+    y=[-110, -108, -103, -94, -80, -60, -40, -20, 0, 30, 56, 78, 90, 99, 104],
+    f=[0, 22, 42, 60, 75, 86, 91, 92, 89, 90, 92, 92, 88, 76, 54],
+    b=[0, 32, 56, 76, 93, 105, 110, 109, 104, 92, 78, 65, 57, 51, 45],
+)
+PROBOR = dict(vadim=(36, -92, 9.0, 1.7), shef=(38, -104, 9.0, 1.3), parizh=(-30, -112, 9.0, 1.5))  # пробор: где он, сколько прядей, глубина борозд
+NOS = dict(shef=1.0, parizh=1.08, misha=1.12, vadim=0.94)  # насколько выступает нос
+
+
+def _relef(x, y, J=0.0, who="shef"):
     """Мягкий рельеф лица: нос, глазницы, скулы, губы, подбородок. Без анатомии: гладко и немного."""
     ax = np.abs(x)
-    h = 17 * _s(-22, 27, y) * (1 - _s(29, 43, y))
+    h = 17 * NOS[who] * _s(-22, 27, y) * (1 - _s(29, 43, y))
     z = h * np.exp(-np.power(ax / (7.5 + 8.5 * _s(0, 30, y)), 2.3))
     z += 5.0 * _g(ax, y, 14, 28, 6.5, 6.5)
     z += 4.5 * np.exp(-(((y + 24) / 9.0) ** 2)) * (1 - _s(48, 66, ax))
@@ -180,10 +248,15 @@ def _relef(x, y, J=0.0):
     z -= 2.0 * _g(x, y, 0, 74 + J, 18, 5)
     z += 7.0 * _g(x, y, 0, 89 + J, 21, 11)
     z += 3.0 * _g(ax, y, 52, 74, 17, 16)
+    if who == "misha":  # борода гуще кожи
+        z += 4.2 * _s(44, 60, y + 9 * np.exp(-((ax / 24.0) ** 2)) - 9 * _s(50, 74, ax)) * (1 - 0.75 * _g(x, y, 0, 59 + J * 0.4, 26, 9))
     return z
 
 
 _KG = {}
+NIZ_SHEI = ()  # ниже шеи: ещё кольца (высота, ширина, сдвиг), чтобы она уходила в ворот, а не обрывалась краем
+GUST, UHO_CHISTO = 1, False  # во сколько раз чаще сетка лица (линия волос без зубцов); ухо чистой кожей, без волос с рисунка
+LYS = {"misha"}  # лысые: волос на макушке и затылке нет
 
 
 def _forma_golovy(who, P):
@@ -204,26 +277,34 @@ def _forma_golovy(who, P):
         A_, C_ = (xr - xl) / 2, (xr + xl) / 2
         # строки: равномерно по длине контура, у макушки чаще
         s = np.r_[0, np.cumsum(np.hypot(np.diff(A_), np.diff(ys)))]
-        n = 190
+        n = 190 * GUST
         y = np.interp(np.linspace(0, s[-1], n), s, ys)
         w, c = np.interp(y, ys, A_), np.interp(y, ys, C_)
+        dv = float(ys[0]) + 126.0  # насколько макушка ниже, чем у шефа
         w[0] = 0.0  # макушка сходится в линию: с просветом там видно нутро головы
         q = PROF[who]
         f, b = _interp(y, q["y"], q["f"]), _interp(y, q["y"], q["b"])
-        th = np.linspace(-math.pi / 2, math.pi / 2, 151)
+        th = np.linspace(-math.pi / 2, math.pi / 2, 150 * GUST + 1)
         S, C = np.sin(th), np.cos(th)
         e = 2 / 2.3
         X_ = c[:, None] + w[:, None] * np.sign(S) * np.abs(S) ** e
         Zf = f[:, None] * np.abs(C) ** e
         Y_ = np.repeat(y[:, None], len(th), 1)
         kr = _s(0.02, 0.45, C)[None]
-        Zf = Zf + _relef(X_, Y_, J) * kr * _s(-118, -100, Y_)
-        v_ = np.maximum(_probe(vol, X_, Y_, HB[0], HB[1], HT), _s(-108, -114, Y_))  # у самой макушки край рисунка размыт, но это волосы, а не кожа
+        Zf = Zf + _relef(X_, Y_, J, who) * kr * _s(-118, -100, Y_)
+        v_ = np.maximum(_probe(vol, X_, Y_, HB[0], HB[1], HT), _s(-108 + dv, -114 + dv, Y_) if who not in LYS else 0.0)  # у самой макушки край рисунка размыт, но это волосы, а не кожа
         Pf = np.stack([X_, Y_, Zf], -1)
         N = _norm(Pf)
-        if N[95, 75, 2] < 0:
+        if N[95 * GUST, 75 * GUST, 2] < 0:
             N = -N
-        Pf = Pf + N * (5.0 * v_ * _s(0.05, 0.75, C)[None] * _s(y[0], y[0] + 26, y)[:, None])[..., None]  # волосы толще кожи, силуэт прежний
+        pr = 0.0
+        if who in PROBOR:  # пряди: неглубокие борозды от пробора, форма ловит свет, и причёска не похожа на шлем
+            x0, y0, kol, gl_ = PROBOR[who]
+            fi = np.arctan2(Y_ - y0, (X_ - x0) * 0.9)
+            r_ = np.hypot(X_ - x0, Y_ - y0)
+            z_ = kol * fi + 0.9 * np.sin(r_ * 0.045 + 2.1 * fi)
+            pr = gl_ * ((np.abs(np.cos(z_)) ** 0.7 - 0.72) + 0.35 * np.cos(2.7 * z_ + 1.3)) * _s(10, 46, r_)
+        Pf = Pf + N * ((5.0 + pr) * v_ * _s(0.05, 0.75, C)[None] * _s(y[0], y[0] + 26, y)[:, None])[..., None]  # волосы толще кожи, силуэт прежний
         # низ челюсти уходит под подбородок к шее
         niz = []
         for u in np.linspace(0, 1, 9)[1:]:
@@ -234,18 +315,18 @@ def _forma_golovy(who, P):
         Xb = c[:, None] + w[:, None] * np.sign(S) * np.abs(S) ** (2 / 2.1)
         Pb = np.stack([Xb, np.repeat(y[:, None], len(tb), 1), -b[:, None] * np.abs(C) ** (2 / 2.1)], -1)
         niz = np.repeat(np.zeros_like(v_[-1:]), 8, 0)
-        _KG[k] = Pf, Pb, np.concatenate([v_, niz]), _zalit(cv2.erode((m > 0.98).astype("u1"), np.ones((5, 5), "u1")))
-    Pf, Pb, vv, zi = _KG[k]
+        _KG[k] = Pf, Pb, np.concatenate([v_, niz]), _zalit(cv2.erode((m > 0.98).astype("u1"), np.ones((5, 5), "u1"))), dv
+    Pf, Pb, vv, zi, dv = _KG[k]
     al = a[..., 3]
     b_ = a.reshape(-1, 4)[zi]
     b_ = np.where((al > 250)[..., None], a, b_)  # уши вне силуэта головы остаются своими
     b_[..., 3] = 255
     yy = np.arange(HH) / HT + HB[1]  # на макушке пряди сошлись бы в точку: там рисунок плавно расплывается в ровную седину
-    j = int((-88 - HB[1]) * HT)
-    e = _s(-94, -110, yy[:j])[:, None, None]
+    j = int((-88 + dv - HB[1]) * HT)
+    e = _s(-94 + dv, -110 + dv, yy[:j])[:, None, None]
     b_ = b_.copy()
     b_[:j, :, :3] = (b_[:j, :, :3] * (1 - e) + cv2.GaussianBlur(b_[: j + 60, :, :3], (0, 0), 11 * HT)[:j] * e).astype("u1")
-    return Pf, Pb, vv, b_
+    return Pf, Pb, vv, b_, dv
 
 
 def _uho(sd):
@@ -307,6 +388,11 @@ def _kusok(z, osn, h, niz=0.5, ro=0.26, gorb=0.0, n=90, m=34):
     return np.stack([x, Y2, osn(x, Y2) + H], -1)
 
 
+VOROT = dict(shef=(0.0, 0.0), parizh=(1.5, 0.0), misha=(2.1, 0.6), vadim=(0.85, 0.42))  # ворот: насколько расстёгнут и опущен — как в kostyum10
+GALY = dict(vadim=1.12)  # галстук распущен вниз
+SHEYA = dict(shef=0.0, parizh=2.3, misha=0.6, vadim=2.3)  # голова ниже, чем на рисунке: шея короче
+
+
 def _odezhda_kuski(who, zb):
     """Лацканы, концы воротника, галстук с узлом, клапаны карманов: [(сетка, материал)]."""
     m = K10.MK[who]
@@ -319,11 +405,24 @@ def _odezhda_kuski(who, zb):
     for s in (1, -1):
         z = [(s * (nn - 0.1), 3.0), (s * (nn + 2.4), 5.4, s * (nn + 3.9), 9.6), (s * (nn + 1.5), 12.0), (s * (nn + lt), 13.6), (s * (nn + lt - 1.6), 20.5, s * 4.2, v - 2.6), (s * 0.5, v + 2.2), (s * 2.6, v - 7.5, s * (nn - 1.0), 11.6), (s * (nn - 0.1), 3.0)]
         out.append((_kusok(z, pid, 0.62 + 0.10 * (s < 0), 1.1, n=190, m=44), "tkan"))
-        z = [(s * n * 0.93, 1.4), (s * (n + 1.7), 4.4), (s * n * 0.80, 12.2), (s * 2.35, 8.7), (s * n * 0.80, 5.2)]
+        o, dn = VOROT[who]
+        z = [(s * n * 0.93, 1.4), (s * (n + 1.7), 4.4), (s * (n * 0.80 + 0.5 * o), 12.2 + 0.9 * o + dn), (s * (2.35 + 1.5 * o), 8.7 + 1.5 * o + dn), (s * n * 0.80, 5.2 + 0.5 * dn)]
         out.append((_kusok(z, rub, 0.50, 0.6, 0.20, n=90), "rub"))
         z = [(s * 6.4 * w, 46.0), (s * 15.4 * w, 44.6), (s * 15.7 * w, 47.8), (s * 6.7 * w, 49.2)]
         out.append((_kusok(z, zb, 0.42, 0.3, 0.22, n=50, m=60), "tkan"))
     sh = lambda x, y: zb(x, y) - 0.95
+    if who == "misha":
+        return out
+    if who == "parizh":  # шейный платок под расстёгнутым воротом
+        kv = [(-4.7, 5.6), (-5.6, 10, -3.9, 15.2), (-2.4, 18.8, 0, 20.0), (2.5, 18.6, 3.9, 15.0), (5.6, 10, 4.7, 5.6), (0, 7.6)]
+        out.append((_kusok(kv, lambda x, y: np.maximum(sh(x, y), c1(x, y) * _s(13.5, 8.0, y) - 0.2), 0.45, 0.6, 0.45, 0.55, n=110), "gal"))
+        return out
+    dg = GALY.get(who, 0.0)
+    if dg:
+        q_, sh0, rub0 = lambda z: [tuple(v + dg if i % 2 else v for i, v in enumerate(t)) for t in z], sh, rub
+        out.append((_kusok(q_([(-1.5, 10.2), (1.6, 10.3), (3.5, 18, 2.9, v - 3.4 - dg), (0.1, v + 0.9 - dg), (-2.8, v - 3.4 - dg), (-3.2, 18, -1.5, 10.2)]), sh, 0.35, 0.4, 0.25, 0.55, n=130), "gal"))
+        out.append((_kusok(q_([(-2.7, 7.9), (0, 6.9), (2.6, 8.0), (1.55, 11.3), (-1.5, 11.2)]), rub, 0.75, 0.6, 0.40, 0.95, n=60), "gal"))
+        return out
     out.append((_kusok([(-1.5, 10.2), (1.6, 10.3), (3.5, 18, 2.9, v - 3.4), (0.1, v + 0.9), (-2.8, v - 3.4), (-3.2, 18, -1.5, 10.2)], sh, 0.35, 0.4, 0.25, 0.55, n=130), "gal"))
     out.append((_kusok([(-2.7, 7.9), (0, 6.9), (2.6, 8.0), (1.55, 11.3), (-1.5, 11.2)], rub, 0.75, 0.6, 0.40, 0.95, n=60), "gal"))
     return out
@@ -339,6 +438,8 @@ def _maski(who):
 
     V = M(lambda p: p.P("ffffff", (-n - 2.4, -9.0), (-n - 2.4, 3.0), (-n - 0.9, 12, -3.4, v - 6), (-0.4, v + 0.4), (3.4, v - 6, n + 0.9, 12, n + 2.4, 3.0), (n + 2.4, -9.0)))
     bort = M(lambda p: p.P("ffffff", (-0.7, v + 1.4), (-1.05, v + 10, -1.15, 56), (-1.3, 70), (40, 70), (40, v + 1.4)))
+    if who not in ("shef", "parizh"):  # платка в кармане нет
+        return 0.95 * (1 - cv2.GaussianBlur(V, (0, 0), 0.35 * TT)) - 0.26 * cv2.GaussianBlur(bort, (0, 0), 0.16 * TT) * (1 - cv2.GaussianBlur(V, (0, 0), 0.35 * TT))
     pl = M(lambda p: p.P("ffffff", (-n - 7.6, 22.6), (-n - 6.9, 19.8), (-n - 5.6, 21.4), (-n - 4.4, 19.3), (-n - 3.4, 21.4), (-n - 2.2, 20.3), (-n - 1.8, 22.2)))
     b = lambda a, s: cv2.GaussianBlur(a, (0, 0), s * TT)
     ki = 1 - b(V, 0.35)
@@ -418,7 +519,7 @@ def _vorotnichok(who):
     for i, u in enumerate(np.r_[0.0, 0.0, np.linspace(0, 1, 10)]):
         a, d = n * 0.99 + 0.25 + 1.0 * u - (0.55 if i == 0 else 0), 6.75 + 1.4 * u - (0.55 if i == 0 else 0)
         x, z = a * np.sign(S) * np.abs(S) ** 0.95, d * np.sign(C) * np.abs(C) ** 0.95
-        top = np.where(C > 0, np.interp(np.abs(x) / a * n, [0.0, 0.8, 5.8, n * 0.93, n + 0.6], [8.4, 8.0, 5.6, 2.9, 2.0]), 1.4) - K10.PLE
+        top = np.where(C > 0, np.interp(np.abs(x) / a * n, [0.0, 0.8, 5.8, n * 0.93, n + 0.6], [8.4, 8.0, 5.6, 2.9, 2.0] if who == "shef" else [9.6, 9.2, 6.0, 2.9, 2.0] if who == "vadim" else [15, 14.6, 9.6, 3.6, 2.0]), 1.4) - K10.PLE
         R.append(np.stack([x, top + (0.5 if i == 0 else 0) + 4.6 * u, z - 0.6], -1))
     return np.array(R)
 
@@ -470,12 +571,41 @@ def _rukav(S, E, W, r, k=1.0, vn=(0, 0, 1.0)):
     return np.concatenate([np.array(kap), P, np.array(kr)]), C, rad
 
 
+_PK = {}
+
+
+def kist_prost(ps):
+    """Та же поза, но кисть проще: косточки, сухожилия и складки сглажены, пальцы полнее к концам — под стать лицу."""
+    k = ps if isinstance(ps, str) else tuple((a, round(float(b), 2)) for a, b in ps if b > 1e-2)
+    if k not in _PK:
+        if len(_PK) > 60:
+            for q in [q for q in _PK if q != "A"]:
+                _PK.pop(q)
+        V, J, N = kist10.pose(ps)
+        T, PA, NA = _topo()
+        if "A" not in _PK:
+            from scipy import sparse
+
+            n = len(V)
+            e = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+            A = sparse.csr_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), shape=(n, n))
+            A.data[:] = 1
+            A = (sparse.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A).tocsr()
+            _PK["A"] = A
+        A, P = _PK["A"], V.copy()
+        for _ in range(26):  # туда-обратно: мелкое уходит, объём остаётся
+            P = P + 0.60 * (A @ P - P)
+            P = P - 0.625 * (A @ P - P)
+        _PK[k] = P, J, N
+    return _PK[k]
+
+
 class Obem:
     """Человек-форма. nk — подбородок в мире, fwd — куда развёрнут корпус (0, −1, 0), yaw и nod, tilt — поворот головы, градусы."""
 
     def __init__(s, who, nk, P, fwd=(0, -1, 0), lean=0.0, roll=0.0, yaw=0.0, nod=0.0, tilt=0.0, k=1.0, L=(-0.62, -0.46, 0.64)):
         s.who, s.P, s.k, s.nk, s.L = who, P, k, np.asarray(nk, "f8"), L
-        s.arms = []
+        s.arms, s.tolko = [], False  # tolko — одни руки, без головы и тела: вид от первого лица
         f = un(np.asarray(fwd, "f8") * [1, 1, 0])
         r = np.array([-f[1], f[0], 0.0])  # вправо на экране, если смотреть ему в лицо
         up = np.array([0, 0, 1.0])
@@ -497,7 +627,7 @@ class Obem:
         Q[:3, 3] = c - Q[:3, :3] @ c
         G = np.eye(4)  # единицы головы → единицы костюма
         G[:3, :3] /= KG
-        G[1, 3] = -98 / KG
+        G[1, 3] = -98 / KG + SHEYA[who]
         s.H = s.B @ Q @ G
 
     def at(s, x, y, z=0.0):
@@ -542,14 +672,18 @@ class Obem:
             S = S + (W - S) / d * min(0.05 * k, d - (a_ + b_) * 0.97)
         E, tyan = lokot(S, W, a_, b_, pole if pole is not None else s.r * sd - s.up * 0.9, None if stol is None else stol + r[1] * 0.98 * k)
         left = sd > 0
-        V, J, N = kist10.pose(ps)
+        V, J, N = kist_prost(ps)
         T, PA, NA = _topo()
-        ok = np.all(V[T][:, :, 1] > -0.012, axis=1)
+        ok = np.all(V[T][:, :, 1] > -0.052, axis=1)  # запястье уходит вглубь манжеты
         T, NA = T[ok], NA[ok]
         if left:
             V, J, T = V * [-1, 1, 1], J * [-1, 1, 1, -1, 1, 1], T[:, ::-1]
         R = axes(un(fing), un(back))
-        V = V @ R.T * h * k + W
+        f0 = un(W - E)  # ниже запястья кожа идёт вдоль предплечья, а не вдоль ладони
+        ax, az = (un(R[:, i] - f0 * (R[:, i] @ f0)) for i in (0, 2))
+        q0 = np.clip(-V[:, 1] / 0.030, 0, 1)[:, None]
+        q0 = q0 * q0 * (3 - 2 * q0)
+        V = ((V @ R.T) * (1 - q0) + (V @ np.stack([ax * 0.92, f0, az * 0.92])) * q0) * h * k + W
         a = dict(sd=sd, S=S, E=E, W=W, R=R, h=h * k, tyan=tyan, V=V, T=T, NA=NA, N=_normals(V, T))
         a["J"] = np.concatenate([J[:, :3] @ R.T * h * k + W, J[:, 3:6] @ R.T * h * k + W], 1)
         a["ruk"], a["C"], a["rad"] = _rukav(S, E, W, (r[0], r[1], max(r[2], 0.0425)), k)
@@ -566,7 +700,7 @@ class Obem:
         """[(точки, нормали, рисунок, грани, материал)] в мире."""
         if hasattr(s, "_d"):
             return s._d
-        M, out = MAT[s.who], []
+        M, out = MAT["maks" if s.tolko else s.who], []
 
         def put(P, B, m, uv=None, zam=False, nar=None, krai=False):
             n = _norm(P, zam)
@@ -588,25 +722,28 @@ class Obem:
             uv = np.full((len(Q), 2), -1.0) if uv is None else uv
             out.append((Q, q, uv, t, np.full(len(t), m)))
 
+        if s.tolko:
+            return s._ruki(put, out, M)
+
         def ug(P):  # макушка берёт рисунок чуть ниже края: у самого контура он уже тёмный
             y = P[..., 1].ravel()
-            v = _s(-96, -128, y)
+            v = _s(-96 + dv, -128 + dv, y)
             return np.stack([(P[..., 0].ravel() * (1 + 0.25 * v) - HB[0]) * HT, (y + 17 * v - HB[1]) * HT + HOY], 1)
 
         uk = lambda P: np.stack([(P[..., 0].ravel() - TB[0]) * TT + TOX, (P[..., 1].ravel() - TB[1]) * TT + HOY], 1)
-        Pf, Pb, vv, s.lico = _forma_golovy(s.who, s.P)
+        Pf, Pb, vv, s.lico, dv = _forma_golovy(s.who, s.P)
         fwd = lambda c: (lambda Q: Q - c)
         for P in (Pf, Pb):
             put(P, s.H, M["kozha"], ug(P), nar=fwd(np.array([0, 0, 0.0])), krai=True)
             Q, q, uv, t, g = out[-1]
-            vol = vv.ravel()[t].mean(1) > 0.5 if P is Pf else P[..., 1].ravel()[t].mean(1) < 34
+            vol = vv.ravel()[t].mean(1) > 0.5 if P is Pf else P[..., 1].ravel()[t].mean(1) < (34 if s.who not in LYS else -999)
             g[vol] = M["volos"]
         for sd in (-1, 1):
             P = _uho(sd)
-            put(P, s.H, M["kozha"], ug(P), True, nar=lambda Q: np.tile([0, 0, 1.0], (len(Q), 1)))
+            put(P, s.H, M["kist" if UHO_CHISTO else "kozha"], None if UHO_CHISTO else ug(P), True, nar=lambda Q: np.tile([0, 0, 1.0], (len(Q), 1)))
         n = K10.MK[s.who]["n"]
         t = np.linspace(0, 2 * math.pi, 64, endpoint=False)
-        P = np.array([np.stack([n * q * np.sin(t), np.full(64, y), 6.5 * q * np.cos(t) + dz], -1) for y, q, dz in ((-10, 0.96, 0.4), (-6, 0.97, 0.3), (-2, 0.98, 0.0), (2, 0.99, -0.4), (5, 1.02, -0.6), (8, 1.05, -0.8))])
+        P = np.array([np.stack([n * q * np.sin(t), np.full(64, y), 6.5 * q * np.cos(t) + dz], -1) for y, q, dz in ((-10, 0.96, 0.4), (-6, 0.97, 0.3), (-2, 0.98, 0.0), (2, 0.99, -0.4), (5, 1.02, -0.6), (8, 1.05, -0.8), (11, 1.10, -0.9), *NIZ_SHEI)])
         put(P, s.B, M["kozha"], None, True, nar=lambda Q: Q * [1, 0, 1])
         P = _vorotnichok(s.who)
         put(P, s.B, M["rub"], uk(P), True, nar=lambda Q: Q * [1, 0, 1])
@@ -619,6 +756,9 @@ class Obem:
             t = np.linspace(0, 2 * math.pi, 24, endpoint=False)
             P = np.array([np.stack([x + q * np.sin(t), y + q * np.cos(t), np.full(24, z_ + h)], -1) for q, h in ((0.95, -0.3), (0.95, 0.12), (0.86, 0.26), (0.70, 0.26), (0.58, 0.16), (0.02, 0.15))])
             put(P, s.B, M["pug"], None, True, nar=lambda Q: np.tile([0, 0, 1.0], (len(Q), 1)))
+        return s._ruki(put, out, M)
+
+    def _ruki(s, put, out, M):
         for a in s.arms:
             P = a["ruk"]
             c = np.concatenate([np.repeat(a["C"][:1], 12, 0), a["C"], np.repeat(a["C"][-1:], 4, 0)])
@@ -636,48 +776,80 @@ class Obem:
 
 
 # ------------------------------------------------------------ лист: рисунок этого кадра рядом с рисунками комнаты
-HOY, TOX = 0, 0
-_L = {}
+HOY, TOX = 0, -(-HW // 64) * 64
+_L, _T = {}, [None]
 
 
 def holst(pl):
-    """Копия места, у которой к листу снизу приставлена полоса под лицо и костюм."""
-    global HOY, TOX
-    if "pl" not in _L:
+    """Копия места, у которой к листу снизу приставлена полоса под лицо и костюм. У каждого места своя."""
+    global HOY
+    if id(pl) not in _L:
         a = pl.TX
         h, w = a.shape[:2]
-        HOY = -(-h // 64) * 64
-        TOX = -(-HW // 64) * 64
+        hoy = -(-h // 64) * 64
         n = -(-max(HH, TH) // 64) * 64
-        assert TOX + TW <= w
-        A = np.zeros((HOY + n, w, 4), "u1")
-        A[:h] = a
+        w1 = max(w, -(-(TOX + TW) // 64) * 64)
+        A = np.zeros((hoy + n, w1, 4), "u1")
+        A[:h, :w] = a
         q = copy.copy(pl)
         q.TX = A
         q.L = np.array([-0.54, -0.585, 0.60])  # свет чуть ниже: край потолка больше не роняет тень на лицо
-        _L.update(pl=q, n=n, kadr=None)
+        _L[id(pl)] = dict(pl=q, ish=pl, n=n, kadr=None, hoy=hoy)
         _r5.mips(A)
-    return _L["pl"]
+    _T[0] = _L[id(pl)]
+    HOY = _T[0]["hoy"]
+    return _T[0]["pl"]
 
 
 def holst_kadr(key, m):
     """Положить на лист рисунок человека m; уменьшенные копии обновляются только в его полосе."""
-    if _L.get("kadr") == key:
+    L_ = _T[0]
+    if L_["kadr"] == key:
         return
     m.detali()
-    q = _L["pl"].TX
+    q = L_["pl"].TX
     q[HOY : HOY + HH, :HW] = m.lico
-    k = m.kost.astype("f4")  # на форме сукно ловит больше света, чем на рисунке: краска под ним темнее, чтобы костюм остался тёмно-синим
-    e = _s(165, 125, k[..., :3].max(-1)) * _s(-4, 8, k[..., 2] - k[..., 0])
-    k[..., :3] *= (1 - 0.30 * e)[..., None]
+    k = m.kost.astype("f4")  # на форме сукно ловит больше света, чем на рисунке: краска под ним темнее, чтобы костюм остался своего цвета
+    if m.who == "shef":
+        e = _s(165, 125, k[..., :3].max(-1)) * _s(-4, 8, k[..., 2] - k[..., 0])
+        k[..., :3] *= (1 - 0.30 * e)[..., None]
     q[HOY : HOY + TH, TOX : TOX + TW] = k.astype("u1")
     L = _r5.mips(q)
-    y, n = HOY, _L["n"]
+    y, n = HOY, L_["n"]
     for i in range(1, len(L)):
         a = L[i - 1][y : y + n]
         y, n = y // 2, n // 2
         L[i][y : y + n] = cv2.resize(a, (a.shape[1] // 2, a.shape[0] // 2), interpolation=cv2.INTER_AREA)
-    _L["kadr"] = key
+    L_["kadr"] = key
+
+
+# ------------------------------------------------------------ золотые очки Миши
+ZOLOT = mat2("ffd878", "dca03c", "7a4a14", "3a200a", "fff8d0", "c08430", hard=0, hiw=0.9, line=0.15)
+LINZA = mat2("4a2f78", "2a1a48", "120c24", "08060f", "ff9ae0", "7a4ab0", hard=0, hiw=0.9, line=0.10)
+
+
+def shades3():
+    """Очки-капли в единицах костюма: переносица в нуле, y — к глазам и вниз лица минус… оси как у Ochki: x вправо, y вперёд, z вверх."""
+    if "sh" not in _O:
+        g = Geo()
+        for q in (-1, 1):
+            x = q * 4
+            z = path([(x - 3.5, -0.4), (x - 3.4, -1.4, x + 3.4, -1.4, x + 3.5, -0.4), (x + 3.6, 2.4, x + 1.8, 4.1, x, 4.1), (x - 1.8, 4.1, x - 3.6, 2.4, x - 3.5, -0.4)])
+            m = skia.PathMeasure(z, True)
+            K_ = np.array([(lambda a: (a.x(), 0, -a.y()))(m.getPosTan(m.getLength() * i / 60)[0]) for i in range(60)])
+            K_[:, 1] = -0.030 * (K_[:, 0]) ** 2  # чуть обнимают лицо
+            g.tube(np.concatenate([K_, K_[:2]]), 0.26, ZOLOT, 10)
+            c = K_.mean(0)
+            for r0, r1 in ((1.0, 0.66), (0.66, 0.33), (0.33, 0.0)):  # линза чуть выпуклая
+                f = lambda r, i: tuple(c + (K_[i % 60] - c) * r + np.array([0, 0.34 * (1 - r * r), 0]))
+                for i in range(60):
+                    a = [f(r0, i), f(r0, i + 1), f(r1, i + 1), f(r1, i)] if r1 else [f(r0, i), f(r0, i + 1), f(0.0, i)]
+                    g.face(a, LINZA), g.face(a[::-1], LINZA)
+            y0 = float(-0.030 * (x + q * 3.5) ** 2)
+            g.tube([(x + q * 3.5, y0, 0.2), (q * 9.0, y0 - 2.0, 0.1), (q * 9.7, y0 - 6.0, 0.0), (q * 9.9, y0 - 9.4, -0.9)], 0.20, ZOLOT, 8)
+        g.tube([(-0.6, -0.01, 0.1), (0, 0.10, 0.45), (0.6, -0.01, 0.1)], 0.24, ZOLOT, 8)
+        _O["sh"] = g.done()
+    return _O["sh"]
 
 
 # ------------------------------------------------------------ очки

@@ -97,6 +97,15 @@ class Voda:
         return s
 
 
+ESHCHO = ((-0.62, 1.25, 0.50, -80, 0.10), (0.66, 1.45, 0.50, -98, 0.40), (0.02, 2.35, 0.50, -90, 0.70))  # где, размер, поворот, на какой секунде реплики
+VST, DLV = 310.0, 1.30  # вставка «Очень старательно»: своё место на шкале сцен, сколько длится
+
+
+def film(t):
+    """Секунда передачи: на вставке она идёт дальше, поэтому после неё сдвинута."""
+    return LAF + t - VST if t >= VST else t + DLV if t >= LAF else t
+
+
 def dikie(t, one=False):
     """Передача о природе: двое всплыли, коснулись носами, нырнули; расступились, и между ними вынырнул третий."""
     D = zoo()
@@ -135,6 +144,14 @@ def dikie(t, one=False):
         BG.show(Voda(X), B, T_(0.0, -0.42, z) @ R_("z", -84) @ R_("y", -20 + 6 * sin(7 * m) * exp(-1.5 * m)) @ S_(0.56), jaw=26 * abs(sin(m * 6)) * exp(-1.6 * m))
         bryzgi(X, 0.0, -0.60, m, 0.85, 7, 90)
         rip.append((0.0, -0.60, BABY, 1.2))
+    for j, (dx, dy, k_, ya, e) in enumerate(ESHCHO):  # «Очень старательно»: следом выныривают ещё трое, один за другим
+        m = t - LAF - e
+        if m > -0.02:
+            k = back(t, LAF + e - 0.02, LAF + e + 0.26, 2.4)
+            z = -0.30 * k_ / 0.5 + 0.86 * k_ * k + 0.016 * sin(9 * m) * exp(-m)
+            BG.show(Voda(X), B, T_(dx, dy, z) @ R_("z", ya) @ R_("y", -20 + 6 * sin(7 * m) * exp(-1.5 * m)) @ S_(k_), jaw=24 * abs(sin(m * 6 + j)) * exp(-1.6 * m))
+            bryzgi(X, dx, dy - 0.16, m, 0.7, 11 + j, 70)
+            rip.append((dx, dy - 0.16, LAF + e, 0.9))
     for x, y, t0, k in rip:  # круги по воде
         for j in range(3):
             s = t - t0 - 0.10 * j
@@ -280,9 +297,10 @@ EKRS = lum("ffffff", 0.18, tex=1)
 
 
 def net(c):
-    """Синий экран без сигнала, 10 × 10."""
+    """Синий экран: проектор читает диск, 10 × 10."""
     c.drawRect(skia.Rect.MakeWH(10, 10), pt(sh=lin(0, 0, 0, 10, ["2f49a8", "233a90"])))
-    lab(c, "НЕТ СИГНАЛА", 0.7, 0.95, 0.62, BOLD(), pt("ffffff"), 0), lab(c, "ВСТАВЬТЕ ДИСК", 5, 5.0, 0.62, BOLD(), pt("c8d8ff", 0.85))
+    lab(c, "ПРЕЗЕНТАЦИЯ", 5, 4.35, 0.98 * 8.6 / lwid("ПРЕЗЕНТАЦИЯ", 0.98, BLACK()), BLACK(), pt("ffffff")), lab(c, "диск читается…", 5, 5.55, 0.56, BOLD(), pt("c8d8ff", 0.9))
+    c.drawPath(rr(1.6, 6.3, 6.8, 0.34, 0.17), pt("16245c")), c.drawPath(rr(1.6, 6.3, 5.3, 0.34, 0.17), pt("8fb0ff"))
     for i in range(80):
         c.drawRect(skia.Rect.MakeXYWH(0, i * 0.125, 10, 0.04), pt("000000", 0.06))
 
@@ -553,8 +571,9 @@ def beam(c, t, d):
 
 def s3(t):
     D = zal()
-    d = dist(t)
-    pw, Xw = dikie(t)
+    tf, t = film(t), min(t, LAF - 0.03) if t >= VST else t  # зал на вставке ещё молчит
+    d = dist(tf)
+    pw, Xw = dikie(tf)
     f = 2 * math.degrees(math.atan(math.tan(rad_(F0 / 2)) * d / 11.0 * 0.86))
     vw = ((0, -4.05, 1.10), (0, 0, 0.02), f, 0)
     X = Heap()
@@ -564,7 +583,7 @@ def s3(t):
     ty(X, t)
     v = ((0, -d, CZ), (0, 0, CZ), F0, 0)
     kino.look(vin=0.30, con=0.20, sat=1.10)
-    return [Far((pw, Xw, vw, ((0, 0.6, 0), 4.5)), soft=0.0, over=lambda c: art(c, t, d)), Near((D["плзал"], X, v, ((0, -5.5, 2.0), 7.5)), line=0.010, key=81), lambda c: beam(c, t, d)]
+    return [Far((pw, Xw, vw, ((0, 0.6, 0), 4.5)), soft=0.0, over=lambda c: art(c, tf, d)), Near((D["плзал"], X, v, ((0, -5.5, 2.0), 7.5)), line=0.010, key=81), lambda c: beam(c, t, d)]
 
 
 def init3():
@@ -572,7 +591,7 @@ def init3():
 
 
 s3.build = init3
-SHOTS = [(s1, T0, None), (s2, T2, ("рывок", 0, -26, 0.10)), (s3, T3, ("рывок", 0, 26, 0.10))]
+SHOTS = [(s1, T0, None), (s2, T2, ("рывок", 0, -26, 0.10)), (s3, T3, ("рывок", 0, 26, 0.10)), (s3, VST, None)]
 import baza
 
 TITLES = [(q, min(e, DUR)) for q, e in baza.TITLES if T0 - 0.1 < q[0][1] < DUR - 0.1]

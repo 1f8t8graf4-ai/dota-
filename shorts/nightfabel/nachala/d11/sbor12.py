@@ -12,7 +12,7 @@ v = ["-framerate", "30", "-start_number", "0", "-i", os.path.join(d, "%05d.jpg")
 f = ["-vf", "scale=in_range=pc:out_range=tv:out_color_matrix=bt709:flags=lanczos+accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p", "-c:v", "libx264", "-preset", "slow", "-profile:v", "high", "-b:v", f"{mb}M",
      "-maxrate", f"{mb * 2.6}M", "-bufsize", f"{mb * 4}M", "-g", "60", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv", "-passlogfile", out + ".pass"]
 subprocess.run(["ffmpeg", "-y", "-v", "error", *v, *f, "-pass", "1", "-an", "-f", "null", "-"], check=True)
-subprocess.run(["ffmpeg", "-y", "-v", "error", *v, "-i", zv, *f, "-pass", "2", "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "224k", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], check=True)
+subprocess.run(["ffmpeg", "-y", "-v", "error", *v, "-i", zv, *f, "-pass", "2", "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "224k", "-aac_pns", "0", "-aac_is", "0", "-ar", "48000", "-movflags", "+faststart", "-shortest", out], check=True)
 for e in ("-0.log", "-0.log.mbtree"):
     if os.path.exists(out + ".pass" + e):
         os.remove(out + ".pass" + e)

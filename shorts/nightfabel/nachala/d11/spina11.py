@@ -116,7 +116,7 @@ def pidjak(c, sc, rim, warm, dysh=0.0, ty=75.0):
 class Spina:
     """op 0…1 — руки: 0 раскинуты, 1 за голову. beg 0…1 — стоит или бежит прочь, shag — фаза бега; naklon — градусы."""
 
-    def __init__(s, v, op=0.0, drozh=0.0, naklon=0.0, dysh=0.0, shag=0.0, beg=0.0, rim="8fb4ff", warm="ffcc8c", kiv=0.0):
+    def __init__(s, v, op=0.0, drozh=0.0, naklon=0.0, dysh=0.0, shag=0.0, beg=0.0, rim="8fb4ff", warm="ffcc8c", kiv=0.0, mah=0.0, vz=0.0):
         s.v, s.rim, s.warm, s.dysh, s.kiv = v, rim, warm, dysh, kiv
         b = 1.0 - beg
         sw = math.sin(2 * math.pi * (shag - 0.62)) * beg
@@ -170,6 +170,11 @@ class Spina:
                 u, f = smes(u, ub, beg, (sd * 0.7, 0.1, -0.2)), smes(f, fb, beg, (sd * 0.6, 0.5, 0.3))
                 fi, ba = smes(fi, fb, beg, (sd * 0.5, 0.5, 0.4)), smes(ba, [0.80 * sd, 0.1, 0.55], beg, (0.4 * sd, -0.6, 0.3))
                 ps = [("open1", (1 - op) * (1 - beg)), ("relax", op * (1 - beg)), ("kulak", beg)]
+            if mah > 0 and sd > 0:  # машет одной рукой над головой, vz — фаза взмаха
+                c_ = math.sin(2 * math.pi * vz)
+                u, f = smes(u, [sd * 0.62, 0.10, 0.62], mah, (sd, 0.35, 0.0)), smes(f, [sd * (0.10 + 0.42 * c_), 0.16, 0.96], mah, (sd * 0.9, 0.5, 0.4))
+                fi, ba = smes(fi, [sd * (0.05 + 0.62 * c_), 0.10, 0.95], mah, (sd * 0.9, 0.5, 0.4)), smes(ba, [0.0, -1.0, 0.12], mah, (sd * 0.8, -0.4, 0.4))
+                ps = [(a, b_ * (1 - mah)) for a, b_ in ps] + [("open2", mah)]
             E3 = S3 + u * LU
             W3 = E3 + f * LF
             R = Ruka10(v, "vadim", S3, E3, W3, ps, fi, ba, left=sd < 0, k=1.0, kist_=0.93 * U / 0.0092, r=r, dark=0.34 if sd > 0 else 0.0, sc=sc, rim=rim, warm=warm)
