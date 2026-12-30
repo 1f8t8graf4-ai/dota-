@@ -1,0 +1,135 @@
+"""Костюм финала вблизи: детали, которые читаются с телефона. Андрей 30.12: «нет чёткости, проработки деталей».
+Добавлено: карман с листочкой, петли у пуговиц и на лацкане, роговые пуговицы, три пуговицы на рукаве, глубокие заломы на локте, расстёгнутый ворот углом.
+Подключать после lyudi13. Новые куски вставляются перед руками: чужой код берёт руки с конца списка."""
+import numpy as np, cv2
+import kostyum10 as K10, obem11 as Ob
+import lyudi13
+
+KTO = ("vadim", "ty")
+Ob.MAT["vadim"]["pug"] = Ob.mat2("5c4a40", "33262a", "140c14", "08050a", "fff0d8", "4a3a3c", hard=0, hiw=1.0, line=0.30)  # рог
+PETL = {w: Ob.mat2(c, d, "0a1020", "060a14", c, d, hard=0, hiw=0.0, line=0.0) for w, c, d in (("vadim", "1c3050", "14233e"), ("ty", "181e38", "10152a"))}
+_ku, _ru, _sk, _fo, _de, _vo = Ob._odezhda_kuski, Ob._rukav, Ob._skladki, Ob._forma_kostyuma, Ob.Obem.detali, Ob._vorotnichok
+_A = dict(who=None)
+
+
+def _kuski(who, zb):
+    r = _ku(who, zb)
+    if who != "vadim":
+        return r
+    w = K10.MK[who]["w"]
+    r.append((Ob._kusok([(7.6 * w, 24.0), (13.0 * w, 22.4), (13.3 * w, 24.9), (7.9 * w, 26.5)], zb, 0.40, 0.3, 0.20, n=40, m=50), "tkan"))
+    # стойка ворота двумя половинами: ровный край по шее вместо волны, где шея проходила сквозь грудь
+    con = lambda x, y: (7.0 + 0.27 * np.maximum(y, 0)) * np.sqrt(np.clip(1 - (x / 9.7) ** 2, 0.02, 1))
+    f = lambda x, y: np.maximum(zb(x, y) - 0.95, con(x, y) * Ob._s(12.5, 8.5, y))
+    for s in (1, -1):
+        r.append((Ob._kusok([(s * 5.9, 1.2), (s * 4.6, 4.1, s * 2.4, 5.35), (s * 1.2, 5.75, -0.25 if s > 0 else 0.0, 5.90), (-0.25 if s > 0 else 0.0, 10.6), (s * 6.0, 10.6)], f, 0.13 + 0.10 * (s > 0), 0.6, 0.12, n=120, m=44), "rub"))
+    return r
+
+
+def _forma(who, P):
+    o = Ob._skladki
+    if who == "vadim":
+        Ob._skladki = lambda x, y, v: 1.7 * _sk(x, y, v)
+    try:
+        return _fo(who, P)
+    finally:
+        Ob._skladki = o
+
+
+def _rukav(S, E, W, r, k=1.0, vn=(0, 0, 1.0)):
+    P, C, rad = _ru(S, E, W, r, k, vn)
+    if _A["who"] in KTO:  # заломы те же, но глубже
+        c = P.mean(1, keepdims=True)
+        d = np.linalg.norm(P - c, axis=2)
+        g = cv2.GaussianBlur(d.astype("f4"), (0, 0), 7, borderType=cv2.BORDER_REPLICATE)
+        i = np.arange(len(P)) / (len(P) - 1)
+        q = (np.clip((i - 0.30) / 0.12, 0, 1) * np.clip((1 - i) / 0.10, 0, 1))[:, None]  # у плеча не трогать: рукав раздувался фонариком
+        P = c + (P - c) * ((d + 0.95 * q * (d - g)) / np.maximum(d, 1e-6))[..., None]
+    return P, C, rad
+
+
+_r0 = Ob.Obem._ruka
+
+
+def _ruka(s, *a, **k):
+    _A["who"] = s.who
+    try:
+        return _r0(s, *a, **k)
+    finally:
+        _A["who"] = None
+
+
+def _disk(p, n, r, mat, dyry):
+    """Пуговица: диск с бортиком и четырьмя дырками, лицом по n."""
+    from lib import Geo
+
+    g = Geo()
+    u = Ob.un(np.cross(n, [0.3, 0.2, 1.0]))
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = u, np.cross(n, u), n, p
+    g.lathe([(0, 0.16 * r), (0.62 * r, 0.16 * r), (0.70 * r, 0.30 * r), (0.90 * r, 0.32 * r), (r, 0.18 * r), (r, -0.1 * r)], mat, M, 28, 50)
+    for a in range(4):
+        b = np.pi / 4 + a * np.pi / 2
+        g.lathe([(0, 0.02 * r), (0.11 * r, 0.02 * r), (0.11 * r, 0)], dyry, M @ np.array([[1, 0, 0, 0.26 * r * np.cos(b)], [0, 1, 0, 0.26 * r * np.sin(b)], [0, 0, 1, 0.165 * r], [0, 0, 0, 1]]), 10, 50)
+    return g.done()
+
+
+def _detali(s):
+    if hasattr(s, "_k13") or s.who not in KTO or s.tolko:
+        return _de(s)
+    D = list(_de(s))
+    n = len(D) - 3 * len(s.arms)
+    A, mt = s.B, PETL[s.who]
+    dob = []
+
+    def put(P):  # сетка в единицах костюма → мир
+        V = P.reshape(-1, 3) @ A[:3, :3].T + A[:3, 3]
+        T = Ob._setka(P.shape[0], P.shape[1])
+        N = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+        Q = np.zeros_like(V)
+        for i in range(3):
+            np.add.at(Q, T[:, i], N)
+        Q /= np.maximum(np.linalg.norm(Q, axis=1, keepdims=True), 1e-12)
+        if (Q @ (A[:3, 2] / np.linalg.norm(A[:3, 2]))).mean() < 0:
+            Q = -Q
+        dob.append((V, Q, np.full((len(V), 2), -1.0), T, np.full(len(T), mt)))
+
+    Pf, _, _, _, pug = Ob._forma_kostyuma(s.who, s.P)
+    from scipy.interpolate import griddata
+
+    pts, zz = Pf[::3, ::3, :2].reshape(-1, 2), Pf[::3, ::3, 2].ravel()
+    ok = np.isfinite(pts).all(1) & np.isfinite(zz)
+    zb = lambda x, y: griddata(pts[ok], zz[ok], (x, y), method="linear", fill_value=float(np.nanmax(zz)) - 3)
+    for x, y, _z in pug:  # петля от пуговицы к краю борта
+        X_, Y_ = np.meshgrid(np.linspace(x - 2.35, x - 0.75, 8), np.linspace(y - 0.13, y + 0.13, 4))
+        put(np.stack([X_, Y_, zb(X_, Y_) + 0.10], -1))
+    for a in s.arms:  # пуговицы на рукаве: на той стороне, что видна
+        R, f = a["ruk"], Ob.un(a["W"] - a["E"])
+        nk = np.array([0.0, -0.80, 0.55])
+        nk = Ob.un(nk - f * (nk @ f))
+        c = R.mean(1)
+        L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
+        for z in (0.020, 0.037, 0.054):
+            i = int(np.argmin(np.abs(L[-1] - z - L)))
+            j = int(np.argmax((R[i] - c[i]) @ nk))
+            g = _disk(R[i, j] + nk * 0.0004, nk, 0.0062, Ob.MAT[s.who]["pug"], mt)
+            dob.append((g["V"], g["N"], np.full((len(g["V"]), 2), -1.0), g["T"], g["G"]))
+    s._d = D[:n] + dob + D[n:]
+    s._k13 = 1
+    return s._d
+
+
+def _vorot(who):
+    """Ворот расстёгнут: спереди край рубашки идёт углом к узлу, а не волной по шее."""
+    P = _vo(who)
+    if who != "vadim":
+        return P
+    x, z, nn = P[..., 0], P[..., 2], K10.MK[who]["n"] + 0.6
+    k = np.clip(1 - np.abs(x) / nn, 0, 1)
+    P = P.copy()
+    P[..., 1] += np.where(z > -0.6, 3.4 * k**1.05 - 0.9 * np.clip(4 * k * (1 - k), 0, 1), 0)
+    return P
+
+
+Ob._odezhda_kuski, Ob._rukav, Ob._forma_kostyuma, Ob._vorotnichok = _kuski, _rukav, _forma, _vorot
+Ob.Obem._ruka, Ob.Obem.detali = _ruka, _detali
