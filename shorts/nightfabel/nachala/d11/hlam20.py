@@ -282,13 +282,151 @@ def gorod(c):
     c.drawRect(skia.Rect.MakeWH(4.6, 1.2), pt(sh=lin(0, 0.6, 0, 1.2, [C("4c3c34", 0.0), C("4c3c34", 0.55)])))
 
 
-ATLAS = [("город", 4.6, 1.2, gorod, 230), ("плита", 2.2, 1.9, plita, 640), ("борт", 3, 2, bort, 330), ("картон", 60, 40, karton, 10), ("пицца", 33, 33, picca, 13), ("газета", 30, 42, gazeta, 13), ("молоко", 9.5, 20, moloko, 22), ("банка", 20, 12, banka, 20),
+def hlam_t(c):
+    """Сплошной мусор 5 × 5 м сверху: мешки, коробки, бутылки, тряпьё — слоями, с тенями. Края сходятся зеркально."""
+    q = np.random.default_rng(77)
+    c.drawRect(skia.Rect.MakeWH(5, 5), pt("5c4844"))
+    KR = ("e8e0d8", "c89868", "3c5cb0", "2c7c58", "c84840", "e8b840", "7c6c8c", "a8b8c8", "4c4454", "e0885c", "6cb0c8", "d8c8b0")
+    for sl, (n, a, b) in enumerate(((420, 0.10, 0.34), (620, 0.05, 0.20), (900, 0.02, 0.09))):
+        for _ in range(n):
+            x, y, r, kr, g_ = q.uniform(0, 5), q.uniform(0, 5), q.uniform(a, b), KR[int(q.integers(len(KR)))], q.uniform(0, 360)
+            tip = int(q.integers(5))
+            c.save(), c.translate(x, y)
+            T__ = pt("1c1420", 0.55, blur=0.16 * r)
+            if tip == 0:  # мешок
+                P = [(r * q.uniform(0.75, 1.1) * cos(w), r * 0.8 * q.uniform(0.75, 1.1) * sin(w)) for w in np.linspace(0, 2 * pi, 10)[:-1]]
+                kr = ("2c3464", "3c58b4", "2c705c", "3c3450", "20202c")[int(q.integers(5))]
+                c.save(), c.translate(0.12 * r, 0.2 * r), c.drawPath(kit.curve(P, True), T__), c.restore()
+                c.drawPath(kit.curve(P, True), pt(kr)), c.drawPath(kit.curve([(0.6 * u - 0.1 * r, 0.55 * w - 0.18 * r) for u, w in P], True), pt("ffffff", 0.18, blur=0.10 * r))
+                for w in np.linspace(0, 2 * pi, 7)[:-1]:
+                    c.drawLine(0, 0, 0.6 * r * cos(w), 0.5 * r * sin(w), pt("0c0c1c", 0.35, 0.03 * r))
+            else:
+                c.save(), c.translate(0.10 * r, 0.16 * r), c.rotate(g_), c.drawRect(skia.Rect.MakeXYWH(-r, -0.6 * r, 2 * r, 1.2 * r), T__), c.restore()
+                c.rotate(g_)
+                if tip == 1:
+                    c.drawRect(skia.Rect.MakeXYWH(-r, -0.6 * r, 2 * r, 1.2 * r), pt("c89458")), c.drawRect(skia.Rect.MakeXYWH(-r, -0.1 * r, 2 * r, 0.2 * r), pt("e8cc98")), c.drawRect(skia.Rect.MakeXYWH(-r, 0.35 * r, 2 * r, 0.25 * r), pt("7c5030", 0.5))
+                elif tip == 2:
+                    c.drawPath(rr(-r, -0.28 * r, 1.5 * r, 0.56 * r, 0.2 * r), pt(kr)), c.drawPath(rr(0.4 * r, -0.12 * r, 0.6 * r, 0.24 * r, 0.08 * r), pt(kr)), c.drawRect(skia.Rect.MakeXYWH(-0.7 * r, -0.28 * r, 0.6 * r, 0.56 * r), pt("f4f0e8", 0.85)), c.drawLine(-0.9 * r, -0.16 * r, 0.4 * r, -0.16 * r, pt("ffffff", 0.6, 0.06 * r))
+                else:
+                    P = [(-r, -0.6 * r), (0.9 * r, -0.7 * r), (r, 0.5 * r), (0.1 * r, 0.65 * r), (-0.9 * r, 0.55 * r)]
+                    c.drawPath(kit.poly(P), pt(kr)), c.drawPath(kit.poly([(-0.2 * r, -0.65 * r), (0.9 * r, -0.7 * r), (r, 0.5 * r)]), pt("ffffff", 0.20)), c.drawLine(-r, 0.1 * r, 0.9 * r, -0.05 * r, pt("1c1420", 0.4, 0.05 * r))
+            c.restore()
+
+
+def schit(c):
+    """Щит 10 × 5: тот же посёлок, что обещали; краска облезла."""
+    q = np.random.default_rng(3)
+    c.drawRect(skia.Rect.MakeWH(10, 5), pt(sh=lin(0, 0, 0, 5, ["ffe070", "f0a83c"]))), c.drawRect(skia.Rect.MakeXYWH(0.16, 0.16, 9.68, 4.68), pt("2c2048", 1, 0.10))
+    for s, y, h, kr in (("ЗДЕСЬ БУДЕТ", 0.95, 0.86, "2c2048"), ("ПОСЁЛОК", 2.28, 1.50, "2c2048"), ("ДЛЯ МИЛЛИОНЕРОВ", 3.92, 1.0, "c42848")):
+        lab(c, s, 5, y, h * min(1, 9.0 / lwid(s, h, BLACK())), BLACK(), pt(kr))
+    potyok(c, 10, 5, q, 40, ("7c4c30", "5c4440"), 3.0)
+    for _ in range(16):
+        x, y, r = q.uniform(0, 10), q.uniform(0, 5), q.uniform(0.1, 0.45)
+        c.drawPath(kit.poly([(x + r * q.uniform(0.5, 1.2) * cos(w), y + 0.6 * r * q.uniform(0.5, 1.2) * sin(w)) for w in np.linspace(0, 2 * pi, 9)[:-1]]), pt("d8ccc4"))
+
+
+def doroga(c):
+    """Дорога 6 × 12: старый асфальт, трещины, лужи, грязь у краёв."""
+    q = np.random.default_rng(32)
+    c.drawRect(skia.Rect.MakeWH(6, 12), pt("746c80"))
+    for _ in range(6000):
+        c.drawCircle(q.uniform(0, 6), q.uniform(0, 12), q.uniform(0.006, 0.022), pt(("a8a0b4", "4c4658", "8c8498")[int(q.integers(3))], 0.55))
+    for _ in range(9):
+        x, y = q.uniform(0.6, 5.4), q.uniform(0, 12)
+        P = [(x, y)]
+        for _ in range(9):
+            P.append((P[-1][0] + q.uniform(-0.25, 0.25), P[-1][1] + q.uniform(0.05, 0.3)))
+        c.drawPath(put_(P), pt("2c2638", 0.9, 0.022))
+    for x, y, a, b in ((1.6, 2.6, 0.55, 1.0), (4.5, 7.4, 0.62, 1.15), (2.2, 10.0, 0.4, 0.5), (4.9, 3.1, 0.3, 0.45)):  # лужи: рваный край, мокрая кайма, внутри небо с облаком
+        f = q.uniform(0, 6, 4)
+        kr = lambda z: put_([(x + a * z * (1 + 0.16 * sin(3 * u + f[0]) + 0.10 * sin(5 * u + f[1]) + 0.05 * sin(9 * u + f[2])) * cos(u), y + b * z * (1 + 0.14 * sin(2 * u + f[3]) + 0.09 * sin(6 * u + f[0])) * sin(u)) for u in np.linspace(0, 2 * pi, 70)[:-1]])
+        for z, k, al in ((1.22, "3c3450", 0.45), (1.08, "2c2440", 0.7)):
+            r_ = kr(z)
+            r_.close(), c.drawPath(r_, pt(k, al, blur=0.05))
+        r_ = kr(1.0)
+        r_.close()
+        c.save(), c.clipPath(r_, True), c.drawRect(skia.Rect.MakeLTRB(x - 2 * a, y - 2 * b, x + 2 * a, y + 2 * b), pt(sh=lin(x, y - b, x, y + b, ["6c4ca4", "b87cb8", "f0a8a0", "ffd8b0"])))
+        for i in range(5):
+            c.drawPath(ell(x + a * q.uniform(-0.7, 0.7), y + b * q.uniform(-0.8, 0.8), a * q.uniform(0.3, 0.7), b * 0.06), pt("ffe8d8", 0.7, blur=0.02))
+        c.restore(), c.drawPath(r_, pt("ffeedd", 0.55, 0.014))
+    for y in (1.2, 7.2):
+        c.drawPath(rr(2.93, y, 0.14, 3.2, 0.03), pt("f8ece0", 0.9)), [c.drawPath(ell(2.93 + 0.14 * q.random(), y + 3.2 * q.random(), 0.03, 0.06), pt("746c80")) for _ in range(12)]
+    for s in (0, 1):
+        for _ in range(200):
+            x = abs(q.normal(0, 0.28))
+            c.drawCircle(6 - x if s else x, q.uniform(0, 12), q.uniform(0.03, 0.16), pt(("6c5450", "84685c", "4c3c40")[int(q.integers(3))], 0.6, blur=0.02))
+
+
+def moskva(c):
+    """Москва на горизонте 170 × 46 м рисунка: Сити, Останкино, высотка, Кремль, дома с окнами — в утренней дымке."""
+    q = np.random.default_rng(5)
+    H = 46
+    def okna(x, w, h, kr="ffdc9c", sh=0.42, dx=0.9, dy=1.15):
+        for a in np.arange(x + 0.5, x + w - 0.6, dx):
+            for b in np.arange(1.0, h - 0.8, dy):
+                if q.random() < sh:
+                    c.drawRect(skia.Rect.MakeXYWH(a, H - b - 0.5, 0.42, 0.55), pt(kr if q.random() < 0.8 else "b8d0ff", q.uniform(0.35, 0.95)))
+    def dom(x, w, h, kr):
+        c.drawRect(skia.Rect.MakeXYWH(x, H - h, w, h), pt(sh=lin(0, H - h, 0, H, [C(kr), C("d89498")]))), c.drawRect(skia.Rect.MakeXYWH(x + w * 0.72, H - h, w * 0.28, h), pt("3c2c60", 0.25))
+    for i in range(60):  # дальние
+        w, h = q.uniform(2.5, 6), q.uniform(3, 9)
+        dom(2.9 * i - 3, w, h, "b8889c")
+    x = 22  # Сити
+    for w, h, t_ in ((5.0, 27, 0), (4.4, 33, 1), (4.0, 24, 2), (5.2, 36, 3), (4.4, 29, 4), (3.8, 21, 0)):
+        k = ("6c5c94", "7c6494", "5c5490", "745c90", "845c88")[t_]
+        if t_ == 1:  # Эволюция: закручена
+            P = [(x + 1.1 * sin(0.14 * z), H - z) for z in np.linspace(0, h, 20)] + [(x + w + 1.1 * sin(0.14 * z + 0.9), H - z) for z in np.linspace(h, 0, 20)]
+            c.drawPath(kit.poly(P), pt(sh=lin(0, H - h, 0, H, [C(k), C("d08c98")])))
+            for z in np.arange(1, h, 0.9):
+                c.drawLine(x + 1.1 * sin(0.14 * z), H - z, x + w + 1.1 * sin(0.14 * z + 0.9), H - z, pt("ffc8a8", 0.40, 0.16))
+        elif t_ == 3:  # острая
+            c.drawPath(kit.poly([(x, H), (x, H - h * 0.86), (x + w * 0.35, H - h), (x + w, H - h * 0.70), (x + w, H)]), pt(sh=lin(0, H - h, 0, H, [C(k), C("d08c98")])))
+            for z in np.arange(1, h * 0.7, 1.0):
+                c.drawLine(x + 0.2, H - z, x + w - 0.2, H - z, pt("ffc8a8", 0.35, 0.14))
+            c.drawLine(x + w * 0.35, H - h, x + w * 0.35, H - h - 4, pt(k, 1, 0.22))
+        else:
+            dom(x, w, h, k)
+            for a in np.arange(x + 0.5, x + w, 0.7):
+                c.drawLine(a, H - h + 0.4, a, H, pt("ffd0b0", 0.28, 0.12))
+        okna(x, w, h * 0.68, sh=0.30)
+        c.drawCircle(x + w / 2, H - h - 0.2, 0.30, pt("ff4c4c"))
+        x += w + 1.1
+    for z0, z1, w0, w1 in ((0, 9, 3.4, 1.5), (9, 25, 1.5, 0.9), (25, 27.5, 2.3, 2.3), (27.5, 34, 0.7, 0.5), (34, 43, 0.35, 0.12)):  # Останкино
+        c.drawPath(kit.poly([(66 - w0 / 2, H - z0), (66 + w0 / 2, H - z0), (66 + w1 / 2, H - z1), (66 - w1 / 2, H - z1)]), pt("745c8c"))
+    [c.drawLine(64.9, H - z, 67.1, H - z, pt("ffd0a0", 0.9, 0.22)) for z in (25.8, 26.8)], c.drawCircle(66, H - 43, 0.35, pt("ff4848"))
+    for w, a, b in ((17, 0, 9), (10.5, 9, 14), (6, 14, 20), (3, 20, 24)):  # высотка
+        dom(86 - w / 2, w, b, "8c6890")
+        okna(86 - w / 2, w, b, dx=0.8, dy=1.0)
+    c.drawPath(kit.poly([(84.9, H - 24), (87.1, H - 24), (86, H - 35)]), pt("8c6890")), c.drawPath(kit.poly([(86 + (0.95 if k % 2 == 0 else 0.4) * sin(k * pi / 5), H - 35.6 - (0.95 if k % 2 == 0 else 0.4) * cos(k * pi / 5)) for k in range(10)]), pt("ff5048"))
+    for sx in (-7, 7):
+        dom(86 + sx - 1.2, 2.4, 12.5, "8c6890"), c.drawPath(kit.poly([(86 + sx - 1.2, H - 12.5), (86 + sx + 1.2, H - 12.5), (86 + sx, H - 16)]), pt("8c6890"))
+    c.drawRect(skia.Rect.MakeXYWH(103, H - 5.2, 24, 5.2), pt("b85c60")), [c.drawRect(skia.Rect.MakeXYWH(103 + 1.2 * i, H - 6.0, 0.7, 0.9), pt("b85c60")) for i in range(20)]  # Кремль
+    for x0, h in ((106, 14), (117, 17.5), (125, 12)):
+        c.drawRect(skia.Rect.MakeXYWH(x0 - 1.5, H - h * 0.62, 3, h * 0.62), pt("a84c58")), c.drawRect(skia.Rect.MakeXYWH(x0 - 1.1, H - h * 0.74, 2.2, h * 0.13), pt("c06468")), c.drawPath(kit.poly([(x0 - 1.1, H - h * 0.74), (x0 + 1.1, H - h * 0.74), (x0, H - h)]), pt("4c7c74")), c.drawCircle(x0, H - h - 0.3, 0.42, pt("ff4848"))
+        if h > 17:
+            c.drawCircle(x0, H - h * 0.55, 0.95, pt("2c2838")), c.drawCircle(x0, H - h * 0.55, 0.95, pt("ffd878", 1, 0.16))
+    for x0, r in ((111, 1.5), (113.4, 1.0)):
+        c.drawRect(skia.Rect.MakeXYWH(x0 - r * 0.8, H - 8.4, 1.6 * r, 3.4), pt("e8d4cc")), c.drawPath(ell(x0, H - 9.4, r, r * 1.1), pt("f0b850")), c.drawLine(x0, H - 10.4, x0, H - 12.2, pt("f0b850", 1, 0.16))
+    for i in range(30):  # ближние дома
+        w, h = q.uniform(4, 8), q.uniform(3.0, 8.5)
+        x0 = 5.9 * i - 4 + q.uniform(-1, 1)
+        if 100 < x0 < 126:
+            h *= 0.45
+        dom(x0, w, h, ("9c7090", "ac7888", "8c6488")[i % 3]), okna(x0, w, h, sh=0.5)
+    for x0 in (14, 58, 97, 140, 158):  # трубы с паром
+        c.drawRect(skia.Rect.MakeXYWH(x0, H - 13, 1.0, 13), pt("9c6c84")), [c.drawRect(skia.Rect.MakeXYWH(x0, H - 13 + 2.4 * k, 1.0, 1.0), pt("d85c5c", 0.9)) for k in range(3)]
+        for k in range(7):
+            c.drawPath(ell(x0 + 0.6 + 1.5 * k, H - 14 - 1.1 * k, 1.0 + 0.55 * k, 0.8 + 0.35 * k), pt("ffe4dc", 0.55 - 0.06 * k, blur=0.5))
+    c.drawRect(skia.Rect.MakeXYWH(0, H - 16, 170, 16), pt(sh=lin(0, H - 16, 0, H, [C("ffb8a0", 0.0), C("ffc0a4", 0.80)])))
+
+
+ATLAS = [("хлам", 5, 5, hlam_t, 290), ("щит", 10, 5, schit, 120), ("дорога", 6, 12, doroga, 120), ("москва", 170, 46, moskva, 14), ("город", 4.6, 1.2, gorod, 230), ("плита", 2.2, 1.9, plita, 640), ("борт", 3, 2, bort, 330), ("картон", 60, 40, karton, 10), ("пицца", 33, 33, picca, 13), ("газета", 30, 42, gazeta, 13), ("молоко", 9.5, 20, moloko, 22), ("банка", 20, 12, banka, 20),
          ("чипсы", 18, 26, chipsy, 16), ("тбо", 1.5, 0.95, tbo, 640), ("фасад", 14, 12, fasad, 110), ("приборы", 60, 22, pribory, 14), ("фото", 9, 12, foto, 22), ("магнитола", 22, 8, magnitola, 20), ("грунт", 4, 4, grunt, 190)]
 
 
 def atlas():
     if "tx" not in _H:
-        tx = Tex(4096, 4096)
+        tx = Tex(4096, 6144)
         for nm, w, h, fn, k in ATLAS:
             tx.add(nm, w, h, fn, k)
         _H["tx"], _H["png"] = tx, tx.done()
@@ -430,7 +568,62 @@ def _doska(g):
         rbox(g, (x, 0, 0.025), (0.09, 0.36, 0.05), 0.005, DEREV, n=1)
 
 
-DEL = {"коробка": _korobka, "пицца": _picca, "бутылка": _butylka, "бутылкак": lambda g: _butylka(g, STEKK), "банка": _banka, "кожура": _kozhura, "газета": _gazeta, "чипсы": _chipsy, "молоко": _moloko, "шина": _shina, "стул": _stul, "ведро": _vedro, "ведрос": lambda g: _vedro(g, PLSI), "вода": _plbut, "поддон": _doska}
+def _holod(g):
+    """Старый холодильник: дверь приоткрыта, вмятина, наклейки."""
+    rbox(g, (0, 0, 0.72), (0.58, 0.56, 1.42), 0.035, PLBE, n=3)
+    M = T_(-0.28, -0.285, 0.0) @ R_("z", -24)
+    rbox(g, (0.28, -0.025, 0.95), (0.56, 0.05, 0.94), 0.022, PLBE, M, n=3), rbox(g, (0.28, -0.025, 0.24), (0.56, 0.05, 0.42), 0.022, PLBE, M, n=3), g.tube([(0.50, -0.055, 0.80), (0.50, -0.085, 0.82), (0.50, -0.085, 1.08), (0.50, -0.055, 1.10)], 0.011, HROMS, 8, M)
+    for x, z, m in ((0.15, 1.25, PLKR), (0.24, 1.18, PLSI), (0.12, 1.10, KOZHU)):
+        rbox(g, (x, -0.053, z), (0.055, 0.004, 0.045), 0.002, m, M @ T_(0, 0, 0), n=1)
+    for x, z in ((0.4, 0.1), (0.1, 0.15)):
+        rbox(g, (x, -0.053, z), (0.10, 0.003, 0.05), 0.001, KORR, M, n=1)
+
+
+KORR = m2("a8683c", "7c4424", "3c1c14", "1c0e0a", "ffd0a0", "64341c", hard=0, hiw=0.05, line=0.2)
+
+
+def _telik(g):
+    rbox(g, (0, 0, 0.24), (0.62, 0.42, 0.48), 0.04, DEREV, n=3), rbox(g, (-0.06, -0.205, 0.25), (0.44, 0.03, 0.38), 0.05, REZIN, n=4)
+    grid(g, lambda u, v: (-0.06 + 0.38 * (u - 0.5), -0.222 - 0.022 * np.sin(pi * u) * np.sin(pi * v), 0.25 + 0.31 * (v - 0.5)), 14, 12, STEKZ2)
+    for z in (0.36, 0.27):
+        g.lathe([(0.026, 0), (0.024, 0.022), (0, 0.023)], ZHEST, T_(0.235, -0.21, z) @ R_("x", 90), 20, 50)
+    for s_ in (-1, 1):
+        g.tube([(0.0, 0.05, 0.48), (s_ * 0.22, 0.05, 0.86)], 0.004, HROMS, 6)
+
+
+STEKZ2 = m2("5c6c84", "2c3850", "0c1424", "04060c", "ffffff", "3c4c68", hard=0, hiw=1.0, line=0.35, ref=0.35)
+
+
+def _stir(g):
+    rbox(g, (0, 0, 0.42), (0.60, 0.55, 0.84), 0.03, PLBE, n=3), rbox(g, (0, -0.278, 0.76), (0.56, 0.01, 0.10), 0.004, ZHEST, n=1)
+    g.lathe([(0.19, 0), (0.195, 0.02), (0.165, 0.035), (0.150, 0.02), (0.145, -0.02), (0, -0.05)], ZHEST, T_(0, -0.275, 0.40) @ R_("x", 90), 44, 50), g.lathe([(0.143, 0.008), (0.08, 0.030), (0, 0.036)], STEKZ2, T_(0, -0.275, 0.40) @ R_("x", 90), 40, 60)
+    for x in (0.10, 0.18):
+        g.lathe([(0.026, 0), (0.024, 0.022), (0, 0.023)], REZIN, T_(x, -0.283, 0.76) @ R_("x", 90), 20, 50)
+
+
+def _kreslo(g):
+    M_ = m2("9c5c8c", "6c3464", "30142c", "180a18", "ffc8f0", "582c54", hard=0, hiw=0.1, line=0.4)
+    rbox(g, (0, 0, 0.30), (0.62, 0.62, 0.24), 0.07, M_, n=5), rbox(g, (0, 0.27, 0.66), (0.62, 0.16, 0.66), 0.07, M_, n=5)
+    for s_ in (-1, 1):
+        rbox(g, (s_ * 0.34, 0, 0.42), (0.14, 0.62, 0.42), 0.06, M_, n=5), g.tube([(s_ * 0.24, -0.24, 0.18), (s_ * 0.26, -0.26, 0.0)], 0.022, DEREV, 10)
+    g.tube([(0.10, -0.05, 0.42), (0.13, -0.06, 0.52), (0.20, -0.04, 0.50), (0.22, -0.07, 0.42)], 0.007, ZHEST, 8)
+
+
+def _koleso(g):
+    """Детский велосипед без колеса."""
+    for x in (-0.30, 0.34):
+        g.lathe([(0.200 + 0.014 * cos(b), 0.014 * sin(b)) for b in np.linspace(0, 2 * pi, 9)], REZIN, T_(x, 0, 0.215) @ R_("x", 90), 40, 50)
+        for i in range(10):
+            a = pi * i / 5
+            g.tube([(x, 0, 0.215), (x + 0.19 * cos(a), 0, 0.215 + 0.19 * sin(a))], 0.0016, HROMS, 4)
+        if x > 0:
+            break
+    for P in ([(-0.30, 0, 0.215), (-0.02, 0, 0.24), (0.24, 0, 0.55), (-0.10, 0, 0.52), (-0.02, 0, 0.24)], [(-0.30, 0, 0.215), (-0.10, 0, 0.52), (-0.13, 0, 0.62)], [(0.34, 0, 0.215), (0.22, 0, 0.66), (0.14, 0, 0.72)]):
+        g.tube(P, 0.014, PLKR, 10)
+    rbox(g, (-0.13, 0, 0.63), (0.20, 0.10, 0.045), 0.02, REZIN, n=3), g.tube([(0.14, -0.20, 0.72), (0.22, 0, 0.67), (0.14, 0.20, 0.72)], 0.010, HROMS, 8)
+
+
+DEL = {"холодильник": _holod, "телик": _telik, "стиралка": _stir, "кресло": _kreslo, "велик": _koleso, "коробка": _korobka, "пицца": _picca, "бутылка": _butylka, "бутылкак": lambda g: _butylka(g, STEKK), "банка": _banka, "кожура": _kozhura, "газета": _gazeta, "чипсы": _chipsy, "молоко": _moloko, "шина": _shina, "стул": _stul, "ведро": _vedro, "ведрос": lambda g: _vedro(g, PLSI), "вода": _plbut, "поддон": _doska}
 
 
 def vesh(nm):

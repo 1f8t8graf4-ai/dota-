@@ -9,6 +9,7 @@ from hvat14 import Hvat, korob
 EK = dict(ch2=IP.chat(2), pe1=IP.chat(2, 1), pe2=IP.chat(2, 2), ch3=IP.chat(3, 3), ch4=IP.chat(4))
 kist10.POZY.setdefault("gorst14", dict(index=(1, 20, 24, 14), middle=(0, 22, 26, 14), ring=(-1, 24, 28, 16), little=(-3, 28, 30, 16), thumb=(-14, 14, 4, 14, 12)))
 kist10.POZY.setdefault("stop14", dict(index=(4, 6, 8, 4), middle=(0, 4, 6, 4), ring=(-3, 6, 8, 5), little=(-8, 10, 10, 6), thumb=(-22, 12, 2, 10, 8)))
+kist10.POZY.setdefault("ladon_l14", dict(index=(5, 4, 12, 8), middle=(0, 6, 14, 9), ring=(-5, 9, 16, 10), little=(-11, 13, 18, 12), thumb=(14, 4, 4, 14, 16)))
 kist10.POZY.setdefault("ladoshka14", dict(index=(5, -6, 3, 2), middle=(0, -6, 3, 2), ring=(-5, -5, 4, 2), little=(-11, -2, 5, 3), thumb=(26, -20, -6, 2, 2)))
 _N = {}
 
@@ -213,6 +214,7 @@ def kg(t, T0):
 def kapli(seed, n, t, x0, y0, z0, sx, sy, vz, dl=0.5, mats=None):
     """Капли: падают из места (x0, y0, z0), у каждой свой миг."""
     g, q = Geo(), np.random.default_rng(seed)
+    g.box((0, 0, -9.0), (0.001, 0.001, 0.001), mats[0])  # пока капель нет, сетка не пустая
     for i in range(n):
         a, b, c_, d, r, k = q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(-1, 1), q.uniform(0, dl), q.uniform(0.0016, 0.0042), int(q.integers(len(mats)))
         u = t - d
@@ -294,9 +296,9 @@ def kl(t, T0, T1):
     P = dict(look=0.02, lookY=-0.1, open=0.46, mouth="ulyb", by=-0.2, bi=-0.05, bo=0.05, browUp=0.0)
     m = Obem("lesha", np.array([0.115, 0.40, 1.080]), P, lean=3, roll=5, yaw=-5, nod=-3, tilt=5, k=0.90, L=(-0.70, -0.55, 0.46))
     m.ruka(-1, np.array([-0.055, 0.405, 0.700]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.4, 0.8, -0.2), r=(0.049, 0.043, 0.036))
-    f, b = un(np.array([-0.34, -0.93, 0.02])), un(np.array([0.02, 0.04, -1.0]))
+    f, b = un(np.array([-0.42, -0.90, 0.06])), un(np.array([0.04, 0.05, -1.0]))
     W = np.array([0.165, 0.170 - 0.060 * a, 0.955 + 0.030 * a + 0.0016 * sin(5 * n)])
-    m.ruka(1, W, [("ladoshka14", 1.0)], f, b, None, (0.6, 0.4, -0.7), r=(0.049, 0.043, 0.036))
+    m.ruka(1, W, [("ladon_l14", 1.0)], f, b, None, (0.6, 0.4, -0.7), r=(0.049, 0.043, 0.036))
     X = Kucha()
     m.v_scenu(X), LE.maska(X, m)
     X.add(_pol()).add(BO._Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.425, 0))
@@ -306,11 +308,21 @@ def kl(t, T0, T1):
     c = J[[0, 3, 9, 6], :3].mean(0)
     e = un(np.cross(f, -b))  # поперёк ладони
     o = c - b * 0.0135 + f * 0.004
-    # купюра сложена вдоль, концы свисают с ладони
-    S = 0.070
-    ku = lambda u, w: tuple(o[k] + e[k] * (u - 0.5) * 0.156 + f[k] * ((w - 0.5) * 0.066 + 0.010) + (-b)[k] * (0.0065 - 0.030 * np.clip(np.abs(u - 0.5) * 2 - 0.42, 0, 1) ** 1.5 + 0.004 * np.cos(6 * w) * 0.4 + 0.003 * sin(3 * n) * np.abs(u - 0.5)) for k in range(3))
-    X.add(kupyura(ku))
-    X.add(BO._Q["нос"], T_(*(o - b * 0.0325 + e * 0.004 + f * 0.006 * (1 + 0.3 * sin(4 * n)))))
+    # сотня сложена пополам и лежит в ладони, большой палец прижал край; сверху нос
+    up = -b
+    o2 = c + up * 0.0105 - f * 0.002
+
+    def ku(u, w):
+        s_ = np.asarray(u) * 0.156
+        d_ = 0.0050 + 0.0035 * np.clip((s_ - 0.078) / 0.078, 0, 1) + 0.0010 * np.sin(5 * np.asarray(w))  # верхняя половина чуть приоткрыта
+        x_ = np.where(s_ < 0.075, s_ - 0.036, np.where(s_ > 0.081, 0.120 - s_, 0.039 + 0.003 * np.sin((s_ - 0.075) / 0.006 * pi)))
+        z_ = np.where(s_ < 0.075, 0.0, np.where(s_ > 0.081, d_, d_ * (s_ - 0.075) / 0.006))
+        y_ = (np.asarray(w) - 0.5) * 0.066
+        lod = 6.0 * (x_ ** 2 * 0.35 + y_ ** 2 * 0.9)  # лежит по ладони лодочкой
+        return tuple(o2[k] + e[k] * x_ + f[k] * (y_ + 0.004) + up[k] * (z_ + lod) for k in range(3))
+
+    X.add(kupyura(ku, 60, 8))
+    X.add(BO._Q["нос"], T_(*(o2 + up * 0.0335 + e * 0.004 + f * 0.004 * sin(4 * n))))
     X.light((0.62, 1.15, 1.75), "ffd09a", 1.0, 1.0), X.light((-0.45, -0.45, 1.55), "fff0dc", 1.0, 0.45)
     E = np.array([0.03, -0.46, 1.52])
     v = (E + np.array([0, 0.03, -0.02]) * io_(n, 0, 2.4), o + np.array([0.0, 0.012, 0.0]), mix(17.5, 14.5, a), 1.5)
@@ -325,9 +337,8 @@ def _pol():
 
 def _tapki():
     if "т" not in _N:
-        import f15
-        H = Kucha()
-        g = [(f15._V["тапок", 3], T_(s * 0.060, 0.405, 0.0) @ R_("z", s * 8) @ S_(1.18)) for s in (-1, 1)]
+        import tapki14
+        g = [(tapki14.tapok(s), T_(s * 0.060, 0.405, 0.0) @ R_("z", s * 8) @ S_(1.12)) for s in (-1, 1)]
         _N["т"] = g
     return _N["т"]
 

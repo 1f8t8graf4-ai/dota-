@@ -19,7 +19,7 @@ KR = dict(
     ty=("dca074", "ca835c", "ac5c48", "8e5046", "602e3a", "ffd29a", "d69478"),
     muzh=("d2966a", "bc7650", "9c5240", "804440", "542832", "ffc890", "c88868"),
 )
-KR["maks"], KR["lesha"], KR["yulya"] = KR["ty"], ("ecb68c", "de9c74", "c87860", "a86858", "7a4048", "ffdcaa", "eab09a"), ("ecb68c", "de9c74", "c87860", "a86858", "7a4048", "ffdcaa", "eab09a")
+KR["maks"], KR["lesha"], KR["yulya"] = KR["ty"], ("f0bd94", "ecb288", "e29c7c", "cc9070", "ac6e5e", "ffe0b4", "f0bca6"), ("ecb68c", "e2a67e", "d28c70", "b47c64", "8c5450", "ffdcaa", "eab09a")
 RUKA, KRASKA = np.zeros(4096, "i4"), np.zeros((4096, 7, 3))
 W0 = "b48c74"  # под краской ровный тон: движок добавляет к нему только лампы и тень касания
 for w_ in KTO:

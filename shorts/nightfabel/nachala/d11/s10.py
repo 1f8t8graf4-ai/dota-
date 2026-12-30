@@ -440,17 +440,21 @@ def lesha_(t, rot=True, ulyb=1.0, look=0.02, lookY=-0.06, nod=0.0, nos=True, ruk
     P = dict(look=look, lookY=lookY, open=0.46 * (1 - 0.95 * min(1, mg)), mouth="ulyb" if gov < 0.12 and ulyb > 0.5 else "spok", talk=0.95 * o, wi=f + 0.55 * ulyb, szh=zh, by=-0.20 * ulyb - 0.02, bi=-0.16 + 0.12 * ulyb, bo=0.05, browUp=0.0)
     m = Obem("lesha", np.array([0.115, 0.40, 1.080 + 0.0015 * sin(2.1 * t)]), P, lean=2 + dv * 1.5 * sin(1.7 * t), roll=5, yaw=-5 + 4.0 * dv * sin(2.3 * t), nod=-3 + 2.6 * o + nod + 1.2 * dv * sin(3.1 * t), tilt=5 + dv * 3.5 * sin(1.35 * t + 0.6), k=0.90, L=(-0.70, -0.55, 0.46))
     m.ruka(-1, np.array([-0.055, 0.405, 0.700]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.4, 0.8, -0.2), r=(0.049, 0.043, 0.036))
-    m.ruka(1, vlerp((0.215, 0.33, 0.74), (0.190, 0.165, 0.955), ruk), [("open2", 0.75), ("relax", 0.25)], un(np.array([-0.62, -0.66, -0.16])), un(np.array([-0.05, 0.50, -0.86])), None, (0.55, 0.3, -0.8), r=(0.049, 0.043, 0.036))
+    # ладонь вверх, пальцы чуть обняли нос: он лежит в ней, а не висит на пальцах
+    f_, up = un(np.array([-0.74, -0.66, 0.10])), un(np.array([-0.05, -0.30, 0.95]))
+    m.ruka(1, vlerp((0.215, 0.33, 0.74), (0.196, 0.170, 0.950), ruk), [("gnezdo14", 1.0)], f_, -up, None, (0.55, 0.3, -0.8), r=(0.049, 0.043, 0.036))
     X = Kucha()
     m.v_scenu(X), LE.maska(X, m)
     J = m.arms[1]["J"]
-    c = J[[0, 3, 9, 6], :3].mean(0) + np.array([0.004, -0.012, 0.031])
+    up = un(up - f_ * (up @ f_))
+    c = J[[0, 3, 9, 6], :3].mean(0) + f_ * 0.010 + up * 0.0355
+    X.light(tuple(c + np.array([-0.16, -0.34, 0.10])), "ffe6cc", 0.42, 0.85)  # рука того же тона, что лицо
     if nos:
         X.add(BO._Q["нос"], T_(*c))
     X.add(_V["пол туалета"])
     X.add(BO._Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.425, 0))
     for s in (-1, 1):
-        X.add(_V["тапок", 3], T_(0.078 + s * 0.060, 0.405, 0.0) @ R_("z", s * 8) @ S_(1.18)), X.add(_V["носок", int(s > 0)], T_(0.078 + s * 0.053, 0.425, 0.0))
+        X.add(tapki14.tapok(s), T_(0.078 + s * 0.060, 0.405, 0.0) @ R_("z", s * 8) @ S_(1.12)), X.add(_V["носок", int(s > 0)], T_(0.078 + s * 0.053, 0.425, 0.0))
     X.light((0.62, 1.15, 1.75), "ffd09a", 1.0, 1.15), X.light((-0.55, -0.35, 1.55), "dff0ff", 0.9, 0.22)
     return X, m, c
 
@@ -500,6 +504,8 @@ def k7(t):
     return [BO.sl(BO._Q["лицо каф"], X, v, m, ("лёша10", t), ((0.1, 0.5, 0.8), 1.2), key=834)]
 
 
+import tapki14
+kist10.POZY.setdefault("gnezdo14", dict(index=(5, 20, 26, 16), middle=(0, 22, 28, 18), ring=(-5, 26, 30, 20), little=(-10, 32, 32, 22), thumb=(6, 14, 6, 22, 20)))
 kist10.POZY.setdefault("shchepot14", dict(index=(-2, 44, 40, 14), middle=(0, 48, 44, 18), ring=(-1, 56, 50, 22), little=(-3, 62, 52, 24), thumb=(-2, 40, 4, 12, 10)))
 for f_ in (ka, kb, kv, kg, k1, k2, k3, ki, k4, k5, kl, k6, kn, k7):
     f_.build = init

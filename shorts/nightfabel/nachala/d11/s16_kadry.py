@@ -1,6 +1,6 @@
 """Сцена 16, предметы и медсестра (30.12): в коридоре у двери стоит медсестра с планшетом — тёмная фигура против красной лампы, лица не видно; карта больного; тапочки у койки и монитор; стол дежурной с её вещами."""
 from obsch14 import *
-import f20 as _f, bolnitsa14, bolnitsa11 as BO, yulya11 as YU, lesha11 as LE, kozha11 as Zh, nogi11 as N11, kit, s10, s10_kadry as KD, f15
+import tapki14, f20 as _f, bolnitsa14, bolnitsa11 as BO, yulya11 as YU, lesha11 as LE, kozha11 as Zh, nogi11 as N11, kit, s10, s10_kadry as KD, f15
 from f20 import *
 from f20 import _Q
 from forma import grid, rbox
@@ -163,6 +163,9 @@ def koridor_s(t):
     a = io_(t, 1.15, 2.05)
     b = io_(t, 3.95, 4.60)
     K = medsestra(t, (0.13 - 0.02 * a, 13.55), mix(168, 62, a) - 14 * b, 4 + 9 * io_(t, 0.0, 1.0) * (1 - a) + 21 * b, tilt=-4 * a)
+    if "меб" not in _K:
+        _K["меб"] = sliv(mebel())
+    _K["стоит"] = sliv(_K["меб"], K)
     return sliv(_K["кор0"], K)
 
 
@@ -212,7 +215,8 @@ def karta(c):
     c.drawRect(skia.Rect.MakeXYWH(0, 0, 21, 4.0), pt("2c8c94")), lab(c, "КАРТА БОЛЬНОГО", 10.5, 2.5, 1.28, BLACK(), pt("ffffff"))
     for i, (a, b) in enumerate((("Имя", "ЛЁША"), ("Возраст", "9 лет"), ("Отделение", "онкология"))):
         y = 6.2 + 2.6 * i
-        lab(c, a, 1.2 + lwid(a, 0.90, BOLD()) / 2, y, 0.90, BOLD(), pt("6c7488")), lab(c, b, 8.9 + lwid(b, min(1.75, 1.75 * 10.6 / lwid(b, 1.75, BLACK())), BLACK()) / 2, y - 0.1, min(1.75, 1.75 * 10.6 / lwid(b, 1.75, BLACK())), BLACK(), pt("1c2c6c")), c.drawLine(7.8, y + 1.0, 19.6, y + 1.0, pt("9cb0c8", 1, 0.08))
+        ka = min(0.90, 0.90 * 5.9 / lwid(a, 0.90, BOLD()))
+        lab(c, a, 1.2 + lwid(a, ka, BOLD()) / 2, y, ka, BOLD(), pt("6c7488")), lab(c, b, 8.9 + lwid(b, min(1.75, 1.75 * 10.2 / lwid(b, 1.75, BLACK())), BLACK()) / 2, y - 0.1, min(1.75, 1.75 * 10.2 / lwid(b, 1.75, BLACK())), BLACK(), pt("1c2c6c")), c.drawLine(7.8, y + 1.0, 19.6, y + 1.0, pt("9cb0c8", 1, 0.08))
     lab(c, "Палата", 1.2 + lwid("Палата", 0.95, BOLD()) / 2, 14.0, 0.95, BOLD(), pt("6c7488")), lab(c, "№ 7", 10.4, 13.9, 1.9, BLACK(), pt("1c2c6c"))
     c.drawLine(8.0, 14.3, 13.0, 13.3, pt("d8242c", 1, 0.34)), c.drawLine(8.1, 13.4, 13.1, 14.4, pt("d8242c", 1, 0.30))
     c.save(), c.translate(10.5, 18.6), c.rotate(-7)
@@ -372,7 +376,7 @@ def init_():
 
 
 def mo(t, T0, T1):
-    """«Впал в кому»: у койки стоят бирюзовые тапочки, на экране редкий пульс, рука с браслетом на одеяле."""
+    """«Впал в кому»: у койки стоят тапки-зайцы, на экране редкий пульс, рука с браслетом на одеяле."""
     init_()
     n = t - T0
     u = io_(n, 0.0, T1 - T0)
@@ -381,7 +385,7 @@ def mo(t, T0, T1):
     U = T_(0, 0, 1.0)
     X.add(_palata(), U)
     for i, (x, y, a) in enumerate(((0.000, -0.215, 8), (0.135, -0.195, -4))):
-        X.add(f15._V["тапок", 3], T_(x, y, 1.0) @ R_("z", a) @ S_(1.18))
+        X.add(tapki14.tapok(1 if x > 0 else -1), T_(x, y, 1.0) @ R_("z", a) @ S_(1.12))
     # рука на одеяле
     m = Obem("lesha", np.array([-0.62, 0.36, 1.83]), dict(open=0.5), fwd=(1, 0, 0), lean=0, k=0.90)
     m.tolko = True
