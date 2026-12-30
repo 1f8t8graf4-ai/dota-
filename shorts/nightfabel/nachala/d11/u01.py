@@ -248,9 +248,9 @@ def rad(z):
 class Stakan(go.Layer):
     """Стакан поверх готовой сцены: сквозь него видно то, что за ним, напиток красит и переворачивает фон, пальцы спереди остаются сверху."""
 
-    def __init__(s, v, M, t, pal=None, uk=(0.0, 0.0), **k):
+    def __init__(s, v, M, t, pal=None, uk=(0.0, 0.0), stol=None, **k):
         super().__init__(pal, clip=(), **k)
-        s.v, s.M, s.t, s.pal, s.uk = v, M, t, pal, uk
+        s.v, s.M, s.t, s.pal, s.uk, s.stol = v, M, t, pal, uk, stol  # stol = (x, y, радиус): отражение и пятно света не выходят за край стола
 
     def ur(s, x, y):
         """Высота поверхности напитка в осях стакана."""
@@ -323,6 +323,8 @@ class Stakan(go.Layer):
         # отражение стакана в лаке: тот же стакан вниз головой, бледнее
         Z0 = lambda r_, z: krug(w, M, r_, z, zerk=True)[0]
         c.save(), c.clipPath(body, skia.ClipOp.kDifference, True)
+        if s.stol:
+            c.clipPath(krugP(krug(w, T_(s.stol[0], s.stol[1], ZT), s.stol[2], 0.0)[0]), True)
         c.drawPath(obol(Z0(GR[0], GR[2]), Z0(GR[1], 0)), pt("8f86e0", 0.10, blur=0.8 * U))
         c.drawPath(obol(Z0(rad(zu) - 0.002, zu), Z0(rad(GR[3]) - 0.002, GR[3])), pt("d07a34", 0.34, blur=1.6 * U))
         c.drawPath(krugP(Z0(rad(zu) - 0.002, zu)), pt("ffc070", 0.22, blur=1.2 * U))

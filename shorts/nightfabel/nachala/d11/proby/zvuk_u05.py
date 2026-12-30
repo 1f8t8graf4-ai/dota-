@@ -39,7 +39,8 @@ put(o, ZAK, vmeste((niz(96, 34, 0.34, 0.10), 0, 0), (rec("0493", 0.42, 0.95, 0.6
 put(o, LIC - 0.04, rec("0493", 0.42, 0.95, 0.95, 120, 3000, 0.14, 0.14), -15, 0.0)
 put(o, LIC + 0.22, vmeste((niz(110, 36, 0.70, 0.18), 0, 0), (zvon(620, 0.35, 0.9), -20, 0)), -9.5)
 x = (kl + o)[:n]
-x[-int(.08 * R):] *= np.linspace(1, 0, int(.08 * R))[:, None]
+if "STYK" not in os.environ:  # STYK=1: дальше сразу идёт сцена 8, хвост не гасить
+    x[-int(.08 * R):] *= np.linspace(1, 0, int(.08 * R))[:, None]
 pk = float(abs(x).max())
 if pk > 0.86: x = np.tanh(x / pk * 1.15) / np.tanh(1.15) * 0.86
 p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-", sys.argv[1]], stdin=subprocess.PIPE); p.communicate(x.astype("f4").tobytes())
