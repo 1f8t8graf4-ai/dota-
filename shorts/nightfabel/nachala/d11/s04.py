@@ -1,6 +1,6 @@
 """Сцены 4–5 в новом виде (30.12): наклон по частям, глаза на тебя, рты по буквам, головы в кадре целиком, твой рот закрыт пропуском, чужих спин у камеры нет."""
 from vid14 import *
-import vid14, u04 as _u, rty14 as RT_
+import vid14, maks14, u04 as _u, rty14 as RT_
 from u04 import *
 from u01 import _U, _D, _F
 from u03 import _W
@@ -92,6 +92,9 @@ def k5(t):
         _u.__dict__.update(F)
 
 
+DV = -0.006, 0.008, 103, 0.30, 0.35, -1.0  # где большой палец на пропуске, поворот кисти, куда смотрит локоть
+import kist10
+kist10.POZY["снизу"] = dict(kist10.POZY["снизу"], thumb=(-4, 28, 6, 10, 8))
 KC = np.array([0.256, -0.722, 5.340])  # пропуск закрывает рот: видны глаза и лоб
 
 
@@ -147,11 +150,12 @@ def k6(t):
     v = (np.array([-0.330 + 0.030 * k, 0.720 - 0.03 * k, 5.420]), np.array([0.262, -0.800, 5.378 + 0.006 * k]), 15.0 - 1.4 * k, 1.2 - 1.6 * k)
     m = odin(("у4т", tq), lambda: maks4(tq))
     if not m.arms:
+        _u.NAK = 0.44  # пальцы уходят за пропуск, а не сквозь него
         p = io_(tq, T5 - 0.15, T5 + 0.30)
         dr = 0.0008 * io_(tq, 7.2, 7.5)
         C_ = KC + np.array([dr * sin(33 * tq), 0, -0.020 * (1 - p) + dr * sin(29 * tq + 1)])
         nz, vv = un(np.array([-0.36, 1.0, 0.02])), np.array([0.07 + 0.05 * (1 - p), 0.0, 1.0])
-        m.K_ = _u.karta_v_ruke(m, C_, nz, vv, 1, (0.012, -CH / 2 + 0.013), (0.55, 0.10, -1.0), ug=KUG, poza="снизу")
+        m.K_ = _u.karta_v_ruke(m, C_, nz, vv, 1, (DV[0], -CH / 2 + DV[1]), DV[3:], ug=DV[2], poza="снизу")
         m.ruka(-1, (0.420, -0.500, ZT + 0.040), [("lezh", 1.0)], un(np.array([-0.60, 0.78, -0.06])), un(np.array([0.0, 0.05, 1.0])), ZT, (0.80, -0.45, -0.55))
     r = R_("z", 180)[:3, :3]
     za = (r @ v[0], r @ np.array([v[1][0] - 0.75, v[1][1], v[1][2] - 0.10]), v[2] * 1.5, v[3])
@@ -189,5 +193,5 @@ def ulybka(m, k):
 DUR, TITLES, top = _u.DUR, _u.TITLES, _u.top
 for f_ in (k1, k5, k6, k7):
     f_.build = init4
-_u.SHOTS = [(k1, 0.0, None), (s2, T1, None), (s3, T2, None), (s4r, T3, None), (k5, T4, None), (k6, T5, None), (k7, T6, None)]
+_u.SHOTS = maks14.tolko_v([(k1, 0.0, None), (s2, T1, None), (s3, T2, None), (s4r, T3, None), (k5, T4, None), (k6, T5, None), (k7, T6, None)], k6)
 SHOTS = vid14.scena(_u)
