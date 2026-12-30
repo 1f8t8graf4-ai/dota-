@@ -337,6 +337,6 @@ if GOL and not BEZ:  # на сколько голос громче всего о
     print("голос над фоном, дБ:", dict(sorted(L_.items(), key=lambda q: q[1])[:16]), "среднее", round(float(np.mean(list(L_.values()))), 1))
 os.environ.get("CHASTI") and np.savez(os.environ["CHASTI"], fon=fo_[:n:8], muz=mu_[:n:8], mu2=m2_[:n:8], eff=ef_[:n:8], gol=GO.x[:n:8])
 x = f2(x, 28, None)
-p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-", "-af", f"acompressor=threshold=-16dB:ratio=1.3:attack=15:release=200:knee=6,volume={os.environ.get('GROM', '3')}dB,alimiter=limit=0.76:attack=3:release=60:level=0", "-c:a", "pcm_s16le", sys.argv[1]], stdin=subprocess.PIPE)
+p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "f32le", "-ar", str(R), "-ac", "2", "-i", "-", "-af", f"acompressor=threshold=-16dB:ratio=1.3:attack=15:release=200:knee=6,volume={os.environ.get('GROM', '3')}dB,aresample=192000,alimiter=limit=0.80:attack=3:release=60:level=0,aresample=48000", "-c:a", "pcm_s16le", sys.argv[1]], stdin=subprocess.PIPE)
 p.communicate(x.astype("f4").tobytes())
 print("длина", round(n / R, 2))
