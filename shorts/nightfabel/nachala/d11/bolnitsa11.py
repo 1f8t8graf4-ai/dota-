@@ -3,7 +3,7 @@ from p08 import *
 import kino, go, kit, kozha11 as Zh, obem11 as Ob
 from obem11 import Obem
 from osnova import skydome
-import yulya11 as YU, lesha11 as LE
+import yulya11 as YU, yulya13, lesha11 as LE
 
 _Q = {}
 Ob.K10.MOUTH.setdefault("ulyb", (1.55, 0.0))
@@ -137,45 +137,6 @@ def init():
     _Q["готово"] = 1
 
 
-def lyamki(X, m):
-    """Жёлтые лямки рюкзака: лежат на свитшоте, высота снята с самой одежды."""
-    A = m.B[:3, :3]
-    T_k = max(m.detali(), key=lambda q: len(q[0]) * (np.ptp(q[0][:, 2]) > 0.3))
-    Q = (T_k[0] - m.B[:3, 3]) @ np.linalg.inv(A).T
-    for s in (-1, 1):
-        C = []
-        for z in np.linspace(-6, 4, 14):  # через плечо
-            w = Q[(np.abs(Q[:, 0] - s * 10.0) < 2.0) & (np.abs(Q[:, 2] - z) < 1.3)]
-            C.append((s * 10.0, (w[:, 1].min() if len(w) else 6.0) - 0.35, z))
-        for y in np.linspace(6.5, 56, 52):  # вниз по груди и под руку
-            x = s * (10.0 + 0.006 * max(y - 24, 0) ** 2)
-            w = Q[(np.abs(Q[:, 0] - x) < 1.9) & (np.abs(Q[:, 1] - y) < 1.3) & (Q[:, 2] > -1)]
-            C.append((x, y, (w[:, 2].max() if len(w) else 7.0) + 0.35))
-        C = np.array(C, "f8")
-        q = np.r_[0, np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))]
-        e = np.linspace(0, q[-1], 60)
-        C = np.stack([np.interp(e, q, C[:, i]) for i in range(3)], 1)
-        for _ in range(6):
-            C[1:-1] = (C[:-2] + 2 * C[1:-1] + C[2:]) / 4
-        D_ = np.gradient(C, axis=0)
-        D_ /= np.linalg.norm(D_, axis=1, keepdims=True)
-        sh = np.tile(np.array([1.0, 0, 0.12 * s]), (60, 1))
-        nr = np.cross(D_, sh) * -1
-        nr /= np.linalg.norm(nr, axis=1, keepdims=True)
-        nr *= np.where((nr[:, 2] + 0.4 * -nr[:, 1]) < 0, -1, 1)[:, None]
-        C = C + nr * 0.45  # не тонет в ткани на перегибе плеча
-        a = np.linspace(0, 2 * pi, 20, endpoint=False)
-        w, h = 1.65, 0.45
-        ca, sa = np.sign(np.cos(a)) * np.abs(np.cos(a)) ** 0.55, np.sign(np.sin(a)) * np.abs(np.sin(a)) ** 0.75
-        V = C[:, None] + (ca * w)[None, :, None] * sh[:, None] + (sa * h)[None, :, None] * nr[:, None]
-        Nn = np.cos(a)[None, :, None] * 0.35 * sh[:, None] + np.sin(a)[None, :, None] * nr[:, None]
-        A = m.B[:3, :3]
-        N_ = Nn.reshape(-1, 3) @ np.linalg.inv(A)
-        N_ /= np.linalg.norm(N_, axis=1, keepdims=True)
-        t = Ob._setka(60, 20, True)
-        X.add(dict(V=V.reshape(-1, 3) @ A.T + m.B[:3, 3], N=N_, U=np.full((1200, 2), -1.0), T=t, G=np.full(len(t), YU.RYUK)))
-
-
 def sl(pl, X, v, m, kk, c_, key):
     q = Ob.holst(pl)
     q.L = pl.L
@@ -192,7 +153,7 @@ def yulya(t):
     for s_ in (-1, 1):
         m.ruka(s_, np.array([0.02 + s_ * 0.205, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([s_ * 1.0, -0.2, 0.0])), None, (s_ * 0.6, 0.7, -0.2), r=(0.043, 0.038, 0.032))
     X = Kucha()
-    m.v_scenu(X), YU.pryadi(X, m, t), lyamki(X, m)
+    m.v_scenu(X), YU.pryadi(X, m, t)
     X.light((-0.7, -0.5, 2.1), "fff0e0", 0.35, 0.8), X.light((0.8, 0.9, 1.9), "ffe0b0", 0.9, 0.7), X.light((0.1, -0.6, 1.5), "ffece4", 0.45, 0.7)
     H_ = Kucha()
     H_.add(_Q["вход"])
