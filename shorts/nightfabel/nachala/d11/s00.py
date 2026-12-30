@@ -108,7 +108,7 @@ def b2(t):
     dx = 0.115 * io_(t, POV - 0.12, POV + 0.08) + 0.030 * ud - 0.045 * io_(t, POV + 0.50, POV + 0.90)
     sh = shake(t, [(POV + 0.06, 0.007, 5.5)]) + 0.0016 * np.array([sin(t * 19), 0, sin(t * 26)]) * (1 - q)
     E = vlerp((CX + 0.012, y - 0.42 + 0.03 * n, 1.035), (CX + 0.050 - 0.040 * k, y - 0.300 - 0.250 * io_(k, 0.0, 1.0), 1.150 - 0.060 * io_(k, 0, 1)), q) + sh
-    A = vlerp((CX - 0.018, y - 2.6, 1.225), (CX + Sa.SX + 0.030 + 0.5 * dx, y - 1.26, 0.560 - 0.015 * k), q) + 0.6 * sh
+    A = vlerp((CX - 0.018, y - 2.6, 1.150), (CX + Sa.SX + 0.030 + 0.5 * dx, y - 1.26, 0.560 - 0.015 * k), q) + 0.6 * sh
     v = (E, A, mix(25.0, 50 - 5 * k, q), mix(1.5, mix(-2.0, 1.0, k), q) + 3.0 * nk)
     M0 = Sa.mesto(-0.034 * 1.08 + 0.006 + 0.004 * abs(ud), 183 - 9 * nk, dx) @ R_("y", 6.5 * nk + 3.0 * ud)
     kch = 24 * exp(-max(m_, 0) * 3.2) * sin(max(m_, 0) * 15) if m_ > 0 else 3 * sin(t * 9)
@@ -176,7 +176,7 @@ def b3(t):
     o, f, zh = RT_.rech(t, KRIK)
     u = max(0.0, o - 0.2)
     dr = np.array([0.0016 * sin(t * 21), 0, 0.0020 * sin(t * 29)])
-    v = (np.array([CX - 0.265 + 0.030 * k, y - 0.245 + 0.075 * k, 1.205]) + dr, np.array([CX - 0.004, y + 0.335, 1.176]) + 0.5 * dr, 37 - 3 * k, 0.0)
+    v = (np.array([CX - 0.265 + 0.030 * k, y - 0.245 + 0.075 * k, 1.205]) + dr, np.array([CX - 0.004, y + 0.335, 1.176]) + 0.5 * dr, 27.0 - 3.5 * k, -1.2 + 1.6 * k)
     X, ov = p17.ulica(t, y, v, dozhd=1.0, skor=17, n=26)
     Y = Kucha()
     D, M = salon(Y, y, t, 2.0 * sin(t * 4))
