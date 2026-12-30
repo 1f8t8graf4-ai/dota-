@@ -3,7 +3,7 @@ from p08 import *
 import kino, go, kit, kozha11 as Zh, obem11 as Ob
 from obem11 import Obem
 from osnova import skydome
-import yulya11 as YU, yulya13, lesha11 as LE, lesha13
+import yulya11 as YU, yulya13, lesha11 as LE, lesha13, glaza13, yulya14 as YU14
 
 _Q = {}
 Ob.K10.MOUTH.setdefault("ulyb", (1.55, 0.0))
@@ -86,13 +86,13 @@ def koridor(c):
 def init():
     if "готово" in _Q:
         return
-    tx = Tex(4096, 4096)
-    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 420), tx.add("коридор", 3, 3, koridor, 640)
+    tx = _Q["tx"] = Tex(4096, 4096)
+    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 420), tx.add("коридор", 3, 3, koridor, 640), tx.add("бейдж", 74, 50, YU14.beydzh, 9)
     sk, sp = skydome([(0, "3c7cd0"), (0.45, "6cacec"), (0.80, "b4dcf4"), (1, "f4f0e4")], ("ffffff", 0.75, ((118, 14, 620), (100, 20, 420), (84, 12, 560), (70, 17, 480))), None, horizon="c8bcb0")
     G_ = np.full((8, 8, 3), (200, 188, 176), "u1")
     _Q["день"] = Place(tx.done(), G_, (-5, 5, 1.0), sk, sp, L=(-0.50, -0.55, 0.67), fog=(190, 216, 236, 30.0, 160.0, 1, 1), dark=0.66)
     tk, _ = skydome([(0, "f4dccc"), (0.5, "fce4d4"), (1, "f8dcc8")], None, None, horizon="e8c8b4")  # чем светится тень на людях: тёплым, а не синим небом
-    for a_, l_ in (("лицо день", (-0.34, -0.74, 0.58)), ("лицо каф", (-0.30, -0.76, 0.57))):
+    for a_, l_ in (("лицо день", (-0.72, -0.50, 0.48)), ("лицо каф", (-0.30, -0.76, 0.57))):
         _Q[a_] = Place(tx.done(), np.full((8, 8, 3), (236, 206, 186), "u1"), (-5, 5, 1.0), tk, sp, L=l_, fog=(240, 224, 214, 30.0, 160.0, 1, 1), dark=0.74)
         _Q[a_].tn = np.array([1.0, 0.99, 0.98, 1.0, 0.5])
     _Q["день"].tn = np.array([1.0, 0.99, 0.97, 1.0, 0.5])
@@ -149,16 +149,18 @@ def yulya(t):
     init()
     v = (np.array([0.02, -0.72, 1.46]), np.array([0.015, 1.0, 1.430]), 20.5, 0.0)
     P = dict(look=-0.05, lookY=0.0, open=0.47, mouth="ulyb", by=-0.15, bi=-0.1, bo=0.0, browUp=0.0)
-    m = Obem("yulya", np.array([0.02, 0.60, 1.40]), P, lean=1, roll=-1.5, yaw=9, nod=-1, tilt=-4, k=0.94, L=(-0.34, -0.74, 0.58))
-    for s_ in (-1, 1):
-        m.ruka(s_, np.array([0.02 + s_ * 0.205, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([s_ * 1.0, -0.2, 0.0])), None, (s_ * 0.6, 0.7, -0.2), r=(0.043, 0.038, 0.032))
+    m = Obem("yulya", np.array([0.02, 0.60, 1.40]), P, lean=1, roll=-1.5, yaw=9, nod=-1, tilt=-4, k=0.94, L=(-0.70, -0.52, 0.49))
+    m.ruka(1, np.array([0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
+    m.ruka(-1, np.array([-0.098, 0.300, 1.235]), [("open2", 0.70), ("relax", 0.30)], un(np.array([0.60, -0.68, 0.02])), un(np.array([0.05, 0.50, -0.86])), None, (-0.55, 0.3, -0.8))  # протягивает красный нос
     X = Kucha()
-    m.v_scenu(X), YU.pryadi(X, m, t)
-    X.light((-0.7, -0.5, 2.1), "fff0e0", 0.35, 0.8), X.light((0.8, 0.9, 1.9), "ffe0b0", 0.9, 0.7), X.light((0.1, -0.6, 1.5), "ffece4", 0.45, 0.7)
+    m.v_scenu(X), YU.pryadi(X, m, t), YU14.nadet(m, _Q["tx"], X)
+    a = m.arms[1]["J"]
+    X.add(_Q["нос"], T_(*(a[[0, 3, 9, 6], :3].mean(0) + np.array([0.002, -0.012, 0.031]))))
+    X.light((0.75, 1.55, 2.0), "ffe6c0", 2.2, 1.9), X.light((-0.85, 1.35, 1.9), "bfe4ff", 1.9, 1.0)  # один свет слева (Place.L), сзади светится холл
     H_ = Kucha()
     H_.add(_Q["вход"])
-    kino.look(vin=0.10, con=0.10, sat=1.06, bloom=0.10)
-    return [Far((_Q["день"], H_, v, ((0, 2.6, 1.6), 5.0)), soft=5.0, dim=1.0), sl(_Q["лицо день"], X, v, m, ("юля", t), ((0, 0.6, 1.3), 0.6), key=301)]
+    kino.look(vin=0.22, con=0.16, sat=1.06, bloom=0.05)
+    return [Far((_Q["день"], H_, v, ((0, 2.6, 1.6), 5.0)), soft=2.2, dim=0.86), sl(_Q["лицо день"], X, v, m, ("юля", t), ((0, 0.6, 1.3), 0.6), key=301)]
 
 
 def lesha(t):
