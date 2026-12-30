@@ -12,6 +12,12 @@ Ob.MAT["vadim"]["kozha"] = KOZHA
 Ob.MAT["vadim"]["kist"] = Ob.mat2("f8d2b6", "ebbb9c", "b07c70", "7c4444", "ffeedc", "c08878", hard=0, hiw=0.0, line=0.8)
 
 
+import os
+
+if os.environ.get("G14"):
+    import grafika14
+
+
 def zal13():
     """Диван и перила помоста: перила тонкие, танцпол за ними открыт."""
     if "зал" not in _S:
@@ -32,7 +38,7 @@ def zal13():
 def svet13(X, who):
     """На человеке один главный свет (Place.L). Лампы: узкий голубой край справа сзади и чуть тёплого от стола."""
     X.light((LP[0], LP[1], ZT + 0.16), "ffb070", 0.60, 0.30)
-    X.light((0.95, 1.10, 5.70), "9cd8ff", 2.60, 3.2)
+    X.light((0.95, 1.10, 5.70), "ff6048" if os.environ.get("G14") else "9cd8ff", 2.60, 1.3 if os.environ.get("G14") else 3.2)
     return X
 
 

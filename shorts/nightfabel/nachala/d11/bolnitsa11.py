@@ -5,6 +5,10 @@ from obem11 import Obem
 from osnova import skydome
 import yulya11 as YU, yulya13, lesha11 as LE, lesha13, glaza13, yulya14 as YU14
 
+import os
+
+if os.environ.get("G14"):
+    import grafika14
 _Q = {}
 Ob.K10.MOUTH.setdefault("ulyb", (1.55, 0.0))
 Ob.K10.MOUTH.setdefault("hitr", (1.05, 0.55))
