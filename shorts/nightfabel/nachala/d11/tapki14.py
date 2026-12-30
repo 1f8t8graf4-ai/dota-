@@ -68,16 +68,16 @@ def tapok(sd=1):
     for s in (-1, 1):
         O = tch(0.5 + s * 0.13, 0.22, 0.002)
         zg = 1.0 if s == sd else 0.4  # одно ухо согнуто сильнее
-        M = T_(*O) @ R_("z", -s * 26) @ R_("x", 28)
-        for m, k, d, fl in ((PLUSH, 1.0, 0.0, False), (PLUSH, 1.0, -0.005, True), (UHO, 0.62, 0.0012, False)):
+        M = T_(*O) @ R_("z", s * 17) @ R_("x", 28)
+        for m, k, d, fl in ((PLUSH, 1.0, 0.0, False), (PLUSH, 1.0, -0.010, True), (UHO, 0.66, 0.0042, False)):
             def U_(u, v, k=k, d=d):
-                w = 0.0165 * k * np.sin(pi * np.clip(v * (0.92 if k == 1 else 0.86) + 0.08, 0, 1)) ** 0.6
+                w = 0.0200 * k * np.sin(pi * np.clip(v * (0.92 if k == 1 else 0.86) + 0.08, 0, 1)) ** 0.6
                 yy = 0.086 * (v if k == 1 else 0.10 + 0.80 * v)
                 x = w * (2 * u - 1)
                 z = d - 0.004 * (2 * u - 1) ** 2 - zg * 0.055 * np.clip(v - 0.45, 0, 1) ** 1.5
                 q_ = np.stack([x, yy, z, np.ones_like(x)], -1) @ M.T
                 return q_[..., 0], q_[..., 1], q_[..., 2]
             grid(g, U_, 10, 16, m, flip=not fl)
-        g.tube([tuple((M @ np.array([0.0165 * sin(pi * min(1, v * 0.92 + 0.08)) ** 0.6 * e, 0.086 * v, -0.0065 - zg * 0.055 * max(0, v - 0.45) ** 1.5, 1]))[:3]) for v, e in [(v, -1) for v in np.linspace(0.02, 1, 12)] + [(v, 1) for v in np.linspace(1, 0.02, 12)]], 0.0032, MEH, 6)
+        g.tube([tuple((M @ np.array([0.0200 * sin(pi * min(1, v * 0.92 + 0.08)) ** 0.6 * e, 0.086 * v, -0.0055 - zg * 0.055 * max(0, v - 0.45) ** 1.5, 1]))[:3]) for v, e in [(v, -1) for v in np.linspace(0.02, 1, 12)] + [(v, 1) for v in np.linspace(1, 0.02, 12)]], 0.0058, MEH, 10)
     _M[sd] = g.done()
     return _M[sd]
