@@ -2,7 +2,7 @@
   python lenta.py папка масштаб s05 s06 s04 s00        (окружение: . okr.sh, NOCAP=1 G14=1)
 Куски по 40 кадров; готовые не пересчитываются: правишь кадр — удали его кусок и запусти снова."""
 import os, subprocess, sys, time
-from multiprocessing import Pool
+from multiprocessing import Pool, TimeoutError
 
 os.environ.update(NOCAP="1", G14="1")
 sys.path.insert(0, os.environ["D11"])
@@ -29,6 +29,24 @@ def job(a):
     return schet.job((m, n / 30, z))
 
 
+def porciya(nado, m, N, z, o, w):
+    p = Pool(int(os.environ.get("PR", 4))); R = p.imap(job, [(m, n, z) for _, a, b in nado for n in range(a, b)], 1)
+    for i, a, b in nado:
+        s, f = time.time(), f"{o}/{m}-{i:02d}.mp4"
+        ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{w * 16 // 9}", "-r", "30", "-i", "-", *FF, f + ".tmp.mp4"], stdin=subprocess.PIPE)
+        for _ in range(a, b):
+            try:
+                k = R.next(timeout=float(os.environ.get("ZHDU", 420)))
+            except TimeoutError:  # рабочего убило: он молчит вечно. Гасим всех и выходим, готовые куски целы
+                print("рабочий пропал, выхожу", flush=True); ff.kill(); [q.kill() for q in p._pool]; os._exit(3)
+            ff.stdin.write(k.tobytes())
+        ff.stdin.close()
+        assert ff.wait() == 0
+        os.rename(f + ".tmp.mp4", f)
+        print(time.strftime("%H:%M"), m, f"{b}/{N}", f"{(time.time() - s) / (b - a):.1f} с на кадр", flush=True)
+    p.close(); p.join()
+
+
 def main():
     o, z = os.path.abspath(sys.argv[1]), float(sys.argv[2])
     w = int(round(1080 * z / 2) * 2)
@@ -38,17 +56,8 @@ def main():
         nado = [q for q in kus if not os.path.exists(f"{o}/{m}-{q[0]:02d}.mp4")]
         if nado:
             schet.build(G.clip(m), [n / 30 for _, a, b in nado for n in range(a, b)])
-            with Pool(int(os.environ.get("PR", 4)), maxtasksperchild=int(os.environ.get("ZHIZN", 10))) as p:  # память у рабочих растёт: через десять кадров берём свежего
-                R = p.imap(job, [(m, n, z) for _, a, b in nado for n in range(a, b)], 1)
-                for i, a, b in nado:
-                    s, f = time.time(), f"{o}/{m}-{i:02d}.mp4"
-                    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{w * 16 // 9}", "-r", "30", "-i", "-", *FF, f + ".tmp.mp4"], stdin=subprocess.PIPE)
-                    for _ in range(a, b):
-                        ff.stdin.write(R.next(timeout=420).tobytes())  # убитый рабочий молчит вечно: лучше упасть и продолжить с готовых кусков
-                    ff.stdin.close()
-                    assert ff.wait() == 0
-                    os.rename(f + ".tmp.mp4", f)
-                    print(time.strftime("%H:%M"), m, f"{b}/{N}", f"{(time.time() - s) / (b - a):.1f} с на кадр", flush=True)
+            for g in range(0, len(nado), 2):  # на каждые два куска новые рабочие: память у них растёт, а подменять их на ходу нельзя, виснут
+                porciya(nado[g:g + 2], m, N, z, o, w)
         open(f"{o}/{m}.txt", "w").write("".join(f"file {m}-{i:02d}.mp4\n" for i, _, _ in kus))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{o}/{m}.txt", "-c", "copy", f"{o}/{m}.mp4"], check=True)
         print(m, "готова", flush=True)
