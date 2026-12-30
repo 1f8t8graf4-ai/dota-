@@ -5,8 +5,11 @@ import f20 as _f
 from f20 import *
 from f20 import _Q
 
-T21, PAK, T22, DUR = 4.50, 7.40, 8.40, VR.DUR["s16"]
-_f.STOP, _f.T21, _f.PAK, _f.T22, _f.UHOD, _f.DUR = 1.72, T21, PAK, T22, 8.45, DUR
+import s16_kadry as KC
+
+DUR = VR.DUR["s16"]
+TKA, TSV, TMO, T21, PAK, T22 = 3.52, 4.50, 5.46, 6.52, 9.22, 9.95  # карта; свет погас; тапочки; стол; последняя пачка; «и вместо шутки»
+_f.STOP, _f.T21, _f.PAK, _f.T22, _f.UHOD, _f.DUR = 1.72, T21, PAK, T22, 9.95, DUR
 _i0 = _f.init
 
 
@@ -24,14 +27,22 @@ def init():
         return
     _i0()
     _Q["с16"] = 1
+    KC.init_()
+    _Q["столик"] = KC.sliv(_Q["столик"], KC.melochi())
     _Q["кор"].tn = np.array([0.62, 0.74, 0.92, 1.0, 0.5])
     _Q["пост"].tn = np.array([0.50, 0.50, 0.70, 1.0, 0.5])
 
 
 def d1(t):
-    L = _f.s20(t)
-    k = io_(t, 2.95, 3.80)
-    m = 0.10 + 0.72 * k + (0.10 * (sin(60 * t) > 0) if 2.95 < t < 3.25 else 0)
+    init()
+    st = _Q["коридор"]
+    _Q["коридор"] = KC.koridor_s(t)
+    try:
+        L = _f.s20(t)
+    finally:
+        _Q["коридор"] = st
+    k = io_(t, 4.72, 5.20)
+    m = 0.10 + 0.72 * k + (0.10 * (sin(60 * t) > 0) if 4.60 < t < 4.95 else 0)
 
     def temno(c):
         c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(sh=skia.GradientShader.MakeRadial(skia.Point(540, 560), 1250, [C("030510", 0.0), C("030510", 0.55 * m), C("030510", min(1.0, 1.15 * m))], [0, 0.34, 1])))
@@ -55,11 +66,12 @@ def s21(t):
 def d2(t):
     """Стол дежурной. После последней пачки камера поднимается к рисунку: клоун с подписью «ЛЁША»."""
     L = s21(t)
-    k = io_(t, 8.75, 10.05)
+    L[0].r = (*L[0].r[:4], None, lambda c, w_, k_, *_: KC.podpis_stola(c, w_, k_))
+    k = io_(t, 10.15, 11.75)
     if k <= 0:
         return L
     v0 = next(l.r[2] for l in L if isinstance(l, go.Layer))
-    q = io_(t, 9.9, DUR)
+    q = io_(t, 11.6, DUR)
     v = (vlerp(v0[0], (0.085, -0.300 + 0.03 * q, 1.240), k), vlerp(v0[1], (0.045, 0.440, 1.055), k), mix(v0[2], 33.0 - 1.5 * q, k), v0[3] * (1 - k))
     for l in L:
         if isinstance(l, go.Layer):
@@ -68,8 +80,19 @@ def d2(t):
     return [l if isinstance(l, go.Layer) else (lambda c: _f.ten_med(c, v, tn, t)) for l in L]
 
 
-d1.build = d2.build = init
-SHOTS = [(d1, 0.0, None), (d2, T21, None)]
+def kk(t):
+    init()
+    return KC.kk(t, TKA)
+
+
+def mo(t):
+    init()
+    return KC.mo(t, TMO, T21)
+
+
+d1.build = d2.build = kk.build = mo.build = init
+SHOTS = [(d1, 0.0, None), (kk, TKA, None), (d1, TSV, None), (mo, TMO, None), (d2, T21, None)]
+BYSTRO = [(0, 1.8, 4), (6.5, 9.4, 4)]
 TITLES = []
 
 
