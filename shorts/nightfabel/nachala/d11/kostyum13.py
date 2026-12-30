@@ -5,30 +5,31 @@ import numpy as np, cv2
 import kostyum10 as K10, obem11 as Ob
 import lyudi13
 
-KTO = ("vadim", "ty")
+KTO = ("vadim", "ty", "muzh")
 Ob.MAT["vadim"]["pug"] = Ob.mat2("5c4a40", "33262a", "140c14", "08050a", "fff0d8", "4a3a3c", hard=0, hiw=1.0, line=0.30)  # рог
-PETL = {w: Ob.mat2(c, d, "0a1020", "060a14", c, d, hard=0, hiw=0.0, line=0.0) for w, c, d in (("vadim", "1c3050", "14233e"), ("ty", "181e38", "10152a"))}
+PETL = {w: Ob.mat2(c, d, "0a1020", "060a14", c, d, hard=0, hiw=0.0, line=0.0) for w, c, d in (("vadim", "1c3050", "14233e"), ("ty", "181e38", "10152a"), ("muzh", "3c0e1a", "280812"))}
 _ku, _ru, _sk, _fo, _de, _vo = Ob._odezhda_kuski, Ob._rukav, Ob._skladki, Ob._forma_kostyuma, Ob.Obem.detali, Ob._vorotnichok
 _A = dict(who=None)
 
 
 def _kuski(who, zb):
     r = _ku(who, zb)
-    if who != "vadim":
+    if who not in ("vadim", "ty"):
         return r
-    w = K10.MK[who]["w"]
+    w, q = K10.MK[who]["w"], K10.MK[who]["n"] / 5.9
+    dy = 0.0 if who == "vadim" else -1.0  # у тебя галстук затянут, узел выше
     r.append((Ob._kusok([(7.6 * w, 24.0), (13.0 * w, 22.4), (13.3 * w, 24.9), (7.9 * w, 26.5)], zb, 0.40, 0.3, 0.20, n=40, m=50), "tkan"))
     # стойка ворота двумя половинами: ровный край по шее вместо волны, где шея проходила сквозь грудь
     con = lambda x, y: (7.0 + 0.27 * np.maximum(y, 0)) * np.sqrt(np.clip(1 - (x / 9.7) ** 2, 0.02, 1))
     f = lambda x, y: np.maximum(zb(x, y) - 0.95, con(x, y) * Ob._s(12.5, 8.5, y))
     for s in (1, -1):
-        r.append((Ob._kusok([(s * 5.9, 1.2), (s * 4.6, 4.1, s * 2.4, 5.35), (s * 1.2, 5.75, -0.25 if s > 0 else 0.0, 5.90), (-0.25 if s > 0 else 0.0, 10.6), (s * 6.0, 10.6)], f, 0.13 + 0.10 * (s > 0), 0.6, 0.12, n=120, m=44), "rub"))
+        r.append((Ob._kusok([(s * 5.9 * q, 1.2), (s * 4.6 * q, 4.1 + dy, s * 2.4 * q, 5.35 + dy), (s * 1.2 * q, 5.75 + dy, -0.25 if s > 0 else 0.0, 5.90 + dy), (-0.25 if s > 0 else 0.0, 10.6), (s * 6.0 * q, 10.6)], f, 0.13 + 0.10 * (s > 0), 0.6, 0.12, n=120, m=44), "rub"))
     return r
 
 
 def _forma(who, P):
     o = Ob._skladki
-    if who == "vadim":
+    if who in KTO:
         Ob._skladki = lambda x, y, v: 1.7 * _sk(x, y, v)
     try:
         return _fo(who, P)

@@ -9,11 +9,12 @@ from risunok import *
 
 W = YU.W
 K10.MK[W].update(w=0.86, W=13.6)
-Ob.MAT[W]["tkan"] = Ob.mat2("cdb4ee", "ad8fd6", "5c4690", "2c2050", "f0e4ff", "7e64b0", hard=0, hiw=0.04, line=0.28, tex=1)
-Ob.MAT[W]["rub"] = Ob.mat2("bfa4e4", "9f82cc", "523e84", "2c2050", "f0e4ff", "7458a4", hard=0, hiw=0.04, line=0.45)
-Ob.MAT[W]["kist"] = Ob.mat2("fcd8c0", "f2c3aa", "b87e72", "84504a", "ffeedc", "cc988a", hard=0, hiw=0.0, line=0.60)
-Ob.MAT[W]["kozha"] = Ob.mat2("fcdcc4", "f4c6ac", "b88078", "84504a", "ffeedc", "cc988c", hard=0, hiw=0.10, line=0.10, tex=1)
-yulya13.SHEYA_M = Ob.mat2("f8d2ba", "ecbaa2", "ac766e", "84504a", "ffeedc", "c08c80", hard=0, hiw=0.06, line=0.08)
+YU.TK.update(hi="a98fd2", base="9a80c6", mid="8c72b8", shade="6c549c")  # рисунок свитшота темнее: на свету он выгорал в белый
+Ob.MAT[W]["tkan"] = Ob.mat2("a68bcf", "8f74ba", "644e96", "30235a", "f0e4ff", "7e64b0", hard=0, hiw=0.04, line=0.28, tex=1)
+Ob.MAT[W]["rub"] = Ob.mat2("a98cd2", "9074bc", "604a92", "30235a", "f0e4ff", "7458a4", hard=0, hiw=0.04, line=0.45)
+Ob.MAT[W]["kist"] = Ob.mat2("f4cbb0", "e9b699", "c88c7c", "8c5248", "ffeedc", "d69a88", hard=0, hiw=0.0, line=0.60)
+Ob.MAT[W]["kozha"] = Ob.mat2("f4cbb0", "e9b699", "c88c7c", "8c5248", "ffeedc", "d69a88", hard=0, hiw=0.10, line=0.10, tex=1)
+yulya13.SHEYA_M = Ob.mat2("ecbea2", "dea88c", "b87e70", "8c5248", "ffeedc", "c88c7a", hard=0, hiw=0.06, line=0.08)
 Ob.MAT[W]["volos"] = Ob.mat2("b87448", "8c5236", "42231c", "241010", "ffcc98", "6c3c2a", hard=0, hiw=0.22, line=0.14, tex=1)
 _K, _T0 = {}, Pero.T
 
