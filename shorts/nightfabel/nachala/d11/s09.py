@@ -101,7 +101,8 @@ def h1(t):
 
 
 h1.build = init
-SHOTS = [(h1, 0.0, None)]
+from krupno15 import krupno
+SHOTS = [(h1, 0.0, None), (krupno(h1, 640, 900, 0.46, 5, 0.10, 1.25), 1.25, None), (h1, 2.05, None), (krupno(h1, 720, 860, 0.50, -5, 0.08, 3.25), 3.25, None), (h1, 4.33, None)]  # бирка вплотную; рука и деньги вплотную
 TITLES = []
 KX, KY = 540, 800  # здесь же в сцене 10 появится нос
 

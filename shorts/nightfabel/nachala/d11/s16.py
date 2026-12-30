@@ -98,7 +98,8 @@ def mo(t):
 
 
 d1.build = d2.build = kk.build = mo.build = init
-SHOTS = [(d1, 0.0, None), (kk, TKA, None), (d1, TSV, None), (mo, TMO, None), (d2, T21, None)]
+from krupno15 import krupno
+SHOTS = [(d1, 0.0, None), (kk, TKA, None), (d1, TSV, None), (mo, TMO, None), (d2, T21, None), (krupno(d2, 520, 1060, 0.52, -4, 0.08, 8.45), 8.45, None), (d2, 9.70, None), (krupno(d2, 543, 760, 0.52, 3, 0.05, 12.33), 12.33, None)]
 BYSTRO = [(0, 1.8, 4), (6.5, 9.4, 4)]
 TITLES = []
 

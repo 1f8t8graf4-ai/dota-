@@ -255,7 +255,8 @@ def j3(t):
 
 NOS_Y, NOS_Z = 0.515, 0.9697
 j1.build = j2.build = j3.build = init
-SHOTS = [(j1, 0.0, None), (j1, T14B, None), (j2, T15, None), (j3, TNS, None), (j2, TZR, None)]
+from krupno15 import krupno
+SHOTS = [(j1, 0.0, None), (j1, T14B, None), (j2, T15, None), (krupno(j2, 440, 930, 0.44, 5, 0.06, 5.42), 5.42, None), (j3, TNS, None), (j2, TZR, None)]
 BYSTRO = [(0, 2.4, 4), (7.0, 7.8, 5)]
 TITLES = []
 
