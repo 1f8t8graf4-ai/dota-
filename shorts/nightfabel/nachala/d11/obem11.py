@@ -45,6 +45,16 @@ MAT = dict(
 )
 
 
+SHEYA_SV, _SH = set(), {}  # чья шея в тон лицу: в тени подбородка общая кожа уходила в кирпичный
+
+
+def _sheya(who):
+    if who not in _SH:
+        q = SKIN[who]
+        _SH[who] = mat2(mixc(q["base"], q["mid"], 0.10), mixc(q["base"], q["mid"], 0.55), mixc(q["mid"], q["shade"], 0.38), q["line"], "ffe6c4", q["mid"], hard=0, hiw=0.05, line=0.12)
+    return _SH[who]
+
+
 def _kist(who):
     """Кисть в гамме прежнего рисунка: золотистый ровный тон, тёплая тень, тонкий тёмно-кожаный контур."""
     q = SKIN[who]
@@ -744,7 +754,7 @@ class Obem:
         n = K10.MK[s.who]["n"]
         t = np.linspace(0, 2 * math.pi, 64, endpoint=False)
         P = np.array([np.stack([n * q * np.sin(t), np.full(64, y), 6.5 * q * np.cos(t) + dz], -1) for y, q, dz in ((-10, 0.96, 0.4), (-6, 0.97, 0.3), (-2, 0.98, 0.0), (2, 0.99, -0.4), (5, 1.02, -0.6), (8, 1.05, -0.8), (11, 1.10, -0.9), *NIZ_SHEI)])
-        put(P, s.B, M["kozha"], None, True, nar=lambda Q: Q * [1, 0, 1])
+        put(P, s.B, _sheya(s.who) if s.who in SHEYA_SV else M["kozha"], None, True, nar=lambda Q: Q * [1, 0, 1])
         P = _vorotnichok(s.who)
         put(P, s.B, M["rub"], uk(P), True, nar=lambda Q: Q * [1, 0, 1])
         Pf, Pb, s.kost, kuski, pug = _forma_kostyuma(s.who, s.P)

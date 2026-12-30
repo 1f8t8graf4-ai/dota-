@@ -2,22 +2,94 @@
 Свет замирает на «мёртв» → от тебя только край плеча → со спины меньше секунды → он бежит за задним стеклом лицом к нам, камера без склейки падает на сумку →
 твои глаза в салонном зеркале, «Я твой единственный друг, а это бабки!» → руки на ободе и один удар на последнем «бабки» → зеркало → утро → бирка → пустая дорога."""
 from vid14 import *
-import vid14, maks14, mashina14 as M14, u00 as _u, rty14 as RT_, volosy14
+import vid14, maks14, vremya14, mashina14 as M14, u00 as _u, rty14 as RT_, volosy14
 from u00 import *
 from u01 import _U, _D, _F
 from mashina14 import Sa
+import salon14 as S14, dengi14 as DE, kozha14
+from hvat14 import Hvat
 
 un = Ob.un
-B1, B2, BM, B3_, B3B, SDV_ = 3.28, 4.10, 5.26, 7.14, 9.10, 2.17
-UD, B4 = 10.55, 8.80 + SDV_
-C1, C2, C3, DUR = 9.98 + SDV_, 11.05 + SDV_, 12.05 + SDV_, 13.60 + SDV_
+B1, B2, BM, B3_, B3B = 3.92, 4.50, 5.26, 8.10, 9.46  # под запись 30.12
+UD, B4 = 11.53, 11.90
+C1, C2, C3, DUR = 13.13, 14.27, 15.38, 16.40
+VZG, O2 = 1.12, 1.98  # поднял глаза на «мёртв»; камера полетела назад
 GLAZ = [np.zeros(3)]
 
 
 def zam(t):
     """Свет зала замирает на «мёртв» и отпускает на отлёте камеры."""
-    a, b = 0.98, 1.50
+    a, b = 1.18, 1.98
     return t if t < a else a + 0.02 * (t - a) if t < b else t - 0.98 * (b - a)
+
+
+# ------------------------------------------------------------ эффекты первых секунд
+Ob.SHEYA_SV.add("vadim")
+Ob.SHEYA["vadim"] = 0.5  # голова стоит на шее, а не в вороте
+
+
+def konfetti(t, v, blizko, n=70, sid=2):
+    """Золотая фольга в воздухе: крутится, ловит свет; на «мёртв» замирает вместе с залом. blizko — перед ним или за ним."""
+    w = cam(v)
+    q = np.random.default_rng(sid + 10 * blizko)
+    A = [(q.uniform(-1.0, 1.0), q.uniform(-0.55, 0.05) if blizko else q.uniform(1.0, 5.0), q.uniform(4.2, 7.2), q.uniform(0.35, 0.65), q.uniform(0, 6.3), q.uniform(3, 9), int(q.integers(4))) for _ in range(n)]
+
+    def f(c, *_):
+        for x, y, z, vz, ph, vr, k in A:
+            x = x * (1 if blizko else 2.6)
+            z = 4.55 + ((z - vz * t - 4.55) % 2.6)
+            d = (np.array([x + 0.07 * sin(2.1 * t + ph), y, z]) - w.E) @ w.R.T
+            if d[2] < 0.18:
+                continue
+            X, Y, s_ = d[0] / d[2] * w.F + w.W / 2, w.H / 2 - d[1] / d[2] * w.F, w.F / d[2]
+            if not (-60 < X < w.W + 60 and -60 < Y < w.H + 60):
+                continue
+            if blizko and abs(X - 0.5 * w.W) < 0.20 * w.W and 0.20 * w.H < Y < 0.46 * w.H:
+                continue  # лицо не закрываем
+            a = vr * t + ph
+            hw, hh = 0.0105 * s_, 0.0060 * s_ * (0.15 + 0.85 * abs(cos(a)))
+            bl = max(0.0, cos(a)) ** 6
+            col = ("ffc04c", "ffdc8c", "ff5c8c", "7cb0ff")[k]
+            c.save(), c.translate(X, Y), c.rotate(math.degrees(ph + 0.6 * a))
+            c.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), pt(col, 0.55 + 0.45 * bl, blur=(7.0 if d[2] < 0.55 else 1.2) if blizko else 2.4))
+            if bl > 0.3:
+                c.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), pt("fff6dc", bl, blur=3.0, mode="Plus"))
+            c.restore()
+
+    return f
+
+
+def luchi_start(t, k):
+    """Веер прожекторов из-за спины и вспышка строба: первые секунды клуб орёт."""
+    def f(c, *_):
+        p, cv = vid14.bit(t)
+        c.save()
+        for i in range(7):
+            a = rad_(-62 + 20.5 * i + 13 * sin(1.7 * t + 1.3 * i))
+            x0, y0 = 540 + 90 * (i - 3), -60
+            L_, w0, w1 = 1500, 14, 150
+            d, n = np.array([sin(a), cos(a)]), np.array([cos(a), -sin(a)])
+            A, B = np.array([x0, y0]), np.array([x0, y0]) + d * L_
+            col = (cv, "ff4c8c", "ffc070")[i % 3]
+            sil = k * (0.20 + 0.30 * exp(-4 * p)) * (1.0 if (i + int(t / vid14.BT)) % 2 else 0.45)
+            sh = skia.GradientShader.MakeLinear([skia.Point(*map(float, A)), skia.Point(*map(float, B))], [C(col, cl(sil)), C(col, cl(0.45 * sil)), C(col, 0.0)], [0, 0.55, 1])
+            c.drawPath(poly([tuple(A - n * w0), tuple(A + n * w0), tuple(B + n * w1), tuple(B - n * w1)]), skia.Paint(AntiAlias=True, Shader=sh, BlendMode=skia.BlendMode.kPlus, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 10.0)))
+        c.restore()
+        vs = 0.30 * k * exp(-13 * (p * vid14.BT))
+        if vs > 0.01:
+            c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(vid14._miks(cv, "ffffff", 0.5), vs, mode="Plus"))
+
+    return f
+
+
+def blednost(a):
+    """Зал за ним теряет цвет."""
+    def f(c, *_):
+        if a > 0.01:
+            c.drawRect(skia.Rect.MakeWH(1080, 1920), skia.Paint(Color=skia.ColorSetARGB(int(255 * a), 110, 116, 140), BlendMode=skia.BlendMode.kSaturation))
+            c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("1c3c7c", 0.26 * a))
+
+    return f
 
 
 # ------------------------------------------------------------ 1. он напротив
@@ -28,7 +100,7 @@ def vadim0(t):
     m = _vad0(t)
     vz = io_(t, VZG - 0.10, VZG + 0.10)
     vb = io_(t, VZG + 0.04, VZG + 0.34)  # сначала глаза, подбородок за ними
-    m = Obem("vadim", m.nk, dict(m.P), lean=-4 + 3 * vb, roll=0.4, yaw=mix(-7, 5, vb), nod=mix(25.0, 1.5, vb), tilt=0.5 + 0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
+    m = Obem("vadim", m.nk, dict(m.P), lean=-4 + 3 * vb, roll=0.4, yaw=mix(-7, 5, vb), nod=mix(15.0, 1.5, vb), tilt=0.5 + 0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
     m0 = _vad0(t)
     m.arms = m0.arms
     lx, ly = m.P["look"], m.P["lookY"]
@@ -58,7 +130,10 @@ def a1(t):
     if t > O2 + 0.10:
         m2 = odin(("у3м", 0.4), lambda: maks3(0.4))
         L.append(_u.plecho(odin(("у3сп", 0.4), lambda: [*spina(m2), *volosy14.dobav(m2)]), pl, v, c_, 9.0, 167, "vadim"))
-    tm = 0.34 * (1 - io_(t, 1.42, 1.60)) * io_(t, 0.94, 1.02)  # зал притух, пока он смотрит
+    zm = (1 - io_(t, 1.92, 2.14)) * io_(t, 1.15, 1.24)  # миг, когда всё встало
+    L[1:1] = [luchi_start(tz, 1 - 0.75 * zm), konfetti(tz, v, 0), blednost(0.92 * zm)]
+    L.append(konfetti(tz, v, 1, n=46))
+    tm = 0.34 * (1 - io_(t, 1.90, 2.08)) * io_(t, 1.14, 1.22)  # зал притух, пока он смотрит
     if tm > 0.01:
         x, y = 560, 640
         L.append(lambda c: c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(sh=skia.GradientShader.MakeRadial(skia.Point(x, y), 1150, [C("04020a", 0.0), C("04020a", 0.25 * tm), C("04020a", min(1.0, 2.2 * tm))], [0, 0.42, 1]))))
@@ -90,7 +165,7 @@ def beg(t, y):
     return m
 
 
-POV = 5.98
+POV, YAMA = 6.28, 7.40  # поворот; яма на дороге
 
 
 def b2(t):
@@ -106,7 +181,7 @@ def b2(t):
     nk = io_(t, POV - 0.22, POV + 0.10) * (1 - io_(t, POV + 0.45, POV + 0.95))
     ud = exp(-m_ * 6) * sin(m_ * 26) if m_ > 0 else 0.0
     dx = 0.115 * io_(t, POV - 0.12, POV + 0.08) + 0.030 * ud - 0.045 * io_(t, POV + 0.50, POV + 0.90)
-    sh = shake(t, [(POV + 0.06, 0.007, 5.5)]) + 0.0016 * np.array([sin(t * 19), 0, sin(t * 26)]) * (1 - q)
+    sh = shake(t, [(POV + 0.06, 0.007, 5.5), (YAMA, 0.010, 7.0)]) + 0.0016 * np.array([sin(t * 19), 0, sin(t * 26)]) * (1 - q)
     E = vlerp((CX + 0.012, y - 0.42 + 0.03 * n, 1.035), (CX + 0.050 - 0.040 * k, y - 0.300 - 0.250 * io_(k, 0.0, 1.0), 1.150 - 0.060 * io_(k, 0, 1)), q) + sh
     A = vlerp((CX - 0.018, y - 2.6, 1.150), (CX + Sa.SX + 0.030 + 0.5 * dx, y - 1.26, 0.560 - 0.015 * k), q) + 0.6 * sh
     v = (E, A, mix(25.0, 50 - 5 * k, q), mix(1.5, mix(-2.0, 1.0, k), q) + 3.0 * nk)
@@ -114,9 +189,12 @@ def b2(t):
     kch = 24 * exp(-max(m_, 0) * 3.2) * sin(max(m_, 0) * 15) if m_ > 0 else 3 * sin(t * 9)
     Mb = T_(0, 0.060, 0) @ R_("x", 0.4 * kch) @ R_("z", kch) @ T_(0, -0.060, 0)
 
+    zz = 0.020 * abs(sin(9 * (t - YAMA))) * exp(-6 * (t - YAMA)) if t > YAMA else 0.0
+    M0 = T_(0, 0, zz) @ M0
+    DE.DV.update(t=t, ud=[(BM + 0.10, 0.35), (POV + 0.02, 0.50), (YAMA, 0.62)], bok=-1.0 * io_(t, POV - 0.06, POV + 0.14) + 0.55 * io_(t, POV + 0.45, POV + 0.85), drozh=1.0)
+
     def vesh(X, M):
-        sk = 0.028 * abs(sin(m_ * 15)) * exp(-m_ * 5) if m_ > 0 else 0.0
-        Sa.sumka(X, M @ M0, birka=Mb, skok=sk)
+        Sa.sumka(X, M @ M0, birka=Mb)
         X.add(Sa.remen(1.0, 1.0), M @ M0)
         if t < BM + 0.45:
             X.add(Sa.pered(), M).add(M14.zaplata(), M)  # потолок над задним стеклом
@@ -150,7 +228,7 @@ def b2(t):
 
 
 # ------------------------------------------------------------ крик
-KRIK = [("Я", 7.72, 7.82), ("твой", 7.86, 8.06), ("единственный", 8.10, 8.62), ("друг", 8.66, 8.90), ("а", 9.12, 9.18), ("это", 9.20, 9.36), ("бабки", 9.38, 9.70), ("Бабки", 9.84, 10.10), ("сука", 10.14, 10.40), ("бабки", 10.50, 10.86)]
+KRIK = vremya14.rot("s00", 8.2, 13.0)
 y0_ = lambda t: 60 + 17 * (t - B3_)
 
 
@@ -186,98 +264,150 @@ def b3(t):
     kino.look(vin=0.36, con=0.16, sat=1.06, bloom=0.16)
 
     def ekr(c, w, k_, *_):
-        Sa.na_ekran(c, w, k_, M @ M14.ZM, 0.242, 0.0582, 1040, 250, M14.glaza(t, k_, mig=gorb(t, 7.44, 7.58), krik=min(1.0, 1.2 * u)), y=-0.0088)
+        Sa.na_ekran(c, w, k_, M @ M14.ZM, 0.242, 0.0582, 1040, 250, M14.glaza(t, k_, mig=gorb(t, 8.34, 8.48), krik=min(1.0, 1.2 * u)), y=-0.0088)
 
     return [go.Far((Ul.init()["pl"], X, v, ((CX, y + 14, 2), 26.0)), soft=3.4, over=ov), go.Near((D["pl"], Y, v, ((CX, y + 0.2, 1.1), 0.90), None, ekr), line=0.004, key=172)]
 
 
 kist10.POZY.setdefault("ладонь14", dict(index=(4, 4, 6, 4), middle=(0, 4, 6, 4), ring=(-4, 6, 8, 4), little=(-8, 8, 8, 4), thumb=(-20, 10, 6, 4, 4)))
+kist10.POZY.setdefault("замах14", dict(index=(7, 6, 24, 14), middle=(1, 8, 26, 16), ring=(-5, 12, 30, 18), little=(-13, 14, 32, 18), thumb=(-2, 6, 4, 14, 16)))
+UDARY = [(9.98, 0.62), (10.62, 0.80), (UD, 1.0)]  # обе ладони по ободу: миг и сила
+_HV = {}
 
 
-def ruki(t, y):
-    """Обе кисти на ободе. На последнем «бабки» правая взлетает и один раз бьёт кулаком по середине руля."""
+def obod_ruki():
+    if not _HV:
+        _HV[1], _HV[-1] = S14.hvat_obod(1, 142), S14.hvat_obod(-1, 38)
+    return _HV
+
+
+def podyom(t):
+    """Насколько руки взлетели над ободом: 0 — держит, 1 — замах; и насколько раскрыта кисть."""
+    z, o = 0.0, 0.0
+    for u, s in UDARY:
+        if u - 0.30 < t < u:
+            a = io_(t, u - 0.30, u - 0.085) if t < u - 0.085 else 1 - ((t - u + 0.085) / 0.085) ** 1.7
+            z, o = max(z, a * (0.55 + 0.45 * s)), max(o, min(1.0, 3 * a))
+        elif u <= t < u + 0.10:  # ладони отскочили и схватились
+            z, o = max(z, 0.05 * s * sin(pi * (t - u) / 0.10)), max(o, 1 - (t - u) / 0.05)
+    return z, cl(o)
+
+
+def ruki(t, y, MR):
+    """Обе кисти на ободе и обе бьют: взлетают над рулём и с размаху ложатся обратно, пальцы смыкаются на коже руля."""
     o = np.array([CX, y, 0.0])
-    m = Obem("ty", o + np.array([-0.350, -0.330, 1.120]), dict(open=0.5), fwd=(0, 1, 0), lean=10)
+    H_ = obod_ruki()
+    z, otk = podyom(t)
+    m = Obem("ty", o + np.array([-0.360, -0.440 + 0.05 * (1 - z), 1.150 + 0.020 * z]), dict(open=0.5), fwd=(0, 1, 0), lean=10 - 5 * z)
     m.tolko = True
-    dr = 0.0016 * np.array([sin(t * 37), sin(t * 31), sin(t * 43)])  # руки трясёт
-    zam_, ud = io_(t, 10.12, 10.40), in_(t, UD - 0.115, UD, 2.0)
-    ot = io_(t, UD + 0.16, UD + 0.42)
-    a0 = M14.hvat(m, 1, o + dr, 152)
-    if zam_ <= 0:
-        M14.hvat(m, -1, o - dr, -28, pole=(0.55, -0.35, -0.90))
-        return m
-    m1 = Obem("ty", o + np.array([-0.350, -0.330, 1.120]), dict(open=0.5), fwd=(0, 1, 0), lean=10)
-    a = M14.hvat(m1, -1, o, -28, pole=(0.55, -0.35, -0.90))
-    N = M14.RN
-    W0, R0 = a["W"], a["R"]
-    f1, b1_ = un(np.array([-0.16, 0.42, 0.90])), un(np.array([0.93, -0.20, 0.20]))
-    f2 = un(np.array([-0.46, 0.80, 0.10]) - N * (np.array([-0.46, 0.80, 0.10]) @ N))
-    b2_ = un(np.cross(f2, N))
-    b2_ = b2_ if b2_[0] > 0 else -b2_
-    hub = o + (Sa.RULM @ np.array([0.0, -0.006, 0.027, 1.0]))[:3]
-    W1 = o + np.array([-0.262, 0.085, 1.120])
-    otd = 0.012 * exp(-max(t - UD, 0) * 14) * abs(sin(max(t - UD, 0) * 40))
-    W2 = hub + N * (0.043 + otd) - f2 * 0.082
-    W3 = W2 + N * 0.020 + np.array([0.02, -0.01, 0.01])
-    f0, b0 = un(R0[:, 1]), un(R0[:, 2])
-    if t < UD - 0.115:
-        W, f, b = vlerp(W0, W1, zam_) + np.array([0, 0, 0.03 * sin(pi * zam_)]), un(vlerp(f0, f1, zam_)), un(vlerp(b0, b1_, zam_))
-        ps = [("обод14", 1 - zam_), ("кулак14", zam_)] if zam_ < 1 else [("кулак14", 1.0)]
-    else:
-        W, f, b = vlerp(vlerp(W1, W2, ud), W3, ot), un(vlerp(f1, f2, ud)), un(vlerp(b1_, b2_, ud))
-        ps = [("кулак14", 1.0)]
-    m.ruka(-1, W, [p for p in ps if p[1] > 1e-3], f, b, None, tuple(vlerp((0.55, -0.35, -0.90), (0.40, -0.45, -0.85), zam_)))
+    dr = 0.0014 * np.array([sin(t * 37), sin(t * 31), sin(t * 43)]) * (1 - z)
+    vv = un(np.array([0.0, -0.52, 0.86]))
+    for sd, k in ((1, 1.0), (-1, 0.93)):
+        h = H_[sd]
+        W, f, b = h.mir_(MR)
+        q = z * k
+        f1, b1_ = un(np.array([-0.10 * sd, 0.52, 0.85])), un(np.array([-0.30 * sd, -0.86, 0.50]))
+        qr = io_(q, 0.02, 1.0)
+        W1 = W + vv * 0.185 * q + np.array([-0.030 * sd, 0, 0]) * q
+        ps = [(h.imya, 1.0)] if otk < 0.02 else [(h.imya, 1 - otk), ("замах14", otk)] if otk < 0.98 else [("замах14", 1.0)]
+        m.ruka(sd, W1 + dr * sd, ps, un(vlerp(f, f1, 0.85 * qr)), un(vlerp(b, b1_, 0.85 * qr)), None, (-0.80 * sd, -0.25, -0.62))
     return m
 
 
 def b3b(t):
-    """Снизу сбоку, со стороны пассажира: побелевшие пальцы на ободе, стрелки, дождь; камера ровная."""
+    """Твоими глазами: перед тобой руль, приборы и ночной город. Обе ладони бьют по рулю на каждое «бабки»; от последнего удара прыгает вся машина."""
     rezhim(0)
     init0()
     tq = tq_(t)
     k = cl((t - B3B) / (B4 - B3B))
-    y = y0_(tq)
-    e = max(0.0, t - UD)
-    sh = shake(t, [(UD, 0.012, 7.0)])
-    dr = 0.0010 * np.array([sin(t * 21), 0, sin(t * 29)])
-    v = (np.array([CX + 0.030 - 0.030 * k, y - 0.300 + 0.020 * k, 1.045]) + sh + dr, np.array([CX - 0.310, y + 0.275, 0.925]) + 0.7 * sh, 50 - 4 * k, 0.0)
-    yu = y0_(t)
-    vu = (v[0] + [0, yu - y, 0], v[1] + [0, yu - y, 0], v[2], v[3])
+    y, yu = y0_(tq), y0_(t)
+    tr = sum(s * exp(-7 * (t - u)) for u, s in UDARY if t > u)
+    dk = S14.tryaska(t, [(u, 0.0045 * s) for u, s in UDARY])
+    M0 = mashina(y)
+    ug = 2.2 * sin(t * 23) * (0.4 + 0.6 * io_(t, B3B, UDARY[0][0])) + sum(7 * s * exp(-8 * (t - u)) * sin(34 * (t - u)) for u, s in UDARY if t > u)
+    MR = M0 @ T_(*dk) @ Sa.RULM @ R_("z", ug)
+    z, _ = podyom(t)
+    sh = shake(t, [(u, 0.016 * s, 7.0) for u, s in UDARY])
+    E = np.array([CX - 0.330, y - 0.590 + 0.070 * k + 0.02 * z, 1.285 - 0.015 * k]) + sh + 0.6 * dk
+    A = np.array([CX - 0.318, y + 0.40, 0.880]) + 0.5 * sh
+    v = (E, A, 45 - 3 * k, 0.9 * sin(t * 1.3) + 26 * sh[0])
+    vu = (E + [0, yu - y, 0], A + [0, yu - y, 0], v[2], v[3])
     X, ov = p17.ulica(t, yu, vu, dozhd=1.0, skor=17, n=26)
-    m = odin(("с0р", tq), lambda: ruki(tq, y))
+    m = odin(("с0р", tq), lambda: ruki(tq, y, M0 @ T_(*S14.tryaska(tq, [(u, 0.0045 * s) for u, s in UDARY])) @ Sa.RULM @ R_("z", ug)))
     Y = Kucha()
-    D, M = salon(Y, y, t, 3 * sin(t * 5) + (6 * exp(-e * 7) * sin(e * 30) if e > 0 else 0), 118 + 6 * sin(t * 2))
+    D = Sa.init()
+    Mk = M0 @ T_(*dk)
+    for a_ in ("перёд", "капот"):
+        Y.add(D[a_], Mk)
+    S14.shitok(Y, Mk, 118 + 6 * sin(t * 2) + 4 * tr, 5.2 + 0.5 * tr), Y.add(D["руль"], MR), S14.nogi_vod(Y, Mk), S14.melochi(Y, Mk, t, min(1.0, 1.3 * tr), 0.0)
+    Dv = Sa.Sbor()
+    Sa.dvorniki(Dv, 50 - 46 * cos(2 * pi * t / 1.15))
+    for a_, b_ in Dv:
+        Y.add(a_, Mk @ b_)
     ch = CH12.nadet(m, 0)
     m.v_scenu(Y), Y.add(*ch)
-    Y.light((CX - 0.36, y + 0.22, 1.02), "8cb4ff", 0.60, 0.45), Y.light((CX + 0.10, y - 0.30, 1.30), "ffd0a0", 1.5, 0.75), Y.light((CX - 0.75, y + 0.05, 1.20), "7ca4ff", 1.2, 0.75)
-    Y.light((CX + 0.05, y - 0.02, 1.28), "9cb8ff", 1.05, 1.35)
     f = 0.5 + 0.5 * sin(yu / 2.6)
-    Y.light((CX - 0.30 + 0.4 * cos(yu / 2.6), y + 0.45, 1.25), "ffc880", 0.9, 0.20 + 0.55 * f)
+    Y.light((CX - 0.36, y + 0.20, 1.00), "9cbcff", 0.70, 1.0), Y.light((CX - 0.10, y - 0.25, 1.30), "ffd8b0", 1.4, 0.95), Y.light((CX - 0.95, y + 0.10, 1.15), "7ca4ff", 1.3, 1.2), Y.light((CX + 0.20, y + 0.25, 0.80), "ffb070", 0.8, 0.75), Y.light((CX - 0.36, y - 0.05, 0.55), "6c8cff", 0.7, 0.6)
+    Y.light((CX - 0.30 + 0.4 * cos(yu / 2.6), y + 0.45, 1.25), "ffc880", 1.0, 0.25 + 0.65 * f)
     _u._fon(Y, y)
     Zh.vkl((), (), (Ob.MAT["ty"]["kist"],))
-    kino.look(vin=0.36, con=0.17, sat=1.06, bloom=0.16)
+    kino.look(vin=0.34, con=0.17, sat=1.08, bloom=0.16)
 
     def ekr(c, w, k_, *_):
-        Sa.na_ekran(c, w, k_, M @ Sa.TELM, 0.0735, 0.1565, 390, 830, Sa.telefon(lambda q: q.drawRect(skia.Rect.MakeWH(390, 830), pt(sh=lin(0, 0, 0, 830, ["10183c", "070a1c"])))))
+        Sa.na_ekran(c, w, k_, Mk @ Sa.TELM, 0.0735, 0.1565, 390, 830, Sa.telefon(lambda q: q.drawRect(skia.Rect.MakeWH(390, 830), pt(sh=lin(0, 0, 0, 830, ["10183c", "070a1c"])))))
+        Sa.na_ekran(c, w, k_, Mk @ M14.ZM, 0.242, 0.0582, 1040, 250, M14.glaza(t, k_, mig=0.0, krik=min(1.0, 1.2 * tr + 0.4)), y=-0.0088)
 
-    return [go.Far((Ul.init()["pl"], X, vu, ((CX, yu + 14, 2), 26.0)), soft=3.4, over=ov), go.Near((D["pl"], Y, v, ((CX - 0.2, y + 0.1, 1.05), 0.95), None, ekr), line=0.003, key=171)]
+    return [go.Far((Ul.init()["pl"], X, vu, ((CX, yu + 14, 2), 26.0)), soft=3.0, over=ov), go.Near((D["pl"], Y, v, ((CX - 0.2, y + 0.1, 1.05), 0.95), None, ekr), line=0.003, key=171)]
 
 
-def sdvinut(f):
-    g = lambda t: f(t - SDV_)
+def sdvinut(f, d):
+    g = lambda t: f(t - d)
     g.build = init0
     return g
 
 
-for f_ in (a1, b1, b2, b3, b3b):
+def c2(t):
+    """«Бабки есть»: раскрытая сумка в утреннем солнце, пачки оседают, бирка качается."""
+    rezhim(1)
+    init0()
+    n = t - C2
+    k = cl(n / (C3 - C2))
+    y = 3.0
+    bros = 1 - out(t, C2 - 0.02, C2 + 0.24, 3.0)
+    P = np.array([CX + Sa.SX + 0.005, y - 1.20, 0.745])
+    E = P + np.array([0.120 - 0.10 * k, 0.440 - 0.060 * k, 0.400 - 0.040 * k])
+    A = P + np.array([-0.012, 0.0, -0.030]) + np.array([-0.25, 0.1, 0.15]) * bros
+    v = (E, A, 42 - 3 * k, mix(4.0, 0.5, k) - 5 * bros)
+    M0 = Sa.mesto(-0.034 * 1.08 + 0.006)
+    DE.DV.update(t=n, ud=[(-0.05, 0.75)], bok=0.0, drozh=0.0)
+
+    def f():
+        def vesh(X, M):
+            Sa.sumka(X, M @ M0, birka=T_(0, 0.060, 0) @ R_("z", 11 * exp(-n * 2.0) * sin(n * 8 + 0.8)) @ T_(0, -0.060, 0))
+            X.add(Sa.remen(1.0, 1.0), M @ M0)
+            X.light((CX - 0.75, y - 0.75, 1.10), "ffd090", 1.3, 1.15), X.light((CX + 0.35, y - 0.80, 1.00), "ffb0a0", 0.9, 0.35)
+
+        kino.look(vin=0.26, con=0.12, sat=1.08, bloom=0.22)
+        return [go.Far((Ul.init()["pl"], p17.szadi(t, y, v), v, ((CX, y - 14, 2), 26.0)), soft=7.0), p17.zad_(t, v, vesh, 1.08, 191, y=y)]
+
+    L = utrom(f)
+    L.append(lambda c: _u.zar(c, 120, 260, 900, 0.34))
+    return L
+
+
+for f_ in (a1, b1, b2, b3, b3b, c2):
     f_.build = init0
 TITLES = []
 
 
 def top(c, t):
+    if t < 0.16:  # вспышка: ролик начинается с удара света
+        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffe4f0", 0.85 * (1 - t / 0.16) ** 1.6, mode="Plus"))
     if 0 <= t - UD < 0.05:  # удар: один короткий отсвет
         c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffd8b0", 0.16 * (1 - (t - UD) / 0.05)))
 
 
-_u.SHOTS = [(a1, 0.0, None), (b1, B1, None), (b2, B2, None), (b3, B3_, None), (b3b, B3B, None), (sdvinut(_u.b4), B4, None), (sdvinut(_u.c1), C1, None), (sdvinut(_u.c2), C2, None), (sdvinut(_u.c3), C3, None)]
+_u.SHOTS = [(a1, 0.0, None), (b1, B1, None), (b2, B2, None), (b3, B3_, None), (b3b, B3B, None), (sdvinut(_u.b4, B4 - _u.B4), B4, None), (sdvinut(_u.c1, C1 - _u.C1), C1, None), (c2, C2, None), (sdvinut(_u.c3, C3 - _u.C3), C3, None)]
 SHOTS = vid14.scena(_u, 0.06)
+
+BYSTRO = [(1.88, 2.7, 8), (3.92, 4.5, 4), (4.5, 5.26, 5), (6.2, 6.6, 7), (7.36, 7.6, 7), (5.26, 8.1, 4), (8.1, 8.4, 7), (8.4, 9.46, 4), (9.9, 10.08, 7), (10.55, 10.72, 7), (11.46, 11.66, 7), (9.46, 11.9, 5), (13.10, 13.35, 5)]

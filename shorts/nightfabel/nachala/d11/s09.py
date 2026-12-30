@@ -5,10 +5,35 @@ import p17, p19, ulitsa11 as Ul, nebo11, u00
 from p17 import CX, mashina
 from forma import Heap
 
+from hvat14 import Hvat, palka
+import dengi14 as DE, salon14 as S14, kozha14
+
 DUR = VR.DUR["s09"]
 Y0 = 40.0
-VZ, POD9, STOP9 = 2.72, 3.18, 4.02  # взялся; приподнял; замер
-KR9 = 4.66  # загорелся стоп-сигнал
+VZ, POD9, STOP9 = 2.72, 3.30, 4.42  # взялся на «шаг»; приподнял на «отдать»; замер на «задаёшься»
+KR9 = 6.02  # «только кому?»: загорелся стоп-сигнал
+RUCH = [(-0.182, -0.137, 0.070), (-0.184, -0.139, 0.120), (-0.168, -0.143, 0.190), (-0.110, -0.147, 0.262), (0.0, -0.150, 0.288), (0.110, -0.147, 0.262), (0.168, -0.143, 0.190), (0.184, -0.139, 0.120), (0.182, -0.137, 0.070)]
+_H = {}
+
+
+def ruchka(sd):
+    """Кисть на передней ручке сумки: ладонь сверху, пальцы обошли ручку и сомкнулись под ней. Оси сумки."""
+    if sd not in _H:
+        from numpy import interp
+        import nogi11 as N11
+        T = np.array(N11.put_([tuple(p) for p in RUCH], 12))
+        x = -0.112 * sd  # в осях сумки твоя левая — справа от бирки
+        i = int(np.argmin(np.abs(T[:, 0] - x) + 9 * (T[:, 2] < 0.2)))
+        ta = un(T[i + 1] - T[i - 1])
+        if ta[0] * sd < 0:
+            ta = -ta
+        f = un(np.array([0.0, 0.90, -0.30]) - ta * float(np.array([0.0, 0.90, -0.30]) @ ta) - 0.10 * ta)
+        b = np.cross(ta, f)
+        b = un(b * np.sign(b[2]))
+        _H[sd] = Hvat(f"ручка9{sd}", sd, T[i] - f * 0.086 + b * 0.040, f, b, palka(T, 0.0085))
+    return _H[sd]
+
+
 kist10.POZY.setdefault("ruchka14", dict(index=(2, 62, 84, 46), middle=(0, 66, 86, 48), ring=(-2, 68, 86, 48), little=(-4, 70, 84, 46), thumb=(4, 36, 8, 30, 28)))
 kist10.POZY.setdefault("shchepot14", dict(index=(-2, 44, 40, 14), middle=(0, 48, 44, 18), ring=(-1, 56, 50, 22), little=(-3, 62, 52, 24), thumb=(-2, 40, 4, 12, 10)))
 
@@ -42,21 +67,19 @@ def h1(t):
     kr = io_(t, KR9, KR9 + 0.16)
     # руки
     tr = 0.0011 * np.array([sin(27 * t), sin(23 * t), sin(31 * t)])
-    m = pov(vlerp(E, O(0.030, -0.500, 1.085), f), fwd=(0, -1, 0), dz=-0.17, dy=-0.12)
+    m = pov(vlerp(E, O(0.030, -0.500, 1.085), f) + np.array([-0.24, 0, 0]), fwd=(0, -1, 0), dz=-0.34, dy=-0.02)
     h = io_(t, VZ - 0.62, VZ)
     R1 = Kucha()
     if h > 0:
-        for sd, x in ((1, 0.120), (-1, -0.120)):  # левая и правая
-            P = (MB @ np.array([-x, -0.147, 0.262, 1.0]))[:3]  # ручка: у сумки ось x развёрнута
-            P = (MB @ np.array([x * (1 if (MB[:3, 0] @ [1, 0, 0]) * sd * x > 0 else -1), -0.147, 0.262, 1.0]))[:3]
-            sx = 1.0 if P[0] > tg[0] else -1.0
-            f_ = un(np.array([-0.42 * sx, -0.62, -0.66]))
-            b_ = un(np.array([0.45 * sx, -0.62, 0.55]))
-            W1 = P - f_ * 0.088 + b_ * 0.030
-            W = vlerp(W1 + np.array([0.10 * sx, 0.30, -0.10]), W1, h) + tr
-            ps = [("relax", 1 - h), ("ruchka14", h)] if h < 1 else [("ruchka14", 1.0)]
-            m.ruka(sd, W, ps, f_, b_, None, (0.75 * sx, 0.35, -0.55))
+        for sd in (-1,):  # одна рука: две закрывали рукавами всю сумку
+            H = ruchka(sd)
+            W1, f_, b_ = H.mir_(MB)
+            sx = 1.0 if W1[0] > tg[0] else -1.0
+            W = vlerp(W1 + np.array([0.10 * sx, 0.26, 0.06]), W1, h) + tr
+            m.ruka(sd, W, [("relax", 1 - h), (H.imya, h)] if h < 1 else [(H.imya, 1.0)], f_, b_, None, (1.0 * sx, 0.25, -0.35))
         m.v_scenu(R1)
+
+    DE.DV.update(t=t, ud=[(0.05, 0.18), (POD9 + 0.05, 0.30)], bok=0.0, drozh=0.0)
 
     def vesh(X, M):
         kc = 5 * exp(-max(t - POD9, 0) * 2.2) * sin(max(t - POD9, 0) * 9) if t > POD9 else 0.0
@@ -92,3 +115,6 @@ def top(c, t):
         c.drawPaint(pt("ff1c14", 0.10 * a + 0.30 * k))
         r = 60 + 1500 * k ** 1.6
         c.drawCircle(KX, KY, r, pt(sh=skia.GradientShader.MakeRadial(skia.Point(KX, KY), r, [C("ff5040", 0.95 * k), C("d8201c", 0.95 * k), C("b01010", 0.0)], [0, 0.55, 1])))
+
+
+BYSTRO = [(0, 0.7, 5), (2.1, 2.8, 5), (3.3, 3.8, 4), (4.3, 5.1, 4)]

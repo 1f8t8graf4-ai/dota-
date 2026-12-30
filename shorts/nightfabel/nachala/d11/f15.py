@@ -1,6 +1,7 @@
 """Финал, кадр 15. «Ты нагнулся за чужой сотней и получил пинка. Дети рыдали от смеха.»
 Глазами зала: красный нос отъезжает от объектива → клоун со спины нагнулся, белая перчатка берёт сотню → огромный жёлтый ботинок бьёт, клоун улетает вверх.
 С пола: нос катится мимо тапочек, которые дрыгаются от смеха, к приоткрытой двери; одна пара бежит за ним."""
+import math
 from p08 import *
 import copy, kino, go, f01, f05, salon11 as Sa, bolnitsa11 as BO, kit, nogi11 as N11
 
@@ -39,6 +40,17 @@ def lino15(c):
     q = rnd(8)
     for _ in range(300):
         c.drawCircle(q.uniform(0, 2.4), q.uniform(0, 2.4), q.uniform(0.004, 0.010), pt("ffffff" if q.random() < 0.6 else "c89068", 0.35))
+    for _ in range(5200):  # крошка линолеума
+        x, y, a = q.uniform(0, 2.4), q.uniform(0, 2.4), q.uniform(0, 3.14)
+        c.drawLine(x, y, x + 0.006 * math.cos(a), y + 0.006 * math.sin(a), pt(("b87c54", "fff4e4", "8c6450", "e8a878")[int(q.integers(4))], 0.42, 0.0026))
+    for i in range(5):  # швы полотна: тёмная щель и светлый кант
+        for a, b in (((i * 0.6, 0), (i * 0.6, 2.4)), ((0, i * 0.6), (2.4, i * 0.6))):
+            c.drawLine(*a, *b, pt("8c5c40", 0.75, 0.005)), c.drawLine(a[0] + 0.005, a[1] + 0.005, b[0] + 0.005, b[1] + 0.005, pt("fff0dc", 0.55, 0.003))
+    for _ in range(34):  # следы подошв и колёсиков
+        x, y, a, l_ = q.uniform(0, 2.4), q.uniform(0, 2.4), q.uniform(0, 3.14), q.uniform(0.05, 0.22)
+        p_ = skia.Path()
+        p_.moveTo(x, y), p_.quadTo(x + l_ * 0.5 * math.cos(a) + 0.02, y + l_ * 0.5 * math.sin(a), x + l_ * math.cos(a), y + l_ * math.sin(a) + 0.02)
+        c.drawPath(p_, pt("5c4038", 0.20, 0.005))
 
 
 def kubik(c, s, k):
@@ -195,6 +207,14 @@ def detki(X, t):
             n1 = 9
             g.tube([tuple(q) for q in C_[:n1]], 0.034, FUTB[i], 18), g.tube([tuple(q) for q in C_[n1 - 2:]], 0.021, LADON, 16)
             g.lathe([(0.029 * sin(a), 0.029 - 0.029 * cos(a)) for a in np.linspace(0, pi, 12)], LADON, T_(*(K_ - [0, 0, 0.029])), 18, 60)
+            if not beg:  # пальцы: четыре обхватывают живот, большой сверху
+                for q_ in range(4):
+                    z_ = K_[2] + 0.017 - 0.0125 * q_
+                    x_ = K_[0] - sd * 0.012
+                    L_ = (0.040, 0.046, 0.043, 0.035)[q_]
+                    g.tube([(x_, K_[1] - 0.018, z_), (x_ - sd * L_ * 0.55, K_[1] - 0.030, z_ - 0.002), (x_ - sd * L_, K_[1] - 0.024, z_ - 0.004)], 0.0068, LADON, 12)
+                    g.lathe([(0.0068 * sin(a), 0.0068 - 0.0068 * cos(a)) for a in np.linspace(0, pi, 7)], LADON, T_(x_ - sd * L_, K_[1] - 0.024, z_ - 0.0108), 10, 60)
+                g.tube([(K_[0], K_[1] - 0.012, K_[2] + 0.020), (K_[0] - sd * 0.014, K_[1] - 0.026, K_[2] + 0.034), (K_[0] - sd * 0.030, K_[1] - 0.030, K_[2] + 0.036)], 0.0075, LADON, 12)
         X.add(g.done())
 
 

@@ -87,11 +87,28 @@ def koridor(c):
         ris_det(c, x, y, i + 1, w, "f0e8d6")
 
 
+import dengi as DG_
+
+
+def braslet(c):
+    """Больничный браслет: имя, возраст, отделение, штрихкод."""
+    c.drawRect(skia.Rect.MakeWH(60, 14), pt("f6fafc"))
+    for y in (0.5, 13.5):
+        c.drawLine(0, y, 60, y, pt("4c98c8", 1, 0.7))
+    lab(c, "ЛЁША, 9 лет", 26, 4.6, 4.3, BLACK(), pt("1c2840")), lab(c, "Онкология, палата 7", 26, 9.6, 2.9, BOLD(), pt("30405c"))
+    q = np.random.default_rng(3)
+    x = 46.0
+    while x < 57:
+        w = q.choice([0.25, 0.45, 0.7])
+        c.drawRect(skia.Rect.MakeXYWH(x, 2.6, w, 8.8), pt("141c2c"))
+        x += w + q.choice([0.3, 0.5])
+
+
 def init():
     if "готово" in _Q:
         return
     tx = _Q["tx"] = Tex(4096, 4096)
-    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 420), tx.add("коридор", 3, 3, koridor, 640), tx.add("бейдж", 74, 50, YU14.beydzh, 9)
+    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 420), tx.add("коридор", 3, 3, koridor, 640), tx.add("бейдж", 74, 50, YU14.beydzh, 14), tx.add("браслет", 60, 14, braslet, 16), tx.add("bill", 1560, 664, DG_.note, 0.60), tx.add("billb", 1560, 664, DG_.back_, 0.60)
     sk, sp = skydome([(0, "3c7cd0"), (0.45, "6cacec"), (0.80, "b4dcf4"), (1, "f4f0e4")], ("ffffff", 0.75, ((118, 14, 620), (100, 20, 420), (84, 12, 560), (70, 17, 480))), None, horizon="c8bcb0")
     G_ = np.full((8, 8, 3), (200, 188, 176), "u1")
     _Q["день"] = Place(tx.done(), G_, (-5, 5, 1.0), sk, sp, L=(-0.50, -0.55, 0.67), fog=(190, 216, 236, 30.0, 160.0, 1, 1), dark=0.66)

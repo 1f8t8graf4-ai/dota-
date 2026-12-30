@@ -206,6 +206,12 @@ def top(c, t):
             c.drawPath(poly(P), pt("fff2dc", 0.85 * (1 - k)))
 
 
-DUR, TITLES = _u.DUR, []
-_u.SHOTS = [(u1, 0.0, None), (u2, B1, None), (u3, B2, None), (u4, B3, None)]
+import vremya14
+from stol_kadry14 import karta, po
+
+_top, DUR, TITLES = top, vremya14.DUR["s06"], []
+K_ = karta([(0, 0), (0.42, 0.56), (0.98, 1.02), (1.86, 2.24), (2.20, 2.62), (2.62, 2.80), (2.74, 3.14), (2.86, 3.30), (3.2333, 3.80)])  # «бьёшь» — удар, «нажал» — педаль, «газ» — нога твоя, конец — стакан об пол
+top = lambda c, t: _top(c, K_(t))
+_u.SHOTS = [(po(u1, K_), 0.0, None), (po(u2, K_), 0.98, None), (po(u3, K_), 1.86, None), (po(u4, K_), 2.74, None)]
 SHOTS = vid14.scena(_u, 0.10)
+BYSTRO = [(0, 0.3, 5), (0.3, 0.7, 10), (0.7, 1.86, 5), (2.1, 2.4, 6), (2.74, 3.3, 8)]

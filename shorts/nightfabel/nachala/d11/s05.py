@@ -202,8 +202,21 @@ def k_c(t):
     return scena_kol(t, v, m, kto, ((0.05, 0.1, 5.0), 1.20) if t > LIC else ((0.16, -0.10, 4.95), 0.62), t < LIC)
 
 
+import vremya14, stol_kadry14 as SK
+from stol_kadry14 import karta, po
+
 for f_ in (v1, v2, k_a, k_b, k_c):
     f_.build = init14
-TITLES, top = [], _u.top
-_u.SHOTS = [(v1, 0.0, None), (v2, A1, None), (k_a, A2, None), (k_b, A3, None), (k_c, A4, None)]
+DUR_, DUR = DUR, vremya14.DUR["s05"]
+B0 = 1.02  # этикетка сменяется его лицом
+V1 = karta([(B0, 0.04), (1.13, 0.14), (1.54, 0.66), (1.94, 1.16), (2.44, 1.64), (2.52, 1.74)])
+V2 = karta([(2.52, 2.10), (2.58, 2.16), (2.82, 2.46), (3.14, 2.72), (3.62, 3.06), (3.70, 3.16), (4.50, 3.70)])
+KA = karta([(4.50, 3.72), (5.34, 4.50), (5.55, 4.70), (6.10, 4.95)])
+KB = karta([(6.10, 4.95), (8.32, 6.46)])
+KC = karta([(8.32, 6.46), (8.80, 6.70), (9.06, 6.92), (9.50, 7.28), (11.0333, 8.80)])
+drug = lambda t: SK.drug(t, 0.0, B0)
+drug.build = init14
+TITLES, top = [], lambda c, t: _u.top(c, KC(t) if t > 8.32 else 0.5)
+_u.SHOTS = [(drug, 0.0, None), (po(v1, V1), B0, None), (po(v2, V2), 2.52, None), (po(k_a, KA), 4.50, None), (po(k_b, KB), 6.10, None), (po(k_c, KC), 8.32, None)]
 SHOTS = vid14.scena(_u, 0.16)
+BYSTRO = [(3.1, 3.8, 5), (4.5, 5.6, 5), (8.7, 9.1, 4), (9.48, 9.78, 10)]

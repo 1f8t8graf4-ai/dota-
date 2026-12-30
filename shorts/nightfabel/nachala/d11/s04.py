@@ -1,5 +1,6 @@
 """Сцены 4–5 в новом виде (30.12): наклон по частям, глаза на тебя, рты по буквам, головы в кадре целиком, твой рот закрыт пропуском, чужих спин у камеры нет."""
 from vid14 import *
+from vid14 import init14
 import vid14, maks14, u04 as _u, rty14 as RT_
 from u04 import *
 from u01 import _U, _D, _F
@@ -190,8 +191,26 @@ def ulybka(m, k):
     return m
 
 
-DUR, TITLES, top = _u.DUR, _u.TITLES, _u.top
+import vremya14, stol_kadry14 as SK
+from stol_kadry14 import karta, po
+
+DUR, TITLES = vremya14.DUR["s04"], []
+# новая речь: между старыми репликами появились подводки, поэтому кадры растянуты по словам, а подводки закрывают руки и стаканы
+K_ = karta([(0, 0), (1.20, 1.34), (1.96, 1.52), (2.23, 1.62), (2.40, 1.78), (2.72, 2.18), (2.88, 2.26), (3.44, 2.84), (3.52, 2.90), (4.12, 3.34), (4.18, 3.46), (4.90, 4.08), (4.98, 4.26), (5.72, 5.00), (5.78, 5.10), (5.92, 5.26), (6.80, 6.42)])
+K6 = karta([(8.42, 6.46), (8.544, 6.60), (8.72, 6.74), (8.88, 7.02), (9.04, 7.22), (9.36, 7.56), (9.89, 7.94), (10.02, 8.06)])
+K7 = karta([(11.45, 8.08), (11.664, 8.24), (12.0, 8.46), (12.08, 8.68), (12.56, 9.06), (12.70, 9.30)])
+IS, SP = (6.80, 8.42), (10.02, 11.45)
+ispug, spokoen = lambda t: SK.ispug(t, *IS), lambda t: SK.spokoen(t, *SP)
+ispug.build = spokoen.build = init14
 for f_ in (k1, k5, k6, k7):
     f_.build = init4
-_u.SHOTS = maks14.tolko_v([(k1, 0.0, None), (s2, T1, None), (s3, T2, None), (s4r, T3, None), (k5, T4, None), (k6, T5, None), (k7, T6, None)], k6)
+_u.SHOTS = maks14.tolko_v([(po(k1, K_), 0.0, None), (po(s2, K_), 2.83, None), (po(s3, K_), 4.14, None), (po(s4r, K_), 4.95, None), (po(k5, K_), 5.74, None), (ispug, IS[0], None), (k6_ := po(k6, K6), IS[1], None), (spokoen, SP[0], None), (po(k7, K7), SP[1], None)], k6_)
 SHOTS = vid14.scena(_u)
+
+
+def top(c, t):
+    if t < IS[0]:
+        _u.top(c, K_(t))
+
+
+BYSTRO = [(2.80, 3.0, 12), (3.0, 3.9, 5), (4.1, 4.95, 5), (4.95, 5.7, 6), (6.80, 8.42, 4)]

@@ -6,6 +6,7 @@ import kostyum10 as K10, obem11 as Ob
 import yulya11 as YU, yulya13, glaza13
 from forma import *
 from risunok import *
+import kit
 
 W = YU.W
 K10.MK[W].update(w=0.86, W=13.6)
@@ -48,7 +49,21 @@ def skladki(x, y):
         t = t + 0.8 * np.sin(u * 0.22 + x0)
         e = s(-1, L * 0.25, u) * (1 - s(L * 0.55, L * 1.05, u))
         z += k * e * (np.exp(-((t / w) ** 2)) - 0.75 * np.exp(-(((t - 1.75 * w) / (1.1 * w)) ** 2)))
-    return z
+    return z * 0.8 + kosy(x, y)
+
+
+def kosy(x, y):
+    """Вязка: коса посередине груди и по бокам, рядом с ними узкие рубчики."""
+    s = Ob._s
+    z = np.zeros_like(x)
+    for x0, faz in ((-0.4, 0.0), (-9.6, 1.6), (9.9, 1.6)):
+        d = x - x0
+        f = 2 * np.pi * y / 6.4 + faz
+        a, b = d - 0.86 * np.sin(f), d + 0.86 * np.sin(f)
+        ha, hb = np.sqrt(np.clip(1 - (a / 0.98) ** 2, 0, 1)) * (0.62 + 0.24 * np.cos(f)), np.sqrt(np.clip(1 - (b / 0.98) ** 2, 0, 1)) * (0.62 - 0.24 * np.cos(f))
+        z += 0.80 * np.maximum(ha, hb) - 0.16 * np.exp(-(((np.abs(d) - 2.1) / 0.28) ** 2))
+        z += 0.30 * np.exp(-(((np.abs(d) - 2.75) / 0.30) ** 2))
+    return z * s(11.5, 14.5, y)
 
 
 _forma, _r0, _det0, _ruk0 = Ob._forma_kostyuma, Ob.Obem._ruka, Ob.Obem.detali, Ob._rukav
@@ -127,6 +142,7 @@ SLOVA = dict(ru=("ВОЛОНТЁР", "ЮЛЯ"), de=("EHRENAMT", "JULIA"), en=("V
 BEY = lum("ffffff", 0.0, tex=1)
 BEYM = mat2("ffffff", "ece8e0", "9a98a8", "4c5068", "ffffff", "b8b8c8", hard=0, hiw=0.5, line=0.30, tex=1)
 ZAZH = mat2("e8ecf4", "a8b0c0", "4c5468", "20283c", "ffffff", "8890a4", hard=0, hiw=1.0, line=0.35)
+REMESH = mat2("dce8f4", "a8bcd0", "5c6c84", "2c3850", "ffffff", "b8cce0", hard=0, hiw=0.8, line=0.2)
 BW, BH = 0.074, 0.050
 
 
@@ -138,7 +154,13 @@ def beydzh(c, yaz="ru"):
     c.drawRect(skia.Rect.MakeWH(74, 16), pt("2c9c94"))
     c.restore()
     lab(c, a, 37, 8.2, 9.5 * min(1, 62 / lwid(a, 9.5, BLACK())), BLACK(), pt("ffffff"))
-    lab(c, b, 37, 32.5, 25 * min(1, 58 / lwid(b, 25, BLACK())), BLACK(), pt("28304c"))
+    c.drawRect(skia.Rect.MakeXYWH(0, 15.4, 74, 0.6), pt("1c6c68"))
+    c.drawPath(ell(66.5, 43.5, 4.6, 4.6), pt("ffc83c")), c.drawPath(ell(66.5, 43.5, 4.6, 4.6), pt("a86c14", 1, 0.4))  # наклейка: смайлик с красным носом
+    for e in (-1, 1):
+        c.drawPath(ell(66.5 + e * 1.6, 42.4, 0.5, 0.9), pt("3c2410"))
+    c.drawPath(ell(66.5, 44.0, 0.95, 0.95), pt("e83028")), c.drawPath(kit.curve([(63.8, 44.6), (65.0, 46.5), (68.0, 46.5), (69.2, 44.6)]), pt("3c2410", 1, 0.5))
+    lab(c, "Детская больница", 29.0, 45.2, 3.6, BOLD(), pt("5c6880"))
+    lab(c, b, 37, 30.5, 25 * min(1, 58 / lwid(b, 25, BLACK())), BLACK(), pt("28304c"))
 
 
 def nadet(m, tx, X):
@@ -157,8 +179,12 @@ def nadet(m, tx, X):
     vv = Ob.un(vv - n * (vv @ n) + 0.05 * A[:, 0] / np.linalg.norm(A[:, 0]))
     M = np.eye(4)
     M[:3, 0], M[:3, 1], M[:3, 2], M[:3, 3] = np.cross(vv, n), vv, n, p
+    m.beydzh = M
     g = Geo()
     rbox(g, (0, 0, 0), (BW + 0.002, BH + 0.002, 0.0030), 0.0012, ZAZH, M, n=2)
     g.face([tuple((M @ np.r_[a, b, 0.0017, 1])[:3]) for a, b in ((-BW / 2, -BH / 2), (BW / 2, -BH / 2), (BW / 2, BH / 2), (-BW / 2, BH / 2))], BEYM, tx.full("бейдж"))
-    rbox(g, (0, BH / 2 + 0.004, 0.001), (0.016, 0.014, 0.005), 0.0015, ZAZH, M, n=2)
+    rbox(g, (0, BH / 2 - 0.0010, 0.0022), (0.0090, 0.0150, 0.0008), 0.0003, REMESH, M, n=1)
+    g.lathe([(0, 0.0010), (0.0022, 0.0008), (0.0030, 0.0)], ZAZH, M @ T_(0, BH / 2 - 0.0045, 0.0026), 20, 50)
+    rbox(g, (0, BH / 2 + 0.0095, 0.0018), (0.0150, 0.0110, 0.0040), 0.0014, ZAZH, M, n=2), rbox(g, (0, BH / 2 + 0.0165, 0.0040), (0.0120, 0.0060, 0.0024), 0.0010, ZAZH, M, n=2)
+    g.lathe([(0, 0.0012), (0.0016, 0.0010), (0.0020, 0.0)], ZAZH, M @ T_(0, BH / 2 + 0.0095, 0.0036), 16, 50)
     X.add(g.done())

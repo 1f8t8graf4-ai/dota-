@@ -1,6 +1,7 @@
 """Общее для сцен 9–26 нового вида: бирка «ЛЁШЕ», руки от первого лица, рисунок клоуна без злых бровей, красный нос не в фокусе."""
 from vid14 import *
 import vid14, maks14, mashina14 as M14, vremya14 as VR, salon11 as Sa, f20 as _f20
+import kozha14, lica14
 
 _bir = Sa.birka
 
