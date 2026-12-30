@@ -6,6 +6,7 @@ os.environ["G14"] = "1"
 
 from bolnitsa11 import *
 import bolnitsa11 as BO
+import figury15
 
 BO.OST = mat2("56688a", "3c4c6c", "222c48", "10162a", "b0c4e0", "33425e", hard=0, hiw=0.10, line=0.30)
 BO.RAMA = mat2("8494ac", "586882", "2c3850", "141c30", "d8e4f4", "4c5c78", hard=0, hiw=0.5, line=0.35)

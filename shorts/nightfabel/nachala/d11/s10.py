@@ -509,8 +509,12 @@ kist10.POZY.setdefault("gnezdo14", dict(index=(5, 20, 26, 16), middle=(0, 22, 28
 kist10.POZY.setdefault("shchepot14", dict(index=(-2, 44, 40, 14), middle=(0, 48, 44, 18), ring=(-1, 56, 50, 22), little=(-3, 62, 52, 24), thumb=(-2, 40, 4, 12, 10)))
 for f_ in (ka, kb, kv, kg, k1, k2, k3, ki, k4, k5, kl, k6, kn, k7):
     f_.build = init
-SHOTS = [(ka, 0.0, None), (kb, TBAB, None), (kv, TBEY, None), (kg, TCHAT, None), (k1, TVYV, None), (k2, T11, None), (k3, TN, None), (ki, T12, None), (k5, TL, None), (kl, TLAD, None), (k4, T13, None), (k6, T13B, None), (kn, TBR, None), (k7, TZ_, None)]
-BYSTRO = [(0, 0.8, 4), (1.5, 2.3, 4), (6.6, 7.8, 4), (8.9, 9.8, 5), (12.3, 14.4, 5), (15.4, 17.7, 4)]
+from krupno15 import krupno
+KA2, KB2, KV2, K12, K22, K52, KL2 = 0.90, 2.42, 4.34, 8.62, 11.25, 19.30, 21.46  # склейки внутри долгих кадров: каждая на своё слово
+SHOTS = [(ka, 0.0, None), (krupno(ka, 500, 880, 0.60, -2, 0.05, KA2), KA2, None), (kb, TBAB, None), (krupno(kb, 640, 960, 0.60, 5, 0.06, KB2), KB2, None), (kv, TBEY, None), (krupno(kv, 560, 860, 0.70, 6, 0.06, KV2), KV2, None), (kg, TCHAT, None),
+         (k1, TVYV, None), (krupno(k1, 470, 1290, 0.55, 3, 0.0, K12), K12, None), (k2, T11, None), (krupno(k2, 570, 900, 0.58, -4, 0.05, K22), K22, None), (k2, 12.10, None), (k3, TN, None), (ki, T12, None), (k5, TL, None), (krupno(k5, 640, 830, 0.58, 2, 0.04, K52), K52, None),
+         (kl, TLAD, None), (krupno(kl, 590, 930, 0.62, -5, 0.05, KL2), KL2, None), (k4, T13, None), (k6, T13B, None), (kn, TBR, None), (k7, TZ_, None)]
+BYSTRO = [(0, 0.8, 4), (1.5, 2.3, 4), (6.9, 7.5, 8), (6.6, 7.8, 4), (8.9, 9.8, 5), (12.3, 14.4, 5), (15.4, 17.7, 4)]
 TITLES = []
 
 

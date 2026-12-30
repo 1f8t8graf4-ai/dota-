@@ -35,7 +35,7 @@ def yul(t, yaw, nod, tilt, look, lookY=0.0, ulyb=1.0, x=0.02, y=0.60, z=1.40, le
     m = Obem("yulya", np.array([x, y, z + 0.0014 * sin(2.3 * t)]), P, lean=lean, roll=-1.5, yaw=yaw, nod=nod, tilt=tilt, k=0.94, L=(-0.70, -0.55, 0.46))
     if ruki:
         for s in (1, -1):
-            m.ruka(s, np.array([x + s * 0.205, y - 0.02, z - 0.58]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([s * 1.0, -0.2, 0.0])), None, (s * 0.6, 0.7, -0.2))
+            m.ruka(s, np.array([x + s * 0.176, y - 0.02, z - 0.56]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([s * 1.0, -0.2, 0.0])), None, (s * 0.6, 0.7, -0.2))
     return m
 
 
@@ -96,7 +96,7 @@ def kb(t, T0):
     W1 = kr - f * 0.078 + bk * 0.0135
     m.ruka(-1, vlerp(np.array([-0.18, 0.20, 0.98]), W1, b), [("relax", 1 - b), ("stop14", b)] if b < 1 else [("stop14", 1.0)], f, bk, None, (-0.7, 0.5, -0.6))
     X, R = Kucha(), Kucha()
-    m.v_scenu(X), YU14.nadet(m, BO._Q["tx"], X)
+    m.v_scenu(X), YU.pryadi(X, m, t), YU14.nadet(m, BO._Q["tx"], X)
     R.add(_pachka()[0], MP @ R_("z", 90))
     # одна сотня съехала с пачки и падает
     q = n - 0.98
@@ -158,7 +158,7 @@ def kv(t, T0, T1):
     m = yul(t, 10, -2, -5, 0.0, ruki=False, lean=1 + 1.4 * sin(2.1 * n))
     m.ruka(1, np.array([0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
     X = Kucha()
-    m.v_scenu(X), YU14.nadet(m, BO._Q["tx"], X)
+    m.v_scenu(X), YU.pryadi(X, m, t), YU14.nadet(m, BO._Q["tx"], X)
     X.add(vyazka(m), m.B)
     B = m.beydzh
     p, nn, up = B[:3, 3], B[:3, 2], B[:3, 1]
@@ -173,8 +173,9 @@ def kv(t, T0, T1):
         m2_.ruka(-1, tip - f * 0.150 + bk * 0.030 + (-sx * 0.10 - up * 0.12 + nn * 0.06) * (1 - h), [("shchepot14", 1.0)], f, bk, None, (-0.7, 0.2, -0.6))
         m2_.v_scenu(X)
     X.light(tuple(p + nn * 0.5 + np.array([-0.4, 0, 0.35])), "fff0dc", 0.9, 0.55), X.light(tuple(p + np.array([0.5, -0.1, 0.2])), "ff9c6c", 0.7, 0.45)
+    nn = un(nn * 0.35 + m.f * 0.65 + np.array([0, 0, 0.10]))  # смотрим на бейдж прямо, а не вдоль тела
     E = p + nn * mix(0.36, 0.29, u) + sx * mix(0.075, -0.02, u) + up * 0.018
-    v = (E, p + up * 0.002 - sx * 0.004, 23.0, mix(-7, -2, u))
+    v = (E, p + up * 0.002 - sx * 0.004, 17.5, mix(-7, -2, u))
     kino.look(vin=0.34, con=0.14, sat=1.06, bloom=0.06)
     return [fon_u(v, 6.0, 0.6), BO.sl(BO._Q["лицо день"], X, v, m, ("юля10в", t), (tuple(p), 0.35), key=864)]
 

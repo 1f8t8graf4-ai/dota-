@@ -12,7 +12,7 @@ if __name__ == "__main__":
     cv2.imwrite("foto_para.jpg", cv2.resize(a[round(y) : round(y + h), round(x) : round(x + w)], (900, 940), interpolation=cv2.INTER_AREA), [1, 94])
 else:
     from u02 import *
-    import copy, yulya11 as YU
+    import copy, figury15, yulya11 as YU
     from u01 import _D
 
     DUR = 1.0

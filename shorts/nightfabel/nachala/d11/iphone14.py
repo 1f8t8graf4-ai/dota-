@@ -127,15 +127,21 @@ def _puzyr(c, x, y, w, h, cv, sv):
 
 
 def ava_yuli(c, x, y, r):
-    """Аватарка: рыжая девушка с красным носом."""
+    """Аватарка: Юля с красным носом — тёмные длинные волосы на прямой пробор, сиреневый свитер."""
     c.save(), c.clipPath(ell(x, y, r, r), doAntiAlias=True)
     c.drawRect(skia.Rect.MakeLTRB(x - r, y - r, x + r, y + r), pt("8c74c8"))
-    c.drawPath(ell(x, y - r * 0.05, r * 0.58, r * 0.70), pt("8c4c30")), c.drawPath(ell(x + r * 0.55, y + r * 0.30, r * 0.20, r * 0.42), pt("8c4c30"))
-    c.drawPath(ell(x, y + r * 0.06, r * 0.42, r * 0.52), pt("f2c09c")), c.drawPath(ell(x, y + r * 1.02, r * 0.75, r * 0.42), pt("b49ce0"))
-    c.drawPath(kit.curve([(x - r * 0.52, y - r * 0.02), (x - r * 0.2, y - r * 0.46), (x + r * 0.44, y - r * 0.18), (x + r * 0.30, y - r * 0.60), (x - r * 0.4, y - r * 0.56)], True) if False else kit.poly([(x - r * 0.50, y + r * 0.02), (x - r * 0.38, y - r * 0.40), (x + r * 0.12, y - r * 0.52), (x + r * 0.48, y - r * 0.10), (x + r * 0.10, y - r * 0.34)]), pt("8c4c30"))
-    for e in (-1, 1):
-        c.drawPath(ell(x + e * r * 0.17, y, r * 0.05, r * 0.07), pt("2c1a1c"))
-    c.drawPath(ell(x, y + r * 0.16, r * 0.11, r * 0.11), pt("e83028")), c.drawPath(kit.curve([(x - r * 0.18, y + r * 0.30), (x, y + r * 0.40), (x + r * 0.18, y + r * 0.30)]), pt("a03c3c", 1, r * 0.06))
+    P = lambda *q: kit.curve([(x + a * r, y + b * r) for a, b in q], True)
+    c.drawPath(P((0, -0.74), (0.42, -0.58), (0.56, -0.10), (0.60, 0.45), (0.66, 1.05), (-0.66, 1.05), (-0.60, 0.45), (-0.56, -0.10), (-0.42, -0.58)), pt("1e1314"))  # волосы сзади
+    c.drawRect(skia.Rect.MakeLTRB(x - r * 0.13, y + r * 0.40, x + r * 0.13, y + r * 0.80), pt("d8a284"))
+    c.drawPath(ell(x, y + r * 1.06, r * 0.66, r * 0.40), pt("6c48a8")), c.drawPath(ell(x, y + r * 0.72, r * 0.22, r * 0.09), pt("c4acf0"))
+    c.drawPath(ell(x, y + r * 0.02, r * 0.38, r * 0.52), pt("f4cbae"))
+    for e in (-1, 1):  # пряди: от пробора вдоль щеки на грудь
+        c.drawPath(P((0, -0.70), (e * 0.30, -0.56), (e * 0.50, -0.14), (e * 0.54, 0.40), (e * 0.56, 1.02), (e * 0.30, 1.02), (e * 0.36, 0.42), (e * 0.36, 0.0), (e * 0.24, -0.32), (0, -0.52)), pt("342320"))
+        c.drawPath(kit.curve([(x + e * r * 0.12, y - r * 0.60), (x + e * r * 0.38, y - r * 0.24), (x + e * r * 0.45, y + r * 0.40), (x + e * r * 0.44, y + r * 0.96)]), pt("5a4036", 1, r * 0.035))
+        c.drawPath(ell(x + e * r * 0.16, y - r * 0.01, r * 0.055, r * 0.075), pt("2c1a1c"))
+        c.drawPath(kit.curve([(x + e * r * 0.08, y - r * 0.15), (x + e * r * 0.17, y - r * 0.19), (x + e * r * 0.25, y - r * 0.14)]), pt("342320", 1, r * 0.035))
+    c.drawPath(ell(x, y + r * 0.15, r * 0.11, r * 0.11), pt("e83028")), c.drawPath(ell(x - r * 0.03, y + r * 0.115, r * 0.03, r * 0.025), pt("ffb0a4"))
+    c.drawPath(kit.curve([(x - r * 0.17, y + r * 0.30), (x, y + r * 0.385), (x + r * 0.17, y + r * 0.30)]), pt("a03c3c", 1, r * 0.055))
     c.restore()
 
 

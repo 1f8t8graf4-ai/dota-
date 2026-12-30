@@ -188,10 +188,11 @@ def yu18(t):
     P["look"] += 0.30 * (1 - pov_)
     m = Obem("yulya", np.array([0.02, 0.60, 1.40]), P, lean=1 + 2 * io_(t, VZ, 4.4), roll=-1.0, yaw=6 - 2 * vn - 42 * (1 - pov_), nod=1 + 5 * vn + 1.5 * o, tilt=-3 + 2 * zl, k=0.94, L=(-0.70, -0.55, 0.46))
     m.ruka(1, np.array([0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
-    R, X = Kucha(), Kucha()
+    X = Kucha()
+    R = X  # обе руки и нос в одной глубине: иначе нос в миг передачи прыгал за пальцы
     # твоя ладонь с носом
     up = io_(t, TM - 0.02, TM + 0.02)
-    dn = io_(t, VZ + 0.45, VZ + 1.05)
+    dn = io_(t, VZ + 0.30, VZ + 0.90)
     N = None
     if 0 < up and dn < 1:
         mm = pov(TV18, dz=-0.26, dy=-0.10, lean=8)
@@ -213,9 +214,11 @@ def yu18(t):
     if t >= VZ - 0.42:
         Ns = vlerp(Np0(), N1, pod)
         Ns = Ns + np.array([-0.24, -0.16, 0.12]) * br
+        Ns = Ns + np.array([0.0, -0.035, 0.105]) * sin(pi * min(1.0, pod * 1.15)) ** 0.8 * (pod < 0.87)  # сперва вверх из ладони, потом к себе: не сквозь пальцы
         ff_, bb_ = un(vlerp(f0, f1, pod)), un(vlerp(b0, b1, pod))
         W = Ns - ff_ * 0.128 + bb_ * 0.022
         W = vlerp(np.array([-0.24, 0.50, 0.90]), W, h)
+        W = W + np.array([0.0, 0.05, 0.13]) * sin(pi * h)  # и берёт сверху
         m.ruka(-1, W, [("shchepot14", h), ("relax", 1 - h)] if h < 1 else [("shchepot14", 1.0)], ff_, bb_, None, (-0.75, 0.3, -0.6))
         if t >= VZ and t < TK:
             fl = max(0.0, t - (BR + 0.12))
@@ -223,14 +226,12 @@ def yu18(t):
     else:
         m.ruka(-1, np.array([-0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.6, 0.7, -0.2))
     m.v_scenu(X), YU.pryadi(X, m, t)
-    svet18(X, t), svet18(R, t, 0.8)
+    svet18(X, t)
     q = Ob.holst(BQ["лицо день"])
     q.L, q.tn = np.array([-0.70, -0.55, 0.46]), np.array([0.78, 0.76, 0.92, 1.0, 0.5])
     Ob.holst_kadr(("юля18", t), m)
     Zh.vkl((), (), (Ob.MAT["yulya"]["kist"],))
     L = [Near((q, X, v, ((0, 0.6, 1.3), 0.6)), line=0.006, key=901)]
-    if 0 < up and dn < 1:
-        L.append(v_sloy(BQ["лицо день"], R, v, ((0.0, -0.2, 1.3), 0.4), 902, L=(-0.6, -0.5, 0.6), tn=(0.80, 0.76, 0.90, 1.0, 0.5)))
     return L
 
 
@@ -290,7 +291,7 @@ def m2(t):
 for f_ in (m1, m2):
     f_.build = init
 SHOTS = [(m1, 0.0, None), (m1, TA, None), (m1, TM, None), (m1, TO, None), (m1, TL, None), (m2, TK, None)]
-BYSTRO = [(0, 1.6, 4), (6.9, 7.7, 5)]
+BYSTRO = [(0, 1.6, 4), (3.85, 4.75, 5), (6.9, 7.7, 5)]
 TITLES = []
 
 

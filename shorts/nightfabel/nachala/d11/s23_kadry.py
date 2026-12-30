@@ -1,5 +1,6 @@
 """Сцена 23, новые кадры (30.12): пакет съезжает с лица; полигон до горизонта и Москва; телефон звонит в мусоре; звонок «Юля» в руке; отдел полиции; ботинок с мусора на асфальт; нос на ладони; человек идёт к городу обычным шагом."""
 from obsch14 import *
+import figury15  # новая Юля: тёмные длинные волосы
 import copy, kit, skia, svalka23 as SV, otdel23 as OT, iphone14 as IP, hlam20 as HL, musor as Mu, f12, f20, yulya11 as YU, yulya14 as YU14, bolnitsa11 as BO, rty14 as RT_, kozha11 as Zh, nogi11 as N11, begun11 as Bg, hodba23 as HD, s14 as S14, vremya14 as VR
 from svalka23 import H, DX, vorony, stai
 from s20_kadry import tresk, trub

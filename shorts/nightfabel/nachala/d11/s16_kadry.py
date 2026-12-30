@@ -89,9 +89,16 @@ def medsestra(t, xy, ug, nod, tilt=0.0, planshet=1.0):
     Mb[:3, 0], Mb[:3, 1], Mb[:3, 3] = r, f, (xy[0], xy[1], 0)
     def Y(p, v):
         A = 2 * pi * p
-        kr = 1 + 0.05 * v * np.sin(7 * A + 0.6) + 0.03 * v * np.sin(3 * A)
-        return (0.172 + 0.030 * v) * kr * np.cos(A), (0.128 + 0.034 * v) * kr * np.sin(A) + 0.004, 0.86 - 0.33 * v
-    grid(g, Y, 72, 12, HAL, None, Mb, cu=True), grid(g, Y, 72, 12, HAL, None, Mb, cu=True, flip=True)
+        kr = 1 + 0.06 * v * np.sin(7 * A + 0.6) + 0.03 * v * np.sin(3 * A)
+        z = 1.092 - 0.55 * v  # халат идёт от самой талии по бёдрам, без щели
+        rx, ry = (np.interp(v, (0, 0.06, 0.30, 0.55, 1.0), q) for q in ((0.083, 0.087, 0.122, 0.142, 0.168), (0.094, 0.098, 0.126, 0.138, 0.156)))
+        return rx * kr * np.cos(A), ry * kr * np.sin(A) + 0.002, z
+    grid(g, Y, 72, 26, HAL, None, Mb, cu=True), grid(g, Y, 72, 26, HAL, None, Mb, cu=True, flip=True)
+
+    def Po(p, v):  # пояс
+        A, w = 2 * pi * p, 2 * pi * v
+        return (0.0865 + 0.0045 * np.cos(w)) * np.cos(A), (0.0975 + 0.0045 * np.cos(w)) * np.sin(A) + 0.002, 1.084 + 0.015 * np.sin(w)
+    grid(g, Po, 72, 10, HAL, None, Mb, cu=True), grid(g, Po, 72, 10, HAL, None, Mb, cu=True, flip=True)
     K.add(g.done())
     if "ноги" not in _K:
         g = Geo()
