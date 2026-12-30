@@ -207,7 +207,7 @@ def o2(t):
     E = np.array([-0.12 + 0.12 * n, 0.0, 1.12 + 0.05 * sin(1.7 * t)])
     fov, sl = 43.0 - 1.5 * io_(n, 0, 2.3), (0.13, 0.285)
     v, g = rovno(E, fov), OK.Glaz(E, fov)
-    B = np.array([6.6 - 0.10 * n, 2.75, XB + 0.10 * n, 3.1, 0.012, 4.0, 1.5, 14.0])
+    B = np.array([6.6 - 0.10 * n, 2.75, XB + 0.10 * n, 3.1, 0.012, 4.0, 3.4, 14.0])
     SH = OK.tkani()[1]
 
     def kub(c, *_):
@@ -287,7 +287,7 @@ def o3(t):
     fov, sl = 46.0, (-0.24, 0.108)
     v, g = rovno(E, fov), OK.Glaz(E, fov)
     nak = 3.6 - 2.45 * io_(n, 0.05, 1.45) + 0.12 * io_(n, 1.5, 2.2)  # накат добегает до доски
-    B = np.array([12.4 - 0.9 * n, 0.95, 1.8 - 0.5 * n, 1.3, 0.004, 2.4, 1.0, 16.0])
+    B = np.array([12.4 - 0.9 * n, 0.95, 1.8 - 0.5 * n, 1.3, 0.004, 2.4, 0.0, 16.0])
     SP = np.array([1.0, 7.5, 0.055, nak, 0.0])
     SH = OK.tkani()[1]
     ps = lambda x, y: OK.pesok(x, y, SP, SH)
@@ -365,6 +365,7 @@ def o3(t):
 SHOTS = [(o1, 0.0, None), (o2, T1, None), (o3, T2, None)]
 for g_ in (o1, o2, o3):
     g_.build = init
+BYSTRO = [(3.6, 6.0, 4)]
 TITLES = []
 
 

@@ -105,7 +105,7 @@ def zyb(x, y, t, WV, ft):
     return z, gx, gy
 
 
-# B: 0 гребень y, 1 высота, 2 где валится (x), 3 длина падающего края, 4 кривизна, 5 ширина спины, 6 скорость струй, 7 правый спад
+# B: 0 гребень y, 1 высота, 2 где валится (x), 3 длина падающего края, 4 кривизна, 5 ширина спины, 6 скорость, с которой вода бежит мимо (м/с), 7 правый спад
 @nb.njit(fastmath=True, error_model="numpy")
 def val(x, y, t, B, SH):
     """Большая волна: высота, высота гребня тут, расстояние вперёд от гребня, доля падающего края."""
@@ -169,7 +169,7 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
         for k in range(M):
             x, y = Ex + dx * d_, Ey + d_
             ft = d_ / f * (1 + d_ / Ez * 0.35)
-            z = zyb(x, y, t, WV, ft)[0]
+            z = zyb(x + B[6] * t, y, t, WV, ft)[0]
             if B[1] > 0:
                 b = val(x, y, t, B, SH)
                 z = z * (1 - 0.75 * min(1.0, b[0] / B[1])) + b[0]
@@ -194,7 +194,8 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
             d = D[j]
             x, y = Ex + dx * d, Ey + d
             ft = d / f * (1 + d / Ez * 0.35)
-            z, gx, gy = zyb(x, y, t, WV, ft)
+            xs = x + B[6] * t  # вода бежит мимо: камера едет вместе с доской
+            z, gx, gy = zyb(xs, y, t, WV, ft)
             bz = Hx = db = cov = pen = 0.0
             if B[1] > 0:
                 e = 0.03 + 0.4 * ft
@@ -205,8 +206,8 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
                 z = z * w + bz
             # мелкая рябь
             rk = 1 - sm(0.02, 0.10, ft)
-            n1 = tex(S2, x * 0.33 + 0.05 * t, y * 0.33 + 0.07 * t) - tex(S2, x * 0.33 + 0.02 + 0.05 * t, y * 0.33 + 0.07 * t)
-            n2 = tex(S2, x * 0.33 + 0.05 * t, y * 0.33 + 0.07 * t) - tex(S2, x * 0.33 + 0.05 * t, y * 0.33 + 0.02 + 0.07 * t)
+            n1 = tex(S2, xs * 0.33 + 0.05 * t, y * 0.33 + 0.07 * t) - tex(S2, xs * 0.33 + 0.02 + 0.05 * t, y * 0.33 + 0.07 * t)
+            n2 = tex(S2, xs * 0.33 + 0.05 * t, y * 0.33 + 0.07 * t) - tex(S2, xs * 0.33 + 0.05 * t, y * 0.33 + 0.02 + 0.07 * t)
             gx += 1.3 * n1 * rk
             gy += 1.3 * n2 * rk
             hs = -9.0
@@ -238,7 +239,7 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
             if B[1] > 0 and Hx > 0.05:
                 hr = min(0.999, max(0.02, bz / Hx))
                 th = B[5] * math.sqrt(-math.log(hr)) * 0.72 + max(0.0, db) * 0.8
-                st = tex(S2, x * 0.55 - B[6] * 0.18 * t, bz * 0.16 + db * 0.10 - B[6] * 0.20 * t) - 0.5
+                st = tex(S2, xs * 0.40, bz * 0.16 + db * 0.10 - 0.25 * t) - 0.5
                 tr += (0.86 * math.exp(-th * 0.66 / max(0.35, B[1] / 2.6)) + 0.16 * st) * min(1.0, Hx) * (0.55 + 0.45 * math.exp(-((x - Ex) / max(d, 1.0) - sx) ** 2 * 9))
             b0, b1, b2 = lom(TB, tr)
             o0, o1, o2 = b0 + (sk0 - b0) * F, b1 + (sk1 - b1) * F, b2 + (sk2 - b2) * F
@@ -251,8 +252,8 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
             pn, sv = 0.0, 1.0
             if B[1] > 0 and Hx > 0.05:
                 sl_ = db + (Hx - bz) * 1.1  # длина вниз по склону
-                q1 = tex(KR, x * 0.40 - B[6] * 0.10 * t, sl_ * 0.21 - B[6] * 0.20 * t + 0.10 * x)
-                rv = sm(0.42, 0.70, tex(SH, x * 0.17 - 0.05 * t, sl_ * 0.13 - 0.10 * t + 0.3))
+                q1 = tex(KR, xs * 0.40, sl_ * 0.21 + 0.22 * t + 0.10 * xs)
+                rv = sm(0.42, 0.70, tex(SH, xs * 0.17, sl_ * 0.13 + 0.10 * t + 0.3))
                 sh1 = tex(SH, x * 0.30, sl_ * 0.30 - 0.5 * t)
                 if db > -0.8:
                     kr = 1 - bz / Hx  # 0 у гребня, 1 у подошвы
@@ -279,14 +280,14 @@ def more(out, Ex, Ey, Ez, f, t, WV, B, S, sx, sz, KR, SH, S2, NB, TB):
                 pe = pen * sm(-1.4, -0.3, db) * (1 - sm(2.2, 4.8, db + 1.5 * (sh1 - 0.5)))
                 if pe > 0.02:
                     pn = max(pn, sm(0.30, 0.55, pe + 0.5 * (sh1 - 0.5)))
-                    lu = tex(SH, x * 0.55 + 0.10 * t, (bz * 0.9 + db) * 0.40 - 0.45 * t)
+                    lu = tex(SH, xs * 0.40 + 0.10 * t, (bz * 0.9 + db) * 0.40 - 0.45 * t)
                     sv = 0.55 + 0.60 * sm(0.35, 0.62, lu) - 0.25 * sm(0.15, 0.75, 1 - bz / Hx) 
                 if db > 1.2:  # вода перед волной вся в кружеве
-                    q3 = tex(KR, x * 0.30, y * 0.30 + 0.10 * t)
-                    r3 = sm(0.46, 0.74, tex(SH, x * 0.12 + 0.5, y * 0.16 + 0.03 * t))
+                    q3 = tex(KR, xs * 0.30, y * 0.30 + 0.10 * t)
+                    r3 = sm(0.46, 0.74, tex(SH, xs * 0.12 + 0.5, y * 0.16 + 0.03 * t))
                     pn = max(pn, 0.85 * sm(0.15 * r3 + 0.002, 0.002, q3) * sm(0.04, 0.4, r3) * sm(1.2, 3.0, db))
             else:
-                q3 = tex(KR, x * 0.26 + 0.01 * t, y * 0.26 + 0.03 * t)
+                q3 = tex(KR, xs * 0.26 + 0.01 * t, y * 0.26 + 0.03 * t)
                 r3 = sm(0.56, 0.80, tex(SH, x * 0.060, y * 0.040 + 0.01 * t) + 0.10 * z)
                 pn = max(pn, 0.80 * sm(0.17 * r3 + 0.002, 0.002, q3) * sm(0.05, 0.5, r3) * (1 - sm(0.05, 0.25, ft)))
             # берег
