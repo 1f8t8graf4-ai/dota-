@@ -82,8 +82,8 @@ def vadim0(t):
     vz = io_(t, VZG - 0.10, VZG + 0.16)
     mrg = gorb(t, VZG - 0.16, VZG + 0.10) + gorb(t, 2.50, 2.66)
     nk = np.array([0.050, 0.600 - 0.030 * vz, 5.352 - 0.010 * (1 - vz) + 0.0030 * sin(2.3 * t)])
-    P = dict(look=mix(-0.10, 0.10, vz), lookY=mix(0.72, 0.04, vz), open=mix(0.30, 0.47, vz) * (1 - 0.94 * min(1, mrg)), mouth="spok", talk=0, bi=0.02, bo=0.02, by=-0.03 - 0.10 * vz, tag=0)
-    m = Obem("vadim", nk, P, lean=-4 + 3 * vz, roll=0.4, yaw=mix(-2, 5, vz), nod=mix(17.0, 1.5, vz), tilt=mix(3.0, 0.5, vz) + 0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
+    P = dict(look=mix(-0.22, 0.10, vz), lookY=mix(0.84, 0.04, vz), open=mix(0.27, 0.47, vz) * (1 - 0.94 * min(1, mrg)), mouth="spok", talk=0, bi=0.02, bo=0.02, by=-0.03 - 0.10 * vz, tag=0)
+    m = Obem("vadim", nk, P, lean=-4 + 3 * vz, roll=0.4, yaw=mix(-7, 5, vz), nod=mix(25.0, 1.5, vz), tilt=mix(0.5, 0.5, vz) + 0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
     fk, b, W = hvat()
     D = kach0(t) @ T_(-SG[0], -SG[1], -ZT)
     fk, b, W = D[:3, :3] @ fk, D[:3, :3] @ b, (D @ np.r_[W, 1])[:3]
