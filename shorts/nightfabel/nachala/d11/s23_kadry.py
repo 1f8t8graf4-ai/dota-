@@ -4,6 +4,7 @@ import copy, kit, skia, svalka23 as SV, otdel23 as OT, iphone14 as IP, hlam20 as
 from svalka23 import H, DX, vorony, stai
 from s20_kadry import tresk, trub
 from f12 import _Q as DV
+import hvat14 as HV
 from hvat14 import Hvat, palka
 from forma import grid, rbox
 
@@ -294,6 +295,21 @@ def ot2(t, T0, T1):
     return [Near((OT._O["pl"], X, v, ((0, 1.6, 1.4), 2.4)), line=0.003, key=932), v_sloy(OT._O["pl"], R, v, ((-0.1, 0.35, 1.3), 0.6), 933, L=(-0.5, -0.5, 0.75), tn=(0.86, 0.84, 0.98, 1.0, 0.5))]
 
 
+TRK, TRS = 0.86, -1.0  # размер трубки; с какой стороны ручки пальцы
+
+
+def _trubka_u_uha(m):
+    """Матрица трубки: верхняя чашка лежит на ухе, нижняя у рта, ручка снаружи щеки."""
+    uh, rt, sr = m.lic(-80, 14, 8), m.lic(-58, 84, 96), m.lic(0, 14, 8)
+    ax = un(uh - rt)
+    z = uh - sr
+    z = un(z - ax * (z @ ax))
+    M = np.eye(4)
+    M[:3, 0], M[:3, 1], M[:3, 2] = ax, np.cross(z, ax), z
+    M[:3, 3] = uh - ax * 0.088 * TRK + z * 0.032 * TRK
+    return M
+
+
 def yul(t, T0, T1, SL):
     """«Заберёшь меня?»: Юля живая, один раз и коротко. Трубка у уха, шнур, за спиной решётка и мигалка."""
     init()
@@ -303,16 +319,18 @@ def yul(t, T0, T1, SL):
     mrg = max(gorb(t, T0 + 0.18, T0 + 0.33), gorb(t, T0 + 0.86, T0 + 1.0))
     P = dict(open=0.48 * (1 - 0.94 * mrg), mouth="spok", talk=0.95 * o, wi=f, szh=zh, by=-0.05 - 0.10 * io_(t, T0 + 0.5, T0 + 0.8), bi=-0.42, bo=0.10, browUp=0.0, look=mix(-0.35, 0.02, io_(t, T0 + 0.30, T0 + 0.42)), lookY=mix(0.16, 0.02, io_(t, T0 + 0.30, T0 + 0.42)))
     m = Obem("yulya", np.array([0.02, 0.60, 1.40 + 0.003 * sin(2.2 * t)]), P, lean=2, roll=-1.0, yaw=mix(15, 7, io_(t, T0 + 0.3, T0 + 0.7)), nod=mix(8, 2, io_(t, T0 + 0.3, T0 + 0.7)) + 1.5 * o, tilt=-7, k=0.94, L=(-0.70, -0.55, 0.46))
-    H_ = m.lic(-66, 30, -6)
-    f_ = un(np.array([0.20, 0.06, 1.0]))
-    m.ruka(-1, H_ + np.array([-0.034, -0.030, -0.105]), [("kulak", 0.55), ("relax", 0.45)], f_, un(np.array([-0.85, -0.45, 0.20])), None, (-0.20, -0.30, -1.0))
+    Mt = _trubka_u_uha(m)
+    if "трубка" not in _K:  # рука обнимает ручку: ладонь снаружи, четыре пальца спереди, большой сзади
+        k_ = TRK
+        ruchka = np.array([(x, 0, 0.0245 * (1 - (abs(x) / 0.088) ** 2.4)) for x in np.linspace(-0.085, 0.085, 25)]) * k_
+        _K["трубка"] = Hvat("трубка", -1, np.array([-0.012, TRS * -0.078, 0.052]), un(np.array([0.16, TRS, 0.0])), un(np.array([0.0, 0.10 * TRS, 1.0])), HV.vmeste(palka(ruchka, 0.0118 * k_), HV.shar((-0.088 * k_, 0, -0.008 * k_), 0.0275 * k_), HV.shar((0.088 * k_, 0, -0.008 * k_), 0.0275 * k_)), razv=(3, 0, -2, -5))
+    _K["трубка"].ruka(m, Mt, (-0.55, 0.05, -1.0))
     m.ruka(1, np.array([0.235, 0.56, 0.86]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
     X = Kucha()
     m.v_scenu(X), YU.pryadi(X, m, t)
-    Mt = T_(*(H_ + np.array([-0.010, -0.034, 0.006]))) @ R_("y", 100) @ R_("x", 24) @ R_("z", 90) if False else T_(*(H_ + np.array([-0.022, -0.036, -0.030]))) @ R_("y", -72) @ R_("x", 0) @ R_("z", 0)
-    X.add(OT.trubka_(), Mt @ R_("x", 90) @ S_(0.92))
-    A = (Mt @ np.array([-0.088, 0, 0, 1]))[:3]
-    X.add(OT.shnur(A + [0, 0, -0.02], A + np.array([-0.10, 0.06, -0.42]), 26, 0.0085, -0.02))
+    X.add(OT.trubka_(), Mt @ S_(TRK))
+    A = (Mt @ np.array([-0.110 * TRK, 0, -0.012 * TRK, 1]))[:3]
+    X.add(OT.shnur(A, A + np.array([-0.10, 0.06, -0.42]), 26, 0.0085, -0.02))
     s = 0.5 + 0.5 * sin(2 * pi * 1.25 * t)
     X.light((-0.75, 0.10, 1.75), "ffe8d0", 1.5, 0.45), X.light((0.80, 0.95, 1.75), "5c8cff" if s > 0.5 else "ff5058", 1.3, 0.35 + 0.9 * abs(s - 0.5))
     q = Ob.holst(BO._Q["лицо каф"])

@@ -7,6 +7,9 @@ from hlam20 import m2
 from svalka23 import stai
 from forma import grid
 
+import serf24 as SF
+
+SM = 1.34  # Макс крупнее, чем по метрам: он тут главный
 DUR = VR.DUR["s24"]
 T1, T2 = 3.66, 5.98
 _D = {}
@@ -232,7 +235,7 @@ def o2(t):
         for i in range(40):
             a = 0.020 * i
             x0, hr = put_serfa(max(T1 - 0.4, t - a)) if t - a > T1 - 0.4 else put_serfa(T1)
-            x = x0 - 0.62 - 3.4 * a
+            x = x0 - 1.10 - 3.4 * a
             y, z = _na_volne(x, min(0.90, hr * (1 + 0.5 * a) + 0.01), t, B)
             X, Y, m = g(x, y - 0.02, z)
             P.append((X, Y, m * (0.030 + 0.16 * a ** 0.7) * (1 - 0.35 * a)))
@@ -251,18 +254,12 @@ def o2(t):
         x, hr = put_serfa(t)
         y, z = _na_volne(x, hr, t, B)
         x2, h2 = put_serfa(t + 0.05)
-        bal = 0.7 * sin(2.6 * n + 0.4) - 0.2
         X, Y, m = g(x, y, z)
+        m *= SM
         ug = -math.degrees(math.atan2((h2 - hr) * B[1] * 1.2, 0.30)) * 0.55 + 2.5 * sin(3.1 * n)
-        pr = 0.55 + 0.42 * gorb(n, 0.55, 1.35) - 0.25 * io_(n, 1.4, 2.2)
-        i = (int(pr * 30), int(bal * 14), int(6 * sin(5 * t)))
-        v2 = (v[0] - np.array([0, 0, z]), v[1] - np.array([0, 0, z]), v[2], 0.0)
+        pr = 0.50 + 0.45 * gorb(n, 0.35, 1.45) - 0.22 * io_(n, 1.4, 2.2)
         c.drawPath(ell(X, Y + 0.05 * m, 0.95 * m, 0.10 * m), pt("06283c", 0.45, blur=10))
-        c.save(), c.rotate(ug, X, Y)
-        d = 0.80
-        c.saveLayer(None, skia.Paint(ColorFilter=skia.ColorFilters.Matrix([d, 0.08, 0, 0, 0.03, 0.02, d, 0, 0, 0.02, 0, 0.05, d, 0, 0.07, 0, 0, 0, 1, 0])))
-        Bg.postavit3(c, v2, (x, y), ("серф", *i), _D["pl"], lambda: Serf((x, y), i[0] / 30, i[1] / 14, i[2] / 6), rost=1.75, ten=0.0, otr=0.0, temno=0.0)
-        c.restore(), c.restore()
+        SF.risuy(c, X, Y, m, ug, t, pr, ves=0.35 * sin(2.6 * n + 0.4) + 0.25 * gorb(n, 0.3, 1.3), ruk=0.55 * sin(3.3 * n + 1.1))
         q = np.random.default_rng(8)  # вода через нос доски
         for k in range(46):
             u = (2.0 * t + q.random()) % 1.0

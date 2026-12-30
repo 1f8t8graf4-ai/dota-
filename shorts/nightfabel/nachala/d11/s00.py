@@ -75,7 +75,7 @@ def luchi_start(t, k):
             sh = skia.GradientShader.MakeLinear([skia.Point(*map(float, A)), skia.Point(*map(float, B))], [C(col, cl(sil)), C(col, cl(0.45 * sil)), C(col, 0.0)], [0, 0.55, 1])
             c.drawPath(poly([tuple(A - n * w0), tuple(A + n * w0), tuple(B + n * w1), tuple(B - n * w1)]), skia.Paint(AntiAlias=True, Shader=sh, BlendMode=skia.BlendMode.kPlus, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 10.0)))
         c.restore()
-        vs = 0.30 * k * exp(-13 * (p * vid14.BT))
+        vs = 0.17 * k * exp(-13 * (p * vid14.BT))
         if vs > 0.01:
             c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(vid14._miks(cv, "ffffff", 0.5), vs, mode="Plus"))
 
@@ -402,7 +402,7 @@ TITLES = []
 
 def top(c, t):
     if t < 0.16:  # вспышка: ролик начинается с удара света
-        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffe4f0", 0.85 * (1 - t / 0.16) ** 1.6, mode="Plus"))
+        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffe4f0", 0.30 * (1 - t / 0.16) ** 1.3, mode="Plus"))
     if 0 <= t - UD < 0.05:  # удар: один короткий отсвет
         c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffd8b0", 0.16 * (1 - (t - UD) / 0.05)))
 
