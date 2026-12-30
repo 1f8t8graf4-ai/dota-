@@ -17,7 +17,7 @@ def _kuski(who, zb):
     if who not in ("vadim", "ty"):
         return r
     w, q = K10.MK[who]["w"], K10.MK[who]["n"] / 5.9
-    dy = 0.0 if who == "vadim" else -1.0  # у тебя галстук затянут, узел выше
+    dy = 0.0 if Ob.GALY.get(who) else -1.0  # у тебя галстук затянут, узел выше
     r.append((Ob._kusok([(7.6 * w, 24.0), (13.0 * w, 22.4), (13.3 * w, 24.9), (7.9 * w, 26.5)], zb, 0.40, 0.3, 0.20, n=40, m=50), "tkan"))
     # стойка ворота двумя половинами: ровный край по шее вместо волны, где шея проходила сквозь грудь
     con = lambda x, y: (7.0 + 0.27 * np.maximum(y, 0)) * np.sqrt(np.clip(1 - (x / 9.7) ** 2, 0.02, 1))
@@ -123,7 +123,7 @@ def _detali(s):
 def _vorot(who):
     """Ворот расстёгнут: спереди край рубашки идёт углом к узлу, а не волной по шее."""
     P = _vo(who)
-    if who != "vadim":
+    if who != "vadim" or not Ob.GALY.get(who):
         return P
     x, z, nn = P[..., 0], P[..., 2], K10.MK[who]["n"] + 0.6
     k = np.clip(1 - np.abs(x) / nn, 0, 1)

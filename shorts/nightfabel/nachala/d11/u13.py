@@ -8,14 +8,13 @@ import lyudi13, kostyum13
 SVET = (-0.85, -0.33, 0.42)  # слева от зрителя, сбоку и сверху: дальняя щека уходит в тень
 KOZHA = Ob.mat2("f8d2b6", "ecbc9e", "a06c68", "7c4444", "ffeedc", "b88078", hard=0, hiw=0.10, line=0.10, tex=1)  # тень холоднее и темнее света вдвое
 _S = {}
-Ob.MAT["vadim"]["kozha"] = KOZHA
-Ob.MAT["vadim"]["kist"] = Ob.mat2("f8d2b6", "ebbb9c", "b07c70", "7c4444", "ffeedc", "c08878", hard=0, hiw=0.0, line=0.8)
-
-
 import os
 
 if os.environ.get("G14"):
-    import grafika14
+    import grafika14  # краски кожи оттуда
+else:
+    Ob.MAT["vadim"]["kozha"] = KOZHA
+    Ob.MAT["vadim"]["kist"] = Ob.mat2("f8d2b6", "ebbb9c", "b07c70", "7c4444", "ffeedc", "c08878", hard=0, hiw=0.0, line=0.8)
 
 
 def zal13():
