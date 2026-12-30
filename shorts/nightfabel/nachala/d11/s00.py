@@ -121,7 +121,7 @@ def b2(t):
         if t < BM + 0.45:
             X.add(Sa.pered(), M).add(M14.zaplata(), M)  # потолок над задним стеклом
         f = 0.5 + 0.5 * sin(y / 2.6)
-        X.light((CX + Sa.SX + 0.3 * cos(y / 2.6), y - 1.05, 1.05), "ffe2a0", 0.85, 0.25 + 0.65 * f)
+        X.light((CX + Sa.SX + 0.3 * cos(y / 2.6), y - 1.05, 1.05), "ffe2a0", 0.85, 0.16 + 0.42 * f)
 
     kino.look(vin=0.36, con=0.16, sat=1.06, bloom=0.10)
     a = rad_(-16 * nk)
