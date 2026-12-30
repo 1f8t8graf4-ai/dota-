@@ -45,6 +45,7 @@ def svet_u(*Q):
 
 
 def fon_u(v, soft, dim=0.80):
+    BO._Q["день"].bias = max(BO._Q["день"].bias, 0.05)  # иначе по полу ползёт сетка собственной тени
     H_ = Kucha()
     H_.add(BO._Q["вход"])
     return Far((BO._Q["день"], H_, v, ((0, 2.6, 1.6), 5.0)), soft=soft, dim=dim)

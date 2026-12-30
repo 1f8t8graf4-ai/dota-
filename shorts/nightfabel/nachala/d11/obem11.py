@@ -549,7 +549,11 @@ def _rukav(S, E, W, r, k=1.0, vn=(0, 0, 1.0)):
     rad = np.where(s < le, r[0] + (r[1] - r[0]) * s / le, r[1] + (r[2] - r[1]) * np.clip((s - le) / (L - le), 0, 1) ** 1.1) * k
     D = np.gradient(C, axis=0)
     D /= np.maximum(np.linalg.norm(D, axis=1, keepdims=True), 1e-9)
-    vs = un(un(S - E) + un(W - E))  # внутрь сгиба
+    vs = un(S - E) + un(W - E)  # внутрь сгиба
+    if np.linalg.norm(vs) < 1e-4:  # рука прямая как палка: сгиба нет, берём любой постоянный бок
+        q_ = un(W - S)
+        vs = np.array([0.0, 0.0, 1.0]) - q_ * q_[2] if abs(q_[2]) < 0.95 else np.array([1.0, 0.0, 0.0]) - q_ * q_[0]
+    vs = un(vs)
     a = np.linspace(0, 2 * math.pi, m, endpoint=False)
     P = np.zeros((n, m, 3))
     sd = np.clip(1 - 0.5 * np.linalg.norm(un(S - E) + un(E - W)), 0, 1)
