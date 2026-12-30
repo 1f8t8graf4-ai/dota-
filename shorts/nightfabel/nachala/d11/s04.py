@@ -105,6 +105,40 @@ def maks4(t):
     return RT_.vzglyad(m, (-0.10, 0.72, 5.40))  # на Вадима, чуть мимо камеры
 
 
+def lozha(t, k):
+    """За тобой не танцпол, а тёмная ложа: бархат каналами, над ним полка бара с бутылками, всё вне фокуса. Свет зала приходит слева, в долю."""
+    p, cv = bit(t)
+    a = math.exp(-3.5 * p)
+    r = np.random.default_rng(21)
+    B = [(x + r.uniform(-8, 8), r.uniform(26, 40), r.uniform(120, 176), int(r.integers(0, 5)), r.uniform(0.5, 1.0), int(j)) for j in range(3) for x in range(-60, 1200, 74) if r.random() < 0.86]
+    dx = -26 * k
+
+    def f(c):
+        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(sh=lin(0, 0, 0, 1920, [C("1a0a16"), C("16070f"), C("080308")], [0, 0.35, 1])))
+        for j in range(3):  # полки: тёплая подсветка снизу, бутылки силуэтами с бликом
+            y = 60 + 215 * j
+            c.drawRect(skia.Rect.MakeLTRB(-20, y - 190, 1100, y + 6), pt(sh=lin(0, y - 190, 0, y + 6, [C("ff9a40", 0.0), C("ff9a40", 0.20)])))
+        for x, w, h, q, s_, j in B:
+            y, x = 60 + 215 * j, x + dx
+            col = ("8c3c14", "3c1c10", "1e4a34", "a86a20", "3a2230")[q]
+            c.drawRoundRect(skia.Rect.MakeLTRB(x - w, y - h * 0.68, x + w, y), 8, 8, pt(col, 0.75 * s_, blur=6))
+            c.drawRoundRect(skia.Rect.MakeLTRB(x - w * 0.32, y - h, x + w * 0.32, y - h * 0.6), 5, 5, pt(col, 0.75 * s_, blur=6))
+            c.drawOval(skia.Rect.MakeLTRB(x - w * 0.75, y - h * 0.62, x - w * 0.35, y - h * 0.1), pt("ffd29a", 0.42 * s_, blur=6, mode="Plus"))
+        for j in range(3):
+            y = 60 + 215 * j
+            c.drawRect(skia.Rect.MakeLTRB(-20, y, 1100, y + 12), pt("c87830", 0.55, blur=5))
+        yb = 610  # спинка ложи
+        c.drawRect(skia.Rect.MakeLTRB(-20, yb, 1100, 1920), pt("1c0712", 1.0, blur=5))
+        for i in range(-1, 10):
+            x0, x1 = i * 132 + dx * 1.5, (i + 1) * 132 + dx * 1.5
+            c.drawRoundRect(skia.Rect.MakeLTRB(x0 + 4, yb + 6, x1 - 4, 2000), 54, 54, pt(sh=lin(x0, 0, x1, 0, [C("1a0610"), C("5e1830"), C("36101f"), C("12040b")], [0, 0.30, 0.62, 1]), blur=5))
+        c.drawRect(skia.Rect.MakeLTRB(-20, yb - 8, 1100, yb + 5), pt("d89a50", 0.65, blur=4))
+        c.drawRect(skia.Rect.MakeLTRB(0, yb, 1080, 1920), pt(sh=lin(0, yb, 0, 1920, [C("06020a", 0.0), C("06020a", 0.75)])))
+        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(sh=lin(0, 0, 760, 0, [C(cv, 0.10 + 0.20 * a), C(cv, 0.0)]), mode="Plus"))
+
+    return f
+
+
 def k6(t):
     """«Я что, это вслух сказал?»: рот закрыт пропуском «ТЫ УВОЛЕН», над ним глаза."""
     init4()
@@ -122,6 +156,7 @@ def k6(t):
     r = R_("z", 180)[:3, :3]
     za = (r @ v[0], r @ np.array([v[1][0] - 0.75, v[1][1], v[1][2] - 0.10]), v[2] * 1.5, v[3])
     L, pl, c_ = _u.mesto(tq, v, m, zad=za, vesh=[CH12.nadet(m, 0)], stak=False, zerk=False, L_=(-0.42, 0.62, 0.66))
+    L[0] = lozha(tq, k)
     Q = lampy4(Kucha(), "ty").add(_U["карта", 1], m.K_ @ T_(0, 0, -0.0012))
     for V_, N_, u_, T__, G_ in m.detali()[-3 * len(m.arms) :][:3]:
         Q.add(dict(V=V_, N=N_, U=u_, T=T__, G=G_))
