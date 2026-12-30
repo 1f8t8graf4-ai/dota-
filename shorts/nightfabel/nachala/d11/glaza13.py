@@ -1,124 +1,58 @@
-"""Лица Лёши и Юли без аниме. Андрей 30.12: «Лёша сильно анимешный, а так норм».
-Анимешность давали: большие глаза, жирная чёрная ресница со стрелкой, яркая бирюзовая радужка, белая черта на носу, нос уголком, острый подбородок.
-Здесь: глаз обычного размера, веко прикрывает верх радужки, линия века тонкая и коричневая, нос мягкой тенью, рот тоньше. Подключать после lesha13 и yulya13."""
-import obem11 as Ob
+"""Лица Юли и Лёши тем же пером, что Вадим. Подключать после lesha13 и yulya13.
+Андрей 30.12, три захода: «Лёша сильно анимешный» → «криповый», «у Юли смертельный взгляд» → «Вадим и Юля с Лёшей в разных стилях рисовки».
+Значит, глаз, нос, рот и бровь рисуются теми же функциями risunok, что у Вадима: чёткое тёмное веко, грань тени на носу, бровь гранями, линия рта.
+Возраст и характер дают только мерки: глаз чуть шире открыт, бровь тоньше, нос короче, подбородок мягче. Аниме давали не линии, а размер: ez 1.18, раскрытие 1.26, радужка 1.22 и бирюза."""
+import golovy10 as G10, obem11 as Ob
 import lesha11 as LE, yulya11 as YU
 from risunok import *
-from risunok import rot as _rot0
+from risunok import glaz as _gl, nos as _nos, rot as _rot
 
-# Первая попытка вышла криповой: глаза мелкие и взрослые, радужка целиком на виду, поэтому взгляд пустой и пристальный, кожа бледная, ноздри и губы слишком настоящие.
-# Живой взгляд дают: крупная радужка, которую веки прикрывают сверху и снизу, большой зрачок, два блика, нижнее веко чуть поднято улыбкой, брови мягкой дугой.
+L, Y = LE.W, YU.W
+SKIN[L].update(hi="ffd6b4", base="f4c09c", mid="dc9e80", shade="b0705f", deep="7a3e42", glow="ffe2b8", line="96545a", crease="c98a74", nose="c98468", strip="ffe6c0", lip="b86a5c", lipL="e6a283", socket="22a05a44")  # глазница светлее: тёмная старила
+SKIN[Y].update(hi="ffd4b0", base="f2bd98", mid="dc9c7c", shade="b06e5e", deep="763a42", glow="ffe0b4", line="8a4854", crease="bc7c6a", nose="c07e64", strip="ffe4bc", lip="b85456", lipL="e6917c", socket="48823832")
 Q = {
-    LE.W: dict(ex=29, ey=5.5, ez=1.12, vys=1.12, ir=7.5, iris=("30474f", "4e6f78", "7c999c"), ob="28404a", vek="6a463c", vw=2.0, resn=0, brow="a07c62", bw=0.42, bdy=-3.2, niz=0.20),
-    YU.W: dict(ex=28.5, ey=1.0, ez=1.10, vys=1.10, ir=7.4, iris=("44291a", "7a4e2e", "a87a48"), ob="38200f", vek="452822", vw=2.5, resn=1, brow="7a4e3c", bw=0.42, bdy=-3.4, niz=0.24),
+    L: dict(ex=29.5, ey=4.0, ez=1.04, eo=1.17, ir=1.09, lash=0.58, lashc="33262e", iris=("1c2c3c", "4c7488", "9cbcc0"), brow="9a6e50", browL="c89a72", bw=0.44, bdy=-3.4, bin=-1.8, bou=1.2),
+    Y: dict(ex=29.0, ey=1.5, ez=1.03, eo=1.18, ir=1.09, lash=0.88, lashc="2a1a22", iris=("26160e", "6c4426", "b98a50"), brow="6a3c2c", browL="b0704c", bw=0.48, bdy=-3.4, bin=-1.8, bou=0.8),
 }
-LE.LES.update(ch=31, jw=61, jr=0.80)
-YU.YUL.update(ch=20, jr=0.40)
-Ob.NOS[LE.W], Ob.NOS[YU.W] = 0.74, 0.74
+LE.LES.update(ch=28, jw=60, jr=0.70)
+YU.YUL.update(ch=18, jr=0.30)
+Ob.NOS[L], Ob.NOS[Y] = 0.66, 0.72
 
 
 def glaz_(who):
-    def f(p, T, s, st, q0, pal):
-        q = Q[who]
-        a, b_, c_, o_ = Ob.ZHIV[who][s > 0]
-        cx, cy = T.one(s * q["ex"], q["ey"])
-        near, ez = 1 - 0.30 * max(0.0, s * T.a / 0.6) * 2, q["ez"]
-        p.tr(cx, cy, s * near * ez * 0.90, 0, ez)
-        h = 5.75 * cl(st.get("o", 1.0) * o_, 0, 1.6) * q["vys"]
-        ten = mixc(pal["base"], pal["shade"], 0.42)
-        p.P(ten, (-19, -5), (-12, -15, 13, -17, 21, -4), (14, 0), (-14, 1), a=0.40, blur=3.0)  # глазница мягкой тенью
-        U = [(-15.5, 1.8), (-10.5, -0.90 * h - 0.4, -3, -1.18 * h, 4, -1.08 * h), (10, -0.98 * h, 14.5, -0.44 * h, 16.5, 0.8)]
-        N = [(12, 0.60 * h + 0.6, 3, 0.70 * h + 0.8, -4, 0.64 * h + 0.8), (-10, 0.56 * h + 0.6, -14, 3.4, -15.5, 1.8)]
-        if h > 0.7:
-            p.P(G(-7, 7, "b8a49c", "efe4d8", "f0dccc"), *U, *N)
-            p.clip(*U, *N)
-            sg = 1 if s > 0 else -1
-            p.tr((st.get("gx", 0) / (near * ez * 0.90)) * sg, -0.5 + st.get("gy", 0) / ez)
-            R = q["ir"]
-            p.E(q["ob"], 0, 0, R, R * 1.05), p.E(G(-R, R * 0.8, *q["iris"]), 0, 0, R * 0.87, R * 0.92), p.E("15161a", 0, 0, R * 0.50, R * 0.55)
-            p.E("ffffff", -0.36 * R * sg, -0.36 * R, 0.25 * R, 0.24 * R, a=0.96), p.E("ffffff", 0.34 * R * sg, 0.36 * R, 0.13 * R, 0.12 * R, a=0.65)
-            p.pop()
-            p.P(q["ob"], (-17, 3), (-9, -1.1 * h - 3, 8, -1.1 * h - 3, 18, -1), (10, -0.42 * h, -8, -0.42 * h, -17, 3), a=0.30, blur=0.8)  # тень века
-            p.c.restore()
-        # веко: тонкая линия, у наружного угла чуть толще, без стрелки
-        w = q["vw"]
-        p.P(q["vek"], (-16.4, 1.9), (-10.5, -0.90 * h - 0.4 - 0.75 * w, -3, -1.18 * h - 0.9 * w, 4, -1.08 * h - 0.95 * w), (11, -0.98 * h - 0.85 * w, 15.5, -0.46 * h - 0.6 * w, 17.6, 1.2), (14.5, -0.34 * h, 10, -0.92 * h, 4, -1.02 * h), (-3, -1.12 * h, -10.5, -0.84 * h - 0.2, -16.0, 2.0), a=0.94)
-        if q["resn"] and h > 0.7:
-            for x0, y0, x1, y1 in ((15.6, -0.36 * h - 0.6, 19.6, -0.62 * h - 1.8),):
-                p.T(q["vek"], 1.3, (x0, y0), ((x0 + x1) / 2 + 0.6, (y0 + y1) / 2 + 0.6, x1, y1), t0=0.9, t1=0.1)
-        p.T(mixc(pal["line"], pal["base"], 0.30), 1.0, (-14, -5.2), (-7, -1.1 * h - 5.4, 8, -1.1 * h - 5.2, 18, -4.4), t0=0.1, t1=0.2, a=0.60)  # складка века
-        p.T(pal["line"], 0.9, (-10, 0.62 * h + 1.6), (0, 0.84 * h + 2.0, 9, 0.80 * h + 1.6, 16, 1.6), t0=0.1, t1=0.4, a=q["niz"] + 0.12)
-        # бровь: мягкая дуга, к концам сходит, без грани и светлой кромки
-        bw = q["bw"]
-        b = -13.4 + q["bdy"] + st.get("by", 0) + a - (3.6 if st.get("up", 0) * s > 0 else 0)
-        inn, ou = b + st.get("bi", 0) + b_ + 1.0, b + st.get("bo", 0) + c_ + 1.6
-        m = (inn + ou) / 2 - 4.0
-        for al, k, bl in ((0.45, 1.25, 1.2), (0.85, 1.0, 0.35)):
-            p.P(q["brow"], (-18.5, inn - 1.2), (-17.0, inn - 3.4 * bw * k - 1.2), (-6, m - 4.4 * bw * k, 6, m - 4.6 * bw * k), (14, m - 2.6 * bw * k + 0.8, 21.5, ou + 1.6), (13, m + 3.2 * bw * k + 1.2, 6, m + 3.0 * bw * k), (-6, m + 3.6 * bw * k, -15.5, inn + 1.6 * bw * k - 0.6), a=al, blur=bl)
-        p.pop()
+    def f(p, T, s, st, _q, pal):
+        a, b, c, o = Ob.ZHIV[who][s > 0]
+        _gl(p, T, s, {**st, "by": st.get("by", 0) + a, "bi": st.get("bi", 0) + b, "bo": st.get("bo", 0) + c, "o": st.get("o", 1.0) * o}, Q[who], {**SKIN[who], "crease": mixc(SKIN[who]["crease"], SKIN[who]["base"], 0.80 if who == L else 0.35)})
 
     return f
 
 
-def nos_(kx, y1):
-    """Нос мягкой тенью: крылья, ноздри и блик на кончике размыты; белой черты и уголка нет."""
+LE.glaz, YU.glaz = glaz_(L), glaz_(Y)
+LE.nos = lambda p, T, pal, *_a, **_k: _nos(p, T, {**SKIN[L], "strip": mixc(SKIN[L]["strip"], SKIN[L]["base"], 0.25)}, 0.74, 4, 32)
+YU.nos = lambda p, T, pal, *_a, **_k: _nos(p, T, SKIN[Y], 0.72, 0, 30)
+LE.rot = lambda p, T, y, st, pal, *_a, **_k: _rot(p, T, 53 + 5.5 * st["mo"] * 0.2, st, {**SKIN[L], "crease": mixc(SKIN[L]["crease"], SKIN[L]["base"], 0.75)}, 0.78, 0.62)
+YU.rot = lambda p, T, y, st, pal, *_a, **_k: _rot(p, T, 53 + 6.0 * st["mo"] * 0.2, st, {**SKIN[Y], "crease": mixc(SKIN[Y]["crease"], SKIN[Y]["base"], 0.60)}, 0.86, 1.20)
 
-    def f(p, T, pal, *_a, **_k):
-        t = mixc(pal["line"], pal["base"], 0.25)
-        g = lambda x, y, h=12: T((x * kx, y), h=h)[0]
-        p.P(pal["nose"], g(4, y1 - 26, 6), (*g(5, y1 - 12), *g(12, y1 - 3)), g(3, y1 + 1), g(2, y1 - 6), a=0.38, blur=2.2)
-        x, y = T.one(0, y1 + 1.5)
-        p.E(t, x, y, 11 * kx, 2.3, a=0.30, blur=1.8)
-        p.T(t, 2.0, g(-7.6, y1 - 0.8), (*g(-4.6, y1 + 1.8), *g(0, y1 + 1.0)), (*g(4.6, y1 + 1.8), *g(7.6, y1 - 0.8)), t0=0.15, t1=0.15, a=0.62)  # низ носа одной мягкой линией, без ноздрей
-        x, y = T.one(-1.5, y1 - 7.0)
-        p.E("fff6ea", x, y, 3.0 * kx, 2.6, a=0.42, blur=1.4)
-
-    return f
-
-
-def rot_(w0, lip, lin):
-    """Рот: когда закрыт, линия тоньше и светлее, губы в цвет кожи; говорит прежней формой."""
-
-    def f(p, T, y, st, pal, w=1.0, lipH=1.0, us=False):
-        o, sm, sk, z = st.get("mo", 0), st.get("sm", 0), st.get("sk", 0), st.get("z", 0)
-        if o * 19 + z * 7.5 > 1.0:
-            return _rot0(p, T, y, st, pal, w0, lip, us)
-        x, yy = T.one(0, y)
-        p.tr(x, yy, w0 * (1 + 0.12 * max(sm, 0) - 0.05 * max(-sm, 0)) * (1 - 0.14 * abs(T.a) / 0.6), 0, 1)
-        a, b = 3 - 4.2 * sm, 3 - 4.2 * sm - 4.6 * sk
-        p.P(pal["lip"], (-21, a), (-12, -1.6, -5, -3.6, 0, -2.2), (6, -4.0, 14, -1.6 - 1.5 * sk, 21, b), (12, 3.2 + 4.4 * lip, -11, 3.4 + 4.6 * lip, -21, a), a=0.42, blur=0.9)
-        p.T(lin, 1.9, (-22, a), (-10, 1.4 + 2.2 * sm, 8, 1.2 + 2.2 * sm - 1.0 * sk, 22, b), t0=0.25, t1=0.25)
-        p.T(pal["lipL"], 1.5, (-7, 4.6), (-2, 5.8, 4, 5.6, 7, 4.4), t0=0.2, t1=0.2, a=0.50)
-        for q, cy in ((-1, a), (1, b)):  # ямочка у угла
-            p.T(pal["line"], 1.2, (q * 22.6, cy - 1.6), (q * 24.6, cy, q * 23.6, cy + 2.4), t0=0.3, t1=0.3, a=0.22)
-        p.pop()
-
-    return f
-
-
-LE.glaz, LE.nos, LE.rot = glaz_(LE.W), nos_(0.92, 32), rot_(0.84, 0.35, "9a5850")
-YU.glaz, YU.nos, YU.rot = glaz_(YU.W), nos_(0.86, 29), rot_(0.92, 0.85, "8e4040")
-
-for w_, h_, b_, m_ in ((LE.W, "f4c8aa", "ecb898", "dfa284"), (YU.W, "f2c6a8", "eab698", "dda084")):
-    SKIN[w_].update(hi=h_, base=b_, mid=m_, glow=mixc(h_, "ffe4c8", 0.4), strip=h_)
-# кожа теплее: бледная читалась больной и куклой; тень мягче и светлее, без провала в полщеки
-Ob.MAT[LE.W]["kozha"] = Ob.MAT[LE.W]["volos"] = Ob.mat2("f6cbb0", "ecb698", "cc8c7a", "96584c", "ffeadb", "d89c88", hard=0, hiw=0.08, line=0.10, tex=1)
-Ob.MAT[LE.W]["kist"] = Ob.mat2("f6cbb0", "ecb698", "d0937f", "9c5c50", "ffeadb", "d89c88", hard=0, hiw=0.0, line=0.55)
+# краска кожи той же лестницей, что у Вадима в vid13.KOZHA: светлый, основной, холодная тень
+for w_, a_, b_, c_, d_ in ((L, "fad6bc", "f0c2a6", "ac766c", "7c4444"), (Y, "f9d4ba", "eebfa2", "a87068", "7c4444")):
+    m_ = mixc(b_, c_, 0.65)
+    Ob.MAT[w_]["kozha"] = Ob.mat2(a_, b_, c_, d_, "ffeedc", m_, hard=0, hiw=0.10, line=0.10, tex=1)
+    Ob.MAT[w_]["kist"] = Ob.mat2(a_, b_, mixc(c_, b_, 0.18), d_, "ffeedc", m_, hard=0, hiw=0.0, line=0.8)
+Ob.MAT[L]["volos"] = Ob.MAT[L]["kozha"]
 
 
 def rumyanets(who, gol, y, a):
-    """Румянец на щеках поверх готового лица."""
+    """Чуть румянца: у ребёнка и у Юли щёки живые, у Вадима их нет."""
 
     def f(p, st, sv):
         C = gol(p, st, sv)
         T = Turn(st["yaw"], 74)
         for s in (-1, 1):
             x, yy = T.one(s * 43, y)
-            p.E("f47866", x, yy, 15, 9.5, a=a, blur=7)
+            p.E("e8705c", x, yy, 15, 9, a=a, blur=6)
         return C
 
     return f
 
 
-Ob.G10.GOL[LE.W] = rumyanets(LE.W, Ob.G10.GOL[LE.W], 31, 0.20)
-Ob.G10.GOL[YU.W] = rumyanets(YU.W, Ob.G10.GOL[YU.W], 28, 0.16)
+G10.GOL[L], G10.GOL[Y] = rumyanets(L, G10.GOL[L], 32, 0.15), rumyanets(Y, G10.GOL[Y], 29, 0.12)

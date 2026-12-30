@@ -12,9 +12,7 @@ K10.MK[W].update(w=0.86, W=13.6)
 YU.TK.update(hi="a98fd2", base="9a80c6", mid="8c72b8", shade="6c549c")  # рисунок свитшота темнее: на свету он выгорал в белый
 Ob.MAT[W]["tkan"] = Ob.mat2("a68bcf", "8f74ba", "644e96", "30235a", "f0e4ff", "7e64b0", hard=0, hiw=0.04, line=0.28, tex=1)
 Ob.MAT[W]["rub"] = Ob.mat2("a98cd2", "9074bc", "604a92", "30235a", "f0e4ff", "7458a4", hard=0, hiw=0.04, line=0.45)
-Ob.MAT[W]["kist"] = Ob.mat2("f4cbb0", "e9b699", "c88c7c", "8c5248", "ffeedc", "d69a88", hard=0, hiw=0.0, line=0.60)
-Ob.MAT[W]["kozha"] = Ob.mat2("f4cbb0", "e9b699", "c88c7c", "8c5248", "ffeedc", "d69a88", hard=0, hiw=0.10, line=0.10, tex=1)
-yulya13.SHEYA_M = Ob.mat2("ecbea2", "dea88c", "b87e70", "8c5248", "ffeedc", "c88c7a", hard=0, hiw=0.06, line=0.08)
+yulya13.SHEYA_M = Ob.mat2("efc4a8", "e0ae92", "a06a64", "8c5248", "ffeedc", "c88c7a", hard=0, hiw=0.06, line=0.08)
 Ob.MAT[W]["volos"] = Ob.mat2("b87448", "8c5236", "42231c", "241010", "ffcc98", "6c3c2a", hard=0, hiw=0.22, line=0.14, tex=1)
 _K, _T0 = {}, Pero.T
 
