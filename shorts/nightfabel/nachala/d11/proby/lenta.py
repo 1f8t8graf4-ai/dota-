@@ -38,13 +38,13 @@ def main():
         nado = [q for q in kus if not os.path.exists(f"{o}/{m}-{q[0]:02d}.mp4")]
         if nado:
             schet.build(G.clip(m), [n / 30 for _, a, b in nado for n in range(a, b)])
-            with Pool(int(os.environ.get("PR", 4))) as p:
+            with Pool(int(os.environ.get("PR", 4)), maxtasksperchild=int(os.environ.get("ZHIZN", 10))) as p:  # память у рабочих растёт: через десять кадров берём свежего
                 R = p.imap(job, [(m, n, z) for _, a, b in nado for n in range(a, b)], 1)
                 for i, a, b in nado:
                     s, f = time.time(), f"{o}/{m}-{i:02d}.mp4"
                     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{w}x{w * 16 // 9}", "-r", "30", "-i", "-", *FF, f + ".tmp.mp4"], stdin=subprocess.PIPE)
                     for _ in range(a, b):
-                        ff.stdin.write(next(R).tobytes())
+                        ff.stdin.write(R.next(timeout=420).tobytes())  # убитый рабочий молчит вечно: лучше упасть и продолжить с готовых кусков
                     ff.stdin.close()
                     assert ff.wait() == 0
                     os.rename(f + ".tmp.mp4", f)
