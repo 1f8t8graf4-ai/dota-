@@ -1,0 +1,93 @@
+Записи звука ролика (zvuk14.py). Всё CC0, указывать авторов не обязательно.
+freesound.org, страница https://freesound.org/s/НОМЕР/ , файл — прослушка hq mp3, кладётся в папку FS как НОМЕР.mp3
+
+127148  bass metal thud.wav
+156869  Police siren.mp3
+164625  Car_horn_short.wav
+174718  Single Water Drop
+175378  deep chords 120.aif
+175416  Phone Vibrate.aif
+175829  deep house loop 120.aif
+190894  children1.mp3
+212698  Breaking a glass bottle
+213912  DropBagOnWoodenFloor.wav
+214147  Large crowd outdoor screaming and yelling during a meeting in the stre
+217236  steady rain in the city.wav
+219499  Door - Creak.wav
+232447  Lights Flicker On.wav
+235972  Emotional Piano Riff
+237982  Layered Powerful Punch
+240867  Heavy Breathing
+243400  woosh.wav
+249930  running through a puddle
+251435  STEPS IN CORRIDOR.wav
+260078  car door opening5
+266428  birds in the Hague at dawn 8 - blackbird.wav
+272028  Ripping Paper
+273150  Heart Beating
+276600  body_hit.wav
+323002  Glass bowl slides across countertop.wav
+323422  Glass Slide 8
+325270  Body fall 1.wav
+331873  PNO Loop.wav
+332246  Drone - 15.12.2015
+332383  idle_mitsubishi_canter_lorry_truck_in_traffic_jam.wav
+335102  opening_Car_door.wav
+341579  ice_in_glass.aiff
+34241  manif.aif
+342541  Fast Paper Rip
+347173  Blackbirds at Dawn
+351145  fast and slow marker strokes
+371342  D2_kidslaughing.mp3
+377552  Wooden Creak
+383475  Car interior driving medium speed summer night.wav
+383486  Fluorescent lamps in hospital 01.wav
+394290  Bar Crowd in Belgrade
+403075  Homemade hydraulic hoist.aif
+405231  Sink_Water_Running.wav
+40952  dollar bills flipping counting.wav
+418194  Hard Glass Impact
+422623  Crack and Crunch
+427840  Air Tone - School Yard - Dawn Empty City Air - Faint Bird Chirps
+427858  Police Station Atmosphere 1
+433585  Car Door
+448125  Inside a car in the rain
+457605  Party-People indoor 02 - lively, louder (german)
+465946  Glass Breaking
+470710  traditional stamp.wav
+486690  Rain Inside a Car - 1.wav
+504617  Body falling
+512389  Bass Impact - Ki_01.mp3
+517744  Punch
+537854  Seagulls distant.wav
+539163  Slap hit on the face or shoulder
+552026  Metal creaking
+554907  Male_Breath_Fast_Loop_Stereo.wav
+566453  break04.wav
+569495  Punch Wood Table
+60013  Whoosh
+610534  Dark Sad Mood Orchestra Synth Strings Drone Dramatic Thriller Cinemati
+618354  HOSPITAL - LONG CORRIDOR - ATMO / AMB (01)
+630483  Bouncing Ball.wav
+638895  Fluorescent lightbulb hum buzz (Extended)
+640627  Pediatric Hospital - Reception / Corridor (Coimbra, Portugal)
+642516  Kids laughing
+645113  In the car crossing bridge
+655630  plastic bag.wav
+720087  Opening Frozen Garbage Bin
+759615  Phone ringing on vibrate
+787456  hand_on_table
+787466  Walking on Asphalt
+790822  Motors_Large_Trash_Compactor
+837690  Ice cube falling in glass 1
+837693  Ice cube falling in glass 4
+837694  Ice cube falling in glass 5
+848312  Glass Smash
+856174  Subterranean Deep Sub-Bass Rumble Drop
+861369  Splashing Footsteps Shallow Water
+878048  Long Metal creaking
+878410  Balloon hit
+879272  Low Thud
+882994  Deep Boom Hit
+
+bigsoundbank.com, папка ZAP: 0091, 0493, 0505, 0600, 0616, 0807, 2213
