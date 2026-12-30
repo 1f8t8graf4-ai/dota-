@@ -3,7 +3,7 @@ from p08 import *
 import kino, go, kit, kozha11 as Zh, obem11 as Ob
 from obem11 import Obem
 from osnova import skydome
-import yulya11 as YU, yulya13, lesha11 as LE
+import yulya11 as YU, yulya13, lesha11 as LE, lesha13
 
 _Q = {}
 Ob.K10.MOUTH.setdefault("ulyb", (1.55, 0.0))
@@ -13,16 +13,16 @@ RAMA = mat2("f4fbff", "c8d8e4", "7c8ea4", "3c4a60", "ffffff", "b0c4d8", hard=0, 
 PLITA = mat2("e2d8cc", "c8bcb0", "94888a", "5c545c", "fff8ec", "b8aca4", hard=0, hiw=0.12, line=0.35)
 KOZYR = mat2("5cc8c0", "2c9c9c", "14585c", "0a2c34", "d0fff8", "3cacac", hard=0, hiw=0.4, line=0.35)
 RIS = lum("ffffff", 0.0, tex=1)
-KAF = mat2("ffffff", "f0f6f4", "b0c4c4", "7c9098", "ffffff", "e0ecec", hard=0, hiw=0.5, line=0.0, tex=1)
+KAF = mat2("d8e6e6", "c0d2d4", "7c9aa4", "506a78", "ffffff", "a8c4cc", hard=0, hiw=0.5, line=0.0, tex=1)
 DVER = mat2("a8dcd4", "78bcb4", "408480", "1c4448", "f0fffc", "6cb0a8", hard=0, hiw=0.3, line=0.35)
 NOSM = mat2("ff6a58", "e0261e", "8c0e14", "4a060c", "ffe0d8", "d83428", hard=0, hiw=1.1, line=0.15)
 ZEL = [mat2(a, b, c, "143820", "e8ffd0", b, hard=0, hiw=0.1, line=0.3) for a, b, c in (("8cd46c", "5cac48", "2c6c34"), ("a8e080", "70bc54", "34783c"))]
 
 
-def ris_det(c, x, y, i, w=0.62):
+def ris_det(c, x, y, i, w=0.62, list_="fffdf4"):
     """Детский рисунок за стеклом: лист и на нём солнце, дом, кот или цветок."""
     c.save(), c.translate(x, y), c.rotate((-5, 4, -2, 6, 3)[i % 5]), c.scale(w, w)
-    c.drawRect(skia.Rect.MakeWH(1, 1.3), pt("fffdf4"))
+    c.drawRect(skia.Rect.MakeWH(1, 1.3), pt(list_))
     k = i % 5
     if k == 0:
         c.drawPath(ell(0.5, 0.55, 0.22, 0.22), pt("ffc020"))
@@ -66,28 +66,28 @@ def vyveska(c):
 
 def plitka(c):
     """Белый кафель 3 × 3 м, плитка 15 см, внизу бирюзовый пояс."""
-    c.drawRect(skia.Rect.MakeWH(3, 3), pt("b4c4c4"))
+    c.drawRect(skia.Rect.MakeWH(3, 3), pt("8ea4a8"))
     q = rnd(5)
     for i in range(20):
         for j in range(20):
-            col = "7cc8c0" if j == 10 else ("ffffff", "f6faf8", "eef5f3")[q.randrange(3)] if hasattr(q, "randrange") else ("ffffff", "f6faf8", "eef5f3")[int(q.uniform(0, 3))]
+            col = "7cc8c0" if j == 10 else ("dce8e8", "d2e0e0", "c8d8d9")[q.randrange(3)] if hasattr(q, "randrange") else ("dce8e8", "d2e0e0", "c8d8d9")[int(q.uniform(0, 3))]
             c.drawPath(rr(i * 0.15 + 0.004, j * 0.15 + 0.004, 0.142, 0.142, 0.008), pt(col))
             c.drawLine(i * 0.15 + 0.016, j * 0.15 + 0.014, i * 0.15 + 0.10, j * 0.15 + 0.014, pt("ffffff", 0.9, 0.006))
 
 
 def koridor(c):
     """Стена коридора за дверью: тёплая, с рисунками."""
-    c.drawRect(skia.Rect.MakeWH(3, 3), pt(sh=lin(0, 0, 0, 3, ["ffeccc", "f8dcb4", "d8b490"])))
-    c.drawRect(skia.Rect.MakeXYWH(0, 1.9, 3, 1.1), pt("e8a870")), c.drawRect(skia.Rect.MakeXYWH(0, 1.86, 3, 0.05), pt("fff4e0"))
-    for i, (x, y) in enumerate(((0.3, 0.55), (1.0, 0.75), (1.75, 0.50), (2.4, 0.72))):
-        ris_det(c, x, y, i + 1, 0.46)
+    c.drawRect(skia.Rect.MakeWH(3, 3), pt(sh=lin(0, 0, 0, 3, ["e6c89c", "d8b283", "b08a66"])))
+    c.drawRect(skia.Rect.MakeXYWH(0, 1.9, 3, 1.1), pt("b8764c")), c.drawRect(skia.Rect.MakeXYWH(0, 1.86, 3, 0.05), pt("ecd8b4"))
+    for i, (x, y, w) in enumerate(((0.3, 0.55, 0.46), (1.094, 0.965, 0.30), (1.75, 0.40, 0.46), (2.4, 0.72, 0.46))):
+        ris_det(c, x, y, i + 1, w, "f0e8d6")
 
 
 def init():
     if "готово" in _Q:
         return
-    tx = Tex(2048, 2048)
-    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 260), tx.add("коридор", 3, 3, koridor, 200)
+    tx = Tex(4096, 4096)
+    tx.add("фасад", 6, 2.5, fasad, 230), tx.add("вывеска", 24, 7, vyveska, 40), tx.add("плитка", 3, 3, plitka, 420), tx.add("коридор", 3, 3, koridor, 640)
     sk, sp = skydome([(0, "3c7cd0"), (0.45, "6cacec"), (0.80, "b4dcf4"), (1, "f4f0e4")], ("ffffff", 0.75, ((118, 14, 620), (100, 20, 420), (84, 12, 560), (70, 17, 480))), None, horizon="c8bcb0")
     G_ = np.full((8, 8, 3), (200, 188, 176), "u1")
     _Q["день"] = Place(tx.done(), G_, (-5, 5, 1.0), sk, sp, L=(-0.50, -0.55, 0.67), fog=(190, 216, 236, 30.0, 160.0, 1, 1), dark=0.66)
@@ -163,19 +163,19 @@ def yulya(t):
 
 def lesha(t):
     init()
-    v = (np.array([0.02, -0.86, 1.10]), np.array([0.055, 0.45, 1.075]), 23.5, 0.0)
+    v = (np.array([0.02, -0.86, 1.08]), np.array([0.070, 0.45, 1.030]), 20.8, 0.0)
     P = dict(look=0.02, lookY=-0.06, open=0.46, mouth="hitr", by=-0.25, bi=0.0, bo=0.0, browUp=0.35)
     m = Obem("lesha", np.array([0.115, 0.40, 1.080]), P, lean=2, roll=5, yaw=-5, nod=-3, tilt=5, k=0.90, L=(-0.30, -0.76, 0.57))
-    m.ruka(-1, np.array([-0.075, 0.42, 0.55]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.4, 0.8, -0.2), r=(0.049, 0.043, 0.036))
-    m.ruka(1, np.array([0.205, 0.130, 0.895]), [("open2", 0.75), ("relax", 0.25)], un(np.array([-0.60, -0.78, 0.02])), un(np.array([0.02, 0.10, -0.99])), None, (0.55, 0.3, -0.8), r=(0.049, 0.043, 0.036))
+    m.ruka(-1, np.array([-0.055, 0.405, 0.700]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.4, 0.8, -0.2), r=(0.049, 0.043, 0.036))
+    m.ruka(1, np.array([0.190, 0.165, 0.955]), [("open2", 0.75), ("relax", 0.25)], un(np.array([-0.62, -0.66, -0.16])), un(np.array([-0.05, 0.50, -0.86])), None, (0.55, 0.3, -0.8), r=(0.049, 0.043, 0.036))
     X = Kucha()
     m.v_scenu(X), LE.maska(X, m)
     a = m.arms[1]["J"]
-    c = a[[0, 3, 9, 6], :3].mean(0) + np.array([0.006, 0.004, 0.034])
+    c = a[[0, 3, 9, 6], :3].mean(0) + np.array([0.004, -0.012, 0.031])
     X.add(_Q["нос"], T_(*c))
-    X.add(_Q["дверь"])
-    X.light((-0.7, -0.6, 1.9), "fff4ea", 0.25, 0.8), X.light((0.5, 1.4, 1.7), "ffd8a0", 0.9, 0.9), X.light((0.1, -0.7, 1.2), "ffece4", 0.45, 0.7)
-    kino.look(vin=0.12, con=0.10, sat=1.05, bloom=0.08)
+    X.add(_Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.425, 0))
+    X.light((0.62, 1.15, 1.75), "ffd09a", 1.0, 1.15), X.light((-0.55, -0.35, 1.55), "dff0ff", 0.9, 0.22)  # сзади тёплый коридор, спереди один свет из туалета
+    kino.look(vin=0.22, con=0.16, sat=1.06, bloom=0.05)
     return [sl(_Q["лицо каф"], X, v, m, ("лёша", t), ((0.1, 0.6, 1.1), 1.1), key=302)]
 
 
