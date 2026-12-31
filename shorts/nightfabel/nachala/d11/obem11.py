@@ -811,6 +811,11 @@ def holst(pl):
         q.L = np.array([-0.54, -0.585, 0.60])  # свет чуть ниже: край потолка больше не роняет тень на лицо
         _L[id(pl)] = dict(pl=q, ish=pl, n=n, kadr=None, hoy=hoy)
         _r5.mips(A)
+        while len(_L) > 6:  # место, созданное заново на каждый проход, оставляло тут лист в 190 МБ: старые убираем
+            x = _L.pop(next(iter(_L)))["pl"].TX
+            _r5._M.pop(id(x), None)
+    else:
+        _L[id(pl)] = _L.pop(id(pl))  # недавние — в конце
     _T[0] = _L[id(pl)]
     HOY = _T[0]["hoy"]
     return _T[0]["pl"]

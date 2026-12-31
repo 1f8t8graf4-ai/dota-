@@ -377,8 +377,9 @@ def s21(t):
     Zh.vkl((), (), (Ob.MAT["maks"]["kist"],))
     pk = Ob.holst(pl)
     pk.L = pl.L
-    dg = copy.copy(D["pl"])
-    dg = Ob.holst(dg)
+    if "деньги место" not in _Q:
+        _Q["деньги место"] = copy.copy(D["pl"])
+    dg = Ob.holst(_Q["деньги место"])
     dg.L, dg.tn, dg.fog = np.array(pl.L, "f8"), pl.tn, pl.fog
     c_ = ((0.0, 0.1, 0.95), 0.75)
     return [Near((pl, X, v, c_), line=0.003, key=511), lambda c: ten_med(c, v, tn, t), Near((dg, P_, v, c_), line=0.0026, key=512)]
