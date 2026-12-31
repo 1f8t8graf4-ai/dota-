@@ -94,13 +94,29 @@ def _ruka(s, sd, Wr, ps, fing, back, stol, pole, h, r):
     finally:
         del s.at
     f, k = Ob.un(a["W"] - a["E"]), s.k  # резинка рукава рубчиком вместо белой манжеты
-    t = np.linspace(0, 2 * pi, 96, endpoint=False)
+    # 31.12: край резинки садится на само запястье (по его сечению при любом изгибе): раньше торчало широкое рваное кольцо с дырой
+    n = 192
+    t = np.linspace(0, 2 * pi, n, endpoint=False)
     u = Ob.un(a["R"][:, 2] - f * (a["R"][:, 2] @ f))
     w = np.cross(f, u)
+    D = (a["V"][np.unique(a["T"])] - a["W"]) / k
+    z_ = D @ f
+    D = D[(z_ > -0.030) & (z_ < -0.010)]
+    x, y = D @ u, D @ w
+    fi, ra = np.arctan2(y, x) % (2 * pi), np.hypot(x, y)
+    b = np.full(36, np.nan)
+    for q in range(36):
+        d = np.abs((fi - (q + 0.5) * pi / 18 + pi) % (2 * pi) - pi) < 0.16
+        if d.any():
+            b[q] = np.quantile(ra[d], 0.97)
+    b = np.where(np.isnan(b), 0.027, b).clip(0.018, 0.036)
+    b = np.convolve(np.r_[b[-3:], b, b[:3]], np.array([1, 2, 3, 2, 1]) / 9.0, "same")[3:-3]
+    zap = np.interp(t, (np.arange(38) - 0.5) * pi / 18, np.r_[b[-1], b, b[0]])
     V = []
-    for z, q in ((-0.062, 0.86), (-0.060, 1.02), (-0.054, 1.06), (-0.030, 1.00), (-0.010, 0.98), (-0.004, 0.94), (-0.006, 0.82), (-0.020, 0.78)):
-        e = 0.0372 * q * k * (1 + 0.030 * np.sign(np.sin(24 * t)) * np.abs(np.sin(24 * t)) ** 0.6)
-        V.append(a["W"] + f * (z - 0.010) * k + e[:, None] * (np.outer(np.cos(t) * 0.92, u) + np.outer(np.sin(t), w)))
+    for z, q, m, dr, rb in ((-0.062, 0.86, 0, 0, 0), (-0.060, 1.02, 0, 0, 1), (-0.054, 1.05, 0, 0, 1), (-0.040, 1.02, 0.15, 0.0030, 1), (-0.026, 1.0, 0.50, 0.0030, 1), (-0.014, 1.0, 0.85, 0.0030, 0.9), (-0.007, 1.0, 1, 0.0030, 0.6),
+                            (-0.0045, 1.0, 1, 0.0022, 0.3), (-0.0040, 1.0, 1, 0.0010, 0), (-0.0060, 1.0, 1, -0.0010, 0), (-0.020, 1.0, 1, -0.0040, 0)):
+        e = ((0.0372 * q * np.hypot(np.cos(t) * 0.92, np.sin(t))) * (1 - m) + (zap + dr) * m + 0.0007 * rb * np.cos(32 * t)) * k
+        V.append(a["W"] + f * (z - 0.010) * k + e[:, None] * (np.outer(np.cos(t), u) + np.outer(np.sin(t), w)))
     a["man"] = np.array(V)
     return a
 

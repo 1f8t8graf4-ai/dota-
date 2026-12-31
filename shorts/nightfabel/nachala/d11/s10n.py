@@ -330,15 +330,15 @@ def kruzhka(t, T0, T1, TK):
         grid(g, F, 40, 8, CHAY), grid(g, F, 40, 8, CHAY, flip=True)
         X.add(g.done())
     X.add(_N["стол"]), X.add(_N["мелочь"])
-    m = Obem("yulya", np.array([0.40, 0.34, 0.50]), dict(open=0.5), fwd=tuple(un(np.array([-0.55, -0.83, 0]))), lean=20, k=0.94, L=(-0.70, -0.55, 0.46))
+    m = Obem("yulya", np.array([0.44, 0.46, 0.16]), dict(open=0.5), fwd=tuple(un(np.array([-0.55, -0.83, 0]))), lean=20, k=0.94, L=(-0.70, -0.55, 0.46))
     if uh < 1:
-        h = H15.H("стакан", -1, 0.94)
+        h = H15.H("стакан кружка", 1, 0.94)  # левая: Юля сидит напротив, эта рука ближе к кружке
         OK_, GL_ = np.array([0, 0, 0.050]), np.array([0.02, -0.39, 0.39])
         MF = T_(0.036, 0.0, zt)  # поворот хвата вокруг кружки ищется по её последнему месту: так он один на все куски
-        R17.dovernut(m, -1, h.na(MF), np.eye(4), MF[:3, 3] + OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.5, 0.35, -0.2), r=0.042)
-        W, f, b = R17.dovernut(m, -1, h.na(MK), np.eye(4), MK[:3, 3] + MK[:3, :3] @ OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.5, 0.35, -0.2), r=0.042)
-        W = W + np.array([0.030, 0.012, 0.004]) * otp + np.array([0.23, 0.17, 0.10]) * uh
-        m.ruka(-1, W, [(h.imya, 1.0)] if otp < 0.02 else [(h.imya, 1 - otp), ("open2", otp)], f, b, None, (0.5, 0.35, -0.2))
+        R17.dovernut(m, 1, h.na(MF), np.eye(4), MF[:3, 3] + OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.6, 0.1, -1.0), r=0.042, uz=0.3)
+        W, f, b = R17.dovernut(m, 1, h.na(MK), np.eye(4), MK[:3, 3] + MK[:3, :3] @ OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.6, 0.1, -1.0), r=0.042, uz=0.3)
+        W = W - np.array([0, 0, 0.004]) + np.array([0.030, 0.012, 0.004]) * otp + np.array([0.23, 0.17, 0.10]) * uh
+        m.ruka(1, W, [(h.imya, 1.0)] if otp < 0.02 else [(h.imya, 1 - otp), ("open2", otp)], f, b, 0.0, (0.6, 0.1, -1.0), r=(0.052, 0.044, 0.035))
         m.v_scenu(X)
     X.light((-0.30, 0.10, 0.45), "ffd8a0", 0.9, 0.9), X.light((0.35, -0.30, 0.50), "ffb070", 0.8, 0.5)
     if kr:

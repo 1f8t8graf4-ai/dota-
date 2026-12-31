@@ -23,13 +23,15 @@ for m in M:
             for q in R17.ZHUR:
                 Z.append(dict(t=round(float(t), 2), **q))
     json.dump(Z, open(f"{os.environ['S']}/ves/ruki-{m}.json", "w"))
-    B = [q for q in Z if q["sverh"] > 0.5 or q["uvod"] > 50]
+    PER = lambda q: 0.0 if q["tolko"] else max(0.0, abs(q["krut"]) - q["krutpred"])  # перекрут предплечья
+    NIZ = lambda q: "стакан" in q["ps"] and q["bolv"] < 0.2  # посуду держат большим пальцем вверх
+    B = [q for q in Z if q["sverh"] > 0.5 or q["uvod"] > 50 or PER(q) > 8 or NIZ(q)]
     ploho += len(B)
     K = {}
     for q in B:
         K.setdefault((q["kto"], "Л" if q["sd"] > 0 else "П", q["ps"], q["tolko"]), []).append(q)
     print(f"{m}: рук {len(Z)}, за пределом {len(B)}, {time.time() - t0:.0f} с")
     for k, L in K.items():
-        a = max(L, key=lambda q: q["sverh"] + q["uvod"])
-        print(f"   {k[0]:7}{k[1]} {k[2][:34]:34} t {L[0]['t']:.1f}–{L[-1]['t']:.1f}  худшее {a['t']:.2f}: сгиб {a['sgib']:.0f}, вбок {a['bok']:.0f}, лишних {a['sverh']:.0f}°, не от зрителя на {a['uvod']:.0f}°{' (руки от первого лица)' if k[3] else ''}")
+        a = max(L, key=lambda q: q["sverh"] + q["uvod"] + PER(q))
+        print(f"   {k[0]:7}{k[1]} {k[2][:34]:34} t {L[0]['t']:.1f}–{L[-1]['t']:.1f}  худшее {a['t']:.2f}: сгиб {a['sgib']:.0f}, вбок {a['bok']:.0f}, лишних {a['sverh']:.0f}°, не от зрителя на {a['uvod']:.0f}°, перекрут {PER(a):.0f}° ({a['krut']:.0f})" + (", большой палец внизу" if NIZ(a) else "") + (" (руки от первого лица)" if k[3] else ""))
 sys.exit(1 if ploho else 0)

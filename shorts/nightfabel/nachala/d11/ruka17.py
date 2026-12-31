@@ -33,6 +33,28 @@ def lishnee(a, b, L=UDOB):
     return np.hypot(e, g)
 
 
+def bolshoj(R, sd):
+    """В какую сторону от кисти большой палец (в мире)."""
+    ugly(np.array([0, 1.0, 0]), np.eye(3), sd)
+    return R[:, 0] * _BOL["x"] * (-1 if sd > 0 else 1)
+
+
+def skrut(S, E, W, R, sd):
+    """Поворот предплечья вокруг себя: + ладонью вниз, − ладонью вверх; 0 — большой палец смотрит к плечу. → (градусы, предел).
+    У почти прямой руки доворачивает ещё и плечо, поэтому предел шире."""
+    f = Ob.un(W - E)
+    u = Ob.un(S - E)
+    n = u - f * (u @ f)
+    if np.linalg.norm(n) < 0.05:
+        return 0.0, 180.0
+    n = Ob.un(n)
+    th = bolshoj(R, sd)
+    th = Ob.un(th - f * (th @ f))
+    a = np.degrees(np.arctan2(np.cross(n, th) @ f, n @ th))
+    fi = np.degrees(np.arccos(np.clip(u @ f, -1, 1)))  # угол в локте: 180 — прямая
+    return float(a * (1 if sd > 0 else -1)), 92.0 + 68.0 * float(np.clip((fi - 115.0) / 50.0, 0, 1))
+
+
 def _krug(S, W, a, b, pole):
     d = np.linalg.norm(W - S)
     u = (W - S) / max(d, 1e-9)
@@ -159,7 +181,9 @@ def ruka(s, sd, W, ps, fing, back, *a, **k):
     q = _ruka0(s, sd, W, ps, fing, back, *a, **k)
     if ZHUR is not None:
         x, y = ugly(Ob.un(q["W"] - q["E"]), q["R"], sd)
-        ZHUR.append(dict(kto=s.who, sd=sd, W=q["W"].tolist(), sgib=float(x), bok=float(y), sverh=float(lishnee(x, y, PRED)), uvod=s._uvod, ps=ps if isinstance(ps, str) else "+".join(n for n, b in ps if b > 0.05), tolko=bool(s.tolko)))
+        S_ = s.at(sd * (20.3 * Ob.K10.MK[s.who]["w"] + 0.9 - 0.0595 / Ob.U), 6.7 + 0.0595 / Ob.U, 0.6)
+        kr, pr = skrut(np.asarray(S_), np.asarray(q["E"]), np.asarray(q["W"]), q["R"], sd)
+        ZHUR.append(dict(krut=kr, krutpred=pr, bolv=float(bolshoj(q["R"], sd)[2]), kto=s.who, sd=sd, W=q["W"].tolist(), sgib=float(x), bok=float(y), sverh=float(lishnee(x, y, PRED)), uvod=s._uvod, ps=ps if isinstance(ps, str) else "+".join(n for n, b in ps if b > 0.05), tolko=bool(s.tolko)))
     return q
 
 
@@ -174,11 +198,12 @@ def _plecho(m, sd):
 _DOV = {}
 
 
-def dovernut(m, sd, H, M, c, glaz, os=None, pol=None, kluch=None, pole=None, tyl=0.35, r=0.021, smes=None):
+def dovernut(m, sd, H, M, c, glaz, os=None, pol=None, kluch=None, pole=None, tyl=0.35, r=0.021, smes=None, stoit=None, uz=1.0):
     """Хват H стоит на вещи M; c — её середина в мире. Шар (os=None) можно взять с любой стороны, прут (os — его ось) — кругом оси.
     Ищется поворот вокруг c: рука идёт от своего плеча, запястье прямое, вещь не закрыта ладонью, кисть не под опорой pol.
     → запястье, пальцы, тыл в мире. kluch — имя места: найденное один раз держится весь план."""
     W0, f0, b0 = H.mir_(M)
+    stoit = ("стакан" in H.imya) if stoit is None else stoit  # посуда на столе: большой палец сверху, кисть не вниз мизинцем
     c, glaz = np.asarray(c, "f8"), np.asarray(glaz, "f8")
     if kluch is None or kluch not in _DOV:
         g = np.random.default_rng(17)
@@ -204,7 +229,12 @@ def dovernut(m, sd, H, M, c, glaz, os=None, pol=None, kluch=None, pole=None, tyl
             C, r_, p, q = _krug(S, W, a_, b_, po)
             t = np.radians(np.arange(-60, 61, 12.0))
             f = Ob.un(W - (C + r_ * (np.cos(t)[:, None] * p + np.sin(t)[:, None] * q)))
-            e += min((lishnee(*ugly(f[i], R, sd), dict(sgib=22, razg=26, mizin=12, bolsh=6)) / 9.0) ** 2 + (np.degrees(t[i]) / 60) ** 2 for i in range(len(t)))
+            def odin(i):
+                k_, pr = skrut(S, W - f[i] * b_, W, R, sd)
+                return (lishnee(*ugly(f[i], R, sd), dict(sgib=22 * uz, razg=26 * uz, mizin=12 * uz, bolsh=6 * uz)) / 9.0) ** 2 + (np.degrees(t[i]) / 60) ** 2 + (max(0.0, abs(k_) - pr + 12) / 14) ** 2
+            e += min(odin(i) for i in range(len(t)))
+            if stoit:
+                e += (max(0.0, 0.55 - float(bolshoj(R, sd)[2])) / 0.15) ** 2
             K.append(e)
             P = V @ R.T + W
             if pol is not None:
