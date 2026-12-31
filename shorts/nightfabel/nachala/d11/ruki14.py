@@ -20,6 +20,15 @@ KR = dict(
     muzh=("d2966a", "bc7650", "9c5240", "804440", "542832", "ffc890", "c88868"),
 )
 KR["maks"], KR["lesha"], KR["yulya"] = KR["ty"], ("f0bd94", "ecb288", "e29c7c", "cc9070", "ac6e5e", "ffe0b4", "f0bca6"), ("ecb68c", "e2a67e", "d28c70", "b47c64", "8c5450", "ffdcaa", "eab09a")
+
+
+def rovno(k):
+    """Кисть одного тона (31.12): раньше пальцы уходили в рыжее, а тень — в бурое, и казались чужими. Теперь это та же кожа, чуть теплее и темнее."""
+    a = [np.array(hx(q) if isinstance(q, str) else q, "f8") for q in k]
+    m = lambda x, y, t: x + (y - x) * t
+    return [m(a[0], a[1], 0.42), m(a[0], a[1], 0.62), m(a[0], a[2], 0.40), m(a[0], a[3], 0.66), m(a[0], a[4], 0.55), a[5], m(a[6], a[0], 0.25)]
+
+
 RUKA, KRASKA = np.zeros(4096, "i4"), np.zeros((4096, 7, 3))
 W0 = "b48c74"  # под краской ровный тон: движок добавляет к нему только лампы и тень касания
 for w_ in KTO:
@@ -27,7 +36,7 @@ for w_ in KTO:
         continue
     n_ = Ob.mat2(W0, W0, W0, W0, W0, W0, hard=0, hiw=0.0, line=0.30)
     Ob.MAT[w_]["kist"] = Ob.MAT[w_]["nogot"] = n_
-    RUKA[n_], KRASKA[n_] = 1, [hx(c) for c in KR[w_]]
+    RUKA[n_], KRASKA[n_] = 1, rovno(KR[w_])
 
 
 # ------------------------------------------------------------ сетка: меньше сглаживания, рисунок кисти в координатах поверхности
@@ -158,7 +167,7 @@ def _pokras(out, pos, nor, dep, mid, mk, uv, RU, KR_, W, E, L, B, SP):
             r = math.sqrt(a0 * a0 + a1 * a1 + a2 * a2)
             a0, a1, a2 = a0 / r, a1 / r, a2 / r
             nv = max(0.0, n0 * a0 + n1 * a1 + n2 * a2)
-            t, h = ss(0.36, 0.43, d), ss(0.45, 0.98, d)
+            t, h = ss(0.31, 0.50, d), ss(0.45, 0.98, d)
             h0, h1, h2 = SP[0] + a0, SP[1] + a1, SP[2] + a2
             r = math.sqrt(h0 * h0 + h1 * h1 + h2 * h2)
             nh = (n0 * h0 + n1 * h1 + n2 * h2) / r

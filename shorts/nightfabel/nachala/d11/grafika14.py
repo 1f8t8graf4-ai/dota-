@@ -205,6 +205,14 @@ def vkl(mats, pyatna, kisti=()):
 
 Zh.vkl = vkl
 _det = Ob.Obem.detali
+_BORT = {}
+
+
+def BORT():
+    if not _BORT:
+        from forma import mat2
+        _BORT["m"] = mat2("5a7ba6", "41608c", "20355c", "0e1a36", "86a4c8", "31507c", hard=0, hiw=0.10, line=0.0)
+    return _BORT["m"]
 
 
 def _detali(s):
@@ -218,13 +226,13 @@ def _detali(s):
     V, N, u, T, G = D[4]
     D[4] = (V, N, np.full_like(u, -1.0), T, np.full_like(G, SHEYA if s.who == "vadim" else SHEYA_D))
     if s.who == "vadim":  # светлая кромка по краям лацканов, ворота и карманов
-        g, A, c = Geo(), s.B, lum("7c98b8", 0.0)
+        g, A, c = Geo(), s.B, BORT()  # 31.12: была светящаяся нитка в 1 точку — в движении она мигала; теперь это край самой ткани
         for P, nm in Ob._forma_kostyuma(s.who, s.P)[3]:
             if nm != "tkan":
                 continue
             for j in (1, -2):
-                q = P[4:-4:4, j] + [0, 0, 0.24]
-                g.tube([tuple(p) for p in q @ A[:3, :3].T + A[:3, 3]], 0.0013, c, 6)
+                q = P[4:-4:4, j] + [0, 0, 0.20]
+                g.tube([tuple(p) for p in q @ A[:3, :3].T + A[:3, 3]], 0.0026, c, 8)
         e = g.done()
         n = len(D) - 3 * len(s.arms)
         D.insert(n, (e["V"], e["N"], np.full((len(e["V"]), 2), -1.0), e["T"], e["G"]))

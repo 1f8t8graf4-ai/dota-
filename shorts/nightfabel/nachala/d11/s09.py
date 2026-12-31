@@ -30,7 +30,9 @@ def ruchka(sd):
         f = un(np.array([0.0, 0.90, -0.30]) - ta * float(np.array([0.0, 0.90, -0.30]) @ ta) - 0.10 * ta)
         b = np.cross(ta, f)
         b = un(b * np.sign(b[2]))
-        _H[sd] = Hvat(f"ручка9{sd}", sd, T[i] - f * 0.086 + b * 0.040, f, b, palka(T, 0.0085))
+        import hvat15 as H15
+        h_ = H15.H("прут", sd)
+        _H[sd] = h_.na(H15.Kp(h_, T[i], np.cross(b, f) * (1 if sd < 0 else -1), f))
     return _H[sd]
 
 
@@ -47,6 +49,9 @@ def init():
 def noch(X, t, y, v, sil=1.0):
     """Улица у клуба за задним стеклом: стоим."""
     Ul.town(X), Ul.svet(X, y - 14, 1), Ul.potok(X, t, seed=4, n=14, hole=(CX, y - 14, 26), eye=(CX, y), v0=5.0)
+
+
+from sloy15 import zad_ruka
 
 
 def h1(t):
@@ -69,7 +74,6 @@ def h1(t):
     tr = 0.0011 * np.array([sin(27 * t), sin(23 * t), sin(31 * t)])
     m = pov(vlerp(E, O(0.030, -0.500, 1.085), f) + np.array([-0.24, 0, 0]), fwd=(0, -1, 0), dz=-0.34, dy=-0.02)
     h = io_(t, VZ - 0.62, VZ)
-    R1 = Kucha()
     if h > 0:
         for sd in (-1,):  # одна рука: две закрывали рукавами всю сумку
             H = ruchka(sd)
@@ -77,7 +81,6 @@ def h1(t):
             sx = 1.0 if W1[0] > tg[0] else -1.0
             W = vlerp(W1 + np.array([0.10 * sx, 0.26, 0.06]), W1, h) + tr
             m.ruka(sd, W, [("relax", 1 - h), (H.imya, h)] if h < 1 else [(H.imya, 1.0)], f_, b_, None, (1.0 * sx, 0.25, -0.35))
-        m.v_scenu(R1)
 
     DE.DV.update(t=t, ud=[(0.05, 0.18), (POD9 + 0.05, 0.30)], bok=0.0, drozh=0.0)
 
@@ -91,12 +94,7 @@ def h1(t):
     kino.look(vin=0.38, con=0.16, sat=1.06, bloom=0.14)
     X = Heap()
     noch(X, t, y, v)
-    L = [go.Far((Ul.init()["pl"], X, v, ((CX, y - 10, 2), 22.0)), soft=5.0), lambda c: p17.steklo_szadi(c, v, y, t, 0.4), p17.zad_(t, v, vesh, 1.08, 191, y=y)]
-    if h > 0:
-        R1.light(tuple(O(0.10, -0.55, 1.35)), "ffdca8", 1.1, 0.9 * sv), R1.light(tuple(O(-0.5, -0.7, 1.05)), "7ca4ff", 0.9, 0.5)
-        if kr > 0:
-            R1.light(tuple(O(0.0, -0.75, 1.00)), "ff2018", 1.6, 2.0 * kr)
-        L.append(v_sloy(Sa.init()["pl"], R1, v, (tuple(tg), 0.8), 192))
+    L = [go.Far((Ul.init()["pl"], X, v, ((CX, y - 10, 2), 22.0)), soft=5.0), lambda c: p17.steklo_szadi(c, v, y, t, 0.4), zad_ruka(t, v, vesh, 1.08, 191, m if h > 0 else None, y=y)]
     return L
 
 

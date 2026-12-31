@@ -46,16 +46,19 @@ def konfetti(t, v, blizko, n=70, sid=2):
             X, Y, s_ = d[0] / d[2] * w.F + w.W / 2, w.H / 2 - d[1] / d[2] * w.F, w.F / d[2]
             if not (-60 < X < w.W + 60 and -60 < Y < w.H + 60):
                 continue
-            if blizko and abs(X - 0.5 * w.W) < 0.20 * w.W and 0.20 * w.H < Y < 0.46 * w.H:
-                continue  # лицо не закрываем
+            if blizko and abs(X - 0.5 * w.W) < 0.33 * w.W and 0.16 * w.H < Y < 0.90 * w.H:
+                continue  # лицо, стакан и стол не закрываем: кусок фольги висел над стаканом как лёд
             a = vr * t + ph
             hw, hh = 0.0105 * s_, 0.0060 * s_ * (0.15 + 0.85 * abs(cos(a)))
             bl = max(0.0, cos(a)) ** 6
             col = ("ffc04c", "ffdc8c", "ff5c8c", "7cb0ff")[k]
             c.save(), c.translate(X, Y), c.rotate(math.degrees(ph + 0.6 * a))
-            c.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), pt(col, 0.55 + 0.45 * bl, blur=(7.0 if d[2] < 0.55 else 1.2) if blizko else 2.4))
+            lep = skia.Path()  # лепесток тонкой фольги: края закручены, а не квадратик
+            iz = 0.45 * hw * sin(a + ph)
+            lep.moveTo(-hw, -0.5 * hh), lep.quadTo(-0.3 * hw, -hh - iz, 0.8 * hw, -0.9 * hh), lep.quadTo(1.15 * hw, 0, 0.75 * hw, hh), lep.quadTo(-0.2 * hw, 0.8 * hh - iz, -0.95 * hw, 0.7 * hh), lep.close()
+            c.drawPath(lep, pt(col, 0.55 + 0.45 * bl, blur=(7.0 if d[2] < 0.55 else 1.2) if blizko else 2.4))
             if bl > 0.3:
-                c.drawRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), pt("fff6dc", bl, blur=3.0, mode="Plus"))
+                c.drawPath(lep, pt("fff6dc", bl, blur=3.0, mode="Plus"))
             c.restore()
 
     return f
@@ -73,11 +76,11 @@ def luchi_start(t, k):
             d, n = np.array([sin(a), cos(a)]), np.array([cos(a), -sin(a)])
             A, B = np.array([x0, y0]), np.array([x0, y0]) + d * L_
             col = (cv, "ff4c8c", "ffc070")[i % 3]
-            sil = k * (0.20 + 0.30 * exp(-4 * p)) * (1.0 if (i + int(t / vid14.BT)) % 2 else 0.45)
+            sil = k * (0.20 + 0.30 * exp(-4 * p) * (0.35 + 0.65 * io_(t, 0.2, 0.8))) * (1.0 if (i + int(t / vid14.BT)) % 2 else 0.45)
             sh = skia.GradientShader.MakeLinear([skia.Point(*map(float, A)), skia.Point(*map(float, B))], [C(col, cl(sil)), C(col, cl(0.45 * sil)), C(col, 0.0)], [0, 0.55, 1])
             c.drawPath(poly([tuple(A - n * w0), tuple(A + n * w0), tuple(B + n * w1), tuple(B - n * w1)]), skia.Paint(AntiAlias=True, Shader=sh, BlendMode=skia.BlendMode.kPlus, MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 10.0)))
         c.restore()
-        vs = 0.17 * k * exp(-13 * (p * vid14.BT))
+        vs = 0.17 * k * exp(-13 * (p * vid14.BT)) * io_(t, 0.35, 0.8)
         if vs > 0.01:
             c.drawRect(skia.Rect.MakeWH(1080, 1920), pt(vid14._miks(cv, "ffffff", 0.5), vs, mode="Plus"))
 
@@ -341,7 +344,7 @@ def b3b(t):
     Mk = M0 @ T_(*dk)
     for a_ in ("перёд", "капот"):
         Y.add(D[a_], Mk)
-    S14.shitok(Y, Mk, 118 + 6 * sin(t * 2) + 4 * tr, 5.2 + 0.5 * tr), Y.add(D["руль"], MR), S14.nogi_vod(Y, Mk), S14.melochi(Y, Mk, t, min(1.0, 1.3 * tr), 0.0)
+    S14.shitok(Y, Mk, 84 + 5 * sin(t * 2) + 4 * tr, 3.4 + 0.5 * tr), Y.add(D["руль"], MR), S14.nogi_vod(Y, Mk), S14.melochi(Y, Mk, t, min(1.0, 1.3 * tr), 0.0)
     Dv = Sa.Sbor()
     Sa.dvorniki(Dv, 50 - 46 * cos(2 * pi * t / 1.15))
     for a_, b_ in Dv:
@@ -403,9 +406,8 @@ TITLES = []
 
 
 def top(c, t):
-    if t < 0.16:  # вспышка: ролик начинается с удара света
-        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffe4f0", 0.30 * (1 - t / 0.16) ** 1.3, mode="Plus"))
-    for q, k in ((POR, 0.34), (O2, 0.26)):  # короткая вспышка на смене картинки
+    # 31.12: белой вспышки на первом кадре больше нет — это обложка, она должна быть чистой
+    for q, k in ((POR, 0.12), (O2, 0.10)):  # короткая вспышка на смене картинки
         if 0 <= t - q < 0.10:
             c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("ffe4f0", k * (1 - (t - q) / 0.10) ** 1.6, mode="Plus"))
     if 0 <= t - UD < 0.05:  # удар: один короткий отсвет

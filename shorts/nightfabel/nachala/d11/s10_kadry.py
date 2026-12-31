@@ -175,7 +175,7 @@ def kv(t, T0, T1):
     X.light(tuple(p + nn * 0.5 + np.array([-0.4, 0, 0.35])), "fff0dc", 0.9, 0.55), X.light(tuple(p + np.array([0.5, -0.1, 0.2])), "ff9c6c", 0.7, 0.45)
     nn = un(nn * 0.35 + m.f * 0.65 + np.array([0, 0, 0.10]))  # смотрим на бейдж прямо, а не вдоль тела
     E = p + nn * mix(0.36, 0.29, u) + sx * mix(0.075, -0.02, u) + up * 0.018
-    v = (E, p + up * 0.002 - sx * 0.004, 17.5, mix(-7, -2, u))
+    v = (E, p - up * 0.022 - sx * 0.004, 17.5, mix(-7, -2, u))
     kino.look(vin=0.34, con=0.14, sat=1.06, bloom=0.06)
     return [fon_u(v, 6.0, 0.6), BO.sl(BO._Q["лицо день"], X, v, m, ("юля10в", t), (tuple(p), 0.35), key=864)]
 
@@ -310,21 +310,8 @@ def kl(t, T0, T1):
     c = J[[0, 3, 9, 6], :3].mean(0)
     e = un(np.cross(f, -b))  # поперёк ладони
     o = c - b * 0.0135 + f * 0.004
-    # сотня сложена пополам и лежит в ладони, большой палец прижал край; сверху нос
-    up = -b
-    o2 = c + up * 0.0105 - f * 0.002
-
-    def ku(u, w):
-        s_ = np.asarray(u) * 0.156
-        d_ = 0.0050 + 0.0035 * np.clip((s_ - 0.078) / 0.078, 0, 1) + 0.0010 * np.sin(5 * np.asarray(w))  # верхняя половина чуть приоткрыта
-        x_ = np.where(s_ < 0.075, s_ - 0.036, np.where(s_ > 0.081, 0.120 - s_, 0.039 + 0.003 * np.sin((s_ - 0.075) / 0.006 * pi)))
-        z_ = np.where(s_ < 0.075, 0.0, np.where(s_ > 0.081, d_, d_ * (s_ - 0.075) / 0.006))
-        y_ = (np.asarray(w) - 0.5) * 0.066
-        lod = 6.0 * (x_ ** 2 * 0.35 + y_ ** 2 * 0.9)  # лежит по ладони лодочкой
-        return tuple(o2[k] + e[k] * x_ + f[k] * (y_ + 0.004) + up[k] * (z_ + lod) for k in range(3))
-
-    X.add(kupyura(ku, 60, 8))
-    X.add(BO._Q["нос"], T_(*(o2 + up * 0.0335 + e * 0.004 + f * 0.004 * sin(4 * n))))
+    import s10n
+    s10n.dar(X, c - b * 0.0100 - f * 0.002, f, -b, sin(4 * n))
     X.light((0.62, 1.15, 1.75), "ffd09a", 1.0, 1.0), X.light((-0.45, -0.45, 1.55), "fff0dc", 1.0, 0.45)
     E = np.array([0.03, -0.46, 1.52])
     v = (E + np.array([0, 0.03, -0.02]) * io_(n, 0, 2.4), o + np.array([0.0, 0.012, 0.0]), mix(17.5, 14.5, a), 1.5)
@@ -410,7 +397,7 @@ def kn(t, T0, T1):
     grid(g, F, 48, 16, Ob.MAT["lesha"]["kist"], cu=True), grid(g, F, 48, 16, Ob.MAT["lesha"]["kist"], cu=True, flip=True)
     X.add(g.done())
     braslet(X, a, 0.98)
-    X.add(_pol()).add(BO._Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.425, 0))
+    X.add(_pol()).add(BO._Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.500, 0))
     X.light((0.55, 0.1, 1.45), "ffd09a", 0.9, 0.8), X.light((-0.45, -0.45, 1.35), "eaf2ff", 1.0, 0.5)
     p = a["W"] - fo * 0.018
     v = (p + np.array([-0.06 + 0.04 * u, -0.42, 0.10]) * mix(1.0, 0.86, u), p + np.array([0.004, 0, -0.008]), 18.5, mix(5, 0, u))

@@ -6,6 +6,7 @@ from svalka23 import H, DX, vorony, stai
 from s20_kadry import tresk, trub
 from f12 import _Q as DV
 import hvat14 as HV
+import hvat15 as H15
 from hvat14 import Hvat, palka
 from forma import grid, rbox
 
@@ -283,8 +284,8 @@ def ot2(t, T0, T1):
     m = pov(np.array([0.06, -0.02, 1.52]), dz=-0.22, dy=-0.10, lean=2)  # тело ближе камеры: иначе рука не достаёт до прута
     for sd, x, z in ((1, -0.13, 1.30), (-1, 0.26, 1.38)):
         if ("прут", sd) not in _K:
-            f = un(np.array([0.42 * sd, 0.90, 0.10]))
-            _K["прут", sd] = Hvat(f"прут{sd}", sd, np.array([-0.050 * sd, -0.078, -0.01]), f, un(np.array([-0.90 * sd, 0.42, 0.0])), palka([(0, 0, -0.4), (0, 0, 0.4)], 0.0105), razv=(3, 0, -2, -5))
+            h_ = H15.H("прут", sd)
+            _K["прут", sd] = h_.na(H15.Kp(h_, (0, 0, 0), (0, 0, 1), (0.30 * sd, 0.95, 0.0)))
         if sd == 1:
             _K["прут", sd].ruka(m, T_(x, 0.40, z + 0.004 * sin(3 * t)), (-0.7, -0.6, -0.5))
     m.v_scenu(R)
@@ -415,12 +416,8 @@ def pr(t, T0, T1, TNO):
     R = Kucha()
     # нос на ладони
     m = pov(E, dz=-0.26, dy=-0.10, lean=4)
-    f, up = un(np.array([-0.46, 0.82, 0.18])), un(np.array([0.10, -0.42, 0.90]))
-    up = un(up - f * (up @ f))
-    W = E + np.array([0.128, 0.225, -0.180 - 0.24 * (1 - a)]) + kach * 1.3
-    m.ruka(-1, W, [("gnezdo14", 1.0)], f, -up, None, (0.8, -0.3, -0.6))
-    J = m.arms[-1]["J"]
-    c = J[[0, 3, 9, 6], :3].mean(0) + f * 0.010 + up * 0.0365
+    c = E + np.array([0.088, 0.350, -0.112 - 0.24 * (1 - a)]) + kach * 1.3
+    H15.H("нос").derzhit(m, c, *H15.ot_glaza((0.02, 0.965, -0.26), (-0.36, 0.30, 0.88)), (0.8, -0.3, -0.6))
     m.v_scenu(R)
     R.add(S14.nos_model(), T_(*c) @ R_("x", -30) @ R_("y", 20))
     R.light(tuple(c + [0.25, 0.30, 0.25]), "ffc890", 0.8, 0.9), R.light(tuple(c + [-0.2, -0.3, 0.2]), "d8c8ff", 0.7, 0.5)

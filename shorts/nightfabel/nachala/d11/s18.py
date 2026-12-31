@@ -5,6 +5,7 @@ import bolnitsa14, bolnitsa11 as BO, ulitsa11 as Ul, u00, rty14 as RT_, yulya11 
 from forma import Heap
 from risunok import mixc
 from bolnitsa11 import _Q as BQ
+import hvat15 as H15
 
 DUR = VR.DUR["s18"]
 TA, VZ, BR, TK = 1.55, 4.20, 7.06, 7.40  # ближе; взяла нос; бросила; бак
@@ -198,28 +199,31 @@ def yu18(t):
         mm = pov(TV18, dz=-0.26, dy=-0.10, lean=8)
         Wt = np.array([0.070, -0.205, 1.318])
         W = Wt + np.array([0.02, -0.12, -0.20]) * (1 - up) + np.array([0.02, -0.10, -0.22]) * dn + np.array([0, 0, 0.0022 * sin(9 * t)])
-        ff = un(np.array([-0.34, 0.92, 0.10]))
-        mm.ruka(-1, W, [("open2", 0.70), ("relax", 0.30)], ff, un(np.array([0.06, 0.12, -0.98])), None, (0.8, -0.3, -0.5))
+        # щепоть: большой с ближней стороны, указательный и средний с дальней; отпустил — пальцы раскрылись
+        N = Np0() + (W - Wt)
+        HN = H15.H("нос")
+        ot = io_(t, VZ, VZ + 0.16)
+        HN.derzhit(mm, N, *RUK18, (0.7, -0.3, -0.7), doli=None if ot == 0 else [(HN.imya, 1 - ot), ("relax", 0.4 * ot), ("open2", 0.6 * ot)])
         mm.v_scenu(R)
-        N = mm.arms[-1]["J"][[0, 3, 9, 6], :3].mean(0) + np.array([0.0, 0.004, 0.032])
         if t < VZ:
             R.add(BQ["нос"], T_(*N))
     # её рука берёт нос и держит у груди
     h = io_(t, VZ - 0.42, VZ)
     pod = io_(t, VZ + 0.04, VZ + 0.52)
     br = in_(t, BR - 0.16, TK, 1.6)
-    f0, b0 = un(np.array([0.30, -0.90, 0.10])), un(np.array([-0.40, 0.05, 0.92]))
-    f1, b1 = un(np.array([0.72, -0.62, 0.42])), un(np.array([-0.55, -0.62, 0.40]))
+    f0, b0 = H15.ot_glaza((0.25, 0.75, -0.60), (0.55, -0.35, -0.75))  # берёт сверху, большой к нам
+    f1, b1 = H15.ot_glaza((0.0, 1.0, -0.12), (0.80, 0.0, 0.60))
     N1 = np.array([-0.045, 0.300, 1.262 + 0.003 * sin(2.2 * t)])
     if t >= VZ - 0.42:
         Ns = vlerp(Np0(), N1, pod)
         Ns = Ns + np.array([-0.24, -0.16, 0.12]) * br
         Ns = Ns + np.array([0.0, -0.035, 0.105]) * sin(pi * min(1.0, pod * 1.15)) ** 0.8 * (pod < 0.87)  # сперва вверх из ладони, потом к себе: не сквозь пальцы
         ff_, bb_ = un(vlerp(f0, f1, pod)), un(vlerp(b0, b1, pod))
-        W = Ns - ff_ * 0.128 + bb_ * 0.022
+        HY = H15.H("нос", -1, m.k)
+        W, ff_, bb_ = HY.osi(Ns, ff_, bb_)
         W = vlerp(np.array([-0.24, 0.50, 0.90]), W, h)
         W = W + np.array([0.0, 0.05, 0.13]) * sin(pi * h)  # и берёт сверху
-        m.ruka(-1, W, [("shchepot14", h), ("relax", 1 - h)] if h < 1 else [("shchepot14", 1.0)], ff_, bb_, None, (-0.75, 0.3, -0.6))
+        m.ruka(-1, W, [(HY.imya, h), ("relax", 1 - h)] if h < 1 else [(HY.imya, 1.0)], ff_, bb_, None, (-0.75, 0.3, -0.6))
         if t >= VZ and t < TK:
             fl = max(0.0, t - (BR + 0.12))
             X.add(BQ["нос"], T_(*(Ns + np.array([-1.6 * fl, -0.6 * fl, 1.2 * fl]))))
@@ -235,18 +239,13 @@ def yu18(t):
     return L
 
 
-_NP = {}
 TV18 = np.array([0.03, -0.60, 1.47])
+RUK18 = H15.ot_glaza((-0.10, 0.86, -0.50), (-0.25, 0.45, 0.87))
 
 
 def Np0():
-    """Где лежит нос на ладони в миг, когда его берут (план «ближе»)."""
-    if "n" not in _NP:
-        E = TV18
-        mm = pov(E, dz=-0.26, dy=-0.10, lean=8)
-        mm.ruka(-1, np.array([0.070, -0.205, 1.318 + 0.0022 * sin(9 * VZ)]), [("open2", 0.70), ("relax", 0.30)], un(np.array([-0.34, 0.92, 0.10])), un(np.array([0.06, 0.12, -0.98])), None, (0.8, -0.3, -0.5))
-        _NP["n"] = mm.arms[-1]["J"][[0, 3, 9, 6], :3].mean(0) + np.array([0.0, 0.004, 0.032])
-    return _NP["n"]
+    """Где твоя рука держит нос, когда его берут."""
+    return np.array([0.030, -0.075, 1.352])
 
 
 def m1(t):

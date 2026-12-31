@@ -181,7 +181,7 @@ import ruki14
 
 _k = Ob.MAT[W]["kist"]
 _STAR = ruki14.KRASKA[_k].copy(), int(ruki14.RUKA[_k])
-_NOV = np.array([ruki14.hx(c) for c in ("e6b082", "d6946c", "bd7258", "a0644f", "70404a", "ffd9a8", "e0a488")])
+_NOV = np.array([c for c in ruki14.rovno(("e6b082", "d6946c", "bd7258", "a0644f", "70404a", "ffd9a8", "e0a488"))])
 
 
 def ruka(novaya):

@@ -7,12 +7,12 @@ from f15 import *
 from f15 import _V
 from forma import grid, rbox
 
-import sys, f26 as F26, s10_kadry as KD
+import sys, s10n as N16, f26 as F26, s10_kadry as KD
 from hvat14 import Hvat, korob
 from stol_kadry14 import karta
 
 DUR = VR.DUR["s10"]
-TBAB, TBEY, TCHAT, TVYV, TNOS = 1.52, 3.36, 5.30, 6.64, 7.60  # деньги отодвинула; бейдж; переписка; вывеска; нос тебе
+TBAB, TBEY, TPES, TCHAT, TVYV, TNOS = 1.52, 3.36, 4.35, 5.30, 6.64, 7.60  # деньги отодвинула; бейдж; переписка; вывеска; нос тебе
 T11, UDAR, TN, T12, TL, TLAD, T13, T13B, TBR, TZ_ = 9.64, 12.90, 13.55, 15.48, 17.12, 20.42, 22.78, 24.42, 25.92, 27.02
 K15 = karta([(TN, _f.TB), (T12, 4.58)])
 K1 = karta([(TNOS, 1.95), (8.69, 3.62), (T11, 4.75)])
@@ -147,12 +147,12 @@ def ka(t):
 
 def kb(t):
     init()
-    return KD.kb(t, TBAB)
+    return N16.kruzhka(t, TBAB, TBEY, KB2)
 
 
 def kv(t):
     init()
-    return KD.kv(t, TBEY, TCHAT)
+    return KD.kv(t, TBEY, TPES)
 
 
 def kg(t):
@@ -303,28 +303,27 @@ def naryad(a):
     return g.done()
 
 
+def nad_polom(m, a, zmin=0.0035):
+    """Кисть не уходит в пол: насколько самая низкая точка ниже пола, настолько поднять запястье."""
+    return max(0.0, zmin - float(a["V"][:, 2].min()))
+
+
 def ruki11(t, v, E):
-    pl = _V["pl"]
     n = max(0.0, t - UDAR_)
     old = Ob.MAT["maks"]
     Ob.MAT["maks"] = {k: (_f.PERCH if k in ("kist", "nogot") else (_f.KURT if k == "tkan" else (_f.SHTB if k == "rub" else x))) for k, x in old.items()}
-    Q, Q2 = Kucha(), Kucha()
+    Q = Kucha()
     try:
-        m = pov(E, dz=-0.17, dy=-0.10, lean=26)
-        if t < UDAR_:
-            u = io_(t, T11_ + 0.35, 6.55)
-            W1 = np.array([-0.075, 0.385, 0.088])
-            W = vlerp(np.array([-0.21, 0.22, 0.34]), W1, u) + np.array([0.0025 * sin(9 * t), 0.012 * sin(3.1 * t) * u, 0.0025 * sin(7 * t)])
-            m.ruka(1, W, [("open2", max(0.0, 0.75 * (1 - u)) + 0.10), ("relax", 0.25 * (1 - u) + 0.90 * u)], un(np.array([0.36, 0.66, -0.52])), un(np.array([-0.20, 0.45, 0.86])), None, (-0.8, -0.3, 0.25))
-            Q.add(*chasy12.nadet(m, len(m.arms) - 1, 0.0))
-        else:  # пинок: летишь вперёд, обе ладони в пол
-            h = in_(n, 0.03, 0.24, 1.6)
-            for sd in (1, -1):
-                f = un(np.array([-sd * 0.16, 0.94, -0.10 + 0.0 * h]))
-                P = np.array([-sd * 0.155, 0.80, 0.026])
-                m.ruka(sd, vlerp(P + np.array([0, -0.16, 0.30]), P, h), [("ладонь14" if "ладонь14" in kist10.POZY else "press", 1.0)], f, un(np.array([0, 0.12, 1.0])), None, (-sd * 0.8, -0.2, 0.5))
-                if sd == 1:
-                    Q.add(*chasy12.nadet(m, len(m.arms) - 1, 0.0))
+        u = io_(t, T11_ + 0.30, 6.45)
+        W = vlerp(np.array([-0.215, 0.33, 0.34]), np.array([-0.092, 0.452, 0.090]), u) + np.array([0.0025 * sin(9 * t), 0.010 * sin(3.1 * t) * u, 0.0025 * sin(7 * t)])
+        for _ in range(3):
+            m = pov(E, dz=-0.17, dy=-0.06, lean=30)
+            a = m.ruka(1, W, [("open2", max(0.0, 0.75 * (1 - u)) + 0.10), ("relax", 0.25 * (1 - u) + 0.90 * u)], un(np.array([0.42, 0.72, -0.34])), un(np.array([-0.20, 0.38, 0.90])), None, (-0.8, -0.3, 0.25))
+            d = nad_polom(m, m.arms[-1])
+            if d <= 0:
+                break
+            W = W + np.array([0, 0, d + 0.0005])
+        Q.add(*chasy12.nadet(m, len(m.arms) - 1, 0.0))
         m.v_scenu(Q)
         for a in m.arms:
             Q.add(naryad(a))
@@ -334,32 +333,35 @@ def ruki11(t, v, E):
 
 
 def k2_(t):
+    """Глазами клоуна: нагибаешься за сотней — опускается вся голова, перчатка почти на купюре."""
     init()
     pl = _V["pl"]
-    n = max(0.0, t - UDAR_)
-    q = io_(t, T11_, 6.3)
-    tr = 0.016 * exp(-n * 8) * sin(n * 66) if n > 0 else 0.0
-    fl = in_(n, 0.0, 0.24, 1.3)
-    E = np.array([0.0, mix(-0.16, -0.05, q) + 0.36 * fl, mix(0.86, 0.60, q) - 0.18 * fl + tr])
-    A = np.array([0.0, mix(0.55, 0.50, q) + 0.42 * fl, mix(0.0, 0.0, q) + 0.04 * fl + tr])
-    v = (E, A, 52.0 + 8 * gorb(t, UDAR_, UDAR_ + 0.3), mix(3.0, 0.0, q) - 5.0 * exp(-n * 5) * sin(n * 22) * (n > 0))
+    q = io_(t, T11_, 6.35)
+    E = np.array([0.02 * (1 - q), mix(-0.14, 0.10, q), mix(0.92, 0.47, q) + 0.004 * sin(3 * t)])
+    A = np.array([0.0, mix(0.62, 0.545, q), 0.0])
+    v = (E, A, mix(50.0, 46.0, q), mix(3.0, -1.0, q))
     X, Y = Kucha(), Kucha()
     X.add(_V["манеж"])
-    if n > 0:
-        zn = 0.05 + 0.34 * n * 1.2 - 1.9 * n * n + 0.0
-        Y.add(BO._Q["нос"], T_(0.05 + 0.30 * n, 0.46 + 2.1 * n, max(0.044, 0.34 - 1.5 * n * n)) @ S_(1.76))
-    s = 0.004 * sin(6 * t)
-    Y.add(_V["сотня"], T_(0.045, 0.565 + 0.03 * n, 0.0065 + 0.02 * fl) @ R_("z", -9 + 12 * n) @ S_(1.30))
-    for Q in (Y,):
-        Q.light((-0.4, -0.4, 1.3), "fff0d8", 1.8, 0.45)
+    Y.add(_V["сотня"], T_(0.030, 0.600, 0.0050) @ R_("z", -9) @ S_(1.0))
+    Y.light((-0.4, -0.4, 1.3), "fff0d8", 1.8, 0.45)
     R = ruki11(t, v, E)
     R.light((-0.4, -0.3, 1.2), "fff0d8", 1.6, 0.35)
     c_ = ((0, 0.5, 0.2), 0.9)
     kino.look(vin=0.30, con=0.14, sat=1.08, bloom=0.10)
-    L = [Far((pl, X, v, ((0, 1.0, 0.4), 1.6)), soft=0.6, dim=1.0), lambda c: ten(c, v, t), Near((pl, Y, v, c_), line=0.004, key=811), Near((pl, R, v, c_), line=0.004, key=812)]
-    if t < UDAR_ + 0.02:
-        L.append(lambda c: nos_blur(c, 540 + 6 * sin(2 * t), 1890, 150, 0.92, 24))
+    te = lambda c: N16.pyatno(c, v, (-0.02 + 0.03 * q, 0.55 + 0.03 * q, 0.004), 0.075, 0.055, 0.42 * q, 20)
+    L = [Far((pl, X, v, ((0, 1.0, 0.4), 1.6)), soft=0.6, dim=1.0), te, Near((pl, Y, v, c_), line=0.004, key=811), Near((pl, R, v, c_), line=0.004, key=812)]
+    if q < 0.9:
+        L.append(lambda c: nos_blur(c, 540 + 6 * sin(2 * t), 1890, 150, 0.92 * (1 - q), 24))
     return L
+
+
+def kp(t):
+    """Пинок со стороны: клоун нагнулся, огромный ботинок."""
+    init()
+    return _f.s15a(KP(t))
+
+
+KP = karta([(12.10, 1.52), (UDAR, _f.PINOK), (TN, _f.PINOK + 0.62)])
 
 
 def k2(t):
@@ -367,14 +369,8 @@ def k2(t):
 
 
 def k3(t):
-    L = _f.s15b(K15(t))
-    b = io_(t, TN + 0.30, TN + 1.35)
-    x = mix(-0.34, 0.42, b)
-    E = np.array([x, mix(0.30, 0.62, b), 0.150])
-    v = (E, E + np.array([mix(0.09, 0.13, b), 1.0, mix(-0.130, -0.190, b)]), 24.0, mix(-3.0, 2.0, b))  # ближе и ниже: ботинки, нос и сотня, а не туловища без голов
-    for l in L:
-        l.r = (l.r[0], l.r[1], v, *l.r[3:])
-    return L
+    init()
+    return N16.sharik(t, TN, T12)
 
 
 # ------------------------------------------------------------ 12: полотенце
@@ -401,10 +397,10 @@ def k4_(t):
     A, B = np.array([-0.135 + dx, yy, zz + 0.010 * sin(7.5 * t) * zam]), np.array([0.135 + dx, yy, zz - 0.010 * sin(7.5 * t) * zam])
     X, Y, R = Kucha(), Kucha(), Kucha()
     X.add(BO._Q["дверь"], T_(-1.5 + 0.0, 0.0, 0) @ T_(1.7, -0.12, 0)).add(_V["пол туалета"])
-    Y.add(_V["раковина"]), Y.add(_V["струя"]), Y.add(zavitki(t))
-    R.add(polotence(A, B, t, 0.27))
+    Y.add(_V["раковина"]), Y.add(_V["струя"]), Y.add(N16.razvody(), T_(0, 0.22, 0.7352) @ np.diag([1.18, 0.86, 1.0, 1.0]) @ R_("z", 60 * t))
+    R.add(N16.polotence16(A, B, t, 0.27))
     m = pov(E, dz=-0.24, dy=-0.10, lean=10)
-    ruki_pol(m, A, B)
+    N16.ruki_polotence(m, A, B)
     m.v_scenu(R)
     for Q in (X, Y, R):
         Q.light((-0.6, -0.2, 1.9), "fff0dc", 2.0, 0.28), Q.light((0.7, 0.2, 1.6), "9cc8ff", 1.5, 0.45)
@@ -419,7 +415,7 @@ def k4(t):
 
 def ki(t):
     init()
-    return KD.ki(t, T12, sys.modules[__name__])
+    return N16.mytyo(t, T12, 16.36, TL, sys.modules[__name__])
 
 
 def kl(t):
@@ -450,7 +446,7 @@ def lesha_(t, rot=True, ulyb=1.0, look=0.02, lookY=-0.06, nod=0.0, nos=True, ruk
     c = J[[0, 3, 9, 6], :3].mean(0) + f_ * 0.010 + up * 0.0355
     X.light(tuple(c + np.array([-0.16, -0.34, 0.10])), "ffe6cc", 0.42, 0.85)  # рука того же тона, что лицо
     if nos:
-        X.add(BO._Q["нос"], T_(*c))
+        c = N16.dar(X, J[[0, 3, 9, 6], :3].mean(0) + f_ * 0.010 + up * 0.0125, f_, up, sin(2.2 * t))
     X.add(_V["пол туалета"])
     X.add(BO._Q["дверь"]).add(lesha13.shtany(), T_(0.078, 0.425, 0))
     for s in (-1, 1):
@@ -484,9 +480,9 @@ def k6(t):
     dx = 0.012 * sin(8.5 * t) * (1 - st)
     A, B = E + np.array([-0.110 + dx, 0.44, -0.185 + 0.012 * sin(8.5 * t) * (1 - st)]), E + np.array([0.110 + dx, 0.44, -0.185 - 0.012 * sin(8.5 * t) * (1 - st)])
     R = Kucha()
-    R.add(polotence(A, B, t, 0.24))
+    R.add(N16.polotence16(A, B, t, 0.24))
     mm = pov(E, dz=-0.24, dy=-0.10, lean=8)
-    ruki_pol(mm, A, B)
+    N16.ruki_polotence(mm, A, B)
     mm.v_scenu(R)
     R.light((-0.6, -1.4, 1.9), "fff0dc", 1.6, 0.45), R.light((0.6, -0.4, 1.6), "ffd09a", 1.2, 0.5)
     kino.look(vin=0.30, con=0.16, sat=1.06, bloom=0.05)
@@ -504,27 +500,36 @@ def k7(t):
     return [BO.sl(BO._Q["лицо каф"], X, v, m, ("лёша10", t), ((0.1, 0.5, 0.8), 1.2), key=834)]
 
 
-import tapki14
+import tapki14, lico16
 kist10.POZY.setdefault("gnezdo14", dict(index=(5, 20, 26, 16), middle=(0, 22, 28, 18), ring=(-5, 26, 30, 20), little=(-10, 32, 32, 22), thumb=(6, 14, 6, 22, 20)))
 kist10.POZY.setdefault("shchepot14", dict(index=(-2, 44, 40, 14), middle=(0, 48, 44, 18), ring=(-1, 56, 50, 22), little=(-3, 62, 52, 24), thumb=(-2, 40, 4, 12, 10)))
-for f_ in (ka, kb, kv, kg, k1, k2, k3, ki, k4, k5, kl, k6, kn, k7):
+def kpes(t):
+    init()
+    return N16.priyut(t, TPES, TCHAT + 0.15)
+
+
+def kvh(t):
+    init()
+    N16.init_nogi()
+    return N16.vhod(t, TVYV, K12)
+
+
+def krek(t):
+    init()
+    return N16.rekvizit(t, K12, T11, lambda c: N16.fon_igrovoy(c, t))
+
+
+for f_ in (kpes, kvh, krek, kp, ka, kb, kv, kg, k1, k2, k3, ki, k4, k5, kl, k6, kn, k7):
     f_.build = init
 from krupno15 import krupno
 KA2, KB2, KV2, K12, K22, K52, KL2 = 0.90, 2.42, 4.34, 8.62, 11.25, 19.30, 21.46  # склейки внутри долгих кадров: каждая на своё слово
-SHOTS = [(ka, 0.0, None), (krupno(ka, 500, 880, 0.60, -2, 0.05, KA2), KA2, None), (kb, TBAB, None), (krupno(kb, 640, 960, 0.60, 5, 0.06, KB2), KB2, None), (kv, TBEY, None), (krupno(kv, 560, 860, 0.70, 6, 0.06, KV2), KV2, None), (kg, TCHAT, None),
-         (k1, TVYV, None), (krupno(k1, 470, 1290, 0.55, 3, 0.0, K12), K12, None), (k2, T11, None), (krupno(k2, 570, 900, 0.58, -4, 0.05, K22), K22, None), (k2, 12.10, None), (k3, TN, None), (ki, T12, None), (k5, TL, None), (krupno(k5, 640, 830, 0.58, 2, 0.04, K52), K52, None),
-         (kl, TLAD, None), (krupno(kl, 590, 930, 0.62, -5, 0.05, KL2), KL2, None), (k4, T13, None), (k6, T13B, None), (kn, TBR, None), (k7, TZ_, None)]
-BYSTRO = [(0, 0.8, 4), (1.5, 2.3, 4), (6.9, 7.5, 8), (6.6, 7.8, 4), (8.9, 9.8, 5), (12.3, 14.4, 5), (15.4, 17.7, 4)]
+SHOTS = [(ka, 0.0, None), (kb, TBAB, None), (kv, TBEY, None), (kpes, TPES, None), (kg, TCHAT, None), (kvh, TVYV, None), (krek, K12, None),
+         (k2, T11, None), (krupno(k2, 560, 1010, 0.58, -4, 0.05, K22), K22, None), (kp, 12.10, None), (k3, TN, None), (ki, T12, None), (k5, TL, None), (krupno(k5, 640, 830, 0.58, 2, 0.04, K52), K52, None),
+         (kl, TLAD, None), (k4, T13, None), (k6, T13B, None), (kn, TBR, None), (k7, TZ_, None)]
+BYSTRO = [(0, 0.8, 4), (1.5, 2.3, 4), (6.6, 8.3, 4), (12.6, 14.8, 5), (15.4, 17.7, 4)]
 TITLES = []
 
 
 def top(c, t):
-    if t < 0.45:  # красный из стоп-сигнала собирается в нос
-        k = 1 - io_(t, 0.04, 0.42)
-        r = 230 + 1500 * k
-        c.drawCircle(540, 800, r, pt(sh=skia.GradientShader.MakeRadial(skia.Point(540, 800), r, [C("ff5040", 0.95 * k), C("d8201c", 0.95 * k), C("b01010", 0.0)], [0, 0.55, 1])))
-    a = in_(t, T11 - 0.22, T11 - 0.03, 1.6) * (1 - io_(t, T11 + 0.02, T11 + 0.22))
-    if a > 0.01:
-        c.drawPaint(pt("c81c1c", 0.96 * a))
     if 0 <= t - UDAR < 0.10:
-        c.drawPaint(pt("ffffff", 0.38 * (1 - (t - UDAR) / 0.10)))
+        c.drawPaint(pt("ffffff", 0.30 * (1 - (t - UDAR) / 0.10)))

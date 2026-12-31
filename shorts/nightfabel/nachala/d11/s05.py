@@ -80,13 +80,29 @@ def v2(t):
 
 
 # ------------------------------------------------------------ колено
-def telo14(t, kto):
+def zhivoy(t):
+    """31.12: «почему он каменный». Полторы секунды лица расписаны: смотрит на свою руку → поднимает глаза на тебя → бровь вверх →
+    моргнул → голова набок, ухмылка. Возвращает доли: вниз, бровь, веки, наклон."""
+    n = t - A3
+    vn = 1 - io_(n, 0.10, 0.34)
+    br = io_(n, 0.42, 0.62) * (1 - 0.55 * io_(n, 1.10, 1.35))
+    mg = gorb(n, 0.10, 0.24) + gorb(n, 0.80, 0.92)
+    nb = io_(n, 0.62, 1.15)
+    return vn, br, min(1.0, mg), nb
+
+
+def telo14(t, kto, zh=None):
     t1 = min(t, ZAKR)
     vz = io_(t, LIC + 0.45, LIC + 0.95) if kto == "muzh" else 0.0
     P = dict(look=0.0, lookY=0.05, open=0.48 + 0.10 * vz, mouth="spok", talk=0.0, bi=-0.10 * vz, bo=0.05, by=-0.05 - 0.45 * vz, tag=0)
     # тянется к колену всем телом: без наклона рука не доставала и движок растягивал её на 15 %
     nk = np.array([0.035, 0.370, 5.330 + 0.003 * sin(2.1 * t)]) + NAKL * io_(t, TK0 - 0.16, TK1)
     m = Obem(kto, nk, P, lean=21, roll=1.2, yaw=0 if kto == "vadim" else 3, nod=-12, tilt=-2 + 4 * vz, L=(-0.45, -0.62, 0.64))
+    if zh:
+        vn, br, mg, nb = zh
+        P.update(open=0.48 * (1 - 0.95 * mg) - 0.10 * vn * (1 - mg) + 0.05 * br, bo=0.05 + 0.34 * br, bi=0.10 * br, by=-0.05 + 0.10 * br - 0.06 * nb)
+        nk = nk + np.array([0.004 * nb, -0.018 * nb, 0.0035 * sin(3.1 * t)])
+        m = Obem(kto, nk, P, lean=21 + 2.0 * nb, roll=1.2 + 1.2 * nb, yaw=5.0 * vn - 2.5 * nb, nod=-12 + 9.0 * vn + 1.5 * nb, tilt=-2 + 7.0 * nb + 0.6 * sin(2.6 * t), L=(-0.45, -0.62, 0.64))
     m.ruka(-1, (-0.175, 0.045, ZT + 0.040), [("lezh", 1.0)], un(np.array([0.35, -0.93, -0.05])), un(np.array([0.0, -0.05, 1.0])), ZT, (-0.95, 0.45, -0.50))
     k, q = io_(t, TK0, TK1), io_(t, TK1 - 0.05, TK2)
     W = vlerp((0.345, 0.230, 5.020), KO.W_L, k) + np.array([0, 0, 0.060 * sin(pi * k)]) + sdvig(t)
@@ -163,10 +179,12 @@ VLIC = (np.array([0.105, -0.735, 5.440]), np.array([0.026, 0.440, 5.278]))
 
 def lico(t, kto, q):
     """Тело с лицом: Вадим и чужой сидят в одной позе и в одном кадре, меняется только человек."""
-    m = telo14(t, kto)
+    zh = zhivoy(t) if kto == "vadim" and t < A4 else None
+    m = telo14(t, kto, zh)
     if kto == "vadim":
         s04.ulybka(m, 0.55 + 0.45 * io_(t, A3 + 0.35, A3 + 1.1))
-        m.P["open"] = 0.46 * (1 - 0.94 * gorb(t, 0, 0.01))
+    if zh:  # сперва глаза на собственной руке, потом на тебе
+        return RT_.vzglyad(m, vlerp(VLIC[0], np.array([0.30, -0.35, 4.90]), zh[0]))
     return RT_.vzglyad(m, VLIC[0])
 
 
@@ -189,6 +207,15 @@ def k_b(t):
     return scena_kol(t, v, odin(("с5л", tq), lambda: lico(tq, "vadim", k)), "vadim", ((0.05, 0.1, 5.0), 1.20), False)
 
 
+def k_b2(t):
+    """То же лицо ближе и чуть снизу: бровь, моргнул, ухмылка."""
+    init14(), f01.init()
+    tq = tq_(t)
+    k = cl((t - A3 - 0.55) / (A4 - A3 - 0.55))
+    v = (VLIC[0] + np.array([-0.070, 0.050 + 0.05 * k, -0.075]), VLIC[1] + np.array([0.030, 0, 0.050]), 15.2 - 0.8 * k, 3.4 - 1.6 * k)
+    return scena_kol(t, v, odin(("с5л", tq), lambda: lico(tq, "vadim", k)), "vadim", ((0.05, 0.1, 5.0), 1.20), False)
+
+
 def k_c(t):
     """Снова вниз: рука, веки сомкнулись, открылись: рукав бордовый, на пальце перстень. И сразу вверх, на лицо."""
     init14(), f01.init()
@@ -205,7 +232,7 @@ def k_c(t):
 import vremya14, stol_kadry14 as SK
 from stol_kadry14 import karta, po
 
-for f_ in (v1, v2, k_a, k_b, k_c):
+for f_ in (v1, v2, k_a, k_b, k_b2, k_c):
     f_.build = init14
 DUR_, DUR = DUR, vremya14.DUR["s05"]
 B0 = 1.02  # этикетка сменяется его лицом
@@ -217,6 +244,6 @@ KC = karta([(8.32, 6.46), (8.80, 6.70), (9.06, 6.92), (9.50, 7.28), (11.0333, 8.
 drug = lambda t: SK.drug(t, 0.0, B0)
 drug.build = init14
 TITLES, top = [], lambda c, t: _u.top(c, KC(t) if t > 8.32 else 0.5)
-_u.SHOTS = [(drug, 0.0, None), (po(v1, V1), B0, None), (po(v2, V2), 2.52, None), (po(k_a, KA), 4.50, None), (po(k_b, KB), 6.10, None), (po(k_c, KC), 8.32, None)]
+_u.SHOTS = [(drug, 0.0, None), (po(v1, V1), B0, None), (po(v2, V2), 2.52, None), (po(k_a, KA), 4.50, None), (po(k_b, KB), 6.10, None), (po(k_b2, KB), 7.17, None), (po(k_c, KC), 8.32, None)]
 SHOTS = vid14.scena(_u, 0.16)
 BYSTRO = [(3.1, 3.8, 5), (4.5, 5.6, 5), (8.7, 9.1, 4), (9.48, 9.78, 10)]
