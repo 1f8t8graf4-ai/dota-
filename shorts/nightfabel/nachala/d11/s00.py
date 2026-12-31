@@ -282,7 +282,14 @@ _HV = {}
 
 def obod_ruki():
     if not _HV:
-        _HV[1], _HV[-1] = S14.hvat_obod(1, 142), S14.hvat_obod(-1, 38)
+        import hvat15 as H15
+        for sd, ug in ((1, 152), (-1, 30)):  # без четверти три: ладонь снаружи обода, пальцы за ним, большой на ближней стороне
+            a = rad_(ug)
+            ra = np.array([cos(a), sin(a), 0.0])
+            K = np.eye(4)
+            K[:3, 0], K[:3, 2] = -ra * sd, np.array([sin(a), -cos(a), 0.0]) * sd
+            K[:3, 1], K[:3, 3] = np.cross(K[:3, 2], K[:3, 0]), ra * S14.RO
+            _HV[sd] = H15.H("руль", sd).na(K)
     return _HV
 
 
@@ -299,7 +306,7 @@ def podyom(t):
 
 
 def ruki(t, y, MR):
-    """Обе кисти на ободе и обе бьют: взлетают над рулём и с размаху ложатся обратно, пальцы смыкаются на коже руля."""
+    """Левая всё время держит руль, правая бьёт: взлетает над рулём, с размаху ложится обратно, пальцы смыкаются на ободе."""
     o = np.array([CX, y, 0.0])
     H_ = obod_ruki()
     z, otk = podyom(t)
@@ -307,14 +314,14 @@ def ruki(t, y, MR):
     m.tolko = True
     dr = 0.0014 * np.array([sin(t * 37), sin(t * 31), sin(t * 43)]) * (1 - z)
     vv = un(np.array([0.0, -0.52, 0.86]))
-    for sd, k in ((1, 1.0), (-1, 0.93)):
+    for sd, k in ((1, 0.0), (-1, 1.0)):
         h = H_[sd]
         W, f, b = h.mir_(MR)
         q = z * k
         f1, b1_ = un(np.array([-0.10 * sd, 0.52, 0.85])), un(np.array([-0.30 * sd, -0.86, 0.50]))
         qr = io_(q, 0.02, 1.0)
-        W1 = W + vv * 0.185 * q + np.array([-0.030 * sd, 0, 0]) * q
-        ps = [(h.imya, 1.0)] if otk < 0.02 else [(h.imya, 1 - otk), ("замах14", otk)] if otk < 0.98 else [("замах14", 1.0)]
+        W1 = W + vv * 0.175 * q + np.array([-0.115, 0, 0]) * q  # замах над серединой руля: телефон в держателе не задеть
+        ps = [(h.imya, 1.0)] if otk < 0.02 or not k else [(h.imya, 1 - otk), ("замах14", otk)] if otk < 0.98 else [("замах14", 1.0)]
         m.ruka(sd, W1 + dr * sd, ps, un(vlerp(f, f1, 0.85 * qr)), un(vlerp(b, b1_, 0.85 * qr)), None, (-0.80 * sd, -0.25, -0.62))
     return m
 
