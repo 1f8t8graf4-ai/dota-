@@ -673,6 +673,15 @@ def kb(t, T0, T1):
         for a_, b_ in zam.items():
             G2[np.asarray(G_) == a_] = b_
         F_.G[i] = G2
+    o_ = 0  # низ шеи под курткой: голова наклонена, и он вылезал бугром на спине
+    for i, V_ in enumerate(F_.V):
+        if len(V_) == 704:
+            V_ = np.asarray(V_).copy()
+            q_ = V_[:, 2] < O(0, 0, 2.225)[2]
+            V_[q_, 1] = np.maximum(V_[q_, 1], O(0, -0.015, 0)[1])
+            F_.V[i] = V_
+            o_ += 1
+    assert o_ == 1, "шея водителя не найдена"
     f05.perenos(Y, F_, np.eye(4))
     # шапка с отворотом, наушники
     g, H = Geo(), m.H
