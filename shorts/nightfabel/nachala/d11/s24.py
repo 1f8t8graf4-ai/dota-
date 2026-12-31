@@ -30,12 +30,12 @@ def paluba(c):
     """Верх доски 55 × 195 см: лак, полосы, солнце, надпись во всю длину."""
     c.drawRect(skia.Rect.MakeWH(55, 195), pt(sh=lin(0, 0, 0, 195, ["fff2dc", "ffe8cc", "ffeed8"])))
     c.drawRect(skia.Rect.MakeWH(55, 21), pt("e83848")), c.drawRect(skia.Rect.MakeXYWH(0, 22.4, 55, 2.0), pt("f8a038")), c.drawRect(skia.Rect.MakeXYWH(0, 25.6, 55, 1.2), pt("18a0a0"))
-    c.drawRect(skia.Rect.MakeXYWH(0, 168, 55, 40), pt("18888c")), c.drawRect(skia.Rect.MakeXYWH(0, 164.6, 55, 2.0), pt("f8a038")), c.drawRect(skia.Rect.MakeXYWH(0, 161.6, 55, 1.2), pt("e83848"))
-    c.save(), c.translate(27.5, 98), c.rotate(-90)
-    s = 21 * 118 / lwid("ПОДПИСЫВАЙСЯ", 21, BLACK())
+    c.drawRect(skia.Rect.MakeXYWH(0, 146, 55, 60), pt("18888c")), c.drawRect(skia.Rect.MakeXYWH(0, 142.6, 55, 2.0), pt("f8a038")), c.drawRect(skia.Rect.MakeXYWH(0, 139.6, 55, 1.2), pt("e83848"))
+    c.save(), c.translate(27.5, 86), c.rotate(-90)
+    s = 21 * 99 / lwid("ПОДПИСЫВАЙСЯ", 21, BLACK())
     lab(c, "ПОДПИСЫВАЙСЯ", 0.7, 1.0, s, BLACK(), pt("f8a038")), lab(c, "ПОДПИСЫВАЙСЯ", 0, 0, s, BLACK(), pt("d81c38"))
     c.restore()
-    c.drawLine(27.5, 0, 27.5, 26, pt("8c5040", 0.55, 0.5)), c.drawLine(27.5, 162, 27.5, 195, pt("0c4c58", 0.55, 0.5))
+    c.drawLine(27.5, 0, 27.5, 26, pt("8c5040", 0.55, 0.5)), c.drawLine(27.5, 146, 27.5, 195, pt("0c4c58", 0.55, 0.5))
     q = np.random.default_rng(5)
     for _ in range(46):  # царапины и воск
         x, y = q.uniform(6, 49), q.uniform(20, 190)
@@ -113,6 +113,9 @@ class Serf(Begun3):
         s.X.add(_D["доска г"], T_(p[0] - 0.96, p[1], 0.055) @ R_("x", 15) @ R_("y", 90) @ R_("z", 90))
 
 
+ZAR = 0.350  # насколько доска вкопана, м
+
+
 def init():
     if "готово" in _D:
         return
@@ -134,6 +137,10 @@ def init():
     grid(g, lambda u, v_: (800 * u - 400, 300 + 1.0 * v_, 0 * u), 3, 3, KRAY)
     _D.update(pl=_D["plа"], край=g.done())
     _D["доска т"], _D["доска г"] = doska(tx).done(), doska().done()
+    d_ = _D["доска т"]  # хвост доски в песке: ниже уровня песка её не рисуем
+    q_ = np.asarray(d_["V"])[np.asarray(d_["T"])]
+    kr = (q_[..., 2] - 0.0875 * q_[..., 0]).max(1) > ZAR
+    _D["доска в песке"] = dict(d_, T=np.asarray(d_["T"])[kr], G=np.asarray(d_["G"])[kr])
     q = np.random.default_rng(7)
     _D["зыбь"] = OK.volny(q, [(30, 1.35, 5), (17, 0.62, -13), (8.2, 0.24, 22), (4.6, 0.11, -30), (2.7, 0.05, 12), (1.6, 0.026, -48), (0.95, 0.014, 40), (0.6, 0.007, -10)])
     _D["мелкая"] = OK.volny(q, [(9, 0.06, 6), (4.6, 0.05, -30), (2.7, 0.03, 12), (1.6, 0.018, -48), (0.95, 0.010, 40), (0.6, 0.006, -10)])
@@ -300,11 +307,28 @@ def o3(t):
             P = [(x - w, y), (x + w, y), (x + w * 0.9 - sl[0] * L, y - L), (x - w * 0.9 - sl[0] * L, y - L)]
             c.drawPath(kit.poly([g(px, py, ps(px, py))[:2] for px, py in P]), pt("3c1c50", a, blur=7))
 
+        for x, y, rx, ry, a in ((-0.345, 1.775, 0.165, 0.060, 0.55), (-0.340, 1.785, 0.135, 0.040, 0.72), (-0.460, 1.905, 0.165, 0.060, 0.55), (-0.455, 1.915, 0.135, 0.040, 0.72), (NB_[0], NB_[1] - 0.022, 0.036, 0.022, 0.80), (NB_[0], NB_[1] - 0.022, 0.024, 0.014, 0.60), (DB[0], DB[1] - 0.02, 0.27, 0.06, 0.55)):  # тень прямо под вещами: лежат, а не висят
+            XX, Y, m = g(x, y, ps(x, y))
+            XY2 = g(x, y - ry, ps(x, y - ry))[1]
+            c.drawPath(ell(XX, Y, rx * m, max(3.0, abs(XY2 - Y))), pt("2c1238", a, blur=5))
+        for i in range(7):  # босые следы от туфель к воде
+            y = 2.06 + 0.20 * i
+            x = -0.34 + 0.050 * i + (0.055 if i % 2 else -0.055)
+            a = 0.62 * cl((OK.kraj(x, t, SP, SH) - y) / 0.10)
+            if a <= 0:
+                continue
+            XX, Y, m = g(x, y, ps(x, y))
+            h_ = abs(g(x, y - 0.12, ps(x, y - 0.12))[1] - Y)
+            c.drawPath(ell(XX, Y + 0.30 * h_, 0.034 * m, 0.42 * h_), pt("5c3050", a, blur=2)), c.drawPath(ell(XX + 2, Y - 0.42 * h_, 0.042 * m, 0.36 * h_), pt("5c3050", a, blur=2))
+            for j in range(5):
+                c.drawPath(ell(XX + (0.034 - 0.017 * j) * m * (1 if i % 2 else -1), Y - (0.98 - 0.05 * abs(j - 1)) * h_, 0.0085 * m, 0.11 * h_), pt("5c3050", a, blur=1))
+            c.drawPath(ell(XX, Y + 0.86 * h_, 0.040 * m, 0.10 * h_), pt("ffd8b8", 0.5 * a, blur=2))
+
     X = Kucha()
     zb = ps(*DB)
     kach = 0.5 * sin(1.9 * t)
     Md = T_(DB[0], DB[1], zb - 0.36) @ R_("y", 5.0 + 0.2 * kach) @ R_("x", -4)
-    X.add(_D["доска т"], Md)
+    X.add(_D["доска в песке"], Md)
     # галстук на доске: узел сбоку, концы полощет ветер
     gt = Geo()
     zu = 1.665
@@ -332,16 +356,26 @@ def o3(t):
     grid(gt, lambda u, v_: (uz[0] + 0.026 * np.cos(2 * pi * u) * np.sin(pi * v_), uz[1] - 0.004 + 0.022 * np.sin(2 * pi * u) * np.sin(pi * v_), uz[2] - 0.031 * np.cos(pi * v_)), 16, 10, GALST, cu=True)
     X.add(gt.done())
     for x, y, a, l_ in ((-0.40, 1.78, 118, 0), (-0.52, 1.92, 104, 0)):  # его туфли ждут на песке
-        X.add(f12._Q["ботинок"], T_(x, y, ps(x, y) - 0.004) @ R_("z", a))
+        X.add(f12._Q["ботинок"], T_(x, y, ps(x, y) - 0.013) @ R_("z", a))
     # нос: вода подхватывает его и катит
     vs = io_(t, T2 + 0.95, T2 + 1.55)
     xn, yn = NB_[0] + 0.05 * vs, NB_[1] - 0.06 * vs
-    X.add(S14.nos_model(), T_(xn, yn, ps(xn, yn) + 0.027 + 0.012 * vs + 0.004 * vs * sin(7 * t)) @ R_("z", -30 + 35 * vs) @ R_("x", -112 + 16 * vs) @ S_(1.2))
+    X.add(S14.nos_model(), T_(xn, yn, ps(xn, yn) + 0.021 + 0.014 * vs + 0.004 * vs * sin(7 * t)) @ R_("z", -30 + 35 * vs) @ R_("x", -112 + 16 * vs) @ S_(1.2))
     X.light((-0.9, 2.9, 1.6), "ffb070", 2.4, 1.0), X.light((0.3, 0.7, 1.7), "d0a8ff", 1.8, 0.55)
     Ln = Near((_D["pl"], X, v, ((0.0, 1.8, 0.8), 1.1)), line=0.0035, key=981)
 
     def pered(c, *_):
         ye = lambda x: OK.kraj(x, t, SP, SH)
+        # холмик песка у основания доски
+        XX, Y, m = g(DB[0] - 0.015, DB[1] - 0.035, zb)
+        q = np.random.default_rng(9)
+        a_ = 1 - 0.75 * cl((DB[1] - ye(DB[0])) / 0.4)
+        P = [(XX + m * 0.33 * cos(b), Y + 6 - (m * 0.050 if sin(b) > 0 else m * 0.032) * sin(b) * (1 + 0.16 * sin(7 * b + 1))) for b in np.linspace(0, 2 * pi, 60, endpoint=False)]
+        yv = min(p_[1] for p_ in P)
+        c.drawPath(kit.poly(P), pt(sh=lin(0, yv, 0, Y + 6 + 0.034 * m, [C("f0bca0", a_), C("c48c8c", a_), C("a07080", 0.0)])))
+        for _ in range(70):
+            b, r_ = q.uniform(0, 2 * pi), q.uniform(0, 0.95) ** 0.5
+            c.drawCircle(XX + m * 0.31 * r_ * cos(b), Y + 6 - m * 0.034 * r_ * sin(b), q.uniform(0.8, 2.6), pt("ffe0c0" if q.random() < 0.5 else "7c4c64", 0.55 * a_))
         if ye(DB[0]) < DB[1] - 0.02:  # пена обтекает доску
             a = cl((DB[1] - ye(DB[0])) / 0.4)
             XX, Y, m = g(DB[0] - 0.02, DB[1] - 0.03, zb)
