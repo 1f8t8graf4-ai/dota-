@@ -510,13 +510,20 @@ def gm(t, T0, T1):
                 if not 0 < w < 0.95:
                     continue
                 y_ = yl + V * (a0 - t1)
-                f = lambda w_: (x0 - 1.10 + vx * w_, y_ + vy * w_, 0.05 + vz * w_ - 4.9 * w_ * w_)
-                p, p2 = f(w), f(max(0.0, w - 0.026))
+                if i % 4 == 0:  # водяная пыль: без неё капли от колеса складывались в белую ветку папоротника
+                    D_ = P2((x0 - 1.12 + 0.55 * vx * w, y_ + vy * w, max(0.03, 0.05 + 0.62 * vz * w - 3.2 * w * w)))
+                    if D_[3] > 0.4:
+                        R_1 = (0.07 + 0.55 * min(w, 0.4)) * D_[2]
+                        c.drawCircle(D_[0], D_[1], R_1, pt(("dce4ff", "ffe4dc")[i % 8 // 4], 0.13 * min(1, w / 0.05) * (1 - w / 0.95), blur=0.55 * R_1))
+                    continue
+                dx, dz, dt = 0.34 * (((i * 37) % 101) / 101 - 0.5), 0.16 * ((i * 53) % 97) / 97, 0.004 + 0.010 * (i % 3)
+                f = lambda w_: (x0 - 1.10 + dx + vx * w_, y_ + vy * w_, 0.03 + dz + vz * w_ - 4.9 * w_ * w_)
+                p, p2 = f(w), f(max(0.0, w - dt))
                 if p[2] < 0:
                     continue
                 A, B = P2(p), P2(p2)
                 if A[3] > 0.2 and B[3] > 0.2:
-                    c.drawLine(A[0], A[1], B[0], B[1], pt(("ffffff", "c4d4ff", "ffdcd0", "a8b8f0")[i % 4], 0.85 * min(1, 4 * (1 - w / 0.95)), max(1.6, 2 * r * A[2])))
+                    c.drawLine(A[0], A[1], B[0], B[1], pt(("ffffff", "c4d4ff", "ffdcd0", "a8b8f0")[i % 4], (0.30 + 0.35 * (i % 5) / 4) * min(1, w / 0.03) * min(1, 4 * (1 - w / 0.95)), max(1.3, 1.5 * r * A[2])))
 
     def fary(c):
         """Свет фар в глаза."""
