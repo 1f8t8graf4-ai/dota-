@@ -132,9 +132,7 @@ def a1(t):
     L, pl, c_ = _u.mesto(tz, v, m, stak=False)
     M = kach0(tq)
     L.append(Stakan(v, M, t, (pl, pered(m, M[:3, 3], cam(v).E), v, c_), napitok(tq), line=0, key=153))
-    if t > O2 + 0.10:
-        m2 = odin(("у3м", 0.4), lambda: maks3(0.4))
-        L.append(_u.plecho(odin(("у3сп", 0.4), lambda: [*spina(m2), *volosy14.dobav(m2)]), pl, v, c_, 9.0, 167, "vadim"))
+    # твоей руки в кадре нет (31.12): размытая, ближе к камере, она на картинке лезла в стакан
     zm = (1 - io_(t, 1.92, 2.14)) * io_(t, 1.15, 1.24)  # миг, когда всё встало
     L[1:1] = [luchi_start(tz, 1 - 0.75 * zm), konfetti(tz, v, 0), blednost(0.92 * zm)]
     L.append(konfetti(tz, v, 1, n=46))
