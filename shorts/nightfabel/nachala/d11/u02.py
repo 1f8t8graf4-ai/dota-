@@ -1,4 +1,5 @@
 """Финал, сцена за столом: другой клуб, большой стол, Вадим через плечо Макса, от пояса. Вадим наклоняется и говорит, рот идёт по словам."""
+import kadr17
 from u01 import *
 import u01, klub12 as K2
 from u01 import _U, _D, _F
@@ -145,7 +146,7 @@ def kam(t):
 def s(t):
     init()
     v = kam(t)
-    tq = math.floor(t * 30 + 1e-6) / 30
+    tq = kadr17.tq_(t)
     m = odin(("у2", tq), lambda: vadim(tq))
     pl = Ob.holst(_D["пл"])
     pl.L = np.array([-0.45, -0.62, 0.64])

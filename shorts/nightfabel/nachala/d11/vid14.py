@@ -281,10 +281,12 @@ u05.u04.lampy4 = lampy4
 u04.C = u00.C = lambda h, a=1.0: _C0(h, 0.0 if h == "35141a" else a)  # затемнение низа ложилось и на кисти: новый стол и так тёмный
 
 
-BYSTR = [False]
-for m_ in (u02, u03, u04, u05, u06, u00, u05.u04):  # тело движется вместе с выдержкой: ступени по 1/30 давали двойной контур и рывки
+import kadr17
+from kadr17 import BYSTR
+
+for m_ in (u02, u03, u04, u05, u06, u00, u05.u04):  # поза — раз на кадр фильма (kadr17)
     if hasattr(m_, "tq_"):
-        m_.tq_ = lambda t: t if BYSTR[0] else math.floor(t * 30 + 1e-6) / 30  # в медленных кадрах разницы нет, а счёт вдвое дольше
+        m_.tq_ = kadr17.tq_
 
 
 def scena(m, dolya=0.0):
@@ -294,8 +296,9 @@ def scena(m, dolya=0.0):
 
     def ob(f, b):
         def g(t):
-            VREMYA[0], DOLYA[0] = tq_(t), dolya
+            VREMYA[0], DOLYA[0] = kadr17.nachalo(t), dolya
             BYSTR[0] = any(a <= t < b and n >= 6 for a, b, n in G_.get("BYSTRO", ()))
+            kadr17.D[0] = t - kadr17.nachalo(t)
             pl = Ob.holst(_D["пл"])
             pl.tn = TN0
             return f(t)

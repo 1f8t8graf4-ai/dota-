@@ -45,7 +45,7 @@ def mesto13(t, v, m, novy=True):
     pl = Ob.holst(_D["пл"])
     pl.L, tn = np.array(SVET), pl.tn
     pl.tn = np.array([1.0, 0.965, 0.955, 1.0, 0.5])
-    Ob.holst_kadr(("у13", m.who, math.floor(t * 30 + 1e-6)), m)
+    Ob.holst_kadr(("у13", m.who, tq_(t)), m)
     ko = Ob.MAT[m.who]
     Zh.vkl((ko["kozha"],), [(*q[:4], 0.10 * q[4]) for q in Zh.pyatna(m)[:6]], (ko["kist"],))
     X = Kucha()

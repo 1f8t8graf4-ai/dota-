@@ -10,16 +10,7 @@ POD = vid14.POD
 BUTYL = np.array([-0.205, 0.120])
 
 
-def karta(P):
-    """Ломаная: P — [(новое время, время в старой сцене), …]."""
-    a, b = np.array(P, "f8").T
-    return lambda t: float(np.interp(t, a, b)) if t <= a[-1] else float(b[-1] + (t - a[-1]))
-
-
-def po(f, K):
-    g = lambda t: f(K(t))
-    g.build, g.__name__ = f.build, getattr(f, "__name__", "k")
-    return g
+from kadr17 import karta, po, tq_
 
 
 def _ruka(kto, Mg, t):
@@ -41,7 +32,7 @@ def kadr(t, v, kto, stakany, sv=(-0.215, -0.100), but=None, kad=None, teplo=0.65
     pl.L, pl.tn = np.array((-0.45, -0.62, 0.64)), np.array([0.94, 0.86, 0.90, 1.0, 0.5])
     if m is not None:
         if kto == "vadim":
-            Ob.holst_kadr((nm, math.floor(t * 30 + 1e-6)), m)
+            Ob.holst_kadr((nm, tq_(t)), m)
         Zh.vkl((), (), (Ob.MAT[kto]["kist"],))
     c_ = ((0.0, 0.0, 5.0), 0.90)
     X = Kucha()

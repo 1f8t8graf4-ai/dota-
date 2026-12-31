@@ -161,7 +161,7 @@ def lampy4(X, who):
     return X
 
 
-tq_ = lambda t: math.floor(t * 30 + 1e-6) / 30
+from kadr17 import tq_
 
 
 def plecho(m, pl, v, c_, soft, key, who):
