@@ -34,6 +34,8 @@ def init():
     if "с10" in _V:
         return
     bolnitsa14.init(), _i0(), YU.init() if hasattr(YU, "init") else None
+    import vhod17
+    vhod17.init()
     _V["с10"] = 1
     _V["pl"].tn = np.array([0.74, 0.70, 0.78, 1.0, 0.5])
     g = Geo()  # раковина
