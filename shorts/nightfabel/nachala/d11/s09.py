@@ -31,7 +31,7 @@ def ruchka(sd):
         b = np.cross(ta, f)
         b = un(b * np.sign(b[2]))
         import hvat15 as H15
-        h_ = H15.H("прут", sd)
+        h_ = H15.H("прут б", sd)
         _H[sd] = h_.na(H15.Kp(h_, T[i], np.cross(b, f) * (1 if sd < 0 else -1), f))
     return _H[sd]
 
