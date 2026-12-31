@@ -12,8 +12,8 @@ s_ = Ob._s
 _K = {}
 
 # ------------------------------------------------------------ Юля: мерки
-KY, SHIR, NIZ = 0.90, 0.95, 2.3  # торс короче, уже, а плечи ниже подбородка: видна шея
-K10.MK[Y].update(w=0.82, W=13.2, n=4.0)
+KY, SHIR, NIZ = 0.90, 1.02, 1.5  # торс короче, уже, а плечи ниже подбородка: видна шея
+K10.MK[Y].update(w=0.86, W=14.0, n=4.7)  # 31.12: «будто страдает анорексией» — плечи, руки, талия и шея плотнее
 yulya13._K.clear(), YU14._K.clear()
 _kosy = YU14.kosy
 YU14.kosy = lambda x, y: _kosy(np.asarray(x) * 1.16, y)
@@ -24,8 +24,8 @@ def figura(P, pered):
     P = P.copy()
     x, y, z = P[..., 0].copy(), P[..., 1], P[..., 2].copy()
     tal = np.exp(-(((y - 40) / 10.5) ** 2))
-    P[..., 0] = x * (1 - 0.17 * tal + 0.05 * s_(50, 62, y) - 0.20 * np.exp(-(((y - 11) / 7.5) ** 2)))  # плечо торса прячется в рукав
-    P[..., 2] = z * (1 - (0.20 if pered else 0.10) * tal)
+    P[..., 0] = x * (1 - 0.10 * tal + 0.05 * s_(50, 62, y) - 0.20 * np.exp(-(((y - 11) / 7.5) ** 2)))  # плечо торса прячется в рукав
+    P[..., 2] = z * (1 - (0.12 if pered else 0.05) * tal)
     if pered:
         gr = np.zeros_like(x)
         for x0 in (-5.0, 5.0):
@@ -81,10 +81,10 @@ def _r0(s, sd, Wr, ps, fing, back, stol, pole, h, r):
     if s.who != Y:
         return _ry(s, sd, Wr, ps, fing, back, stol, pole, h, r)
     o, at = (Ob.LU, Ob.LF), s.at
-    Ob.LU, Ob.LF = o[0] * 0.93, o[1] * 0.95
+    Ob.LU, Ob.LF = o[0] * 0.91, o[1] * 0.92
     s.at = lambda x, y, z: at(x - sd * (2.3 if sd > 0 else 2.0), y - (0.4 if sd > 0 else 2.8), z)  # рукав садится на плечо выше и ближе к шее
     try:
-        return _ry(s, sd, Wr, ps, fing, back, stol, pole, h, (r[0] * 0.94, r[1] * 0.84, r[2] * 0.90))
+        return _ry(s, sd, Wr, ps, fing, back, stol, pole, h, (r[0] * 1.10, r[1] * 1.08, r[2] * 1.06))
     finally:
         Ob.LU, Ob.LF = o
         s.at = at

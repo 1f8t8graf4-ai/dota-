@@ -120,7 +120,7 @@ def vadim(t):
     ka = io_(t, 5.95, 6.35)  # договорил и чуть отвёл взгляд
     nk = np.array([0.050 + 0.030 * na, 0.600 - 0.235 * na, 5.352 - 0.032 * na + vzd])
     P = dict(look=0.16 + 0.08 * na - 0.25 * ka, lookY=0.06 + 0.25 * ka, open=0.45 * (1 - 0.94 * min(1, mrg)), mouth="spok", talk=1.35 * o, bi=0.02 - 0.10 * kiv, bo=0.02, by=-0.03 - 0.14 * kiv, tag=0)
-    m = Obem("vadim", nk, P, lean=-4 + 28 * na, roll=0.4, yaw=5 + 3 * na, nod=3.0 - 19.0 * na + 3.2 * kiv + 1.4 * o, tilt=0.8 * sin(1.1 * t) + 1.2 * ak(5.10, 5.50, 6.10), L=(-0.45, -0.62, 0.64))
+    m = Obem("vadim", nk, P, lean=-4 + 28 * na, roll=0.4, yaw=5 + 3 * na, nod=3.0 - 19.0 * na + 3.2 * kiv, tilt=0.8 * sin(1.1 * t) + 1.2 * ak(5.10, 5.50, 6.10), L=(-0.45, -0.62, 0.64))
     fk, b, W = hvat()
     D = kacha3(t) @ T_(-SG[0], -SG[1], -ZT)
     fk, b, W = D[:3, :3] @ fk, D[:3, :3] @ b, (D @ np.r_[W, 1])[:3]

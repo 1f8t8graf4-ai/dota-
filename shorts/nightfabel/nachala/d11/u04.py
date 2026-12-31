@@ -74,7 +74,7 @@ def vadim4(t, na=1.0, nod=0.0, dz=0.0):
     nk = np.array([0.050 + 0.030 * na, 0.600 - 0.235 * na, 5.352 - 0.032 * na + 0.0030 * sin(2.3 * t) + dz])
     mrg = gorb(t, 8.70, 8.84)
     P = dict(look=0.20, lookY=0.06, open=0.45 * (1 - 0.94 * min(1, mrg)), mouth="spok", talk=1.20 * o, bi=0.02, bo=0.02, by=-0.03, tag=0)
-    m = Obem("vadim", nk, P, lean=-4 + 28 * na, roll=0.4, yaw=5 + 3 * na, nod=3.0 - 19.0 * na + 1.6 * o + nod, tilt=0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
+    m = Obem("vadim", nk, P, lean=-4 + 28 * na, roll=0.4, yaw=5 + 3 * na, nod=3.0 - 19.0 * na + nod, tilt=0.8 * sin(1.1 * t), L=(-0.45, -0.62, 0.64))
     fk, b, W = hvat()
     D = kacha4(t) @ T_(-SG[0], -SG[1], -ZT)
     fk, b, W = D[:3, :3] @ fk, D[:3, :3] @ b, (D @ np.r_[W, 1])[:3]
@@ -104,7 +104,7 @@ def mesto(t, v, m, zad=None, vesh=(), stak=True, soft=9.0, ray=1.0, na=1.0, zerk
     """Клуб, стол и один человек с рисунком лица (m). vesh — [(вещь, матрица)] тем же светом."""
     pl = Ob.holst(_D["пл"])
     pl.L = np.array(L_)
-    Ob.holst_kadr(("у4", m.who, math.floor(t * 30 + 1e-6)), m)
+    Ob.holst_kadr(("у4", m.who, round(t, 5)), m)
     ko = Ob.MAT[m.who]
     Zh.vkl((ko["kozha"],), [(*q[:4], 0.10 * q[4]) for q in Zh.pyatna(m)[:6]], (Ob.MAT["vadim"]["kist"], Ob.MAT["ty"]["kist"], Ob.MAT["yulya"]["kist"]))
     lam = T_(LP[0], LP[1], ZT)
@@ -415,7 +415,7 @@ def maks4(t):
     na = io_(t, T5 - 0.1, T5 + 0.35)
     # спина отодвинута от стола: ближе он входил грудью в столешницу
     nk = np.array([MX2[0] - 0.02, MX2[1] - 0.075, 5.366 + 0.003 * sin(2.1 * t)])
-    return Obem("ty", nk, dict(look=0.0, lookY=0.1, open=0.45, mouth="spok", talk=1.15 * o, tag=0), fwd=un(np.array([-0.10, 1.0, 0])), lean=4, roll=-0.6, yaw=-3, nod=9 - 9 * na + 1.5 * o, tilt=-2.0 + 1.0 * na)
+    return Obem("ty", nk, dict(look=0.0, lookY=0.1, open=0.45, mouth="spok", talk=1.15 * o, tag=0), fwd=un(np.array([-0.10, 1.0, 0])), lean=4, roll=-0.6, yaw=-3, nod=9 - 9 * na, tilt=-2.0 + 1.0 * na)
 
 
 KX, KY, KZ, KUG = 0.136, -0.725, 5.338, 88.0  # середина пропуска и наклон пальцев к его нижнему краю

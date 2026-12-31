@@ -114,6 +114,13 @@ def init_pes():
     g = Geo()
     g.lathe([(0.0036 * sin(a), 0.0036 * cos(a) * 0.4) for a in np.linspace(0, pi / 2, 6)], lum("ffffff", 0.0), None, 18, 60)
     _P["блик"] = g.done()
+    g = Geo()  # зажмуренный глаз: пухлое веко в шерсть и тёмная дужка «улыбкой вверх»
+    g.lathe([(sin(a), -cos(a)) for a in np.linspace(0, pi, 20)], RYZH, np.diag([0.0150, 0.0118, 0.0140, 1.0]), 30, 60)
+    P_ = [np.array([0.0128 * sin(a), 0.0, -0.0052 + 0.0088 * cos(a)]) for a in np.linspace(-1.35, 1.35, 22)]
+    P_ = [np.array([p[0], -0.0118 * np.sqrt(max(0.02, 1 - (p[0] / 0.0150) ** 2 - (p[2] / 0.0140) ** 2)) - 0.0004, p[2]]) for p in P_]
+    for a, b in zip(P_[:-1], P_[1:]):
+        g.tube([tuple(a), tuple(0.5 * (a + b)), tuple(b)], 0.0017, CHER, 10)
+    _P["жмур"] = g.done()
     g = Geo()  # веко — полчашки
     A_ = np.linspace(0, pi / 2, 10)
     g.lathe([(0.0154 * sin(a), 0.0154 * cos(a)) for a in A_[:-1]], TEMP, None, 34, 60), g.lathe([(0.0154 * sin(A_[-2]), 0.0154 * cos(A_[-2])), (0.0160, 0.0008), (0.0158, -0.0006), (0.0146, -0.0006)], CHER, None, 34, 60)
@@ -163,8 +170,11 @@ def pes(X, M, t, mrg=0.0, ug=(0.0, 0.0, 0.0), vil=1.0, prizh=0.0):
     X.add(_P["ухо л"], MG @ T_(0.070, 0.004, 0.046) @ R_("z", -28) @ R_("y", -12 - 6 * vil * sin(13.5 * t + 1)) @ R_("x", 6)), X.add(_P["ухо п"], MG @ T_(-0.052, 0.006, 0.066) @ R_("z", 14) @ R_("y", -24 - 30 * prizh) @ R_("x", 4 * sin(9 * t)))
     for s in (-1, 1):
         O = MG @ T_(s * 0.0335, -0.0690, 0.0135) @ R_("z", s * 12)
+        if mrg >= 1:
+            X.add(_P["жмур"], O)
+            continue
         X.add(_P["глаз"], O), X.add(_P["радужка"], O @ R_("x", 90) @ R_("y", 0))
         X.add(_P["блик"], O @ R_("z", -16) @ R_("x", 90 - 24) @ T_(0, 0, 0.0143))
-        X.add(_P["веко"], O @ R_("y", s * 8) @ R_("x", mix(-40, 30, mrg))), X.add(_P["веко"], O @ R_("x", mix(222, 186, mrg)))
+        X.add(_P["веко"], O @ R_("y", s * 8) @ R_("x", mix(-40, 62, mrg))), X.add(_P["веко"], O @ R_("x", mix(222, 186, mrg)))
     X.add(_P["ошейник"], MG @ T_(0, 0.040, -0.088) @ R_("x", -17))
     return MG

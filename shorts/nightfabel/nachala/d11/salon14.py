@@ -48,12 +48,9 @@ def pribor(c):
             a = rad_(118 - 7 * i)
             on = i < (6 if cx > 380 else 4)
             c.drawLine(cx + (R_ - 10) * cos(a), cy + (R_ - 10) * sin(a), cx + (R_ - 24) * cos(a), cy + (R_ - 24) * sin(a), pt(("ffc060" if cx > 380 else "7cc4ff") if on else "384068", 1, 6.5, cap=False))
-    # экран посередине
-    c.drawPath(rr(334, 62, 92, 214, 10), pt("4c64b8", 0.8, 1.6)), c.drawPath(rr(335, 63, 90, 212, 9), pt("0a1028"))
-    c.drawPath(rr(350, 76, 60, 56, 12), pt("ffc83c")), lab(c, "D", 380, 104, 44, BLACK(), pt("1a1430"))
-    lab(c, "23:41", 380, 160, 28, BLACK(), pt("dcecff")), lab(c, "+9 °C", 380, 190, 17, BLACK(), pt("8cb0e8"))
-    c.drawLine(346, 210, 414, 210, pt("3c4c88", 1, 1.5)), lab(c, "48 213", 380, 228, 17, BLACK(), pt("dcecff")), lab(c, "КМ", 380, 246, 11, BLACK(), pt("8cb0e8"))
-    c.drawPath(rr(348, 256, 64, 9, 4), pt("22305c")), c.drawPath(rr(348, 256, 40, 9, 4), pt("5ce0a0"))
+    # между шкалами: только передача и время. Экран с погодой и пробегом (31.12) стоял поверх кругов и лез на спидометр
+    c.drawPath(rr(353, 96, 54, 54, 12), pt("ffc83c")), lab(c, "D", 380, 124, 40, BLACK(), pt("1a1430"))
+    lab(c, "23:41", 380, 268, 24, BLACK(), pt("dcecff"))
     # лампочки
     c.save(), c.translate(380, 34)
     c.drawPath(poly([(-60, -9), (-60, 9), (-76, 0)]), pt("2c5c3c")), c.drawPath(poly([(60, -9), (60, 9), (76, 0)]), pt("2c5c3c"))

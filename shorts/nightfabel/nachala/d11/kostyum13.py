@@ -75,6 +75,9 @@ def _disk(p, n, r, mat, dyry):
     return g.done()
 
 
+PUG_ZNAK = [1.0]
+
+
 def _detali(s):
     if hasattr(s, "_k13") or s.who not in KTO or s.tolko:
         return _de(s)
@@ -104,16 +107,26 @@ def _detali(s):
     for x, y, _z in pug:  # петля от пуговицы к краю борта
         X_, Y_ = np.meshgrid(np.linspace(x - 2.35, x - 0.75, 8), np.linspace(y - 0.13, y + 0.13, 4))
         put(np.stack([X_, Y_, zb(X_, Y_) + 0.10], -1))
-    for a in s.arms:  # пуговицы на рукаве: на той стороне, что видна
+    for a in s.arms:  # пуговицы на рукаве: у ребра ладони, пришиты к манжете. Раньше место искалось заново в каждом кадре, и они ездили
         R, f = a["ruk"], Ob.un(a["W"] - a["E"])
-        nk = np.array([0.0, -0.80, 0.55])
-        nk = Ob.un(nk - f * (nk @ f))
+        J = a["J"][:, :3]
+        reb = J[6] - J[0]  # от указательного к мизинцу
+        tyl = np.cross(J[6] - J[0], J[3] - a["W"])
+        tyl = tyl * np.sign(tyl @ a["R"][:, 2])
+        nk = Ob.un(0.62 * Ob.un(reb - f * (reb @ f)) + 0.78 * Ob.un(tyl - f * (tyl @ f)) * PUG_ZNAK[0])
         c = R.mean(1)
         L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]
         for z in (0.020, 0.037, 0.054):
-            i = int(np.argmin(np.abs(L[-1] - z - L)))
-            j = int(np.argmax((R[i] - c[i]) @ nk))
-            g = _disk(R[i, j] + nk * 0.0004, nk, 0.0062, Ob.MAT[s.who]["pug"], mt)
+            s_ = L[-1] - z
+            i = min(int(np.searchsorted(L, s_)) - 1, len(L) - 2)
+            q = (s_ - L[i]) / max(L[i + 1] - L[i], 1e-9)
+            K_, c_ = R[i] * (1 - q) + R[i + 1] * q, c[i] * (1 - q) + c[i + 1] * q
+            e2 = np.cross(f, nk)
+            D_ = K_ - c_
+            u_, r_ = np.arctan2(D_ @ e2, D_ @ nk), np.hypot(D_ @ e2, D_ @ nk)
+            o_ = np.argsort(u_)
+            r0 = np.interp(0.0, u_[o_], r_[o_], period=2 * np.pi)
+            g = _disk(c_ + nk * (r0 + 0.0004), nk, 0.0062, Ob.MAT[s.who]["pug"], mt)
             dob.append((g["V"], g["N"], np.full((len(g["V"]), 2), -1.0), g["T"], g["G"]))
     s._d = D[:n] + dob + D[n:]
     s._k13 = 1

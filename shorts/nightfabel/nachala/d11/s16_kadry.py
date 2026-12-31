@@ -44,14 +44,20 @@ def sliv(*A):
 
 
 # ------------------------------------------------------------ медсестра
-def medsestra(t, xy, ug, nod, tilt=0.0, planshet=1.0):
+def medsestra(*a, **k):
+    import s16n
+    with s16n.oblik():
+        return _medsestra(s16n, *a, **k)
+
+
+def _medsestra(s16n, t, xy, ug, nod, tilt=0.0, planshet=1.0):
     """Фигура в полный рост у себя в осях: пол z = 0. ug — куда стоит лицом: 0 к тебе, 180 к двери."""
     K = Kucha()
     a = rad_(ug)
     f = np.array([sin(a), -cos(a), 0.0])
     r = np.array([cos(a), sin(a), 0.0])
     nk = np.array([xy[0], xy[1], 1.425 + 0.002 * sin(1.9 * t)])
-    m = Obem("yulya", nk, dict(open=0.40, mouth="line", look=0, lookY=0.2, by=0, bi=0, bo=0, browUp=0.0), fwd=tuple(f), lean=2 + 0.10 * nod, nod=nod, tilt=tilt, k=0.95)
+    m = Obem("yulya", nk, dict(open=0.40, mouth="line", look=0, lookY=0.2, by=0, bi=0, bo=0, browUp=0.0, ty=62.001), fwd=tuple(f), lean=2 + 0.10 * nod, nod=nod, tilt=tilt, k=0.95)
     c = nk + f * 0.215 + np.array([0, 0, -0.300])  # планшет прижат к груди
     for s in (1, -1):
         W = c + r * s * 0.105 + f * 0.018 + np.array([0, 0, -0.050 + 0.02 * s])
@@ -59,7 +65,7 @@ def medsestra(t, xy, ug, nod, tilt=0.0, planshet=1.0):
         m.ruka(s, W + r * s * 0.03, [("relax", 0.7), ("open2", 0.3)], ff, bb, None, tuple(r * s * 0.7 - f * 0.2 + np.array([0, 0, -0.7])))
     m.v_scenu(K)
     q = Ob.MAT["yulya"]
-    zam = {q["tkan"]: HAL, q["rub"]: HAL, q["volos"]: VOLO, q["kozha"]: KOZH, q["kist"]: KOZH, GR.SHEYA_D: KOZH}
+    zam = {q["tkan"]: HAL, q["rub"]: s16n.MYATN, q["volos"]: s16n.VOLM, q["kozha"]: KOZH, q["kist"]: KOZH, GR.SHEYA_D: KOZH}
     for i, G_ in enumerate(K.G):
         G2 = np.asarray(G_).copy()
         for b, n in zam.items():
@@ -67,23 +73,7 @@ def medsestra(t, xy, ug, nod, tilt=0.0, planshet=1.0):
                 G2[np.asarray(G_) == b] = n
         K.G[i] = G2
     g = Geo()
-    # шапочка: купол по голове, спереди отворот
-    H = m.H
-    Hn = np.eye(4)
-    u_ = np.linalg.norm(H[:3, 0])
-    ax, ay, az = H[:3, 0] / u_, -H[:3, 1] / u_, H[:3, 2] / u_
-    Hn[:3, 0], Hn[:3, 1], Hn[:3, 2], Hn[:3, 3] = ax, -az, ay, m.lic(0, -62, -12)
-    Hn = Hn @ np.diag([1.0, 1.18, 1.0, 1.0])
-    R0 = 88 * u_
-    g.lathe([(R0 * 1.02, 0.0), (R0 * 1.04, 0.012), (R0 * 1.00, 0.022), (R0 * 0.99, 0.024), (R0 * 0.97, 0.045), (R0 * 0.84, 0.070), (R0 * 0.50, 0.086), (0, 0.090)], SHAP, Hn, 48, 50)
-    # маска: выпуклый лист от переносицы до подбородка
-    X_ = lambda u, v: np.stack([(u - 0.5) * 2 * 62, 14 + 62 * v, 78 + 14 * np.sin(pi * v) - 62 * np.abs(u * 2 - 1) ** 2.4 + 2.5 * np.sin(4 * pi * v)], -1)
-    def F(u, v):
-        P = X_(u, v)
-        Q = P.reshape(-1, 3) @ H[:3, :3].T + H[:3, 3]
-        Q = Q.reshape(P.shape)
-        return Q[..., 0], Q[..., 1], Q[..., 2]
-    grid(g, F, 24, 14, SHAP), grid(g, F, 24, 14, SHAP, flip=True)
+    s16n.golova_sestry(g, m)  # без маски: рядом, крупно, она тоже без маски
     # халат ниже пояса, ноги, туфли
     Mb = np.eye(4)
     Mb[:3, 0], Mb[:3, 1], Mb[:3, 3] = r, f, (xy[0], xy[1], 0)

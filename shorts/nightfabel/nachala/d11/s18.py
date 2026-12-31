@@ -5,7 +5,7 @@ import bolnitsa14, bolnitsa11 as BO, ulitsa11 as Ul, u00, rty14 as RT_, yulya11 
 from forma import Heap
 from risunok import mixc
 from bolnitsa11 import _Q as BQ
-import hvat15 as H15, s18n as N18
+import hvat15 as H15, s18n as N18, ruka17 as R17
 
 DUR = VR.DUR["s18"]
 TA, VZ, BR, TK = 1.55, 4.20, 7.06, 7.40  # ближе; взяла нос; бросила; бак
@@ -155,7 +155,7 @@ def svet18(Q, t, sil=1.0):
     Q.light((-0.80, 0.05, 1.70), "ffd8b0", 1.5, 0.42 * sil), Q.light((-0.75, 1.15, 1.75), "4c7cff", 1.5, (0.35 + 1.5 * a) * sil), Q.light((0.85, 1.05, 1.70), "ff4c58", 1.4, (0.30 + 1.0 * b) * sil)
 
 
-TM, TO = 3.05, 4.66  # макро ладони; нос в её пальцах
+TM, TO = 3.05, 4.30  # макро ладони; нос в её пальцах
 TL = 5.70  # лицо
 
 
@@ -187,49 +187,37 @@ def yu18(t):
     P = dict(look=-0.06 + 0.04 * vn, lookY=0.02 + 0.42 * vn, open=(0.46 - 0.06 * vn) * (1 - 0.95 * min(1, mg)), mouth="spok", talk=0.95 * o, wi=f - 0.10, szh=zh, by=0.02 + 0.06 * zl, bi=-0.30 + 0.24 * zl, bo=0.06 - 0.06 * zl, browUp=0.0)
     pov_ = io_(t, TA + 0.12, TA + 0.72)  # обернулась
     P["look"] += 0.30 * (1 - pov_)
-    m = Obem("yulya", np.array([0.02, 0.60, 1.40]), P, lean=1 + 2 * io_(t, VZ, 4.4), roll=-1.0, yaw=6 - 2 * vn - 42 * (1 - pov_), nod=1 + 5 * vn + 1.5 * o, tilt=-3 + 2 * zl, k=0.94, L=(-0.70, -0.55, 0.46))
+    m = Obem("yulya", np.array([0.02, 0.60, 1.40]), P, lean=1 + 2 * io_(t, VZ, 4.4), roll=-1.0, yaw=6 - 2 * vn - 42 * (1 - pov_), nod=1 + 5 * vn, tilt=-3 + 2 * zl, k=0.94, L=(-0.70, -0.55, 0.46))
     m.ruka(1, np.array([0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
     X = Kucha()
     R = X  # обе руки и нос в одной глубине: иначе нос в миг передачи прыгал за пальцы
-    # твоя ладонь с носом
-    up = io_(t, TM - 0.02, TM + 0.02)
-    dn = io_(t, VZ + 0.30, VZ + 0.90)
-    N = None
-    if 0 < up and dn < 1:
+    # 31.12: две руки и нос в одном кадре всегда ломались. Теперь твоя рука протягивает нос, склейка, и он уже в её пальцах;
+    # обе кисти доворачивает вокруг шарика движок (ruka17.dovernut): от своего плеча, с прямым запястьем
+    if TM - 0.02 < t < TO:
         mm = pov(TV18, dz=-0.26, dy=-0.10, lean=8)
-        Wt = np.array([0.070, -0.205, 1.318])
-        W = Wt + np.array([0.02, -0.12, -0.20]) * (1 - up) + np.array([0.02, -0.10, -0.22]) * dn + np.array([0, 0, 0.0022 * sin(9 * t)])
-        # щепоть: большой с ближней стороны, указательный и средний с дальней; отпустил — пальцы раскрылись
-        N = Np0() + (W - Wt)
-        HN = H15.H("нос")
-        ot = io_(t, VZ, VZ + 0.16)
-        HN.derzhit(mm, N, *RUK18, (0.7, -0.3, -0.7), doli=None if ot == 0 else [(HN.imya, 1 - ot), ("relax", 0.4 * ot), ("open2", 0.6 * ot)])
+        HN, N0 = H15.H("нос"), Np0()
+        W, ff_, bb_ = R17.dovernut(mm, -1, HN, T_(*N0), N0, N0 + np.array([0.06, -0.34, 0.17]), kluch="нос тебе18", pole=(0.7, -0.3, -0.7), tyl=0.1)
+        vyh = 1 - io_(t, TM, TM + 0.42)
+        d = np.array([0.03, -0.10, -0.12]) * vyh + np.array([0, 0, 0.0022 * sin(9 * t)])
+        mm.ruka(-1, W + d, [(HN.imya, 1.0)], ff_, bb_, None, (0.7, -0.3, -0.7))
         mm.v_scenu(R)
-        if t < VZ:
-            R.add(BQ["нос"], T_(*N))
-    # её рука берёт нос и держит у груди
-    h = io_(t, VZ - 0.42, VZ)
-    pod = io_(t, VZ + 0.04, VZ + 0.52)
+        R.add(BQ["нос"], T_(*(N0 + d)))
     br = in_(t, BR - 0.16, TK, 1.6)
-    f0, b0 = H15.ot_glaza((0.25, 0.75, -0.60), (0.55, -0.35, -0.75))  # берёт сверху, большой к нам
-    f1, b1 = H15.ot_glaza((0.0, 1.0, -0.12), (0.80, 0.0, 0.60))
-    N1 = np.array([-0.045, 0.300, 1.262 + 0.003 * sin(2.2 * t)])
-    if t >= VZ - 0.42:
-        Ns = vlerp(Np0(), N1, pod)
-        Ns = Ns + np.array([-0.24, -0.16, 0.12]) * br
-        Ns = Ns + np.array([0.0, -0.035, 0.105]) * sin(pi * min(1.0, pod * 1.15)) ** 0.8 * (pod < 0.87)  # сперва вверх из ладони, потом к себе: не сквозь пальцы
-        ff_, bb_ = un(vlerp(f0, f1, pod)), un(vlerp(b0, b1, pod))
+    N1 = np.array([-0.045, 0.300, 1.262])
+    if t >= TO:
         HY = H15.H("нос", -1, m.k)
-        W, ff_, bb_ = HY.osi(Ns, ff_, bb_)
-        W = vlerp(np.array([-0.24, 0.50, 0.90]), W, h)
-        W = W + np.array([0.0, 0.05, 0.13]) * sin(pi * h)  # и берёт сверху
-        m.ruka(-1, W, [(HY.imya, h), ("relax", 1 - h)] if h < 1 else [(HY.imya, 1.0)], ff_, bb_, None, (-0.75, 0.3, -0.6))
-        if t >= VZ and t < TK:
+        st = Obem("yulya", np.array([0.02, 0.60, 1.40]), dict(open=0.4), lean=3, roll=-1.0, k=0.94)
+        W, ff_, bb_ = R17.dovernut(st, -1, HY, T_(*N1), N1, N1 + np.array([-0.05, -0.40, 0.055]), kluch="нос ей18", pole=(-0.75, 0.3, -0.6), tyl=0.15)
+        d = np.array([-0.24, -0.16, 0.12]) * br + np.array([0, 0, 0.003 * sin(2.2 * t)])
+        m.ruka(-1, W + d, [(HY.imya, 1.0)], ff_, bb_, None, (-0.75, 0.3, -0.6))
+        if t < TK:
             fl = max(0.0, t - (BR + 0.12))
-            X.add(BQ["нос"], T_(*(Ns + np.array([-1.6 * fl, -0.6 * fl, 1.2 * fl]))))
+            X.add(BQ["нос"], T_(*(N1 + d + np.array([-1.6 * fl, -0.6 * fl, 1.2 * fl]))))
     else:
         m.ruka(-1, np.array([-0.225, 0.58, 0.82]), [("relax", 1.0)], un(np.array([0.0, -0.10, -1.0])), un(np.array([-1.0, -0.2, 0.0])), None, (-0.6, 0.7, -0.2))
     m.v_scenu(X), YU.pryadi(X, m, t)
+    if t < TO:
+        N18.s10n.nogi_yuli(X, T_(0.026, 0.615, 0))
     svet18(X, t)
     q = Ob.holst(BQ["лицо день"])
     q.L, q.tn = np.array([-0.70, -0.55, 0.46]), np.array([0.78, 0.76, 0.92, 1.0, 0.5])

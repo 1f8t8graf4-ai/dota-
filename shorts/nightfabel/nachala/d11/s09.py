@@ -14,6 +14,7 @@ VZ, POD9, STOP9 = 2.72, 3.30, 4.42  # взялся на «шаг»; припод
 KR9 = 6.02  # «только кому?»: загорелся стоп-сигнал
 RUCH = [(-0.182, -0.137, 0.070), (-0.184, -0.139, 0.120), (-0.168, -0.143, 0.190), (-0.110, -0.147, 0.262), (0.0, -0.150, 0.288), (0.110, -0.147, 0.262), (0.168, -0.143, 0.190), (0.184, -0.139, 0.120), (0.182, -0.137, 0.070)]
 _H = {}
+XR = 0.088
 
 
 def ruchka(sd):
@@ -22,7 +23,7 @@ def ruchka(sd):
         from numpy import interp
         import nogi11 as N11
         T = np.array(N11.put_([tuple(p) for p in RUCH], 12))
-        x = -0.112 * sd  # в осях сумки твоя левая — справа от бирки
+        x = XR  # у середины ручки: так сумку и поднимают
         i = int(np.argmin(np.abs(T[:, 0] - x) + 9 * (T[:, 2] < 0.2)))
         ta = un(T[i + 1] - T[i - 1])
         if ta[0] * sd < 0:
@@ -33,6 +34,7 @@ def ruchka(sd):
         import hvat15 as H15
         h_ = H15.H("прут б", sd)
         _H[sd] = h_.na(H15.Kp(h_, T[i], np.cross(b, f) * (1 if sd < 0 else -1), f))
+        _H[sd].p, _H[sd].o = T[i], ta
     return _H[sd]
 
 
@@ -77,7 +79,11 @@ def h1(t):
     if h > 0:
         for sd in (-1,):  # одна рука: две закрывали рукавами всю сумку
             H = ruchka(sd)
-            W1, f_, b_ = H.mir_(MB)
+            import ruka17 as R17
+            M1 = mashina(y) @ Sa.mesto(-0.034 * 1.08 + 0.006)
+            m1 = pov(O(0.030, -0.500, 1.085) + np.array([-0.24, 0, 0]), fwd=(0, -1, 0), dz=-0.34, dy=-0.02)
+            W1, f_, b_ = R17.dovernut(m1, sd, H, M1, (M1 @ np.r_[H.p, 1])[:3], O(0.030, -0.500, 1.085), os=M1[:3, :3] @ H.o, kluch=("ручка", sd), r=0.012)
+            W1 = W1 + [0, 0, dz]
             sx = 1.0 if W1[0] > tg[0] else -1.0
             W = vlerp(W1 + np.array([0.10 * sx, 0.26, 0.06]), W1, h) + tr
             m.ruka(sd, W, [("relax", 1 - h), (H.imya, h)] if h < 1 else [(H.imya, 1.0)], f_, b_, None, (1.0 * sx, 0.25, -0.35))
@@ -86,7 +92,7 @@ def h1(t):
 
     def vesh(X, M):
         kc = 5 * exp(-max(t - POD9, 0) * 2.2) * sin(max(t - POD9, 0) * 9) if t > POD9 else 0.0
-        Sa.sumka(X, M @ M0, birka=T_(0, 0.060, 0) @ R_("z", kc) @ T_(0, -0.060, 0))
+        Sa.sumka(X, M @ M0, birka=T_(-0.030, 0.060, 0) @ R_("z", kc) @ T_(0, -0.060, 0))
         X.light(tuple(O(0.10, -0.62, 1.30)), "ffdca8", 1.25, 0.72 * sv), X.light(tuple(O(-0.55, -0.9, 1.0)), "7ca4ff", 0.9, 0.55), X.light(tuple(O(0.45, -1.0, 1.05)), "ff3a6c", 0.9, 0.35 * (1 - kr))
         if kr > 0:
             X.light(tuple(O(0.0, -0.75, 1.00)), "ff2018", 1.6, 1.7 * kr)

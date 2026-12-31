@@ -45,6 +45,18 @@ def muzh8(t):
 _u.kulak8, _u.muzh8 = kulak8, muzh8
 
 
+def tikho(f):
+    """Удар: цветной свет сзади слабее, иначе на повёрнутом лице стоят малиновые пятна."""
+    def g(t):
+        vid14.KRAI_SIL[0] = 0.22
+        try:
+            return f(t)
+        finally:
+            vid14.KRAI_SIL[0] = 1.0
+
+    return g
+
+
 def bez_nozhki(f):
     """Стол без латунной ноги: снизу она торчала жёлтым клином."""
     def g(t):
@@ -65,7 +77,7 @@ def bez_nozhki(f):
     return g
 
 
-u1, u2 = bez_nozhki(_u.u1), bez_nozhki(_u.u2)
+u1, u2 = bez_nozhki(tikho(_u.u1)), bez_nozhki(_u.u2)
 
 # ------------------------------------------------------------ педаль
 CHER = m2("4a4a5c", "2a2a3a", "12121e", "07070d", "d8dcf4", "34364c", hard=0, hiw=1.0, line=0.40, ref=0.14)

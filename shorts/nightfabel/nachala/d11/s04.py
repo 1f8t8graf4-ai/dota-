@@ -23,7 +23,7 @@ def vadim4(t, na=None, nod=0.0, dz=0.0):
     nk = np.array([0.050 + 0.030 * n2, 0.600 - 0.235 * n2, 5.352 - 0.032 * n2 + 0.0030 * sin(2.3 * t) + dz])
     mrg = gorb(t, 0.34, 0.48) + gorb(t, 3.10, 3.24) 
     P = dict(open=0.46 * (1 - 0.94 * min(1, mrg)) + 0.03 * u_, mouth="spok", talk=1.20 * o, wi=f, szh=zh, bi=0.02 - 0.30 * u_, bo=0.02 + 0.10 * u_, by=-0.03 - 0.10 * u_, tag=0)
-    m = Obem("vadim", nk, P, lean=-4 + 28 * n2, roll=0.4 + 0.8 * u_, yaw=5 + 3 * n3 - 3.0 * u_, nod=3.0 - 19.0 * n3 + 1.2 * o + 3.0 * u_ + nod, tilt=0.8 * sin(1.1 * t) - 1.6 * u_, L=(-0.45, -0.62, 0.64))
+    m = Obem("vadim", nk, P, lean=-4 + 28 * n2, roll=0.4 + 0.8 * u_, yaw=5 + 3 * n3 - 3.0 * u_, nod=3.0 - 19.0 * n3 + 3.0 * u_ + nod, tilt=0.8 * sin(1.1 * t) - 1.6 * u_, L=(-0.45, -0.62, 0.64))
     RT_.vzglyad(m, GLAZ[0], n4)
     fk, b, W = hvat()
     D = kacha4(t) @ T_(-SG[0], -SG[1], -ZT)
@@ -105,7 +105,7 @@ def maks4(t):
     nk = np.array([MX2[0] - 0.02, MX2[1] - 0.075, 5.366 + 0.003 * sin(2.1 * t)])
     mrg = gorb(t, 7.02, 7.15)
     P = dict(open=(0.44 + 0.20 * ud) * (1 - 0.94 * mrg), mouth="spok", talk=1.0 * o, wi=f, by=-0.35 * ud, bi=-0.30 * ud, tag=0)
-    m = Obem("ty", nk, P, fwd=un(np.array([-0.10, 1.0, 0])), lean=4, roll=-0.6, yaw=-3 - 3 * ud, nod=7 - 8 * na + 1.8 * o - 2 * ud, tilt=-2.0 + 1.0 * na + 2.0 * ud)
+    m = Obem("ty", nk, P, fwd=un(np.array([-0.10, 1.0, 0])), lean=4, roll=-0.6, yaw=-3 - 3 * ud, nod=7 - 8 * na - 2 * ud, tilt=-2.0 + 1.0 * na + 2.0 * ud)
     return RT_.vzglyad(m, (-0.10, 0.72, 5.40))  # на Вадима, чуть мимо камеры
 
 

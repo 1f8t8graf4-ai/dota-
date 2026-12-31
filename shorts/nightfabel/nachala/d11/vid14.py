@@ -52,6 +52,16 @@ def bit(t):
     return p, _miks(a, b, cl(p * BT / 0.10) if j % 2 == 0 else 1.0)
 
 
+KRAI_SIL = [1.0]
+
+
+def tsvet_tela(t):
+    """Цвет зала на людях: те же цвета, но перетекают почти секунду, без вспышек."""
+    n = (t - DOLYA[0]) / BT
+    j = int(math.floor(n / 2))
+    return _miks(CVET[(j - 1) % 3], CVET[j % 3], io_((n / 2 - j) * 2 * BT, 0.0, 0.9))
+
+
 def blik(t, T0=2.35, T=2.6):
     """Один холодный блик медленно идёт слева направо: по рукаву, стеклу, костяшкам."""
     return -1.3 + 2.6 * (((t - T0) / T) % 1.0)
@@ -61,11 +71,11 @@ ST14.LUCHI[0] = lambda t: ("ffcd94", bit(t)[1], blik(t))
 
 
 def lampy14(X, t, kto="vadim", c0=(0.0, -0.1, ZT + 0.05), sil=1.0):
-    p, cv = bit(t)
-    X.light((0.95, 1.10, 5.70), cv, 2.60, (1.5 + 0.7 * math.exp(-5 * p)) * sil)  # край от зала
+    cv = tsvet_tela(t)  # 31.12: на людях свет ровный. Раньше вспыхивал на каждый бит почти вполовину, и костюм мерцал
+    X.light((0.95, 1.10, 5.70), cv, 2.60, 1.62 * sil * KRAI_SIL[0])  # край от зала
     b = blik(t)
     X.light((c0[0] + 0.55 * b, c0[1] - 0.10, c0[2] + 0.42), "a8ccff", 0.50, 0.55 * max(0.0, 1 - abs(b)) * sil)  # бегущий холодный блик
-    X.light((0.9 * sin(0.75 * t + 0.6), 0.62, 5.62), cv, 0.75, 0.9 + 0.6 * math.exp(-4 * p))  # цвет зала ходит по дивану
+    X.light((0.9 * sin(0.75 * t + 0.6), 0.62, 5.62), cv, 0.75, 1.05 * KRAI_SIL[0])  # цвет зала ходит по дивану
     return X
 
 
@@ -225,7 +235,7 @@ def lampy4(X, who="vadim"):
     t = VREMYA[0]
     if who == "ty":  # лицом к Вадиму: цвет зала сзади, со стороны бара
         p, cv = bit(t)
-        X.light((-0.80, -1.60, 5.75), cv, 2.60, 1.6 + 0.6 * math.exp(-5 * p)), X.light((SVE_[0], SVE_[1], ZT + 0.12), "ff9a4c", 0.75, 0.40)
+        X.light((-0.80, -1.60, 5.75), tsvet_tela(t), 2.60, 1.75), X.light((SVE_[0], SVE_[1], ZT + 0.12), "ff9a4c", 0.75, 0.40)
         return X
     X.light((SVE_[0], SVE_[1] - 0.01, ZT + 0.10), "ff9a4c", 0.62, 0.40)
     return lampy14(X, t, who, (0.05, 0.15, 5.05))
@@ -271,11 +281,21 @@ u05.u04.lampy4 = lampy4
 u04.C = u00.C = lambda h, a=1.0: _C0(h, 0.0 if h == "35141a" else a)  # затемнение низа ложилось и на кисти: новый стол и так тёмный
 
 
+BYSTR = [False]
+for m_ in (u02, u03, u04, u05, u06, u00, u05.u04):  # тело движется вместе с выдержкой: ступени по 1/30 давали двойной контур и рывки
+    if hasattr(m_, "tq_"):
+        m_.tq_ = lambda t: t if BYSTR[0] else math.floor(t * 30 + 1e-6) / 30  # в медленных кадрах разницы нет, а счёт вдвое дольше
+
+
 def scena(m, dolya=0.0):
     """Сцены модуля с новым видом: перед каждым кадром ставится время для ламп."""
+    import sys
+    G_ = sys._getframe(1).f_globals
+
     def ob(f, b):
         def g(t):
             VREMYA[0], DOLYA[0] = tq_(t), dolya
+            BYSTR[0] = any(a <= t < b and n >= 6 for a, b, n in G_.get("BYSTRO", ()))
             pl = Ob.holst(_D["пл"])
             pl.tn = TN0
             return f(t)

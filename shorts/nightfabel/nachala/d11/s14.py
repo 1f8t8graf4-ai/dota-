@@ -210,7 +210,7 @@ def j3(t):
     tr = 0.0008 * sin(t * 23) + 0.0005 * sin(t * 37)
     O = lambda x, y, z: np.array([CX + x, y, z])
     h = io_(n, 0.10, 0.50)  # рука пришла
-    up = in_(n, 0.60, 1.26, 1.7)  # унесла к тебе
+    up = in_(n, 0.62, 1.46, 1.6)  # унесла к тебе; склейка раньше, чем ладонь закроет кадр
     kat = 0.012 * sin(5.2 * n + 0.4) * (1 - h)
     c0 = O(0.052 + kat, NOS_Y, NOS_Z)
     E = O(0.006, 0.120, 1.135 + tr)
@@ -222,8 +222,10 @@ def j3(t):
     R.add(nos_model(), Mo)
     H = h_nos()
     m = pov(O(0.16, -0.12, 1.24), dz=-0.20, dy=-0.05)
-    W, ff, bb = H.mir_(T_(*c))
-    m.ruka(-1, W + np.array([0.10, -0.17, 0.02]) * (1 - h), [(H.imya, h), ("relax", 1 - h)] if h < 1 else [(H.imya, 1.0)], ff, bb, None, (0.7, -0.3, -0.5))
+    import ruka17 as R17
+    W, ff, bb = R17.dovernut(m, -1, H, T_(*O(0.052, NOS_Y, NOS_Z)), O(0.052, NOS_Y, NOS_Z), O(0.006, 0.120, 1.135), pol=NOS_Z - 0.022, kluch="нос на торпеде")
+    W = W + c - O(0.052, NOS_Y, NOS_Z)
+    m.ruka(-1, W + np.array([0.075, -0.13, 0.085]) * (1 - h), [(H.imya, h), ("relax", 1 - h)] if h < 1 else [(H.imya, 1.0)], ff, bb, None, (0.7, -0.3, -0.5))
     if n > 0.06:
         m.v_scenu(R)
     for Q in (Y, R):

@@ -79,7 +79,11 @@ def shest(m, X, G, t):
     P = np.array([0.285, 0.420, 1.085])
     h = H15.H("прут б", 1, m.k)
     K = H15.Kp(h, P, (0, 0, 1.0), (-0.30, -1.0, 0.0))
-    W, f, b = h.na(K).mir_(G)
+    import ruka17 as R17
+    st = Obem("yulya", C0 + np.array([0, 0, 1.400]), dict(open=0.4), fwd=(0, -1, 0), lean=2, k=0.94)
+    I = np.eye(4)
+    W, f, b = R17.dovernut(st, 1, h.na(K), I, P, P + [0.1, -1.6, 0.35], os=(0, 0, 1.0), kluch="рейка", pole=(0.55, 0.25, -0.75), r=0.012)
+    W, f, b = (G @ np.r_[W, 1])[:3], G[:3, :3] @ f, G[:3, :3] @ b
     m.ruka(1, W, [(h.imya, 1.0)], f, b, None, tuple(G[:3, :3] @ np.array([0.55, 0.45, -0.75])))
     return G @ T_(*P)
 
@@ -87,15 +91,16 @@ def shest(m, X, G, t):
 def yulya_rost(t, v, T0, T1):
     """Спиной, услышала, обернулась: вся фигура."""
     n = t - T0
-    q = io_(n, 0.10, 0.92)
-    gol = io_(n, 0.0, 0.62)
+    q = 1.0 if n >= 0 else 0.0  # 31.12: на месте не крутится. Спина, склейка, и она уже лицом: доворачивает только голову
+    gol = 1.0
+    dg = 1 - io_(n, 0.0, 0.34)
     ug = 176 * (1 - q)
     G = T_(*C0) @ R_("z", ug) @ T_(*(-C0))
     a = rad_(ug)
     f = np.array([sin(a), -cos(a), 0.0])
     mg = gorb(n, 0.86, 1.02)
-    P = dict(look=0.35 * (1 - gol) * (n > 0.1), lookY=0.02, open=0.48 * (1 - 0.95 * mg), mouth="spok", wi=0.0, by=-0.12, bi=-0.20, bo=0.05, browUp=0.0)
-    m = Obem("yulya", C0 + np.array([0, 0, 1.400 + 0.002 * sin(2.2 * t)]), P, fwd=tuple(f), lean=2, roll=-1.0, yaw=(-46 * (gol - q) if 0 < q < 1 else 0) + 4 * q, nod=1, tilt=-4 * q, k=0.94, L=(-0.70, -0.55, 0.46))
+    P = dict(look=0.45 * dg * q, lookY=0.02, open=0.48 * (1 - 0.95 * mg), mouth="spok", wi=0.0, by=-0.12, bi=-0.20, bo=0.05, browUp=0.0)
+    m = Obem("yulya", C0 + np.array([0, 0, 1.400 + 0.002 * sin(2.2 * t)]), P, fwd=tuple(f), lean=2, roll=-1.0, yaw=(4 - 26 * dg) * q, nod=1, tilt=(-4 + 5 * dg) * q, k=0.94, L=(-0.70, -0.55, 0.46))
     X = Kucha()
     MP = shest(m, X, G, t)
     w = G[:3, :3]

@@ -79,6 +79,43 @@ def halat(g, m):
         g.tube([tuple(na_tkan(m, *p_, 1.15)) for p_ in q], 0.0036, STET, 12)
 
 
+def golova_sestry(g, m):
+    """Шапочка с крестиком, пучок, очки: одна и та же голова и вблизи, и в глубине коридора."""
+    H = m.H
+    u_ = np.linalg.norm(H[:3, 0])
+    ax, ay, az = H[:3, 0] / u_, -H[:3, 1] / u_, H[:3, 2] / u_
+    Hn = np.eye(4)
+    Hn[:3, 0], Hn[:3, 1], Hn[:3, 2], Hn[:3, 3] = ax, -az, ay, m.lic(0, -70, -12)
+    Hn = Hn @ np.diag([1.0, 1.20, 1.0, 1.0])
+    R0 = 81 * u_
+    g.lathe([(R0 * 1.00, -0.002), (R0 * 1.035, 0.004), (R0 * 1.045, 0.016), (R0 * 1.015, 0.027), (R0 * 0.99, 0.029), (R0 * 0.96, 0.048), (R0 * 0.83, 0.070), (R0 * 0.50, 0.086), (0, 0.090)], HAL16, Hn, 64, 50)
+    for w_, h_ in ((0.026, 0.0085), (0.0085, 0.026)):  # красный крестик на отвороте
+        Mk = np.eye(4)
+        Mk[:3, 0], Mk[:3, 1], Mk[:3, 2], Mk[:3, 3] = ax, -az, ay, (Hn @ np.array([0, -R0 * 1.050, 0.0155, 1]))[:3]
+        rbox(g, (0, 0, 0), (w_, 0.004, h_), 0.0015, KREST, Mk, n=1)
+    # пучок волос сзади-снизу и пряди у висков
+    g.lathe([(0.036 * sin(a), -0.034 * cos(a)) for a in np.linspace(0, pi, 16)], VOLM, T_(*m.lic(0, 6, -112)), 28, 60)
+    # очки: две круглые оправы, перемычка, дужки
+    zz = 84.0
+    for s in (-1, 1):
+        g.tube([tuple(m.lic(s * 29.5 + 19.0 * cos(a), 4 + 17.0 * sin(a), zz - 0.018 * (s * 29.5 + 19.0 * cos(a)) ** 2 * 0.35)) for a in np.linspace(0, 2 * pi, 49)], 1.35 * u_, OPRV, 10)
+        g.tube([tuple(m.lic(s * 48.5, 0, zz - 14.8)), tuple(m.lic(s * 58, -2, 52)), tuple(m.lic(s * 61, 0, 20))], 1.2 * u_, OPRV, 8)
+    g.tube([tuple(m.lic(x, 1.5 - 2.2 * (1 - (x / 10.5) ** 2), zz - 0.4)) for x in np.linspace(-10.5, 10.5, 9)], 1.35 * u_, OPRV, 8)
+
+
+class oblik:
+    """Лицо и гладкий халат медсестры вместо Юлиных: овал лица другой, вязки на груди нет."""
+
+    def __enter__(s):
+        s.o = dict(YU.YUL), Ob._KG, YU14.kosy
+        YU.YUL.update(OVALM)
+        Ob._KG, YU14.kosy = _N.setdefault("голова", {}), lambda x, y: np.zeros_like(np.asarray(x, "f8"))
+
+    def __exit__(s, *a):
+        YU.YUL.update(s.o[0])
+        Ob._KG, YU14.kosy = s.o[1], s.o[2]
+
+
 def sestra(t, T0, T1):
     o = dict(YU.YUL), Ob._KG, YU14.kosy
     YU.YUL.update(OVALM)
@@ -111,26 +148,7 @@ def _sestra(t, T0, T1):
                 G2[np.asarray(G_) == a] = z
         K.G[i] = G2
     g = Geo()
-    H = m.H
-    u_ = np.linalg.norm(H[:3, 0])
-    ax, ay, az = H[:3, 0] / u_, -H[:3, 1] / u_, H[:3, 2] / u_
-    Hn = np.eye(4)
-    Hn[:3, 0], Hn[:3, 1], Hn[:3, 2], Hn[:3, 3] = ax, -az, ay, m.lic(0, -70, -12)
-    Hn = Hn @ np.diag([1.0, 1.20, 1.0, 1.0])
-    R0 = 81 * u_
-    g.lathe([(R0 * 1.00, -0.002), (R0 * 1.035, 0.004), (R0 * 1.045, 0.016), (R0 * 1.015, 0.027), (R0 * 0.99, 0.029), (R0 * 0.96, 0.048), (R0 * 0.83, 0.070), (R0 * 0.50, 0.086), (0, 0.090)], HAL16, Hn, 64, 50)
-    for w_, h_ in ((0.026, 0.0085), (0.0085, 0.026)):  # красный крестик на отвороте
-        Mk = np.eye(4)
-        Mk[:3, 0], Mk[:3, 1], Mk[:3, 2], Mk[:3, 3] = ax, -az, ay, (Hn @ np.array([0, -R0 * 1.050, 0.0155, 1]))[:3]
-        rbox(g, (0, 0, 0), (w_, 0.004, h_), 0.0015, KREST, Mk, n=1)
-    # пучок волос сзади-снизу и пряди у висков
-    g.lathe([(0.036 * sin(a), -0.034 * cos(a)) for a in np.linspace(0, pi, 16)], VOLM, T_(*m.lic(0, 6, -112)), 28, 60)
-    # очки: две круглые оправы, перемычка, дужки
-    zz = 84.0
-    for s in (-1, 1):
-        g.tube([tuple(m.lic(s * 29.5 + 19.0 * cos(a), 4 + 17.0 * sin(a), zz - 0.018 * (s * 29.5 + 19.0 * cos(a)) ** 2 * 0.35)) for a in np.linspace(0, 2 * pi, 49)], 1.35 * u_, OPRV, 10)
-        g.tube([tuple(m.lic(s * 48.5, 0, zz - 14.8)), tuple(m.lic(s * 58, -2, 52)), tuple(m.lic(s * 61, 0, 20))], 1.2 * u_, OPRV, 8)
-    g.tube([tuple(m.lic(x, 1.5 - 2.2 * (1 - (x / 10.5) ** 2), zz - 0.4)) for x in np.linspace(-10.5, 10.5, 9)], 1.35 * u_, OPRV, 8)
+    golova_sestry(g, m)
     # планшет у груди, стетоскоп на шее
     Mp = T_(*(c + np.array([0, -0.012, -0.055]))) @ R_("x", 8) @ R_("y", 2)
     rbox(g, (0, 0, 0), (0.235, 0.006, 0.325), 0.003, KC.DSP, Mp, n=2)

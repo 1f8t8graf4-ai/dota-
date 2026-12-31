@@ -60,7 +60,7 @@ def v2(t):
     pl = Ob.holst(_D["пл"])
     pl.L = np.array((-0.45, -0.62, 0.64))
     pl.tn = np.array([0.94, 0.86, 0.90, 1.0, 0.5])
-    Ob.holst_kadr(("п14ш", math.floor(t * 30 + 1e-6)), m)
+    Ob.holst_kadr(("п14ш", round(t, 5)), m)
     Zh.vkl((), (), (Ob.MAT["vadim"]["kist"],))
     c_ = ((0.05, 0.0, 5.0), 0.90)
     X = stol14(Kucha())

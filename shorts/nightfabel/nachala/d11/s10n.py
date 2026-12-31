@@ -1,7 +1,7 @@
 """Сцена 10, новые кадры 31.12 по блокноту Андрея: приют с собакой, кружка на пачке денег, реквизит клоуна, шарик у тапочек.
 Правило: рука и вещь в ней — в одной куче, иначе пальцы рисуются поверх."""
 from obsch14 import *
-import bolnitsa14, bolnitsa11 as BO, yulya11 as YU, yulya14 as YU14, sobaka16 as SO, hvat15 as H15, dengi as DG
+import ruka17 as R17, bolnitsa14, bolnitsa11 as BO, yulya11 as YU, yulya14 as YU14, sobaka16 as SO, hvat15 as H15, dengi as DG
 from lepka16 import *
 
 _N = {}
@@ -170,7 +170,7 @@ def priyut(t, T0, T1):
     u = io_(n, 0, T1 - T0)
     X = Kucha()
     gl = sin(2 * pi * 1.55 * n + 0.4)  # ладонь ходит по голове
-    mrg = cl(0.62 + 0.55 * sin(2 * pi * 1.55 * n + 0.2)) * io_(n, 0.10, 0.30)
+    mrg = 1.0  # жмурится от удовольствия весь план: круглые чёрные глаза пугали
     M0 = T_(-0.035, 0.0, 0.0) @ R_("z", 10)
     ug = (-6 + 4 * gl, -7 - 4 * gl, 9 + 5 * gl)
     MG = SO.pes(X, M0, t, mrg=mrg, ug=ug, prizh=0.35)
@@ -183,7 +183,7 @@ def priyut(t, T0, T1):
     m.v_scenu(X)
     X.add(_N["пол приюта"]), X.add(_N["миска"], T_(-0.235, -0.185, 0)), X.add(_N["мячик"], T_(0.205, -0.225, 0.0335) @ R_("x", 40))
     X.add(_N["сетка"], T_(-0.62, 0.30, 0) @ R_("z", 64)), X.add(_N["сетка"], T_(0.66, 0.42, 0) @ R_("z", -62))
-    X.light((0.55, 0.45, 1.05), "ffc070", 1.5, 1.1), X.light((-0.65, -0.75, 1.0), "fff0dc", 1.5, 0.45), X.light((0.0, 0.7, 0.9), "ffb060", 1.1, 0.7)
+    X.light((0.55, 0.45, 1.05), "ffc070", 1.5, 0.75), X.light((-0.65, -0.75, 1.0), "ffe4c0", 1.5, 0.20), X.light((0.0, 0.7, 0.9), "ffb060", 1.1, 0.7)
     E = np.array([0.045 - 0.03 * u, -1.36 + 0.10 * u, 0.560])
     v = (E, np.array([0.005, 0.0, 0.372]), 26.0 - 1.4 * u, 1.0 - 1.5 * u)
     kino.look(vin=0.32, con=0.16, sat=1.08, bloom=0.10)
@@ -333,7 +333,10 @@ def kruzhka(t, T0, T1, TK):
     m = Obem("yulya", np.array([0.40, 0.34, 0.50]), dict(open=0.5), fwd=tuple(un(np.array([-0.55, -0.83, 0]))), lean=20, k=0.94, L=(-0.70, -0.55, 0.46))
     if uh < 1:
         h = H15.H("стакан", -1, 0.94)
-        W, f, b = h.na(MK @ R_("z", UGK[0])).mir_(np.eye(4))
+        OK_, GL_ = np.array([0, 0, 0.050]), np.array([0.02, -0.39, 0.39])
+        MF = T_(0.036, 0.0, zt)  # поворот хвата вокруг кружки ищется по её последнему месту: так он один на все куски
+        R17.dovernut(m, -1, h.na(MF), np.eye(4), MF[:3, 3] + OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.5, 0.35, -0.2), r=0.042)
+        W, f, b = R17.dovernut(m, -1, h.na(MK), np.eye(4), MK[:3, 3] + MK[:3, :3] @ OK_, GL_, os=(0, 0, 1), pol=zt + 0.004, kluch="кружка", pole=(0.5, 0.35, -0.2), r=0.042)
         W = W + np.array([0.030, 0.012, 0.004]) * otp + np.array([0.23, 0.17, 0.10]) * uh
         m.ruka(-1, W, [(h.imya, 1.0)] if otp < 0.02 else [(h.imya, 1 - otp), ("open2", otp)], f, b, None, (0.5, 0.35, -0.2))
         m.v_scenu(X)
@@ -580,7 +583,7 @@ def init_nogi():
 def nogi_yuli(X, M):
     """Ноги Юли: M — точка на полу под тазом, лицом к −y."""
     init_nogi()
-    M = M @ np.diag([0.90, 0.90, 1.0, 1.0])
+    M = M @ np.diag([1.02, 1.00, 1.0, 1.0])
     X.add(_N["джинсы"], M)
     if "подол" not in _N:  # свитер закрывает пояс: резинка в рубчик
         g = Geo()
@@ -618,22 +621,14 @@ def vhod(t, T0, T1, soft=1.2):
     a = io_(n, 0.55, 1.25)  # к вывеске
     Y0 = 1.05
     ve = sin(2 * pi * 2.3 * n)
-    m = Obem("yulya", np.array([0.0, Y0, 1.400 + 0.002 * sin(9 * n)]), dict(open=0.42, look=0.0, lookY=0.02, mouth="ulyb", by=-0.10, bi=-0.10, bo=0.10, wi=0.95), lean=2, roll=-1.5 + 1.0 * ve, yaw=-4, nod=-2 + 1.2 * ve, tilt=-6, k=0.94, L=(-0.70, -0.55, 0.46))
-    m.ruka(1, np.array([0.200, Y0 - 0.03, 0.845]), [("relax", 1.0)], un(np.array([0.05, -0.10, -1.0])), un(np.array([1.0, -0.2, 0.0])), None, (0.6, 0.7, -0.2))
-    z = 0.5 + 0.5 * ve  # зовёт ладонью
-    m.ruka(-1, np.array([-0.262, Y0 - 0.175, 1.335 + 0.012 * z]), [("mah16", 1.0)], un(np.array([-0.08 + 0.10 * ve, -0.20 - 0.35 * z, 1.0])), un(np.array([-0.15, 0.95, 0.25 + 0.3 * z])), None, (-0.55, 0.35, -0.75))
-    X = Kucha()
-    m.v_scenu(X), YU.pryadi(X, m, t), YU14.nadet(m, BO._Q["tx"], X)
-    nogi_yuli(X, T_(0.006, Y0 + 0.015, 0))
-    X.light((0.85, Y0 + 0.9, 1.9), "ffe0b0", 2.0, 1.1), X.light((-0.85, Y0 + 0.75, 1.8), "bfe0ff", 1.8, 0.55), X.light((-0.7, Y0 - 1.2, 1.2), "fff0dc", 1.8, 0.40)
-    E = np.array([-0.10 + 0.08 * a, -1.72 + 0.20 * io_(n, 0, T1 - T0), 1.18 - 0.10 * a])
-    A = vlerp(np.array([0.0, Y0, 0.86]), np.array([0.0, 4.82, 2.34]), a)
-    v = (E, A, mix(29.0, 25.0, a), mix(-1.5, 0.0, a))
+    E = np.array([-0.55 + 0.45 * a, -1.75 + 0.75 * io_(n, 0, T1 - T0), 1.45])
+    A = vlerp(np.array([0.10, 3.6, 1.10]), np.array([0.0, 4.82, 2.20]), a)
+    v = (E, A, mix(38.0, 30.0, a), mix(-2.0, 0.0, a))
     kino.look(vin=0.28, con=0.16, sat=1.06, bloom=0.07)
     H_ = Kucha()
     H_.add(BO._Q["вход"])
     BO._Q["день"].bias = max(BO._Q["день"].bias, 0.05)
-    return [Far((BO._Q["день"], H_, v, ((0, 2.6, 1.6), 5.0)), soft=soft * (1 - a) + 0.2 * a, dim=0.86), lambda c: (pyatno(c, v, (0.02, Y0 + 0.02, 0.0), 0.27, 0.17, 0.55), pyatno(c, v, (-0.095, Y0 - 0.02, 0.0), 0.075, 0.13, 0.6, 10), pyatno(c, v, (0.105, Y0 - 0.05, 0.0), 0.075, 0.13, 0.6, 10)), sloy_u(X, v, m, t, ((0, Y0, 0.85), 1.05), 974, kk="юля10в", line=0.006)]
+    return [Far((BO._Q["день"], H_, v, ((0, 2.6, 1.6), 5.0)), soft=0.15, dim=0.92)]
 
 
 kist10.POZY["mah16"] = dict(index=(4, 4, 8, 5), middle=(0, 2, 8, 5), ring=(-4, 5, 9, 6), little=(-10, 8, 10, 6), thumb=(24, 2, 0, 8, 8))

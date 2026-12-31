@@ -1,5 +1,6 @@
 """Сцена 23, новые кадры (30.12): пакет съезжает с лица; полигон до горизонта и Москва; телефон звонит в мусоре; звонок «Юля» в руке; отдел полиции; ботинок с мусора на асфальт; нос на ладони; человек идёт к городу обычным шагом."""
 from obsch14 import *
+import ruka17 as R17
 import figury15  # новая Юля: тёмные длинные волосы
 import copy, kit, skia, svalka23 as SV, otdel23 as OT, iphone14 as IP, hlam20 as HL, musor as Mu, f12, f20, yulya11 as YU, yulya14 as YU14, bolnitsa11 as BO, rty14 as RT_, kozha11 as Zh, nogi11 as N11, begun11 as Bg, hodba23 as HD, s14 as S14, vremya14 as VR
 from svalka23 import H, DX, vorony, stai
@@ -413,7 +414,11 @@ def pr(t, T0, T1, TNO):
     # нос на ладони
     m = pov(E, dz=-0.26, dy=-0.10, lean=4)
     c = E + np.array([0.088, 0.350, -0.112 - 0.24 * (1 - a)]) + kach * 1.3
-    H15.H("нос").derzhit(m, c, *H15.ot_glaza((0.02, 0.965, -0.26), (-0.36, 0.30, 0.88)), (0.8, -0.3, -0.6))
+    h = H15.H("нос")
+    c1 = E + np.array([0.088, 0.350, -0.112]) + kach * 1.3
+    R17.dovernut(m, -1, h, T_(*c1), c1, E, kluch="нос23", pole=(0.8, -0.3, -0.6))  # сторона хвата ищется по конечному месту
+    W, f, b = R17.dovernut(m, -1, h, T_(*c), c, E, kluch="нос23", pole=(0.8, -0.3, -0.6))
+    m.ruka(-1, W, [(h.imya, 1.0)], f, b, None, (0.8, -0.3, -0.6))
     m.v_scenu(R)
     R.add(S14.nos_model(), T_(*c) @ R_("x", -30) @ R_("y", 20))
     R.light(tuple(c + [0.25, 0.30, 0.25]), "ffc890", 0.8, 0.9), R.light(tuple(c + [-0.2, -0.3, 0.2]), "d8c8ff", 0.7, 0.5)

@@ -294,35 +294,45 @@ def obod_ruki():
 
 
 def podyom(t):
-    """Насколько руки взлетели над ободом: 0 — держит, 1 — замах; и насколько раскрыта кисть."""
-    z, o = 0.0, 0.0
-    for u, s in UDARY:
-        if u - 0.30 < t < u:
-            a = io_(t, u - 0.30, u - 0.085) if t < u - 0.085 else 1 - ((t - u + 0.085) / 0.085) ** 1.7
-            z, o = max(z, a * (0.55 + 0.45 * s)), max(o, min(1.0, 3 * a))
-        elif u <= t < u + 0.10:  # ладони отскочили и схватились
-            z, o = max(z, 0.05 * s * sin(pi * (t - u) / 0.10)), max(o, 1 - (t - u) / 0.05)
-    return z, cl(o)
+    """Кулак над ступицей: 0 — лежит на ней, 1 — поднят. До первого замаха рука держит обод (второе число — насколько она ещё на ободе)."""
+    u0 = UDARY[0][0]
+    na = 1 - io_(t, u0 - 0.40, u0 - 0.24)
+    h = 0.0
+    for i, (u, s) in enumerate(UDARY):
+        p = UDARY[i - 1][0] + 0.10 if i else u - 0.40
+        if p <= t < u:
+            v = max(p + 0.12, u - 0.115)
+            a = io_(t, p, v) if t < v else 1 - ((t - v) / (u - v)) ** 2.0
+            h = a * (0.70 + 0.30 * s)
+        elif u <= t < u + 0.10:  # отскок
+            h = 0.09 * s * sin(pi * (t - u) / 0.10)
+    return h, na
 
 
 def ruki(t, y, MR):
-    """Левая всё время держит руль, правая бьёт: взлетает над рулём, с размаху ложится обратно, пальцы смыкаются на ободе."""
+    """Левая держит руль, правая сжата в кулак и с размаху бьёт сверху по ступице на каждое «бабки»."""
     o = np.array([CX, y, 0.0])
     H_ = obod_ruki()
-    z, otk = podyom(t)
-    m = Obem("ty", o + np.array([-0.360, -0.440 + 0.05 * (1 - z), 1.150 + 0.020 * z]), dict(open=0.5), fwd=(0, 1, 0), lean=10 - 5 * z)
+    h, na = podyom(t)
+    m = Obem("ty", o + np.array([-0.360, -0.440 + 0.05 * (1 - h), 1.150 + 0.025 * h]), dict(open=0.5), fwd=(0, 1, 0), lean=12 - 8 * h)
     m.tolko = True
-    dr = 0.0014 * np.array([sin(t * 37), sin(t * 31), sin(t * 43)]) * (1 - z)
-    vv = un(np.array([0.0, -0.52, 0.86]))
-    for sd, k in ((1, 0.0), (-1, 1.0)):
-        h = H_[sd]
-        W, f, b = h.mir_(MR)
-        q = z * k
-        f1, b1_ = un(np.array([-0.10 * sd, 0.52, 0.85])), un(np.array([-0.30 * sd, -0.86, 0.50]))
-        qr = io_(q, 0.02, 1.0)
-        W1 = W + vv * 0.175 * q + np.array([-0.115, 0, 0]) * q  # замах над серединой руля: телефон в держателе не задеть
-        ps = [(h.imya, 1.0)] if otk < 0.02 or not k else [(h.imya, 1 - otk), ("замах14", otk)] if otk < 0.98 else [("замах14", 1.0)]
-        m.ruka(sd, W1 + dr * sd, ps, un(vlerp(f, f1, 0.85 * qr)), un(vlerp(b, b1_, 0.85 * qr)), None, (-0.80 * sd, -0.25, -0.62))
+    dr = 0.0014 * np.array([sin(t * 37), sin(t * 31), sin(t * 43)])
+    W, f, b = H_[1].mir_(MR)
+    m.ruka(1, W + dr, [(H_[1].imya, 1.0)], f, b, None, (-0.80, -0.25, -0.62))
+    n = un(MR[:3, 2])
+    n = n * np.sign(n @ np.array([0, -1.0, 0.6]))
+    vp = un(np.array([0, 1.0, 0]) - n * n[1])  # вверх-вперёд по плоскости руля
+    C_ = MR[:3, 3] + n * (0.030 + 0.040) - vp * 0.075 + np.array([0.012, 0, 0])
+    Wk = C_ + un(n * 0.55 + np.array([0.10, -0.10, 0.85])) * 0.235 * h
+    fk, bk = un(vp + 0.55 * h * np.array([0, -0.25, 0.9]) + np.array([-0.22, 0, 0])), un(np.array([0.42, 0, 0]) + n * 0.9)
+    W, f, b = H_[-1].mir_(MR)
+    if na > 0.98:
+        ps = [(H_[-1].imya, 1.0)]
+    elif na > 0.02:
+        ps = [(H_[-1].imya, na), ("kulak", 1 - na)]
+    else:
+        ps = [("kulak", 1.0)]
+    m.ruka(-1, vlerp(Wk, W, na) + dr * na, ps, un(vlerp(fk, f, na)), un(vlerp(bk, b, na)), None, (0.80, -0.25, -0.62))
     return m
 
 
@@ -334,18 +344,18 @@ def b3b(t):
     k = cl((t - B3B) / (B4 - B3B))
     y, yu = y0_(tq), y0_(t)
     tr = sum(s * exp(-7 * (t - u)) for u, s in UDARY if t > u)
-    dk = S14.tryaska(t, [(u, 0.0045 * s) for u, s in UDARY])
+    dk = S14.tryaska(t, [(u, 0.0080 * s) for u, s in UDARY])
     M0 = mashina(y)
     ug = 2.2 * sin(t * 23) * (0.4 + 0.6 * io_(t, B3B, UDARY[0][0])) + sum(7 * s * exp(-8 * (t - u)) * sin(34 * (t - u)) for u, s in UDARY if t > u)
     MR = M0 @ T_(*dk) @ Sa.RULM @ R_("z", ug)
     z, _ = podyom(t)
-    sh = shake(t, [(u, 0.016 * s, 7.0) for u, s in UDARY])
+    sh = shake(t, [(u, 0.027 * s, 8.0) for u, s in UDARY])
     E = np.array([CX - 0.330, y - 0.590 + 0.070 * k + 0.02 * z, 1.285 - 0.015 * k]) + sh + 0.6 * dk
     A = np.array([CX - 0.318, y + 0.40, 0.880]) + 0.5 * sh
     v = (E, A, 45 - 3 * k, 0.9 * sin(t * 1.3) + 26 * sh[0])
     vu = (E + [0, yu - y, 0], A + [0, yu - y, 0], v[2], v[3])
     X, ov = p17.ulica(t, yu, vu, dozhd=1.0, skor=17, n=26)
-    m = odin(("с0р", tq), lambda: ruki(tq, y, M0 @ T_(*S14.tryaska(tq, [(u, 0.0045 * s) for u, s in UDARY])) @ Sa.RULM @ R_("z", ug)))
+    m = odin(("с0р", tq), lambda: ruki(tq, y, M0 @ T_(*S14.tryaska(tq, [(u, 0.0080 * s) for u, s in UDARY])) @ Sa.RULM @ R_("z", ug)))
     Y = Kucha()
     D = Sa.init()
     Mk = M0 @ T_(*dk)

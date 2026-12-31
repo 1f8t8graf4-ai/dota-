@@ -926,3 +926,6 @@ def stekla(O, A, u, v, key, S=1024):
         c.restore()
 
     return l
+
+
+import ruka17  # общие правила рук: пределы суставов и локоть, для всех сцен сразу
