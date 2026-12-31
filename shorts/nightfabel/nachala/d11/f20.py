@@ -118,7 +118,7 @@ def sumka_zak(tx_s):
     """Та же сумка, но застёгнута: выпуклый верх с молнией, обе ручки сведены в руке."""
     ru, k2 = SU.RUCHKI, dict(SU._G)
     SU._G.clear()
-    H_ = lambda s: [(-0.182, s * 0.137, 0.070), (-0.180, s * 0.138, 0.125), (-0.152, s * 0.120, 0.205), (-0.085, s * 0.048, 0.318), (0.0, s * 0.012, 0.352), (0.085, s * 0.048, 0.318), (0.152, s * 0.120, 0.205), (0.180, s * 0.138, 0.125), (0.182, s * 0.137, 0.070)]
+    H_ = lambda s: [(-0.182, s * 0.137, 0.070), (-0.180, s * 0.138, 0.125), (-0.152, s * 0.120, 0.205), (-0.085, s * 0.048, 0.318), (0.0, s * 0.0065, 0.352), (0.085, s * 0.048, 0.318), (0.152, s * 0.120, 0.205), (0.180, s * 0.138, 0.125), (0.182, s * 0.137, 0.070)]
     SU.RUCHKI = ((-1, H_(-1)), (1, H_(1)))
     b = SU.bag(tx_s, 0.44)
     SU.RUCHKI = ru
@@ -284,16 +284,17 @@ def s20(t):
     SK.add(_Q["сумка"], MS).add(_Q["крышка"], MS)
     m = Obem("vadim", E + np.array([0.0, -0.06, -0.15]), dict(open=0.5), fwd=(0, 1, 0), lean=4)
     m.tolko = True
-    m.ruka(-1, H + np.array([0.012, -0.088, 0.036]), [("kulak", 1.0)], un(np.array([-0.12, 1.0, -0.34])), un(np.array([0.05, 0.34, 1.0])), None, (0.75, -0.55, -0.35))
-    m.v_scenu(G_)
-    for Q in (SK, G_):
+    import s16n
+    s16n.ruka_sumka(m, MS)
+    m.v_scenu(SK)
+    for Q in (SK,):
         Q.light(tuple(H + [-0.3, -0.1, 0.8]), "e8f2ff", 0.8, 0.9), Q.light(tuple(H + [0.1, 0.9, 0.4]), "ff5040", 0.8, 0.9 * io_(t, 0.7, STOP))
     kino.look(vin=0.30, con=0.16, sat=1.06, bloom=0.16)
     Zh.vkl((), (), (Ob.MAT["maks"]["kist"],))
     pk = Ob.holst(_Q["кор"])
     pk.L = np.array([-0.35, -0.55, 0.75])
     c_ = (tuple(E + [0, 4.0, -0.4]), 5.0)
-    return [Far((pl, X, v, c_), soft=0.0, dim=1.0), f01.Stol((pl, Z, v, (tuple(E + [0, 4.0, -2.8]), 5.0)), P, 0.42, line=0, key=501), Near((D["pl"], SK, v, (tuple(H + [0, 0, -0.2]), 0.5)), line=0.003, key=502), Near((pk, G_, v, (tuple(H), 0.6)), line=0.006, key=503)]
+    return [Far((pl, X, v, c_), soft=0.0, dim=1.0), f01.Stol((pl, Z, v, (tuple(E + [0, 4.0, -2.8]), 5.0)), P, 0.42, line=0, key=501), s16n.sloy_sumka(D, SK, v, H)]
 
 
 # ------------------------------------------------------------ стол
@@ -306,7 +307,7 @@ def ukladka():
     L = []
     BA, BB, BH = DG.BA, DG.BB, DG.BH * 1.16
     # первые пять в ритм слов, дальше быстрее
-    T = [0.0, 0.60, 1.05, 1.42, 1.72] + list(1.90 + 0.40 * (np.arange(43) / 42) ** 0.85)
+    T = [0.0, 0.60, 1.05, 1.42, 1.72] + list(1.70 + 0.62 * (np.arange(43) / 42) ** 0.9)
     M = []
     for z in range(6):
         nx, ny = ((3, 4), (3, 4), (3, 3), (2, 3), (2, 2), (1, 2))[z]
@@ -334,15 +335,16 @@ def s21(t):
     X, P_, R1 = Kucha(), Kucha(), Kucha()
     X.add(_Q["столик"])
     for a, M, vid, z in _Q["укл"]:
-        u = t - a + 0.11
+        u = t - a + 0.20
         if u <= 0:
             continue
-        k = cl(u / 0.11)
-        P_.add(D["пачка"][vid], T_(0.03 * (1 - k), -0.30 * (1 - k), 0.16 * sin(pi * k) + 0.02 * (1 - k)) @ M @ R_("x", 20 * (1 - k)))
+        k = cl(u / 0.20)  # падает сверху, на касании чуть подпрыгивает
+        pr = 0.004 * sin(pi * cl((u - 0.20) / 0.09)) if u > 0.20 else 0.0
+        P_.add(D["пачка"][vid], T_(0.0, -0.05 * (1 - k), 0.30 * (1 - k * k) + pr) @ M @ R_("x", 9 * (1 - k)) @ R_("y", (5 if vid else -6) * (1 - k)))
     # раскрытая сумка у края стола: пачки берутся из неё, куча внутри тает
     MB = T_(0.06, -0.555, 0.505) @ R_("z", 3)
     P_.add(_Q["раскрыта"], MB).add(_Q["дно"], MB)
-    ost = 1 - sum(t > a - 0.11 for a, *_ in _Q["укл"]) / len(_Q["укл"])
+    ost = 1 - sum(t > a - 0.20 for a, *_ in _Q["укл"]) / len(_Q["укл"])
     qq = rnd(5)
     for i in range(int(round(26 * ost))):
         l = i // 6
@@ -358,11 +360,11 @@ def s21(t):
         P_.add(D["пачка"][1], M)
         P_.add(D["бирка"], M @ T_(-0.022, -DG.BB + 0.002, DG.BH * 1.16 + 0.003) @ R_("x", mix(48, 20, a)) @ T_(0, -0.046, 0) @ S_(0.80))
         uh = io_(t, UHOD, UHOD + 0.75)
-        W = (M @ np.array([0.135, -0.062, 0.052, 1]))[:3] + np.array([0.025, -0.01, 0.014]) * otp + np.array([0.24, -0.46, 0.04]) * uh
         m = Obem("vadim", np.array([0.46, -0.80, 1.40]), dict(open=0.5), fwd=(0, 1, 0), lean=12)
         m.tolko = True
-        m.ruka(-1, W, [("pachka", 1 - otp), ("relax", otp)], un(np.array([-0.90, 0.36, -0.24])), un(np.array([0.06, 0.32, 0.95])), None, (0.80, -0.50, 0.25))
-        m.v_scenu(R1)
+        import s16n
+        s16n.ruka_pachka(m, M, otp, uh, DG)
+        m.v_scenu(P_)
     # тень дежурной на стене
     tn = io_(t, T22 - 0.5, T22 + 0.5)
     for Q in (X, P_, R1):
@@ -376,9 +378,10 @@ def s21(t):
     pk = Ob.holst(pl)
     pk.L = pl.L
     dg = copy.copy(D["pl"])
-    dg.L, dg.tn, dg.fog = pl.L, pl.tn, pl.fog
+    dg = Ob.holst(dg)
+    dg.L, dg.tn, dg.fog = np.array(pl.L, "f8"), pl.tn, pl.fog
     c_ = ((0.0, 0.1, 0.95), 0.75)
-    return [Near((pl, X, v, c_), line=0.003, key=511), lambda c: ten_med(c, v, tn, t), Near((dg, P_, v, c_), line=0.0024, key=512), Near((pk, R1, v, c_), line=0.005, key=513)]
+    return [Near((pl, X, v, c_), line=0.003, key=511), lambda c: ten_med(c, v, tn, t), Near((dg, P_, v, c_), line=0.0026, key=512)]
 
 
 def ten_med(c, v, k, t):

@@ -264,6 +264,7 @@ def _relef(x, y, J=0.0, who="shef"):
 
 
 _KG = {}
+KRUG = {}  # насколько лицо в плане угловатое: 2 — круг, 2.3 — как у Вадима
 NIZ_SHEI = ()  # ниже шеи: ещё кольца (высота, ширина, сдвиг), чтобы она уходила в ворот, а не обрывалась краем
 GUST, UHO_CHISTO = 1, False  # во сколько раз чаще сетка лица (линия волос без зубцов); ухо чистой кожей, без волос с рисунка
 LYS = {"misha"}  # лысые: волос на макушке и затылке нет
@@ -296,7 +297,7 @@ def _forma_golovy(who, P):
         f, b = _interp(y, q["y"], q["f"]), _interp(y, q["y"], q["b"])
         th = np.linspace(-math.pi / 2, math.pi / 2, 150 * GUST + 1)
         S, C = np.sin(th), np.cos(th)
-        e = 2 / 2.3
+        e = 2 / KRUG.get(who, 2.3)
         X_ = c[:, None] + w[:, None] * np.sign(S) * np.abs(S) ** e
         Zf = f[:, None] * np.abs(C) ** e
         Y_ = np.repeat(y[:, None], len(th), 1)

@@ -5,7 +5,7 @@ import bolnitsa14, bolnitsa11 as BO, ulitsa11 as Ul, u00, rty14 as RT_, yulya11 
 from forma import Heap
 from risunok import mixc
 from bolnitsa11 import _Q as BQ
-import hvat15 as H15
+import hvat15 as H15, s18n as N18
 
 DUR = VR.DUR["s18"]
 TA, VZ, BR, TK = 1.55, 4.20, 7.06, 7.40  # ближе; взяла нос; бросила; бак
@@ -248,29 +248,54 @@ def Np0():
     return np.array([0.030, -0.075, 1.352])
 
 
+def ruk_(t):
+    """Чуть живая камера идущего человека."""
+    return np.array([0.012 * sin(5.2 * t), 0.0, 0.010 * abs(sin(5.2 * t))])
+
+
+def cvet(c, t):
+    a, b = mig(t)
+    for x, y, r, kr, s in ((60, 900, 620, "3c68ff", 0.05 + 0.26 * a), (1040, 880, 600, "ff3c4c", 0.05 + 0.18 * b)):
+        c.drawCircle(x, y, r, pt(sh=skia.GradientShader.MakeRadial(skia.Point(x, y), r, [C(kr, s), C(kr, 0.0)]), mode="Plus"))
+
+
+def telo_yuli(t, v, T0, T1):
+    m, X, MP = N18.yulya_rost(t, v, T0, T1)
+    svet18(X, t)
+    X.light((-0.9, -0.9, 2.0), "ffe4c8", 2.2, 0.45), X.light((0.9, -0.6, 0.9), "8c9cff", 2.0, 0.35)
+    q = Ob.holst(BQ["лицо день"])
+    q.L, q.tn = np.array([-0.70, -0.55, 0.46]), np.array([0.78, 0.76, 0.92, 1.0, 0.5])
+    Ob.holst_kadr(("юля18р", t), m)
+    Zh.vkl((), (), (Ob.MAT["yulya"]["kist"],))
+    teni = lambda c: (N18.s10n.pyatno(c, v, (0.02, 0.62, 0.0), 0.27, 0.17, 0.6), N18.s10n.pyatno(c, v, (0.03, 0.60, 0.0), 0.16, 0.12, 0.6, 9))
+    return [teni, N18.plakat_yuli(t, v, MP), Near((q, X, v, ((0, 0.6, 1.0), 1.15)), line=0.006, key=902)]
+
+
+def m0(t):
+    """Протискиваешься сквозь ряды: чужие спины по бокам, впереди её плакат."""
+    init()
+    k = io_(t, 0.0, TA + 0.15)
+    d = ruk_(t)
+    v = (np.array([0.06 - 0.05 * k, mix(-3.55, -2.45, k), 1.50]) + d, np.array([0.04, 1.6, 1.52]) + 0.5 * d, 40.0, 1.2 * sin(2.6 * t))
+    kino.look(vin=0.36, con=0.16, sat=1.08, bloom=0.12)
+    return N18.fon(t, v, 1.2) + telo_yuli(t, v, TA, TM) + [lambda c: cvet(c, t), N18.blizkie(t, v, 9.0)]
+
+
+def mr(t):
+    """Она оборачивается: вся, с плакатом в руке."""
+    init()
+    k = io_(t, TA, TM)
+    v = (np.array([-0.16 + 0.10 * k, -2.32 + 0.62 * k, 1.30 + 0.06 * k]) + 0.3 * ruk_(t), np.array([0.05, 0.60, 1.16 + 0.05 * k]), 37.0 - 3.0 * k, 1.0 - 1.0 * k)
+    kino.look(vin=0.34, con=0.16, sat=1.08, bloom=0.10)
+    return N18.fon(t, v, 1.6, 1.3) + telo_yuli(t, v, TA, TM) + [lambda c: cvet(c, t)]
+
+
 def m1(t):
     init()
-    a, b = mig(t)
-    vs = (np.array([-9.0, 12.0 + 0.4 * t, 1.6]), np.array([-9.0, 40.0, 3.4]), 46.0, 0.0)
+    v = rama(t)
     kino.look(vin=0.36, con=0.16, sat=1.08, bloom=0.12)
-    makro = TM <= t < TL
-    z = 1.24 + 0.03 * t + (0.35 if makro else 0)
-    pr = None
-    if t < TA:
-        pr, z = io_(t, 0.0, TA) * 0.9, 1.0 + 0.22 * io_(t, 0.0, TA)
-
-    def dym(c):
-        c.drawRect(skia.Rect.MakeWH(1080, 1920), pt("120c2c", 0.38))
-        for x, y, r, kr, s in ((60, 900, 620, "3c68ff", 0.10 + 0.42 * a), (1040, 880, 600, "ff3c4c", 0.10 + 0.30 * b), (560, 1050, 560, "ffb070", 0.16)):
-            c.drawCircle(x, y, r, pt(sh=skia.GradientShader.MakeRadial(skia.Point(x, y), r, [C(kr, s), C(kr, 0.0)]), mode="Plus"))
-
-    def niz_(c):
-        c.drawRect(skia.Rect.MakeLTRB(0, 1250, 1080, 1920), pt(sh=lin(0, 1250, 0, 1920, [C("0c081c", 0.0), C("0c081c", 0.85)])))
-
-    L = [ulica18(t, vs), dym, lambda c: tolpa18(c, t, -20 * t, z, 0.35 if t < TA else 1.0, pr)]
-    if t < TA:
-        return L + [niz_]
-    return L + ([] if makro else [niz_]) + yu18(t)
+    makro = t < TL
+    return N18.fon(t, v, 3.0, 7.0 if makro else 4.0, bez=(4, 5) if makro else ()) + [lambda c: cvet(c, t)] + yu18(t)
 
 
 def m2(t):
@@ -287,9 +312,9 @@ def m2(t):
     return s20.e1(t - DUR, nos=N)
 
 
-for f_ in (m1, m2):
+for f_ in (m0, mr, m1, m2):
     f_.build = init
-SHOTS = [(m1, 0.0, None), (m1, TA, None), (m1, TM, None), (m1, TO, None), (m1, TL, None), (m2, TK, None)]
+SHOTS = [(m0, 0.0, None), (mr, TA, None), (m1, TM, None), (m1, TO, None), (m1, TL, None), (m2, TK, None)]
 BYSTRO = [(0, 1.6, 4), (3.85, 4.75, 5), (6.9, 7.7, 5)]
 TITLES = []
 

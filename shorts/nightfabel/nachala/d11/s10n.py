@@ -587,9 +587,9 @@ def nogi_yuli(X, M):
         def F(u, v):
             a, q = 2 * pi * np.asarray(u), np.asarray(v)
             k = 1 + 0.012 * np.sign(np.sin(46 * a)) * np.clip((q - 0.45) * 9, 0, 1) - 0.05 * np.clip((q - 0.45) * 3, 0, 1) + 0.020 * np.sin(3 * a + 1.0) * np.sin(pi * np.clip(q * 1.6, 0, 1))
-            w = np.clip(q / 0.62, 0, 1)
+            w = np.clip(q / 0.74, 0, 1)
             w = w * w * (3 - 2 * w)
-            return (0.106 + 0.050 * w) * k * np.cos(a), 0.004 + (0.078 + 0.038 * w) * k * np.sin(a), 1.010 - 0.190 * q
+            return (0.084 + 0.070 * w) * k * np.cos(a), 0.004 + (0.060 + 0.055 * w) * k * np.sin(a), 1.075 - 0.255 * q  # верх уходит внутрь свитера: без ступеньки на талии
         for fl in (False, True):
             grid(g, F, 368, 26, Ob.MAT["yulya"]["tkan"], cu=True, flip=fl)
         _N["подол"] = g.done()

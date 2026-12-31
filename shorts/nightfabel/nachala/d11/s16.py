@@ -5,10 +5,10 @@ import f20 as _f
 from f20 import *
 from f20 import _Q
 
-import s16_kadry as KC
+import s16_kadry as KC, s16n as N16
 
 DUR = VR.DUR["s16"]
-TKA, TSV, TMO, T21, PAK, T22 = 3.52, 4.50, 5.46, 6.52, 9.22, 9.95  # карта; свет погас; тапочки; стол; последняя пачка; «и вместо шутки»
+TSE, TKA, TSV, TMO, T21, PAK, T22 = 2.50, 3.52, 4.50, 5.46, 6.52, 9.22, 9.95  # карта; свет погас; тапочки; стол; последняя пачка; «и вместо шутки»
 _f.STOP, _f.T21, _f.PAK, _f.T22, _f.UHOD, _f.DUR = 1.72, T21, PAK, T22, 9.95, DUR
 _i0 = _f.init
 
@@ -94,13 +94,18 @@ def kk(t):
 
 def mo(t):
     init()
-    return KC.mo(t, TMO, T21)
+    return N16.mo(t, TMO, T21)
 
 
-d1.build = d2.build = kk.build = mo.build = init
+def se(t):
+    init()
+    return N16.sestra(t, TSE, TKA)
+
+
+se.build = d1.build = d2.build = kk.build = mo.build = init
 from krupno15 import krupno
-SHOTS = [(d1, 0.0, None), (kk, TKA, None), (d1, TSV, None), (mo, TMO, None), (d2, T21, None), (krupno(d2, 520, 1060, 0.52, -4, 0.08, 8.45), 8.45, None), (d2, 9.70, None), (krupno(d2, 543, 760, 0.52, 3, 0.05, 12.33), 12.33, None)]
-BYSTRO = [(0, 1.8, 4), (6.5, 9.4, 4)]
+SHOTS = [(d1, 0.0, None), (se, TSE, None), (kk, TKA, None), (d1, TSV, None), (mo, TMO, None), (d2, T21, None), (krupno(d2, 520, 1060, 0.52, -4, 0.08, 8.45), 8.45, None), (d2, 9.70, None), (krupno(d2, 543, 760, 0.52, 3, 0.05, 12.33), 12.33, None)]
+BYSTRO = [(0, 1.8, 4), (6.5, 9.4, 5)]
 TITLES = []
 
 
