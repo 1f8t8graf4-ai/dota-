@@ -55,8 +55,9 @@ def main():
         nado = [q for q in kus if not os.path.exists(f"{o}/{m}-{q[0]:02d}.mp4")]
         if nado:
             schet.build(G.clip(m), [n / 30 for _, a, b in nado for n in range(a, b)])
-            for g in range(0, len(nado), 2):  # на каждые два куска новые рабочие: память у них растёт, а подменять их на ходу нельзя, виснут
-                porciya(nado[g:g + 2], m, N, z, o, w)
+            c = int(os.environ.get("PORC", 2))
+            for g in range(0, len(nado), c):  # на каждые два куска новые рабочие: память у них растёт, а подменять их на ходу нельзя, виснут
+                porciya(nado[g:g + c], m, N, z, o, w)
         open(f"{o}/{m}.txt", "w").write("".join(f"file {m}-{i:02d}.mp4\n" for i, _, _ in kus))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{o}/{m}.txt", "-c", "copy", f"{o}/{m}.mp4"], check=True)
         print(m, "готова", flush=True)
