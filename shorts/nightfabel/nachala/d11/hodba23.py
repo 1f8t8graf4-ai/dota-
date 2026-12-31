@@ -11,6 +11,9 @@ NS_ = CubicSpline(F_, [-18, -3, 0, 3, 17, 44, 46, 6, -17, -18], bc_type="periodi
 SHAG = 1.36  # метров за цикл из двух шагов
 
 
+TEMN = Ob.mat2("4a3230", "33211f", "1c1216", "0e090c", "8c6654", "2c1c1a", hard=0, hiw=0.18, line=0.3, tex=1)
+
+
 class Hodba(Begun3):
     def __init__(s, p, ph, szadi=True, P=None, plechi=0.0):
         s.szadi = szadi
@@ -44,3 +47,16 @@ class Hodba(Begun3):
             W3 = E + f_ * LF * U
             m.ruka(sO, W3, [("relax", 1.0)], un(f_ + np.array([-0.04 * sd, 0.05, 0])), un(np.array([0.95 * sd, 0.25, 0.0])), None, E - (S + W3) / 2, h=0.93)
         s._heap()
+        for i, G_ in enumerate(s.X.G):  # это Макс: волосы его, тёмные, а не русые Вадима
+            G_ = np.asarray(G_)
+            v_ = G_ == Ob.MAT["vadim"]["volos"]
+            if v_.any() and len(v_) == len(s.X.T[i]):  # и без нарисованного русого листа
+                T_h = np.asarray(s.X.T[i]) - 0
+                U_ = np.array(s.X.U[i], copy=True)
+                b = T_h.min() if len(T_h) and T_h.max() >= len(U_) else 0
+                q = np.zeros(len(U_), bool)
+                q[np.unique(T_h[v_] - b)] = True
+                q[np.unique(T_h[~v_] - b)] = False
+                U_[q] = -1.0
+                s.X.U[i] = U_
+                s.X.G[i] = np.where(v_, TEMN, G_)
