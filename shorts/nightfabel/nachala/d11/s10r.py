@@ -29,7 +29,7 @@ def nakl(c):
     c.drawRect(skia.Rect.MakeWH(90, 74), pt("fbfcfc"))
     c.drawRect(skia.Rect.MakeWH(90, 13), pt("2c74b8"))
     lab(c, "ДЕТСКАЯ ОНКОЛОГИЯ", 45, 6.7, 4.5, BLACK(), pt("ffffff"))
-    lab(c, "ЛЁША", 27, 27, 11.0, BLACK(), pt("1c2840")), lab(c, "9 лет", 68, 27, 7.6, BLACK(), pt("1c2840"))
+    lab(c, "ЛЁША", 24, 27, 9.2, BLACK(), pt("1c2840")), lab(c, "9 лет", 69, 27.4, 6.8, BLACK(), pt("1c2840"))
     c.drawRect(skia.Rect.MakeXYWH(5, 38.6, 80, 0.6), pt("9cacc0"))
     lab(c, "палата 7", 25, 46, 6.8, BOLD(), pt("c03848")), lab(c, "250 мл", 69, 46, 6.8, BOLD(), pt("1c2840"))
     q = np.random.default_rng(4)

@@ -547,7 +547,7 @@ KA2, KB2, KV2, K12, K22, K52, KL2 = 0.90, 2.42, 4.34, 8.62, 11.25, 19.30, 21.46 
 SHOTS = [(ka, 0.0, None), (kb, TBAB, None), (kv, TBEY, None), (kpes, TPES, None), (kg, TCHAT, None), (kvh, TVYV, None), (krek, K12, None),
          (k2, T11, None), (krupno(k2, 560, 1010, 0.58, -4, 0.05, K22), K22, None), (k2, 12.10, None), (k3, TN, None), (ki, T12, None), (k5, TL, None), (krupno(k5, 640, 830, 0.58, 2, 0.04, K52), K52, None),
          (kl, TLAD, None), (k4, T13, None), (k6, T13B, None), (kn, TBR, None), (k7, TZ_, None)]
-BYSTRO = [(0, 0.8, 4), (1.5, 2.3, 4), (6.6, 8.3, 4), (12.6, 14.8, 5), (15.4, 17.7, 4)]
+BYSTRO = [(12.86, 13.24, 11), (0, 0.8, 4), (1.5, 2.3, 4), (6.6, 8.3, 4), (12.6, 14.8, 5), (15.4, 17.7, 4)]
 TITLES = []
 
 
