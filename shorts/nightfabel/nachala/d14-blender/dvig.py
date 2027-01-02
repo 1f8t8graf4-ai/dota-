@@ -76,13 +76,19 @@ def sognut(p,nn,z0=.082,kr=7.5):
         if nn is not None: q=nn[on]; nu,nm,nl=q@u,q@m,q@l; nn[on]=np.outer(nu*c-nm*si,u)+np.outer(nu*si+nm*c,m)+np.outer(nl,l)
     return p,nn
 DET=[]; t0=time.time(); cache={}
-for o in list(bpy.data.objects):
+for o in sorted(bpy.data.objects,key=lambda o:(o.name.split('.')[0].endswith('_k'),o.name)):
     if o.type not in("MESH","CURVES"): bpy.data.objects.remove(o); continue
     n=o.name.split(".")[0]; n0=n[:-2] if n.endswith("_k") else n
     if o.type=="CURVES": p=np.empty(len(o.data.points)*3,np.float32); o.data.attributes["position"].data.foreach_get("vector",p); p=p.reshape(-1,3); DET.append(dict(o=o,P=p,W=zhest(len(p),"head"),n=n,nn=None)); continue
     me=o.data; p=np.empty(len(me.vertices)*3); me.vertices.foreach_get("co",p); p=p.reshape(-1,3); nn=None
     if "nn" in me.attributes: nn=np.empty(len(p)*3,np.float32); me.attributes["nn"].data.foreach_get("vector",nn); nn=nn.reshape(-1,3).astype(float)
     if n0=="kozha": p,nn=sognut(p,nn)
+    if n0=="jacket_" and not n.endswith("_k"):      # подмышка без мелкой мятости, вырез под лацканом по линии
+        Ej=rebra(me); ax=abs(p[:,0]); sg_=lambda a_,b_,v_:(lambda u:u*u*(3-2*u))(np.clip((v_-a_)/(b_-a_),0,1)); wz=sg_(.105,.135,ax)*(1-sg_(.27,.30,ax))*sg_(1.06,1.12,p[:,2])*(1-sg_(1.385,1.405,p[:,2]))
+        for i_ in range(36): p=gladko(p,Ej,1,.5 if i_%2==0 else -.46,wz)
+        nn=normali(me,gladko(p,Ej,24)); JN=normali(me,p)
+        Wc=.099*(p[:,2]-1.085)/.37; kr_=(p[:,2]>1.085)&(p[:,1]<-.02)&(ax-Wc<.011)&(ax<.10); p[kr_,0]=np.sign(p[kr_,0])*Wc[kr_]; JP=p.copy(); WK=sg_(.110,.130,ax)*(1-sg_(.215,.240,ax))*sg_(1.15,1.19,p[:,2])*(1-sg_(1.345,1.365,p[:,2]))
+    if n=="jacket__k": p=JP+JN*(.0013-.0040*WK)[:,None]
     if n0=="jacket_":      # ровный низ рукава и ровный подол
         for s,k in(("L",1),("R",-1)):
             e0,e1=np.array(KS["fo"+s][0]),np.array(KS["fo"+s][1]); u=(e1-e0)/np.linalg.norm(e1-e0); q_=(p-e1)@u; on=(p[:,0]*k>.27)&(q_>-.030); p[on]-=np.outer(q_[on]+.030,u)
@@ -92,7 +98,7 @@ for o in list(bpy.data.objects):
             for s,k in(("L",1),("R",-1)): e0,e1=np.array(KS["fo"+s][0]),np.array(KS["fo"+s][1]); u=(e1-e0)/np.linalg.norm(e1-e0); rr*=np.where(p[:,0]*k>.27,np.clip((-.046-(p-e1)@u)/.02,0,1),1)
             chis(me,"rm",rr)
     if n0=="cuff":
-        s="L" if p[:,0].mean()>0 else "R"; e0,e1=np.array(KS["fo"+s][0]),np.array(KS["fo"+s][1]); u=(e1-e0)/np.linalg.norm(e1-e0); q_=(p-e1)@u; c_=p-e1-np.outer(q_,u); m_=c_.mean(0); p=e1+np.outer(q_*.9-.0125,u)+m_+(c_-m_)*.97
+        s="L" if p[:,0].mean()>0 else "R"; e0,e1=np.array(KS["fo"+s][0]),np.array(KS["fo"+s][1]); u=(e1-e0)/np.linalg.norm(e1-e0); q_=(p-e1)@u; c_=p-e1-np.outer(q_,u); m_=c_.mean(0); p=e1+np.outer(q_*.45-.0115,u)+m_+(c_-m_)*.95
     key=(n0,len(p),round(float(p[:,0].mean()),3))
     if n0 in("veko","prich"): W=zhest(len(p),"head")
     elif n0 in("stand","collar","coatcollar","coatfill","knot"): W=zhest(len(p),"chest")
@@ -104,6 +110,11 @@ for o in list(bpy.data.objects):
     elif n0=="kozha":
         W=vesa(p); zz=p[:,2]+.55*np.maximum(0,-p[:,1]-.055)-.25*np.maximum(0,p[:,1]); h=(lambda u:u*u*(3-2*u))(np.clip((zz-1.43)/.06,0,1))*(abs(p[:,0])<.14); W=W*(1-h[:,None]); W[:,I("head")]+=h
     else: W=vesa(p,ver)
+    if n=="jacket_":      # веса у подмышки растекаются плавно, без скачка рука-бок
+        ak=np.where(W.max(0)>1e-3)[0]; w_=W[:,ak]; d_=np.bincount(Ej.ravel(),minlength=len(p)).astype(float); WF=sg_(.085,.120,ax)*(1-sg_(.30,.34,ax))*sg_(1.00,1.08,p[:,2])*(1-sg_(1.395,1.42,p[:,2]))
+        for _ in range(60):
+            s_=np.stack([np.bincount(Ej[:,0],w_[Ej[:,1],j_],len(p))+np.bincount(Ej[:,1],w_[Ej[:,0],j_],len(p)) for j_ in range(len(ak))],1)/d_[:,None]; w_=w_+(.7*WF)[:,None]*(s_-w_)
+        W=np.zeros_like(W); W[:,ak]=w_/w_.sum(1,keepdims=True)
     cache[key]=W
     DET.append(dict(o=o,P=p,W=W,n=n,nn=nn,E=rebra(me) if n in("jacket_","kozha","bruki","shirt") else None,F=[list(q.vertices) for q in me.polygons] if n in("jacket_","kozha","prich","bruki") else None))
 print("привязка, с",round(time.time()-t0,1),[(d["n"],len(d["P"])) for d in DET if len(d["P"])>9000])
@@ -123,7 +134,7 @@ for b_ in ([38,92] if SH=="1" else [22,71]):
 loc,to,le,_,_=kamery.KAM[SH]; cm=cam(loc,to,le); r=sc.render; r.resolution_x=720; r.resolution_y=1280; r.resolution_percentage=int(K.get("pct",100)); r.engine="CYCLES"; c=sc.cycles; c.device="CPU"; c.samples=int(K.get("smp",8)); c.use_denoising=False; c.use_adaptive_sampling=False; c.max_bounces=0; c.transparent_max_bounces=24; r.film_transparent=True; r.use_persistent_data=True; r.image_settings.file_format="PNG"; r.image_settings.color_mode="RGBA"; r.threads_mode="FIXED"; r.threads=int(K.get("th",4))
 v=sc.view_settings; v.view_transform="AgX"; v.look="AgX - Medium High Contrast"; v.exposure=.22
 import kamery as _k; out=K.get("out","dv"+SH); os.makedirs(out,exist_ok=True)
-fr=[int(x) for x in K["kadry"].split(",")] if "kadry" in K else list(range(int(K.get("k",0)),NF,int(K.get("n",1))))
+fr=[int(x) for x in K["kadry"].split(",")] if "kadry" in K else list(range(int(K.get("ot",0))+int(K.get("k",0)),NF,int(K.get("n",1))))
 Mw=np.array(cm.matrix_world.inverted()) if False else None
 for f in fr:
     fn=f"{out}/{f:04d}.png"
@@ -132,16 +143,20 @@ for f in fr:
     for d in DET:
         A=(d["W"]@R_).reshape(-1,3,3); p=np.einsum("nij,nj->ni",A,d["P"])+d["W"]@T_; G[id(d)]=p
         if d["o"].type=="CURVES": d["o"].data.attributes["position"].data.foreach_set("vector",p.astype(np.float32).ravel()); d["o"].data.update_tag(); continue
-        m=d["o"].data; m.vertices.foreach_set("co",p.ravel())
-        if d["nn"] is not None: q=np.einsum("nij,nj->ni",A,d["nn"]); q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9; vek(m,"nn",q); d["q"]=q
+        m=d["o"].data
+        if d["n"]=="jacket_": p=gladko(p,d["E"],26,.5,WF); G[id(d)]=p; JF=p; JNf=normali(m,p)
+        if d["n"]=="jacket__k": p=JF+JNf*(.0013-.0030*WK)[:,None]
+        m.vertices.foreach_set("co",p.ravel())
+        if d["n"] in("jacket_","jacket__k") : q=NJ=(gladko(JNf,[x for x in DET if x["n"]=="jacket_"][0]["E"],16) if d["n"]=="jacket_" else NJ); q=q/(np.linalg.norm(q,axis=1,keepdims=True)+1e-9); vek(m,"nn",q); d["q"]=q
+        elif d["nn"] is not None: q=np.einsum("nij,nj->ni",A,d["nn"]); q/=np.linalg.norm(q,axis=1,keepdims=True)+1e-9; vek(m,"nn",q); d["q"]=q
         if d.get("F"): b0=len(vs); vs+=p.tolist(); fs+=[[b0+i for i in x] for x in d["F"]]
         m.update()
-    bv=BVHTree.FromPolygons(vs,fs)
+    t2=time.time(); bv=BVHTree.FromPolygons(vs,fs)
     for d in DET:
         if d.get("E") is None: continue
         p,q=G[id(d)],d["q"]; on=q@np.array(KEY)>-.15; s=np.zeros(len(p))
         for i in np.where(on)[0]: s[i]=1. if bv.ray_cast(V(p[i])+V(q[i])*.006+KEY*.006,KEY,.6)[0] else 0.
         s=gladko(s[:,None],d["E"],{"jacket_":22,"kozha":14}.get(d["n"],10))[:,0]; chis(d["o"].data,"ten",np.clip((s-.42)/.16,0,1))
-    LI.image=IM[(MO[f] if EY[f]=="1" or MO[f]!="m" else {"5":"p","0":"z"}[EY[f]])]
+    t3=time.time(); LI.image=IM[(MO[f] if EY[f]=="1" or MO[f]!="m" else {"5":"p","0":"z"}[EY[f]])]
     if f==fr[0]: np.savez(f"{out}/kosti_{K.get('k',0)}.npz",**{"R":Rt,"T":Tt})
-    r.filepath=os.path.abspath(fn); bpy.ops.render.render(write_still=True); print("кадр",f,round(time.time()-t1,1),"с",flush=True)
+    r.filepath=os.path.abspath(fn); bpy.ops.render.render(write_still=True); print("кадр",f,round(time.time()-t1,1),"с; кости",round(t2-t1,1),"тени",round(t3-t2,1),"картинка",round(time.time()-t3,1),flush=True)
